@@ -12,11 +12,13 @@ Controle financeiro simples para o Microempreendedor Individual (MEI): entradas,
 
 ## Rodando
 
+Monorepo com npm workspaces: `apps/web` (front-end) e `apps/api` (back-end).
+
 ```bash
 npm install
-npm run dev      # ambiente de desenvolvimento
-npm test         # testes
-npm run build    # build de produção
+npm run dev:web  # front-end em desenvolvimento
+npm test         # testes de todos os apps
+npm run build    # build de todos os apps
 ```
 
 Para ver com dados de exemplo, abra com `?demo=1` (só em desenvolvimento).
@@ -24,7 +26,7 @@ Para ver com dados de exemplo, abra com `?demo=1` (só em desenvolvimento).
 ## Estrutura
 
 ```
-src/
+apps/web/src/
 ├── site/         # site público (/), login (/entrar) e cadastro (/criar-conta)
 ├── pages/        # uma página por rota do painel
 ├── features/     # componentes de cada tela do painel
