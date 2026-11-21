@@ -1,8 +1,4 @@
 // Lista de lançamentos (tela Lançamentos).
-//
-// Funções puras: filtram e ordenam a lista da tela e tiram do histórico o que
-// o formulário preenche sozinho. A busca usa o mesmo índice da busca global (domain/busca),
-// então "energia", "novembro", "1.350" ou "atrasado" funcionam igual nos dois.
 
 import type { Lancamento, TipoLancamento } from '@/types/lancamento';
 import type { DataISO } from './datas';
@@ -19,11 +15,7 @@ export function fimDoMes(data: DataISO): DataISO {
   return `${data.slice(0, 8)}${String(ultimo).padStart(2, '0')}`;
 }
 
-/**
- * Intervalo de datas (inclusive) do período; null = sem limite.
- * "Este mês" vai até o fim do mês: inclui o que está agendado para os
- * próximos dias, que é justamente o que o MEI quer acompanhar.
- */
+// Intervalo de datas (inclusive) do período; null = sem limite.
 export function intervaloDoPeriodo(periodo: Periodo, hoje: DataISO): { inicio: DataISO; fim: DataISO } | null {
   switch (periodo) {
     case 'mes':
@@ -56,10 +48,7 @@ export function ordenarRecentes(a: Lancamento, b: Lancamento): number {
   return b.data.localeCompare(a.data) || b.id - a.id;
 }
 
-/**
- * Ordem de chegada: o cadastrado por último primeiro, seja qual for a data
- * do lançamento. O id é o instante do cadastro (ver utils/id).
- */
+// Ordem de chegada: o cadastrado por último primeiro, seja qual for a data do lançamento.
 export function ordenarPorCadastro(a: Lancamento, b: Lancamento): number {
   return b.id - a.id;
 }
@@ -95,10 +84,7 @@ export function situacaoDe(l: Lancamento, hoje: DataISO): Situacao {
   return l.data < hoje ? 'atrasado' : 'pendente';
 }
 
-/**
- * Categorias mais usadas de um tipo (mais frequentes primeiro; no empate, a
- * usada por último). Alimenta as sugestões do formulário.
- */
+// Categorias mais usadas de um tipo (mais frequentes primeiro; no empate, a usada por último).
 export function categoriasFrequentes(lancamentos: readonly Lancamento[], tipo: TipoLancamento, quantidade = 6): string[] {
   const contagem = new Map<string, { nome: string; vezes: number; ultima: string }>();
   for (const l of lancamentos) {

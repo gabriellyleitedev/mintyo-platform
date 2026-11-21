@@ -1,21 +1,14 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Contagem from '@/site/componentes/Contagem';
-import { reais, useContagem } from '@/site/componentes/usarContagem';
+import { useContagem } from '@/site/componentes/usarContagem';
+import { formatarMoeda } from '@/utils/formatters';
 import { Bell, CalendarDays, ChevronDown, LayoutGrid, Mic, Moon, Plus, Search, Sparkles, TriangleAlert, ArrowRight, MessageSquare, Sun } from 'lucide-react';
 import { cn } from '@/site/componentes/cn';
 import MarcaTreeyo from '@/site/componentes/MarcaTreeyo';
 import { TELA_PAINEL as T } from '@/site/textos';
 
-/*
- * A Visão Geral do painel desenhada em HTML, em tamanho de notebook
- * (1536 × 960), para ir dentro da tela do notebook da seção Produto.
- * Não é uma foto: quando "ativo" liga, o saldo sobe contando, as barras
- * crescem, o gráfico se desenha e, depois, o painel continua vivo, com uma
- * entrada nova chegando de tempos em tempos (o saldo, as barras e o gráfico
- * acompanham), a Fila Inteligente trocando de cartão e a IA "digitando".
- * Com "reduzir movimento", mostra tudo parado no estado final.
- */
+// A Visão Geral do painel em HTML (1536 × 960), viva na seção Produto.
 
 const LARGURA = 1536;
 const ALTURA = 960;
@@ -192,9 +185,9 @@ export default function TelaPainel({ ativo, parado = false }: { ativo: boolean; 
           {/* saldo + barras */}
           <div className="relative h-[180px] overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] px-5 pt-4">
             <p className="text-[15px] text-white/70">Saldo atual</p>
-            <p className="mt-1 text-[40px] font-bold leading-none tracking-[-0.04em]"><Contagem valor={saldo} formato={reais} /></p>
+            <p className="mt-1 text-[40px] font-bold leading-none tracking-[-0.04em]"><Contagem valor={saldo} formato={formatarMoeda} /></p>
             <p className="mt-2 flex items-center gap-1.5 text-[15px] text-[#2ad81a]">
-              ↗ +<Contagem valor={mes} formato={(v) => reais(v)} /> este mês
+              ↗ +<Contagem valor={mes} formato={formatarMoeda} /> este mês
             </p>
             <div className="absolute inset-x-4 bottom-0 flex h-[58px] items-end gap-[9px]">
               {barras.map((b, i) => (
@@ -352,7 +345,7 @@ export default function TelaPainel({ ativo, parado = false }: { ativo: boolean; 
                   <span className="flex-1 text-white/85">{l.descricao}</span>
                   <span className="w-28 text-white/45">{l.quando}</span>
                   <span className={cn('w-28 text-right font-medium', l.entrada ? 'text-[#2ad81a]' : 'text-white/80')}>
-                    {l.entrada ? '+' : '−'}{reais(l.valor)}
+                    {l.entrada ? '+' : '−'}{formatarMoeda(l.valor)}
                   </span>
                 </motion.li>
               ))}
@@ -388,7 +381,7 @@ export default function TelaPainel({ ativo, parado = false }: { ativo: boolean; 
               <span className="grid h-8 w-8 place-items-center rounded-full bg-[#1fba11]"><MarcaTreeyo className="h-5 w-5" /></span>
               <div>
                 <p className="text-[14px] font-medium">Chegou uma entrada.</p>
-                {ultima && <p className="text-[12px] text-white/65">+{reais(ultima.valor)} · {ultima.origem}</p>}
+                {ultima && <p className="text-[12px] text-white/65">+{formatarMoeda(ultima.valor)} · {ultima.origem}</p>}
               </div>
             </motion.div>
           )}

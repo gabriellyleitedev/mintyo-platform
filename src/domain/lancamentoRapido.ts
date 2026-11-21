@@ -1,18 +1,4 @@
-// Lançamento rápido: o MEI descreve o lançamento como falaria e o Treeyo
-// preenche o resto.
-//
-//   "recebi 2.200 do Cliente ACME ontem no pix"
-//   "paguei 189,90 de internet"
-//   "aluguel 900 dia 5"
-//   "investi 1,5 mil no tesouro"
-//
-// O que a frase não diz vem do histórico: a última vez que a categoria foi
-// usada informa tipo, forma de pagamento e conta. Sem histórico, valem
-// padrões seguros (hoje, Pix, conta mais recente) e a interface marca o que
-// foi deduzido, para o usuário conferir antes de salvar.
-//
-// Função pura: recebe a frase, a data de hoje e o histórico. É o ponto de
-// troca natural quando o backend tiver um interpretador mais poderoso.
+// Lançamento rápido: o MEI descreve o lançamento como falaria e o Treeyo preenche o resto.
 
 import {
   BANCOS_SUGERIDOS,
@@ -161,10 +147,7 @@ function extrairValor(tokens: Token[]): Centavos | null {
   return null;
 }
 
-/**
- * Marca e devolve o tipo indicado por alguma palavra da frase. Olha também as
- * palavras já usadas pela intenção ("pagar" diz o tipo E que está pendente).
- */
+// Marca e devolve o tipo indicado por alguma palavra da frase.
 function extrairTipo(tokens: Token[]): TipoLancamento | null {
   let achado: TipoLancamento | null = null;
   for (const t of tokens) {

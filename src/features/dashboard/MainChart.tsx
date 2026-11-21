@@ -15,10 +15,7 @@ const curtaBR = (iso: string) => iso.split("-").reverse().slice(0, 2).join("/");
 const diaSemana = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
 
-/**
- * Escala "redonda" para o eixo de saldo: ~3 faixas com passos de 1, 2, 2,5 ou 5
- * (× potência de 10). Evita rótulos quebrados como "R$ 33,3 mil".
- */
+// Escala "redonda" para o eixo de saldo: ~3 faixas com passos de 1, 2, 2,5 ou 5 (× potência de 10).
 function escalaRedonda(min: number, max: number) {
   const amplitude = max - min || Math.max(Math.abs(max) * 0.1, 10_000);
   const bruto = amplitude / 3;
@@ -47,10 +44,8 @@ interface MainChartProps {
   className?: string;
 }
 
-// Evolução do saldo: linha fina de ponta a ponta sobre linhas-guia tracejadas,
-// seletor de período e tooltip com o dia sob o cursor. Sem eixo de valores
-// (visual limpo): a escala vem das etiquetas de máximo e mínimo na própria
-// linha e de algumas datas embaixo.
+// Evolução do saldo: linha fina de ponta a ponta sobre linhas-guia tracejadas, seletor de período e
+// tooltip com o dia sob o cursor.
 export default function MainChart({ series, className = "" }: MainChartProps) {
   const [periodo, setPeriodo] = useState<Periodo>(14);
   const celular = useCelular();
@@ -126,9 +121,7 @@ export default function MainChart({ series, className = "" }: MainChartProps) {
             Sem movimentações nos últimos {periodo} dias
           </p>
         )}
-        {/* absolute inset-0: o gráfico ocupa exatamente o espaço do card. Solto
-            no flex, o Recharts guardava a altura da primeira medida e, quando o
-            card crescia (painel sem rolagem), sobrava um vão embaixo. */}
+        {/* absolute inset-0: o gráfico ocupa exatamente o espaço do card. */}
         <div className="absolute inset-0">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
@@ -140,9 +133,7 @@ export default function MainChart({ series, className = "" }: MainChartProps) {
                 <stop offset="0%" stopColor="#1fba11" stopOpacity={0.22} />
                 <stop offset="100%" stopColor="#1fba11" stopOpacity={0} />
               </linearGradient>
-              {/* userSpaceOnUse: a área do filtro é o gráfico inteiro. Com o padrão
-                  (objectBoundingBox), uma linha reta tem altura 0 e o navegador
-                  some com ela (acontecia com saldo sem variação no período) */}
+              {/* userSpaceOnUse: a área do filtro é o gráfico inteiro. */}
               <filter id="saldoBrilho" filterUnits="userSpaceOnUse" x="-5%" y="-5%" width="110%" height="110%">
                 <feGaussianBlur stdDeviation="1.5" result="blur" />
                 <feMerge>

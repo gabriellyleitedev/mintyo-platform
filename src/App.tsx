@@ -52,9 +52,6 @@ function App() {
               <Route path={ROUTES.lancamento} element={<Lancamento />} />
               <Route path={ROUTES.evolucaoSaldo} element={<EvolucaoSaldo />} />
 
-              {/* Movimentação foi absorvida pelo histórico da tela de Lançamentos */}
-              <Route path="/movimentacao" element={<Navigate to={ROUTES.lancamento} replace />} />
-
               {/* Telas ainda não construídas */}
               <Route path={ROUTES.resultado} element={<EmBreve titulo="Resultado" />} />
               <Route path={ROUTES.fluxoProjetado} element={<EmBreve titulo="Fluxo de Caixa Projetado" />} />

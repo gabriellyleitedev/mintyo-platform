@@ -1,9 +1,4 @@
 // Regras de data do Treeyo.
-//
-// Datas de lançamento são "datas de calendário" (dia em que o dinheiro entrou
-// ou saiu), sem hora e sem fuso. São guardadas como texto ISO "AAAA-MM-DD".
-// Converter com toISOString() é um erro comum: ele usa UTC, então no Brasil,
-// depois das 21h, "hoje" vira o dia seguinte.
 
 /** Data de calendário no formato "AAAA-MM-DD" */
 export type DataISO = string;

@@ -1,6 +1,5 @@
-// Operações sobre os dados do usuário usadas em Configurações: cópia de
-// segurança, planilha, categorias e saldo inicial. Tudo puro (sem storage),
-// quem chama lê e grava.
+// Operações sobre os dados do usuário usadas em Configurações: cópia de segurança, planilha,
+// categorias e saldo inicial.
 
 import type { Lancamento, TipoLancamento } from '@/types/lancamento';
 import { normalizar } from './busca';
@@ -39,10 +38,8 @@ const STATUS_PLANILHA: Record<string, string> = { Pago: 'Pago/Recebido', Pendent
 
 const celula = (valor: string) => (/[";\n\r]/.test(valor) ? `"${valor.replace(/"/g, '""')}"` : valor);
 
-/**
- * Planilha CSV no padrão brasileiro do Excel: separador ";", vírgula decimal
- * e BOM no início (para os acentos abrirem certo). Do mais novo ao mais antigo.
- */
+// Planilha CSV no padrão brasileiro do Excel: separador ";", vírgula decimal e BOM no início (para os
+// acentos abrirem certo).
 export function lancamentosParaCsv(lancamentos: readonly Lancamento[]): string {
   const cabecalho = ['Data', 'Tipo', 'Descrição', 'Valor (R$)', 'Situação', 'Forma de pagamento', 'Banco'];
   const linhas = [...lancamentos]
@@ -81,11 +78,7 @@ export function categoriasComContagem(lancamentos: readonly Lancamento[]): Categ
   return [...mapa.values()].sort((a, b) => b.vezes - a.vezes || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
-/**
- * Troca o nome de uma categoria em todos os lançamentos do tipo (sem
- * diferenciar acento/maiúscula). Renomear para um nome que já existe junta
- * as duas.
- */
+// Troca o nome de uma categoria em todos os lançamentos do tipo (sem diferenciar acento/maiúscula).
 export function renomearCategoria(lancamentos: readonly Lancamento[], tipo: TipoLancamento, de: string, para: string): Lancamento[] {
   const chave = normalizar(de);
   const novo = para.trim();

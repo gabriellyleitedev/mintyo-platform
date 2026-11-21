@@ -34,9 +34,7 @@ const COR_TIPO: Record<TipoLancamento, string> = { Entrada: "#1fba11", Saída: "
 const TECLAS: Tecla[] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "apagar"];
 const MOLA = { type: "spring", stiffness: 520, damping: 34 } as const;
 
-// Folha de "novo lançamento" com teclado de calculadora: o valor entra
-// dígito a dígito, aceita contas (143 × 2), mostra o resultado ao vivo e
-// confirma deslizando o botão até o fim.
+// Folha de "novo lançamento" com teclado de calculadora: o valor entra dígito a dígito e aceita contas.
 export default function TecladoLancamento({ tipoInicial, historico, aoFechar, aoConfirmar, aoDetalhar }: TecladoLancamentoProps) {
     const hoje = dataLocalISO();
     const { preferencias } = usePreferencias();

@@ -14,15 +14,7 @@ interface BotaoBrilhoProps {
 // Tempo que a luz fica parada onde o mouse saiu antes de voltar à ponta direita
 const ESPERA_AO_SAIR = 1200;
 
-/*
- * Botão "Seja Treeyo" — mesma animação do site antigo (inspirada no huly.io),
- * nas cores da Treeyo:
- *  - por dentro, uma luz grande e difusa, quase branca, segue o mouse;
- *  - por fora, uma linha de luz verde nítida na borda, do lado do mouse;
- *  - ao sair, a luz fica um instante e volta devagar para a ponta direita.
- * Tudo vai por variáveis CSS escritas direto no elemento: mover o mouse não
- * re-renderiza o React.
- */
+// Botão "Seja Treeyo" — mesma animação do site antigo (inspirada no huly.io), nas cores da Treeyo.
 export default function BotaoBrilho({ para, children, className, bloco }: BotaoBrilhoProps) {
   const ref = useRef<HTMLAnchorElement>(null);
   const espera = useRef<number | undefined>(undefined);

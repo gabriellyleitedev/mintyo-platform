@@ -6,10 +6,8 @@ import ConteudoAvatar from '@/components/ui/Avatar';
 import { usePreferencias } from '@/context/PreferenciasContext';
 import { NAV_ITEMS, ROUTES, type Rota } from '@/constants/navigation';
 
-// Dock presa ao rodapé, com entalhe "líquido": a barra de vidro ocupa a largura
-// toda, tem um recorte curvo que desliza (mola) até a aba ativa, levando junto
-// a bolha com o ícone ativo. Ícones inativos em traço fino.
-// Demais telas e busca ficam em "Mais".
+// Dock presa ao rodapé, com entalhe "líquido": a barra de vidro ocupa a largura toda, tem um recorte
+// curvo que desliza (mola) até a aba ativa.
 interface AtalhoDock {
     href: Rota;
     icon: LucideIcon;
@@ -39,12 +37,8 @@ const OMBRO = 18;            // largura da curva que leva a borda para dentro do
 const RESPIRO = 22;          // margem lateral mínima das abas: o entalhe não invade o canto
 const LARGURA_ABAS = 480;    // no iPad a barra vai de ponta a ponta, mas as abas ficam no centro
 
-/**
- * Contorno da barra (altura `h`, cantos arredondados só em cima, base reta
- * colada no rodapé) com o entalhe centrado em `cx`. O entalhe é um arco que
- * abraça a bolha com uma folga constante; os ombros são curvas de Bézier,
- * para a borda "escorrer" para dentro em vez de ter quina.
- */
+// Contorno da barra (altura `h`, cantos arredondados só em cima, base reta colada no rodapé) com o
+// entalhe centrado em `cx`.
 function contorno(largura: number, h: number, cx: number): string {
     const w = largura;
     const r = RAIO;
@@ -88,9 +82,8 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
         setDestino(null);
     }
 
-    // Montar a tela nova congela a página por alguns instantes; se isso cair no
-    // meio da mola, a bolha "trava". Então ela desliza primeiro e a navegação
-    // acontece quando o movimento já está quase no fim.
+    // Montar a tela nova congela a página por alguns instantes; se isso cair no meio da mola, a bolha
+    // "trava".
     const irPara = (e: MouseEvent<HTMLAnchorElement>, i: number, href: string) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // nova aba etc.
         e.preventDefault();

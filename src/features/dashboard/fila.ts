@@ -32,10 +32,7 @@ const linhaDoItem = (l: Lancamento) => `${l.categoria || l.tipo} · ${formatarMo
 const somaPorTipo = (itens: readonly Lancamento[], tipo: Lancamento["tipo"]) =>
   itens.filter((l) => l.tipo === tipo).reduce((s, l) => s + reaisParaCentavos(l.valor), 0);
 
-// A fila tem sempre 3 cartões, um por pergunta que o usuário faz ao abrir o app:
-// 1. "O que precisa de atenção hoje?"  (atrasadas + vencem hoje)
-// 2. "O que vem por aí?"               (próximos 7 dias: a receber e a pagar)
-// 3. "Como vai ficar meu caixa?"       (previsão de saldo em 7 dias)
+// Sempre 3 cartões, um por pergunta que o usuário faz ao abrir o app.
 export function montarCards(resumo: ResumoFinanceiro, previsto7: number): CardFila[] {
   const { atrasadas, vencemHoje, proximos7Dias } = resumo.pendencias;
   const urgentes = [...atrasadas.itens, ...vencemHoje.itens];
@@ -109,9 +106,8 @@ export function montarCards(resumo: ResumoFinanceiro, previsto7: number): CardFi
   return [atencao, proximos, previsao];
 }
 
-// Cartões coloridos da tela da Fila (celular), como cartões de banco: cada
-// um na cor do assunto, com a tinta (texto/ícones) que contrasta com ela.
-// Iguais nos dois temas, como cartões físicos.
+// Cartões coloridos da tela da Fila (celular), como cartões de banco: cada um na cor do assunto, com
+// a tinta (texto/ícones) que contrasta com ela.
 export interface PeleViva {
   fundo: string;
   /** Cor do texto e dos ícones */
@@ -129,10 +125,8 @@ const PELES_VIVAS: Record<string, PeleViva> = {
 
 export const peleViva = (cor: string): PeleViva => PELES_VIVAS[cor] ?? PELES_VIVAS["#4ade3a"];
 
-// Aparência por POSIÇÃO no leque (igual à referência): a frente é sempre
-// grafite, o do meio verde e o do fundo escuro. Cores fixas, como cartões
-// físicos, iguais nos dois temas. Quando um cartão muda de posição, as
-// camadas fazem crossfade (gradiente não interpola, opacidade sim).
+// Aparência por POSIÇÃO no leque (igual à referência): a frente é sempre grafite, o do meio verde e o
+// do fundo escuro.
 /** Versão sóbria (celular): só grafites, a cor fica no ícone de cada cartão */
 export const PELES_SOBRIAS = [
   {

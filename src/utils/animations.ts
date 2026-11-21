@@ -1,8 +1,6 @@
 import type { Variants } from 'framer-motion';
 
 // Variants do framer-motion usadas na entrada das páginas.
-// Uso: <motion.div initial="hidden" animate="visible" variants={containerVariants}>
-//        <motion.div variants={itemVariants}>...</motion.div>
 
 export const containerVariants: Variants = {
   hidden: { opacity: 0 },

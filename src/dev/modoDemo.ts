@@ -1,11 +1,4 @@
-// MODO DEMONSTRAÇÃO (só em desenvolvimento; o main.tsx só carrega este
-// arquivo quando import.meta.env.DEV é true, então ele não vai para o build).
-//
-//   ?demo=1  guarda uma cópia dos dados atuais e carrega dados de exemplo
-//   ?demo=0  apaga os dados de exemplo, devolve a cópia guardada e impede o
-//            demo de religar sozinho
-//
-// As datas são relativas a hoje, então o painel sempre parece atual.
+// Modo demonstração (?demo=1 / ?demo=0). Só em desenvolvimento: o main.tsx não carrega em produção.
 
 import { dataLocalISO } from '@/domain/datas';
 import { somarDias } from '@/domain/resumo';
@@ -122,11 +115,8 @@ function gerarNotificacoes() {
   };
 }
 
-/**
- * Enquanto as telas estão sendo finalizadas, o modo demo liga sozinho em
- * desenvolvimento quando não há lançamentos (para ver o painel "vivo").
- * AO FINALIZAR AS TELAS: mudar para false e abrir o app com ?demo=0.
- */
+// Enquanto as telas estão sendo finalizadas, o modo demo liga sozinho em desenvolvimento quando não
+// há lançamentos (para ver o painel "vivo").
 const DEMO_AUTOMATICO = true;
 const DEMO_DESLIGADO = '@treeyo:demo-desligado';
 const DEMO_GERADO_EM = '@treeyo:demo-gerado-em';

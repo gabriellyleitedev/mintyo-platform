@@ -9,10 +9,8 @@ import { useLancamentos } from '@/context/LancamentosContext';
 import { dataLocalISO } from '@/domain/datas';
 import { limiteMei } from '@/domain/resumo';
 
-// Sidebar do desktop, na mesma linguagem da dock do celular: traço fino, um
-// indicador verde que desliza (mola) até o item ativo e nada de caixas em volta
-// dos ícones. Embaixo, o termômetro do teto anual do MEI: a informação que
-// mais pesa para quem é MEI fica sempre à vista.
+// Sidebar do desktop, na mesma linguagem da dock do celular: traço fino, um indicador verde que
+// desliza.
 
 interface SidebarProps {
     isCollapsed: boolean;

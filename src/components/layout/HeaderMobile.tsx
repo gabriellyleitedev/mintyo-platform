@@ -14,10 +14,6 @@ import { boasVindas } from '@/domain/preferencias';
 import { useLayout } from './contextoLayout';
 
 // Cabeçalho do celular.
-// - No topo da página: sem fundo nem borda, flutuando sobre a luz verde.
-// - Ao rolar: vira uma cápsula de vidro destacada das bordas (topo e laterais).
-// Um "sentinela" de 1px antes do cabeçalho diz se a página saiu do topo
-// (IntersectionObserver funciona com o contêiner de rolagem do Layout).
 interface HeaderMobileProps {
   /** Data de referência do painel (AAAA-MM-DD) */
   data: string;

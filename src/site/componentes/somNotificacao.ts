@@ -1,15 +1,4 @@
-/*
- * Som de notificação do site: toca o arquivo /site/notificacao.mp3.
- *
- * Os navegadores só deixam tocar som depois de a pessoa interagir com a
- * página (clique, toque ou tecla; rolar não conta). No celular só o FIM do
- * toque (touchend/click) libera o áudio, então o som só é dado como liberado
- * quando o navegador confirma (a promessa de play() resolve); se ele recusar,
- * continua esperando a próxima interação.
- *
- * Usa um <audio> comum (e não Web Audio): no iPhone, a Web Audio fica muda com
- * a chave do silencioso, e o <audio> segue o volume de mídia.
- */
+// Som de notificação do site: toca o arquivo /site/notificacao.mp3.
 
 const ARQUIVO = '/site/notificacao.mp3';
 const VOLUME = 0.7;

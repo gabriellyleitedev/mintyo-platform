@@ -7,9 +7,8 @@ import { formatarDataCurta } from "@/utils/formatters";
 import type { Lancamento, TipoLancamento } from "@/types/lancamento";
 import type { ResumoFinanceiro } from "./useResumoFinanceiro";
 
-// Seções extras da Visão Geral no celular (no desktop o painel não rola e
-// essas informações vivem em outras telas). Visual neutro: a cor aparece só
-// nos valores, nunca em blocos.
+// Seções extras da Visão Geral no celular (no desktop o painel não rola e essas informações vivem em
+// outras telas).
 
 const NOME_MES = (iso: string) =>
   new Date(`${iso}T12:00:00`).toLocaleDateString("pt-BR", { month: "long" });

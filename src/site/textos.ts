@@ -5,7 +5,6 @@ export const MENU = [
   { rotulo: 'Treeyo', ancora: '#treeyo' },
   { rotulo: 'Segurança', ancora: '#seguranca' },
   { rotulo: 'Pacote', ancora: '#pacote' },
-  { rotulo: 'Benefícios', ancora: '#beneficios' },
   { rotulo: 'Ajuda', ancora: '#ajuda' },
 ] as const;
 
@@ -59,11 +58,15 @@ export const PRODUTO = {
   titulo: 'Seu MEI inteiro',
   tituloDestaque: 'numa tela só',
   subtitulo: 'Entradas, saídas, contas a pagar e o limite do ano, organizados para você decidir rápido.',
-  // etiquetas de vidro que flutuam em volta do notebook
-  destaques: ['Fila Inteligente', 'Limite do MEI em tempo real', 'Lançamento em segundos'],
+  // notificações que saem do painel pela esquerda: o que ACONTECE no dia a dia
+  avisos: [
+    { tipo: 'entrada', titulo: 'Chegou uma entrada', texto: '+R$ 350,00 no Pix · Ana Souza', quando: 'agora' },
+    { tipo: 'das', titulo: 'DAS de novembro pago', texto: 'R$ 75,90 · tudo certo com o MEI', quando: '2 min' },
+    { tipo: 'limite', titulo: 'Limite sob controle', texto: 'Ainda cabem R$ 21,1 mil no MEI este ano', quando: 'hoje' },
+  ],
 } as const;
 
-// Visão Geral "viva" dentro da tela do notebook (seção Produto).
+// Visão Geral "viva" da seção Produto (dados de exemplo).
 // Dados de exemplo, os mesmos do modo demonstração do painel.
 export const TELA_PAINEL = {
   usuario: 'Ana Souza',
@@ -121,7 +124,7 @@ export const TELA_PAINEL = {
   ],
 } as const;
 
-// Seção logo abaixo do notebook: três pilares, cada um com um cartão vivo
+// Seção Controle: três pilares, cada um com um cartão vivo
 export const RECURSOS = {
   etiqueta: 'Controle',
   titulo: 'Clareza e controle em',
@@ -162,7 +165,32 @@ export const RECURSOS = {
   },
 } as const;
 
-// Seção "pacote": a Treeyo vendida como pacote fechado (sem mensalidade)
+// Seção Segurança
+export const SEGURANCA = {
+  etiqueta: 'Segurança',
+  titulo: 'Seus números,',
+  tituloDestaque: 'só seus.',
+  subtitulo: 'O dinheiro do seu MEI é assunto seu. A Treeyo foi feita para guardar cada dado com cuidado.',
+  itens: [
+    { titulo: 'Só você vê os seus dados', texto: 'Cada conta é separada da outra. Ninguém além de você acessa os seus lançamentos.' },
+    { titulo: 'Nem nós vemos a sua senha', texto: 'Guardamos só uma versão embaralhada dela, que não dá para desfazer.' },
+    { titulo: 'A Treeyo não mexe no seu dinheiro', texto: 'Não pedimos a senha do banco nem fazemos pagamentos. A gente organiza, você decide.' },
+    { titulo: 'Seus dados, suas regras', texto: 'Baixe uma cópia ou apague tudo quando quiser, como manda a LGPD.' },
+  ],
+  // cartão "Quem vê os seus números" (responde a dúvida real do MEI)
+  cartao: {
+    titulo: 'Quem vê os seus números',
+    linhas: [
+      { quem: 'Você', detalhe: 'Dono da conta', ve: true, estado: 'Vê tudo' },
+      { quem: 'Equipe Treeyo', detalhe: 'Nem quem faz o app', ve: false, estado: 'Não vê' },
+      { quem: 'Outras contas', detalhe: 'Cada MEI no seu canto', ve: false, estado: 'Não vê' },
+      { quem: 'Seu banco', detalhe: 'Não pedimos a senha', ve: false, estado: 'Sem acesso' },
+    ],
+    rodape: 'Sua senha fica embaralhada. Ninguém consegue ler, nem a Treeyo.',
+  },
+} as const;
+
+// Seção Pacote: a Treeyo vendida como pacote fechado (sem mensalidade)
 export const PACOTE = {
   etiqueta: 'Pacote',
   titulo: 'Feita para o MEI de hoje.',
@@ -189,6 +217,54 @@ export const PACOTE = {
   },
 } as const;
 
+// Canais de contato do bloco "Fale com a gente" (seção Ajuda).
+export const CONTATO: { whatsapp: string; email: string } = {
+  whatsapp: '',
+  email: 'contato@treeyo.com.br',
+};
+
+// Seção Ajuda: perguntas frequentes, em linguagem simples
+export const AJUDA = {
+  etiqueta: 'Ajuda',
+  titulo: 'Ficou alguma dúvida?',
+  subtitulo: 'As perguntas que mais recebemos, respondidas sem complicação.',
+  perguntas: [
+    {
+      pergunta: 'Preciso entender de finanças para usar?',
+      resposta: 'Não. Você anota o que entrou e o que saiu, em poucos segundos, e a Treeyo faz as contas por você. Ela mostra quanto sobrou, o que vence e quando prestar atenção.',
+    },
+    {
+      pergunta: 'Tem mensalidade?',
+      resposta: 'Não. Você fecha o pacote uma vez e usa sem pagar todo mês.',
+    },
+    {
+      pergunta: 'A Treeyo paga o meu DAS?',
+      resposta: 'Não. Ela te avisa antes do vencimento para você não esquecer. O pagamento continua com você, no app do seu banco ou no site do governo.',
+    },
+    {
+      pergunta: 'O que é o limite do MEI?',
+      resposta: 'É o máximo que o MEI pode faturar no ano: hoje, R$ 81 mil. Quem passa pode ter que mudar de categoria e pagar mais imposto. A Treeyo mostra quanto você já faturou e quanto ainda cabe, para você não ser pego de surpresa.',
+    },
+    {
+      pergunta: 'Preciso ligar minha conta do banco?',
+      resposta: 'Não. A Treeyo não pede a senha do seu banco e não mexe no seu dinheiro. Ela só organiza o que você anota.',
+    },
+    {
+      pergunta: 'Funciona no celular?',
+      resposta: 'Sim. Funciona no navegador do celular, do tablet e do computador, sem precisar instalar nada.',
+    },
+    {
+      pergunta: 'Posso apagar os meus dados?',
+      resposta: 'Pode, quando quiser. Em Configurações você baixa uma cópia de tudo ou apaga os seus dados de vez.',
+    },
+  ],
+  contato: {
+    titulo: 'Não achou a sua resposta?',
+    texto: 'Fale com a gente. Uma pessoa de verdade responde.',
+    botao: 'Fale com a gente',
+  },
+} as const;
+
 // Rodapé
 export const RODAPE = {
   descricao: 'A Treeyo transforma as entradas, saídas e contas do seu MEI em decisões claras, tudo num lugar só.',
@@ -199,20 +275,12 @@ export const RODAPE = {
       { rotulo: 'Controle', href: '#recursos' },
       { rotulo: 'Pacote', href: '#pacote' },
     ] },
+    // só links que levam a algum lugar (sem "Sobre", Termos e Privacidade até existirem)
     { titulo: 'Ajuda', links: [
-      { rotulo: 'Central de ajuda', href: '#' },
-      { rotulo: 'Perguntas frequentes', href: '#' },
-      { rotulo: 'Fale conosco', href: '#' },
+      { rotulo: 'Perguntas frequentes', href: '#ajuda' },
+      { rotulo: 'Fale conosco', href: '#contato' },
+      { rotulo: 'Segurança', href: '#seguranca' },
     ] },
-    { titulo: 'Empresa', links: [
-      { rotulo: 'Sobre a Treeyo', href: '#treeyo' },
-      { rotulo: 'Segurança', href: '#' },
-      { rotulo: 'Contato', href: '#' },
-    ] },
-  ],
-  legal: [
-    { rotulo: 'Termos de uso', href: '#' },
-    { rotulo: 'Privacidade', href: '#' },
   ],
   letreiro: 'Treeyo',
 } as const;
@@ -230,7 +298,6 @@ export const ACESSO = {
     subtitulo: 'Entre para ver como está o seu MEI hoje.',
     email: 'E-mail',
     senha: 'Senha',
-    esqueci: 'Esqueci a senha',
     botao: 'Entrar',
     erroEmail: 'Confira o e-mail digitado',
     erroSenha: 'Digite a sua senha',

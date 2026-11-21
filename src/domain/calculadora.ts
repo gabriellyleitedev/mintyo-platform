@@ -1,8 +1,4 @@
 // Calculadora do teclado de lançamento.
-//
-// A expressão é uma lista de pedaços: números como foram digitados
-// ("143", "12,5") e operadores. As contas são feitas em CENTAVOS (inteiros),
-// como no resto do Treeyo; só × e ÷ arredondam, para o centavo mais próximo.
 
 import { textoParaCentavos, type Centavos } from './dinheiro';
 
@@ -66,10 +62,7 @@ export function temConta(expr: Expressao): boolean {
   return expr.length >= 3;
 }
 
-/**
- * Resultado em centavos, com × e ÷ antes de + e −. Um operador solto no fim
- * é ignorado ("143 ×" = 143). Divisão por zero ou expressão vazia: null.
- */
+// Resultado em centavos, com × e ÷ antes de + e −.
 export function avaliar(expr: Expressao): Centavos | null {
   const pedacos = isOperador(expr.at(-1)) ? expr.slice(0, -1) : [...expr];
   if (pedacos.length === 0) return null;

@@ -4,16 +4,7 @@ import { RODAPE as R } from '@/site/textos';
 
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 
-/*
- * Rodapé (mesma composição do exemplo, no fundo claro):
- *  - uma "folha" grande de cantos arredondados, um tom mais escura que o fundo,
- *    afastada das laterais e indo até o chão da página;
- *  - dentro dela, um cartão com a logo e a frase à esquerda, três colunas de
- *    links à direita e, embaixo de uma linha, o copyright e os termos;
- *  - no pé da folha, o letreiro "Treeyo" gigante, em degradê que some para
- *    baixo e cortado pelo chão da página.
- * Ao aparecer, o cartão sobe e as letras do letreiro saem do chão, uma a uma.
- */
+// Rodapé, no fundo claro, com o letreiro da Treeyo no pé.
 export default function Rodape() {
   const semMovimento = useReducedMotion();
   const ano = new Date().getFullYear();
@@ -31,7 +22,7 @@ export default function Rodape() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 1, ease: SUAVE }}
-          className="relative z-10 mx-auto max-w-5xl rounded-[24px] border border-black/[0.06] bg-white p-7 shadow-[0_30px_60px_-30px_rgb(16_21_18/0.18)] md:p-10"
+          className="relative z-10 mx-auto max-w-5xl rounded-[24px] border border-black/[0.06] bg-white p-7 shadow-[0_30px_60px_-30px_rgb(16_21_18/0.18)] max-[380px]:p-6 md:p-10"
         >
           {/* lado a lado só a partir de 1024px; no iPad em pé, logo em cima e links embaixo */}
           <div className="flex flex-col gap-10 lg:flex-row lg:justify-between">
@@ -39,7 +30,7 @@ export default function Rodape() {
               <img src="/site/logo.png" alt="Treeyo" className="h-8 w-auto" />
               <p className="mt-5 text-[14px] leading-relaxed text-[#59625c]">{R.descricao}</p>
             </div>
-            <nav aria-label="Rodapé" className="grid grid-cols-2 gap-8 whitespace-nowrap sm:grid-cols-3 lg:gap-10 xl:gap-14">
+            <nav aria-label="Rodapé" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-8 sm:whitespace-nowrap lg:gap-14 xl:gap-20">
               {R.colunas.map((coluna) => (
                 <div key={coluna.titulo}>
                   <p className="text-[14px] font-medium text-[#101512]">{coluna.titulo}</p>
@@ -59,19 +50,10 @@ export default function Rodape() {
 
           <div className="mt-12 flex flex-col gap-3 border-t border-black/[0.08] pt-6 text-[13px] text-[#8a938d] sm:flex-row sm:items-center sm:justify-between">
             <p>© {ano} Treeyo. Todos os direitos reservados.</p>
-            <div className="flex gap-6">
-              {R.legal.map((link) => (
-                <a key={link.rotulo} href={link.href} className="underline underline-offset-4 transition-colors duration-300 hover:text-[#101512]">
-                  {link.rotulo}
-                </a>
-              ))}
-            </div>
           </div>
         </motion.div>
 
-        {/* letreiro gigante no pé da folha, cortado pelo chão da página: o "T"
-            é o símbolo da logo (as barras crescem do chão uma por vez e a barra
-            inclinada cai no lugar); depois as letras "reeyo" sobem */}
+        {/* letreiro gigante no pé da folha, cortado pelo chão da página: o "T" é o símbolo da logo. */}
         <div aria-hidden className="pointer-events-none -mt-6 flex select-none justify-center text-[27vw] font-semibold leading-[0.9] tracking-[-0.06em] md:-mt-16 md:text-[22vw]">
           <SimboloLetreiro ativo={folhaNaTela || !!semMovimento} parado={!!semMovimento} />
           {R.letreiro.slice(1).split('').map((letra, i) => (
@@ -98,11 +80,8 @@ const BARRAS = [
   { x: 75, y: 39, h: 94 },
 ];
 
-/**
- * O "T" do letreiro: o símbolo da Treeyo no tamanho das letras (altura das
- * maiúsculas), com o mesmo degradê. Cada barra cresce do chão, uma por vez;
- * por último, a barra inclinada desce até o lugar.
- */
+// O "T" do letreiro: o símbolo da Treeyo no tamanho das letras (altura das maiúsculas), com o mesmo
+// degradê.
 function SimboloLetreiro({ ativo, parado }: { ativo: boolean; parado: boolean }) {
   const cresce = (i: number) => ({
     initial: parado ? false : { scaleY: 0 },

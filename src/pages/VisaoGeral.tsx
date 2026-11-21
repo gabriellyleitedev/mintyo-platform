@@ -75,9 +75,8 @@ function VisaoGeral() {
     }, [adicionarNotificacao, lancamentos.length, preferencias.saudacao, preferencias.apelido, preferencias.nomeCompleto]);
 
     return (
-        // painel-fixo (≥1024px de largura e ≥660px de altura): a página ocupa
-        // exatamente a altura disponível e não rola; os cards se ajustam.
-        // Fora disso (celular, tablet, notebook muito baixo) a página rola normalmente.
+        // painel-fixo (≥1024px de largura e ≥660px de altura): a página ocupa exatamente a altura disponível
+        // e não rola; os cards se ajustam.
         <div className="relative w-full flex flex-col painel-fixo:h-[calc(100dvh-4.25rem)]">
             {/* Celular: luz verde vinda do topo, atrás do cabeçalho de vidro e do saldo */}
             <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[460px]" style={{ background: "radial-gradient(90% 70% at 50% 0%, rgba(31,186,17,0.42) 0%, rgba(31,186,17,0.12) 45%, transparent 75%)" }} />
@@ -92,11 +91,7 @@ function VisaoGeral() {
                 <SaldoHero resumo={resumo} />
             </div>
 
-            {/*
-              Celular: tudo em 1 coluna. md: saldo | fila; resumo | lembretes.
-              largo (3 colunas, tela deitada ≥1024px): saldo | fila  | lembretes
-                               gráfico       | assistente
-            */}
+            {/* celular: 1 coluna · md: saldo | fila; resumo | lembretes · largo: 3 colunas */}
             {/* Celular: a section é a folha arredondada que cobre o saldo */}
             <section className="folha-sobe relative z-10 max-md:w-auto max-md:-mx-4 max-md:px-4 max-md:mt-6 max-md:pt-3 max-md:-mb-28 max-md:pb-28 max-md:rounded-t-[32px] max-md:bg-surface max-md:border-t max-md:border-line max-md:shadow-[0_-24px_48px_-12px_rgba(0,0,0,0.55)] w-full max-w-[1600px] mx-auto md:pt-5 flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 largo:grid-cols-12 painel-fixo:grid-rows-[auto_minmax(0,1fr)] gap-9 md:gap-6">
 
@@ -111,9 +106,7 @@ function VisaoGeral() {
                     </div>
                 </div>
 
-                {/* FILA INTELIGENTE. Celular: chega pela lateral ao abrir e, ao rolar,
-                    desliza para o lado (.fila-sai-de-lado); fora da tela, vira a
-                    fatia fixa na borda direita (FilaLateral) */}
+                {/* Fila Inteligente */}
                 <div ref={filaRef} className="order-2 largo:order-none min-w-0 largo:col-span-4 entra-lateral">
                     <div className="fila-sai-de-lado">
                         <CardsStack resumo={resumo} previsto7={previsto7} />

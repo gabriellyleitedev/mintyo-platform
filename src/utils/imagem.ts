@@ -1,6 +1,5 @@
-// Foto de perfil: abre o arquivo, a pessoa posiciona no editor e o recorte
-// é reduzido e comprimido em JPEG. Assim cabe no localStorage (uns 20-40 KB)
-// e na cópia de segurança.
+// Foto de perfil: abre o arquivo, a pessoa posiciona no editor e o recorte é reduzido e comprimido em
+// JPEG.
 
 /** Lado da foto salva, em pixels */
 export const LADO_FOTO = 256;

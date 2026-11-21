@@ -1,6 +1,5 @@
-// Símbolo da Treeyo (as três barras e a barra inclinada que formam o "T" da
-// logo), redesenhado em SVG com as medidas tiradas de /site/logo.png: nítido
-// em qualquer tamanho e na cor do texto (currentColor).
+// Símbolo da Treeyo (as três barras e a barra inclinada que formam o "T" da logo), redesenhado em SVG
+// com as medidas tiradas de /site/logo.png.
 export default function MarcaTreeyo({ className }: { className?: string }) {
   return (
     <svg viewBox="-2 -2 140 138" aria-hidden className={className}>

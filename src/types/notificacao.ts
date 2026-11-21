@@ -1,9 +1,7 @@
 export const MODULOS_NOTIFICACAO = ['geral', 'lancamentos', 'saldo', 'dre'] as const;
 export type ModuloNotificacao = (typeof MODULOS_NOTIFICACAO)[number];
 
-// 'warning' não tem cor própria no sino (cai no cinza padrão). Está na lista
-// porque a Visão Geral já cria notificações com ele e elas ficam salvas no
-// localStorage; o equivalente com cor é 'aviso'.
+// 'warning' não tem cor própria no sino (cai no cinza padrão).
 export const TIPOS_NOTIFICACAO = ['sucesso', 'erro', 'aviso', 'info', 'warning'] as const;
 export type TipoNotificacao = (typeof TIPOS_NOTIFICACAO)[number];
 

@@ -21,13 +21,7 @@ const ABAS = [
   { modo: 'criarConta', rota: ROTAS_SITE.criarConta },
 ] as const;
 
-/*
- * Telas /entrar e /criar-conta. A tela tem a altura exata da janela e não
- * rola: o horizonte verde da Treeyo nasce no pé e, no centro, ficam as abas
- * "Entrar | Criar conta" e o formulário. "Entrar" do site abre a primeira
- * aba, "Seja Treeyo" abre a segunda. Só em telas muito baixas (celular
- * deitado) aparece rolagem, para nada ficar cortado.
- */
+// Telas /entrar e /criar-conta.
 export default function Acesso({ modo }: { modo: Modo }) {
   const navigate = useNavigate();
   const espera = useRef<number | undefined>(undefined);

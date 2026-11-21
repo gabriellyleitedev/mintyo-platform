@@ -1,15 +1,4 @@
-// Cálculos do resumo financeiro (Visão Geral). Funções puras: recebem os
-// lançamentos e a data de referência ("hoje") e devolvem números prontos.
-// Receber "hoje" por parâmetro deixa os testes determinísticos e permite
-// ver o painel em uma data passada.
-//
-// Regras de negócio adotadas:
-// - Saldo considera só o que já aconteceu: Entrada/Saída "Pago" e
-//   Investimento "Executado". Pendente/Agendado ainda não mexeu no caixa.
-// - Investimento executado sai do caixa (o dinheiro foi aplicado), mas não é
-//   despesa: entra no saldo, não no resultado.
-// - Lançamento pendente usa a própria data como vencimento, até o modelo
-//   ganhar um campo de vencimento próprio.
+// Cálculos do resumo financeiro (Visão Geral).
 
 import { reaisParaCentavos, type Centavos } from './dinheiro';
 import { diferencaEmDias, type DataISO } from './datas';
@@ -88,10 +77,8 @@ export function serieDeSaldo(lancamentos: readonly Lancamento[], hoje: DataISO, 
   });
 }
 
-/**
- * Saldo previsto daqui a `dias` dias: saldo atual + pendências até lá
- * (incluindo as atrasadas, que ainda vão acontecer).
- */
+// Saldo previsto daqui a `dias` dias: saldo atual + pendências até lá (incluindo as atrasadas, que
+// ainda vão acontecer).
 export function saldoPrevisto(lancamentos: readonly Lancamento[], hoje: DataISO, dias: number): Centavos {
   const limite = somarDias(hoje, dias);
   const pendente = lancamentos
@@ -128,11 +115,7 @@ export function pendencias(lancamentos: readonly Lancamento[], hoje: DataISO): P
   };
 }
 
-/**
- * Teto de faturamento anual do MEI (LC 123/2006, art. 18-A): R$ 81.000,00.
- * No ano de abertura o teto é proporcional (R$ 6.750 por mês); isso entra
- * quando o cadastro tiver a data de abertura do CNPJ.
- */
+// Teto de faturamento anual do MEI (LC 123/2006, art. 18-A): R$ 81.000,00.
 export const LIMITE_MEI_ANUAL: Centavos = 8_100_000;
 
 export interface LimiteMei {

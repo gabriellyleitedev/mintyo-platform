@@ -12,13 +12,7 @@ interface EntradasSaidasChartProps {
   className?: string;
 }
 
-// Entradas × saídas por mês. Um mês fica em destaque (o atual, ou o tocado)
-// e o cabeçalho mostra os números dele: no celular não há hover, então tocar
-// é o jeito de ler cada mês.
-//
-// Saídas em cinza neutro, não em vermelho: verde × vermelho é o par que
-// daltônicos (deuteranopia) não distinguem. A posição fixa (entrada sempre à
-// esquerda) e a legenda reforçam a leitura.
+// Entradas × saídas por mês.
 export default function EntradasSaidasChart({ meses, className = '' }: EntradasSaidasChartProps) {
   const dados = meses.slice(-MAXIMO_MESES);
   const [selecionado, setSelecionado] = useState<string | null>(null);

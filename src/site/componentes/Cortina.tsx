@@ -2,14 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { FundoCobertoContexto } from '@/site/componentes/fundoCoberto';
 
-/*
- * Efeito "cortina": a seção de trás (fundo) fica parada na tela quando o fim
- * dela chega embaixo, e a seção da frente sobe por cima como uma folha de
- * cantos arredondados e BRANCA (igual à folha da tela de Lançamentos): dali
- * para baixo o site é claro. Enquanto a
- * folha cobre, o fundo afunda: escurece e diminui um pouco. Depois de coberto,
- * o fundo fica invisível (o navegador para de pintá-lo) e as animações dele param.
- */
+// Efeito "cortina": a seção de trás (fundo) fica parada na tela quando o fim dela chega embaixo.
 export default function Cortina({ fundo, children }: { fundo: ReactNode; children: ReactNode }) {
   const fundoRef = useRef<HTMLDivElement>(null);
   const folhaRef = useRef<HTMLDivElement>(null);
@@ -49,6 +42,9 @@ export default function Cortina({ fundo, children }: { fundo: ReactNode; childre
           <motion.div aria-hidden style={{ opacity: sombra }} className="pointer-events-none absolute inset-0 bg-black" />
         )}
       </div>
+
+      {/* pausa: o fundo fica inteiro na tela por um trecho antes de a folha subir */}
+      <div aria-hidden className="h-[45svh]" />
 
       {/* a folha que sobe por cima */}
       <div

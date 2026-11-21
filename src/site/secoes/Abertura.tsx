@@ -11,16 +11,8 @@ const COM_SOM = 3;
 const INTERVALO = 3600;
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 
-/*
- * Primeira dobra: o rapaz trabalhando (o lado humano), com a foto puxada para
- * o escuro/verde do resto do site. Ao lado dele, notificações da Treeyo vão
- * chegando, uma de cada vez (a Treeyo cuidando do dinheiro dele); à direita,
- * a frase da marca. Celular e iPad em pé: foto alta e frase embaixo, no
- * centro; a partir de 1024px: foto larga e frase à direita. O pé da foto
- * some no fundo (sem a linha da borda).
- * A foto original tinha 25 MB; aqui vai em AVIF/WebP (~30–70 KB), já sem as
- * etiquetas que vinham gravadas nela.
- */
+// Primeira dobra: o rapaz trabalhando (o lado humano), com a foto puxada para o escuro/verde do resto
+// do site.
 export default function Abertura() {
   return (
     <section id="treeyo" className="pb-10 pt-20 md:pt-[88px] lg:pb-0">
@@ -64,10 +56,8 @@ export default function Abertura() {
   );
 }
 
-/**
- * Notificação da Treeyo ao lado do rapaz: uma de cada vez, a nova entra por
- * cima e a anterior sai por baixo.
- */
+// Notificação da Treeyo ao lado do rapaz: uma de cada vez, a nova entra por cima e a anterior sai por
+// baixo.
 function Notificacoes() {
   const semMovimento = useReducedMotion();
   const total = ABERTURA.notificacoes.length;
@@ -75,10 +65,7 @@ function Notificacoes() {
   const ref = useRef<HTMLDivElement>(null);
   const naTela = useInView(ref, { amount: 0.5 });
 
-  // O navegador só libera som depois do primeiro clique/toque/tecla. Por isso
-  // a rajada (todas as notificações em sequência, cada uma com seu aviso
-  // sonoro, só as 3 primeiras) começa nesse momento; até lá, a primeira fica parada na
-  // tela. Depois da rajada, seguem passando devagar, sem som.
+  // O navegador só libera som depois do primeiro clique/toque/tecla.
   const [liberou, setLiberou] = useState(false);
   useEffect(() => aoLiberarSom(() => setLiberou(true)), []);
   const rajadaFeita = useRef(false);

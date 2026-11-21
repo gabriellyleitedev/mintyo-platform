@@ -5,12 +5,7 @@ import { ACESSO } from '@/site/textos';
 
 const T = ACESSO.entrar;
 
-/**
- * Login: e-mail + senha ou Google. Sem servidor ainda: ao entrar, chama
- * aoEntrar (que abre o painel). Quando houver backend, a mensagem de erro
- * do login será sempre genérica ("e-mail ou senha incorretos"), para não
- * revelar quais e-mails têm conta.
- */
+// Login: e-mail + senha ou Google.
 export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -60,11 +55,8 @@ export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
           invalido={erro === 'senha'}
           onChange={(e) => { setSenha(e.target.value); setErro(null); }}
         />
-        <LinhaErro
-          direita={<a href="#" className="shrink-0 text-white/45 transition-colors hover:text-white">{T.esqueci}</a>}
-        >
-          {erro === 'email' ? T.erroEmail : erro === 'senha' ? T.erroSenha : ''}
-        </LinhaErro>
+        {/* "Esqueci a senha" entra junto com o servidor (precisa enviar e-mail) */}
+        <LinhaErro>{erro === 'email' ? T.erroEmail : erro === 'senha' ? T.erroSenha : ''}</LinhaErro>
         <BotaoPrincipal carregando={enviando === 'form'}>{T.botao}</BotaoPrincipal>
       </form>
     </>

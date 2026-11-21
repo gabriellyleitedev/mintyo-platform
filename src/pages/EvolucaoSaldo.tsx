@@ -14,10 +14,6 @@ import { useJornada } from '@/features/saldo/useJornada';
 import { containerVariants, itemVariants } from '@/utils/animations';
 
 // Evolução do Saldo: a jornada desde o primeiro lançamento até hoje.
-//
-//   celular: hero (Dia 1 × hoje) → saldo mês a mês → entradas × saídas → conquistas
-//   lg:      hero      | saldo mês a mês
-//            entradas × saídas | conquistas
 const EvolucaoSaldo = () => {
     const [hoje] = useState(dataLocalISO);
     const jornada = useJornada(hoje);

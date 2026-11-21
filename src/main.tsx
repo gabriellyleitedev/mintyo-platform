@@ -5,9 +5,7 @@ import App from './App'
 import './styles/index.css'
 
 async function iniciar() {
-  // Modo demonstração (?demo=1 / ?demo=0). Só em desenvolvimento: no build de
-  // produção import.meta.env.DEV é false e o Vite remove este import.
-  // Roda antes do render porque os contextos leem o storage ao montar.
+  // Modo demonstração (?demo=1 / ?demo=0).
   if (import.meta.env.DEV) {
     const { aplicarModoDemo } = await import('./dev/modoDemo')
     aplicarModoDemo()

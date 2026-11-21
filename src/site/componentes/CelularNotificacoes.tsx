@@ -13,12 +13,7 @@ interface Item {
   indice: number;
 }
 
-/*
- * Celular desenhado em código (sem imagem), mostrando só a metade de cima,
- * como no site antigo. As notificações da Treeyo chegam uma de cada vez,
- * empurrando as anteriores para baixo, enquanto o celular está na tela.
- * Em volta, os dois contornos de neon verde do site antigo.
- */
+// Celular desenhado em código (sem imagem), mostrando só a metade de cima, como no site antigo.
 /** Hora e data de agora, como na tela de bloqueio (atualiza a cada minuto) */
 function useRelogio() {
   const [agora, setAgora] = useState(() => new Date());

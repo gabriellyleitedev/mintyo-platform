@@ -30,9 +30,8 @@ export interface NavItem {
   emBreve?: boolean;
 }
 
-// "Relatório de Movimentação" foi removido: era a lista de lançamentos, que
-// já existe (com filtro e busca) na tela de Lançamentos. A rota antiga
-// redireciona para lá em App.tsx.
+// "Relatório de Movimentação" foi removido: era a lista de lançamentos, que já existe (com filtro e
+// busca) na tela de Lançamentos.
 export const NAV_ITEMS: readonly NavItem[] = [
   { name: 'Visão Geral', shortLabel: 'Início', href: ROUTES.visaoGeral, icon: LayoutGrid, section: 'Geral', sugestao: true, descricao: 'Resumo do seu dinheiro' },
   { name: 'Lançamentos', shortLabel: 'Lançar', href: ROUTES.lancamento, icon: ArrowLeftRight, section: 'Geral', sugestao: true, descricao: 'Tudo o que entrou e saiu' },

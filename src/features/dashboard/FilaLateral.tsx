@@ -12,11 +12,7 @@ import type { ResumoFinanceiro } from "./useResumoFinanceiro";
 import CartaoVivo, { type AcaoCartao } from "./CartaoVivo";
 import { montarCards, peleViva, plural, type CardFila } from "./fila";
 
-// Fila Inteligente no celular, depois que ela sai da tela ao rolar: os cartões
-// deslizam para o lado e ficam presos na borda direita como três fatias
-// empilhadas, cortadas pela borda (como cartões na carteira). Sempre à mão:
-// tocar ou arrastar para a esquerda abre a tela da Fila, que entra pela
-// direita com os cartões empilhados em largura total.
+// Fila Inteligente no celular, depois que ela sai da tela ao rolar.
 
 // Fatias, do fundo para a frente: deslocamento horizontal e altura relativa.
 // A da frente fica por cima e mostra mais; as de trás aparecem como faixas.
@@ -126,9 +122,7 @@ interface TelaFilaProps {
   onFechar: () => void;
 }
 
-// Tela da Fila. O fundo só aparece (fade); quem se move são os cartões, que
-// crescem a partir das fatias da borda (layoutId), como no vídeo de referência.
-// Fecha arrastando para a direita, pela seta ou com Esc. Fica abaixo da dock.
+// Tela da Fila.
 function TelaFila({ cards, resumo, total, reduzir, onFechar }: TelaFilaProps) {
   const { atualizarLancamento } = useLancamentos();
   const urgentes = [...resumo.pendencias.atrasadas.itens, ...resumo.pendencias.vencemHoje.itens];

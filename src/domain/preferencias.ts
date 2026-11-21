@@ -59,10 +59,7 @@ export function limparBancos(bancos: readonly unknown[]): string[] {
   return resultado;
 }
 
-/**
- * Lê o que estiver salvo, campo a campo; o que faltar ou vier errado usa o
- * padrão. Compatível com o perfil antigo, que só tinha { nome }.
- */
+// Lê o que estiver salvo, campo a campo; o que faltar ou vier errado usa o padrão.
 export function interpretarPreferencias(dados: unknown): Preferencias {
   const p = PREFERENCIAS_PADRAO;
   if (!isRecord(dados)) return p;

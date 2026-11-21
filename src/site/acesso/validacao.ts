@@ -1,6 +1,4 @@
-// Regras de cadastro e login da Treeyo. Tudo aqui é conferido também no
-// servidor quando ele existir: no navegador serve para avisar cedo, não para
-// proteger (quem quiser burla o JavaScript).
+// Regras de cadastro e login da Treeyo.
 
 const soDigitos = (v: string) => v.replace(/\D/g, '');
 
@@ -79,10 +77,7 @@ export interface RegraSenha {
 // Senhas que aparecem no topo de todo vazamento: recusadas mesmo cumprindo as regras
 const SENHAS_COMUNS = ['12345678', '123456789', 'password', 'senha123', 'qwerty', 'abc12345', 'treeyo', 'mudar123', '11111111', 'iloveyou'];
 
-/**
- * Regras da senha. "pessoal": não pode conter o nome, o sobrenome, a parte
- * do e-mail antes do @, nem ser uma senha muito comum.
- */
+// Regras da senha.
 export function regrasSenha(senha: string, pessoais: string[] = []): RegraSenha[] {
   const s = normalizar(senha);
   const partes = pessoais

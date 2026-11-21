@@ -1,171 +1,145 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { ArrowDownLeft, CircleCheck, Gauge } from 'lucide-react';
 import { PRODUTO } from '@/site/textos';
 import TituloSecao, { Destaque } from '@/site/componentes/TituloSecao';
 import { useFundoCoberto } from '@/site/componentes/fundoCoberto';
-import { cn } from '@/site/componentes/cn';
 import TelaPainel from '@/site/componentes/TelaPainel';
+import TelaPainelCelular from '@/site/componentes/TelaPainelCelular';
+import CursorDemo from '@/site/componentes/CursorDemo';
 
-// Tamanho da arte (notebook sobre a pedra) em que os cantos da tela foram medidos
-const ARTE = { largura: 2752, altura: 1536 };
-// Leva a Visão Geral (1536 × 960) para os 4 cantos da tela do notebook na arte
-// (cantos medidos na imagem: 1174,399 · 1849,279 · 1814,864 · 1124,902)
-const PERSPECTIVA_TELA =
-  'matrix3d(0.27082571, -0.10310215, 0, -0.000091259801, -0.086383113, 0.49721431, 0, -0.000030335866, 0, 0, 1, 0, 1174, 398.6, 0, 1)';
+// Tamanhos em que as telas foram desenhadas (são escaladas para caber)
+const PAINEL = { largura: 1536, altura: 960 };
+const CELULAR_LARGURA = 250;
+const SUAVE = [0.16, 1, 0.3, 1] as const;
+const ICONES = { entrada: ArrowDownLeft, das: CircleCheck, limite: Gauge };
 
-// Onde cada etiqueta de vidro flutua em volta do notebook (computador)
-const POSICOES = [
-  'left-[7%] top-[24%]',
-  'right-[9%] top-[17%]',
-  'right-[7%] top-[56%]',
-];
-
-/*
- * Seção "Produto": a arte do notebook flutuando sobre a pedra, de ponta a
- * ponta da tela, com a Visão Geral do painel VIVA dentro da tela do notebook
- * (HTML de verdade, posto na perspectiva da tela; ver TelaPainel). Ao entrar,
- * a tela acende e o painel se monta: saldo contando, barras subindo, gráfico
- * se desenhando; depois entradas novas vão chegando. A cena fica quase
- * parada; quem se mexe são as etiquetas de vidro: flutuam sem parar e seguem
- * o mouse, cada uma numa profundidade. Só transform/opacity.
- */
+// Seção "Produto": o sistema em uso, quase em tempo real.
 export default function Produto() {
   const ref = useRef<HTMLDivElement>(null);
-  const arteRef = useRef<HTMLDivElement>(null);
-  const semMovimento = useReducedMotion();
+  const parado = !!useReducedMotion();
   const coberto = useFundoCoberto();
-  const naTela = useInView(ref, { amount: 0.35 }) && !coberto;
-  // a tela acende uma vez e fica viva enquanto a seção aparece
-  const acendeu = useInView(ref, { amount: 0.35, once: true });
+  const naTela = useInView(ref, { amount: 0.25 }) && !coberto;
 
-  // escala da camada da tela: mede a largura real da arte
-  const [escala, setEscala] = useState(0);
+  // rolagem: 0 quando o palco aparece embaixo, 1 quando chega ao meio da tela
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ['start end', 'center center'] });
+  const inclinacao = useTransform(p, [0, 1], [16, 0]);
+  const escala = useTransform(p, [0, 1], [0.94, 1]);
+  const sobe = useTransform(p, [0, 1], [80, 0]);
+  // notificações saem de trás da borda esquerda do painel; o celular entra pela direita
+  const avisosX = useTransform(p, [0.35, 1], [140, 0]);
+  const avisosOpacidade = useTransform(p, [0.35, 0.75], [0, 1]);
+  const celularX = useTransform(p, [0.3, 1], [-120, 0]);
+  const celularY = useTransform(p, [0.3, 1], [140, 0]);
+  const celularOpacidade = useTransform(p, [0.3, 0.7], [0, 1]);
+
+  // escalas: a Visão Geral cabe na moldura; o celular no espaço dele
+  const molduraRef = useRef<HTMLDivElement>(null);
+  const celularRef = useRef<HTMLDivElement>(null);
+  const [escalas, setEscalas] = useState({ painel: 0, celular: 0 });
   useEffect(() => {
-    const caixa = arteRef.current;
-    if (!caixa) return;
-    const medir = () => setEscala(caixa.clientWidth / ARTE.largura);
+    const moldura = molduraRef.current;
+    const celular = celularRef.current;
+    if (!moldura || !celular) return;
+    const medir = () => setEscalas({ painel: moldura.clientWidth / PAINEL.largura, celular: celular.clientWidth / CELULAR_LARGURA });
     medir();
     const obs = new ResizeObserver(medir);
-    obs.observe(caixa);
+    obs.observe(moldura);
+    obs.observe(celular);
     return () => obs.disconnect();
   }, []);
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center center'] });
-  // a cena (pedra + notebook) fica quase parada: só um zoom bem leve ao entrar
-  const cenaEscala = useTransform(scrollYProgress, [0, 1], [1.04, 1]);
-
-  // mouse: só as etiquetas reagem, cada uma numa profundidade (suavizado)
-  const mouseX = useSpring(0, { stiffness: 60, damping: 20 });
-  const mouseY = useSpring(0, { stiffness: 60, damping: 20 });
-  const mover = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (semMovimento || e.pointerType !== 'mouse') return;
-    const r = e.currentTarget.getBoundingClientRect();
-    mouseX.set((e.clientX - r.left) / r.width - 0.5);
-    mouseY.set((e.clientY - r.top) / r.height - 0.5);
-  };
-  // cada etiqueta: sobe com a rolagem (velocidades diferentes) + segue o mouse
-  const etiquetaX = [
-    useTransform(mouseX, (m) => m * -36),
-    useTransform(mouseX, (m) => m * -22),
-    useTransform(mouseX, (m) => m * -48),
-  ];
-  const etiquetaY = [
-    useTransform([scrollYProgress, mouseY], ([p, m]: number[]) => (1 - p) * 90 + m * -24),
-    useTransform([scrollYProgress, mouseY], ([p, m]: number[]) => (1 - p) * 140 + m * -16),
-    useTransform([scrollYProgress, mouseY], ([p, m]: number[]) => (1 - p) * 60 + m * -30),
-  ];
+  // as notificações chegam uma de cada vez, na primeira vez que a seção aparece
+  const viuUmaVez = useInView(ref, { amount: 0.4, once: true });
 
   return (
     <section id="produto" className="relative isolate overflow-hidden pb-24 pt-24 md:pb-32 md:pt-44">
-
       <TituloSecao etiqueta={PRODUTO.etiqueta} subtitulo={PRODUTO.subtitulo} className="px-6">
         {PRODUTO.titulo} <Destaque>{PRODUTO.tituloDestaque}</Destaque>
       </TituloSecao>
 
-      {/* cena com 100% da largura da tela; topo e base somem no fundo */}
       <div
         ref={ref}
-        onPointerMove={mover}
-        onPointerLeave={() => { mouseX.set(0); mouseY.set(0); }}
-        className="relative mt-2 w-full overflow-hidden [mask-image:linear-gradient(to_bottom,transparent_0%,black_14%,black_88%,transparent_100%)] md:-mt-4"
+        className="relative mx-auto mt-16 max-w-7xl px-4 pb-[26%] md:mt-24 md:px-6 md:pb-0"
+        style={{ perspective: 1600 }}
       >
-        {/* no celular a arte fica mais larga que a tela (laterais cortadas)
-            para o notebook não ficar pequeno */}
-        <div ref={arteRef} className="relative -ml-[30%] w-[170%] md:ml-0 md:w-full">
-        <motion.div
-          style={semMovimento ? undefined : { scale: cenaEscala }}
-          className="relative"
-        >
-          <picture className="block">
-            <source
-              type="image/avif"
-              srcSet="/site/notebook-pedra-1376.avif 1376w, /site/notebook-pedra-2752.avif 2752w"
-              sizes="(max-width: 767px) 170vw, 100vw"
-            />
-            <img
-              src="/site/notebook-pedra-2752.webp"
-              srcSet="/site/notebook-pedra-1376.webp 1376w, /site/notebook-pedra-2752.webp 2752w"
-              sizes="(max-width: 767px) 170vw, 100vw"
-              width={ARTE.largura}
-              height={ARTE.altura}
-              alt="Painel da Treeyo aberto num notebook, com a Visão Geral do mês"
-              loading="lazy"
-              decoding="async"
-              className="block h-auto w-full"
-            />
-          </picture>
+        {/* luz verde suave atrás do topo do painel */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70%] -translate-y-[38%] bg-[radial-gradient(50%_55%_at_50%_55%,rgb(31_186_17/0.22),transparent_75%)]"
+        />
 
-          {/* a Visão Geral viva, na perspectiva da tela do notebook */}
-          {escala > 0 && (
+        {/* o painel vivo: sobe e sai da inclinação; a base some no fundo */}
+        <motion.div
+          style={parado ? undefined : { y: sobe, rotateX: inclinacao, scale: escala, transformOrigin: '50% 0%' }}
+          className="relative mx-auto w-[86%] [mask-image:linear-gradient(to_bottom,black_70%,transparent_100%)] md:w-[70%]"
+        >
+          <div className="rounded-[16px] border border-white/10 bg-white/[0.03] p-1.5 shadow-[0_50px_120px_-40px_rgb(0_0_0/0.9)] md:rounded-[28px] md:p-2.5">
             <div
-              aria-hidden
-              className="pointer-events-none absolute left-0 top-0 origin-top-left"
-              style={{ width: ARTE.largura, height: ARTE.altura, transform: `scale(${escala})` }}
+              ref={molduraRef}
+              role="img"
+              aria-label="Visão Geral do painel da Treeyo: saldo atual, Fila Inteligente, lembretes e evolução do saldo"
+              className="relative overflow-hidden rounded-[11px] bg-[#0b0f0c] md:rounded-[20px]"
+              style={{ height: PAINEL.altura * escalas.painel }}
             >
-              <motion.div
-                className="absolute left-0 top-0 origin-top-left"
-                style={{ transform: PERSPECTIVA_TELA }}
-                initial={{ opacity: semMovimento ? 0.94 : 0 }}
-                animate={{ opacity: acendeu || semMovimento ? 0.94 : 0 }}
-                transition={{ duration: 1.2, ease: 'easeOut' }}
+              {escalas.painel > 0 && (
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute left-0 top-0 origin-top-left"
+                  style={{ width: PAINEL.largura, height: PAINEL.altura, transform: `scale(${escalas.painel})` }}
+                >
+                  <TelaPainel ativo={naTela} parado={parado} />
+                  {!parado && <CursorDemo ativo={naTela} />}
+                </div>
+              )}
+            </div>
+          </div>
+        </motion.div>
+
+        {/* notificações saindo do painel pela esquerda (tablet e computador) */}
+        <motion.ul
+          aria-label="Avisos da Treeyo"
+          style={parado ? undefined : { x: avisosX, opacity: avisosOpacidade }}
+          className="absolute left-[3%] top-[20%] z-10 hidden w-[21%] max-w-[260px] flex-col gap-2.5 md:flex"
+        >
+          {PRODUTO.avisos.map((aviso, i) => {
+            const Icone = ICONES[aviso.tipo];
+            return (
+              <motion.li
+                key={aviso.titulo}
+                initial={parado ? false : { opacity: 0, y: 14, scale: 0.96 }}
+                animate={viuUmaVez || parado ? { opacity: 1, y: 0, scale: 1 } : undefined}
+                transition={{ duration: 0.7, delay: 0.5 + i * 0.45, ease: SUAVE }}
+                className="flex items-start gap-3 rounded-2xl border border-white/10 bg-[#111512]/95 p-3 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_24px_50px_-16px_rgb(0_0_0/0.85)] lg:p-3.5"
               >
-                <TelaPainel ativo={naTela} parado={!!semMovimento} />
-                {/* reflexo do vidro por cima da tela */}
-                <div className="absolute inset-0 bg-[linear-gradient(125deg,rgb(255_255_255/0.10)_0%,rgb(255_255_255/0.03)_35%,transparent_55%)]" />
-              </motion.div>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-[#1fba11]/15 text-[#2ad81a]">
+                  <Icone className="h-4 w-4" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="truncate text-[12px] font-semibold text-white lg:text-[13px]">{aviso.titulo}</span>
+                    <span className="shrink-0 text-[10px] text-white/40">{aviso.quando}</span>
+                  </span>
+                  <span className="mt-0.5 block text-[11px] leading-snug text-white/60 lg:text-[12px]">{aviso.texto}</span>
+                </span>
+              </motion.li>
+            );
+          })}
+        </motion.ul>
+
+        {/* celular com a versão mobile, entrando pela direita */}
+        <motion.div
+          ref={celularRef}
+          style={parado ? undefined : { x: celularX, y: celularY, opacity: celularOpacidade }}
+          className="absolute right-0 top-[20%] z-10 w-[28%] max-w-[230px] md:right-[5%] md:top-[10%] md:w-[17%]"
+        >
+          {escalas.celular > 0 && (
+            <div aria-hidden className="pointer-events-none origin-top-left" style={{ width: CELULAR_LARGURA, transform: `scale(${escalas.celular})` }}>
+              <TelaPainelCelular ativo={naTela} parado={parado} />
             </div>
           )}
         </motion.div>
-        </div>
-
-        {/* etiquetas de vidro flutuando (só no computador) */}
-        {PRODUTO.destaques.map((texto, i) => (
-          <motion.div
-            key={texto}
-            style={semMovimento ? undefined : { x: etiquetaX[i], y: etiquetaY[i] }}
-            className={cn('absolute z-20 hidden lg:block', POSICOES[i])}
-          >
-            {/* flutua sem parar, cada uma num ritmo */}
-            <span
-              className="animate-flutua flex items-center gap-2 rounded-2xl border border-white/15 bg-white/[0.07] px-5 py-3 text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_20px_40px_-12px_rgb(0_0_0/0.7)] backdrop-blur-md will-change-transform"
-              style={{ animationDuration: `${3.4 + i * 0.7}s`, animationDelay: `${i * -1.3}s` }}
-            >
-              <span className="h-2 w-2 rounded-full bg-[#1fba11] shadow-[0_0_8px_2px_rgb(31_186_17/0.6)]" />
-              {texto}
-            </span>
-          </motion.div>
-        ))}
       </div>
-
-      {/* no celular, as etiquetas viram uma linha embaixo */}
-      <ul className="mx-auto mt-6 flex max-w-md flex-wrap justify-center gap-2 px-6 lg:hidden">
-        {PRODUTO.destaques.map((texto) => (
-          <li key={texto} className="flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-sm text-white">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#1fba11]" />
-            {texto}
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }

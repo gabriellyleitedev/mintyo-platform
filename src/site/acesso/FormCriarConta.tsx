@@ -15,17 +15,7 @@ const ESPERA_REENVIO = 30; // segundos
 type Passo = 0 | 1 | 2;
 interface Dados { nome: string; sobrenome: string; cpf: string; celular: string; email: string }
 
-/*
- * Cadastro em 3 passos curtos (cada um cabe na tela sem rolar):
- *  1. Seus dados: nome, sobrenome, CPF e celular (identificam a pessoa: um
- *     CPF, uma conta) e o e-mail, que é o login.
- *  2. Sua senha: senha forte (as regras ficam em validacao.ts; a tela só
- *     mostra a força e o que falta, uma coisa por vez), a senha repetida e o
- *     aceite dos termos (LGPD).
- *  3. Confirmar e-mail: código de 6 dígitos. Prova que o e-mail é da pessoa
- *     antes de a conta existir.
- * Sem servidor ainda: qualquer código de 6 números passa e abre o painel.
- */
+// Cadastro em 3 passos: dados, senha e código de confirmação do e-mail.
 export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {
   const [passo, setPasso] = useState<Passo>(0);
   const [dados, setDados] = useState<Dados>({ nome: '', sobrenome: '', cpf: '', celular: '', email: '' });
@@ -200,8 +190,9 @@ function PassoSenha({ dados, aoVoltar, aoContinuar }: { dados: Dados; aoVoltar: 
           className={cn('mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#1fba11]', erro === 'termos' && 'outline outline-1 outline-[#ff6b6b]')}
         />
         <span>
-          {S.termos[0]}<a href="#" className="text-white underline underline-offset-2">{S.termos[1]}</a>
-          {S.termos[2]}<a href="#" className="text-white underline underline-offset-2">{S.termos[3]}</a>{S.termos[4]}
+          {/* viram links quando as páginas de Termos e Privacidade existirem */}
+          {S.termos[0]}<span className="text-white">{S.termos[1]}</span>
+          {S.termos[2]}<span className="text-white">{S.termos[3]}</span>{S.termos[4]}
         </span>
       </label>
 

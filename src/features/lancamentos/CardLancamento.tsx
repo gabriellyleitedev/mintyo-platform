@@ -21,9 +21,8 @@ const NOVO: Record<TipoLancamento, string> = { Entrada: "Nova entrada", Saída: 
 const SINAL: Record<TipoLancamento, string> = { Entrada: "+", Saída: "−", Investimento: "" };
 const CONCLUIR: Record<TipoLancamento, string> = { Entrada: "Recebi", Saída: "Paguei", Investimento: "Apliquei" };
 
-// Um card por tipo, compacto como um card de saldo: último lançamento do
-// tipo | pílula clara de editar; situação numa pílula; Repetir e o botão
-// principal (verde Treeyo) que abre o formulário já no tipo.
+// Um card por tipo, compacto como um card de saldo: último lançamento do tipo | pílula clara de
+// editar; situação numa pílula.
 const CardLancamento = ({ tipo, lancamento, hoje, legenda, aoNovo, aoConcluir, aoRepetir, aoEditar }: CardLancamentoProps) => {
     const pendente = lancamento?.status === "Pendente" || lancamento?.status === "Agendado";
     const atrasado = Boolean(lancamento && pendente && lancamento.data < hoje);

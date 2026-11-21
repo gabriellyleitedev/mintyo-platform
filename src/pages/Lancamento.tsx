@@ -179,11 +179,7 @@ const Lancamento = () => {
 
                 <motion.div variants={itemVariants} className="w-full bg-gradient-to-r from-transparent via-fg/15 to-transparent mt-6 mb-6 md:mt-3 md:mb-5 h-px shrink-0" />
 
-                {/*
-                  Celular: tipos em linha > formulário > card.
-                  md: tipos em linha; card | formulário.
-                  xl: tipos | card | formulário, alinhados na altura.
-                */}
+                {/* celular: tipos > formulário > card · md: card | formulário · xl: tipos | card | formulário */}
                 <motion.div
                     variants={itemVariants}
                     className="relative z-20 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[9rem_332px_minmax(0,26rem)] xl:justify-center gap-6 md:gap-8 xl:gap-x-20 2xl:gap-x-28 items-center"

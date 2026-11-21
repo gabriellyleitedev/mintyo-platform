@@ -17,11 +17,6 @@ import type { Lancamento, TipoLancamento } from "@/types/lancamento";
 import { STORAGE_KEYS, lerStorage, salvarStorage } from "@/utils/storage";
 
 // Busca global (Ctrl+K, lupa do celular, botão da sidebar).
-// Procura em tudo o que a Treeyo guarda: lançamentos antigos, de hoje e
-// agendados, lembretes e telas. Sem termo, mostra o que importa agora (o que
-// está em aberto), atalhos de cadastro e as buscas recentes.
-// Computador: painel de vidro com navegação por teclado (↑ ↓ Enter Esc).
-// Celular: tela cheia, com o campo no topo.
 
 interface BuscaInteligenteProps {
   isOpen: boolean;

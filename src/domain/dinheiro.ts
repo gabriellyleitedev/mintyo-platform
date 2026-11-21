@@ -1,9 +1,4 @@
 // Regras de dinheiro do Treeyo.
-//
-// Valores monetários são representados em CENTAVOS (inteiro). Ponto flutuante
-// não representa decimais com exatidão (0.1 + 0.2 = 0.30000000000000004), e em
-// somas de muitos lançamentos o erro aparece no saldo. No backend o equivalente
-// é uma coluna inteira (ou Decimal) no Prisma.
 
 /** Quantia em centavos (inteiro). R$ 15,90 = 1590 */
 export type Centavos = number;
@@ -23,20 +18,7 @@ export function reaisParaCentavos(reais: number): Centavos {
   return Math.round(reais * 100);
 }
 
-/**
- * Converte o texto digitado pelo usuário em centavos, seguindo o formato
- * brasileiro. Retorna null quando o texto não é um valor válido.
- *
- * - Vírgula é o separador decimal; pontos antes dela são milhar ("1.500,50").
- * - Sem vírgula, ponto seguido de exatamente 3 dígitos é milhar ("1.500" = 1500);
- *   caso contrário é decimal ("10.5" = 10,50), para quem digita no padrão americano.
- * - Aceita "R$" e espaços. Não aceita sinal: entrada/saída é definida pelo tipo
- *   do lançamento, não pelo sinal do valor.
- * - No máximo 2 casas decimais.
- *
- * A conversão é feita sobre o texto (e não com parseFloat * 100) para não
- * herdar imprecisão de ponto flutuante.
- */
+// Converte o texto digitado pelo usuário em centavos, seguindo o formato brasileiro.
 export function textoParaCentavos(texto: string): Centavos | null {
   const limpo = texto.replace(/R\$/gi, '').replace(/\s/g, '');
   if (limpo === '') return null;

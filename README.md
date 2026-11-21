@@ -2,11 +2,13 @@
 
 Controle financeiro simples para o Microempreendedor Individual (MEI): entradas, saídas, contas a pagar e o limite de faturamento do ano, num só lugar.
 
-> **Em construção.** Hoje é só o front-end; os dados ficam salvos no navegador. O back-end vem depois das telas.
+> **Em construção.** Hoje é só o front-end (site, login e painel); os dados ficam salvos no navegador. A próxima etapa é a API.
 
 ## Stack
 
-React 19 · TypeScript · Vite · Tailwind CSS v4 · Framer Motion · Vitest
+**Front-end:** React 19 · TypeScript · Vite · Tailwind CSS v4 · Framer Motion · Vitest
+
+**Back-end (próxima etapa):** Node.js · NestJS · PostgreSQL · Prisma
 
 ## Rodando
 
@@ -23,12 +25,17 @@ Para ver com dados de exemplo, abra com `?demo=1` (só em desenvolvimento).
 
 ```
 src/
-├── pages/        # uma página por rota
-├── features/     # componentes de cada tela
+├── site/         # site público (/), login (/entrar) e cadastro (/criar-conta)
+├── pages/        # uma página por rota do painel
+├── features/     # componentes de cada tela do painel
 ├── components/   # layout e componentes compartilhados
 ├── domain/       # regras de negócio (dinheiro, datas, resumo), com testes
 ├── context/      # estado global
-└── constants/    # rotas e dados fixos
+├── constants/    # rotas e dados fixos
+├── types/        # tipos compartilhados
+├── utils/        # funções utilitárias (formatação, storage, imagem)
+├── styles/       # CSS global e temas
+└── dev/          # ferramentas só de desenvolvimento (modo demo)
 ```
 
 Imports usam o alias `@/` para `src/`.

@@ -13,9 +13,7 @@ export const STORAGE_KEYS = {
 
 export type ChaveStorage = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
 
-// O conteúdo do storage vem de fora do código (pode ter sido gravado por uma
-// versão antiga do app ou editado à mão), então chega como `unknown` e quem lê
-// informa como transformá-lo no tipo esperado.
+// O storage pode ter sido gravado por uma versão antiga do app ou editado à mão: sempre validar.
 export function lerStorage<T>(chave: ChaveStorage, padrao: T, interpretar: (dados: unknown) => T): T {
   try {
     const salvo = localStorage.getItem(chave);

@@ -4,10 +4,6 @@ import { useLayoutEffect, useRef, useState } from "react";
 const RESERVA_DOCK_MOBILE = 112;
 
 // Topo "sticky" que trava só depois de aparecer inteiro.
-// Se a área de cima é mais alta que o painel que rola (comum no celular),
-// top: 0 esconderia o fim dela para sempre. Com top negativo
-// (altura do painel - altura da área), ela rola até o fim ficar visível
-// e só então trava, e a lista passa por cima.
 export function useTopoTravado<T extends HTMLElement>() {
     const ref = useRef<T>(null);
     const [top, setTop] = useState(0);

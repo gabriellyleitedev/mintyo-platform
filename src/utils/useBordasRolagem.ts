@@ -2,14 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 
 const DEGRADE = 36; // px de esmaecimento em cada borda
 
-/**
- * Esmaece as bordas de uma lista que rola por dentro, só do lado em que ainda
- * há conteúdo escondido. O item cortado embaixo aparece "sombreado", avisando
- * que dá para rolar; no fim da lista o degradê some.
- *
- * `conteudo` é qualquer valor que mude quando os itens mudam (ex.: a quantidade),
- * para reavaliar sem depender de evento de rolagem.
- */
+// Esmaece as bordas de uma lista que rola por dentro, só do lado em que ainda há conteúdo escondido.
 export function useBordasRolagem<T extends HTMLElement>(conteudo: unknown) {
   const ref = useRef<T>(null);
   const [bordas, setBordas] = useState({ topo: false, fim: false });

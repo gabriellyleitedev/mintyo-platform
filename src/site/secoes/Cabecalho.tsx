@@ -9,10 +9,7 @@ import { ROTAS_SITE } from '@/site/rotas';
 
 
 
-// Cabeçalho fixo do site. Transparente sobre a foto de abertura; ao rolar,
-// vira uma pílula de vidro escuro. Quando a parte clara do site (a folha
-// branca, marcada com data-fundo-claro) passa por baixo dele, o vidro fica
-// claro e os textos escuros. No celular, o menu abre em tela cheia.
+// Cabeçalho fixo do site.
 export default function Cabecalho() {
   const [rolou, setRolou] = useState(false);
   const [claro, setClaro] = useState(false);
@@ -20,12 +17,21 @@ export default function Cabecalho() {
 
   useEffect(() => {
     const folha = document.querySelector('[data-fundo-claro]');
+    // o que está na tela, logo abaixo do cabeçalho, no ponto x?
+    const cartaoEscuroEm = (x: number) => {
+      const el = document.elementsFromPoint(x, 44).find((e) => !e.closest('header'));
+      return !!el?.closest('[data-cabecalho-escuro]');
+    };
     let quadro = 0;
     const medir = () => {
       quadro = 0;
       setRolou(window.scrollY > 24);
       // a folha clara já chegou na altura do meio do cabeçalho?
-      setClaro(!!folha && folha.getBoundingClientRect().top <= 44);
+      const naFolha = !!folha && folha.getBoundingClientRect().top <= 44;
+      // cartão escuro embaixo de boa parte do cabeçalho (2 de 3 pontos)?
+      const W = window.innerWidth;
+      const escuros = naFolha ? [0.25, 0.5, 0.75].filter((f) => cartaoEscuroEm(W * f)).length : 0;
+      setClaro(naFolha && escuros < 2);
     };
     // no máximo uma medida por quadro (o scroll dispara várias vezes por quadro)
     const aoRolar = () => { if (!quadro) quadro = requestAnimationFrame(medir); };
@@ -148,10 +154,7 @@ function MenuComputador({ claro }: { claro: boolean }) {
 
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 
-// Menu do celular: uma folha de vidro puro (só desfoque, quase sem cor) que desce do topo até o
-// tamanho do conteúdo (o site continua aparecendo embaixo). A folha se
-// desenrola de cima para baixo e os itens entram um a um, saindo do desfoque
-// e deslizando da esquerda; por último, o botão sobe.
+// Menu do celular: folha de vidro que desce do topo até o tamanho do conteúdo.
 function MenuCelular({ aoFechar, claro }: { aoFechar: () => void; claro: boolean }) {
   const itens = [...MENU, { rotulo: BOTOES.entrar, ancora: '' }];
   const corItem = cn('block py-3 text-[19px] font-medium transition-colors duration-300 hover:text-[#1fba11]', claro ? 'text-[#101512]/90' : 'text-white/90');

@@ -23,10 +23,7 @@ const LancamentosContext = createContext<LancamentosContextValue | null>(null);
 
 const STATUS_VALIDOS = [...STATUS_PAGAMENTO, ...STATUS_INVESTIMENTO];
 
-// Converte um item lido do storage. Itens que não são um lançamento
-// reconhecível são descartados. A primeira versão do formulário gravava
-// `valor` como o texto digitado ("1.500,00"), que é convertido com a mesma
-// regra do formulário para não perder o valor ao regravar o storage.
+// Converte um item lido do storage.
 function interpretarLancamento(item: unknown): Lancamento | null {
   if (!isRecord(item)) return null;
   const { id, tipo, status, metodo, valor } = item;

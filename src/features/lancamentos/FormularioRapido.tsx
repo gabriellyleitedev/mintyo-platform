@@ -21,9 +21,7 @@ interface FormularioRapidoProps {
 }
 
 
-// Formulário compacto, sempre visível ao lado do card: frase rápida, valor e
-// categoria. O resto (data, situação, pagamento, conta) o Treeyo completa com
-// o histórico e mostra numa linha; "Mais detalhes" abre o formulário completo.
+// Formulário compacto, sempre visível ao lado do card: frase rápida, valor e categoria.
 export default function FormularioRapido({ tipo, historico, aoConfirmar, aoDetalhar, aoMudarTipo }: FormularioRapidoProps) {
     const hoje = dataLocalISO();
     const { preferencias } = usePreferencias();

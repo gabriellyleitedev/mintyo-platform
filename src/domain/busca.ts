@@ -1,14 +1,4 @@
 // Busca global da Treeyo (Ctrl+K / lupa do celular).
-//
-// Funções puras: recebem os dados já carregados (lançamentos passados, de hoje
-// e agendados; lembretes) e devolvem o que bate com o termo. Hoje os dados vêm
-// do localStorage; com o backend, só muda quem entrega a lista.
-//
-// Como casa: o termo é quebrado em palavras e TODAS precisam aparecer no
-// item (ordem livre, sem acento, sem maiúscula). Cada item tem um "texto de
-// busca" com sinônimos úteis: valor em vários formatos ("1350", "1.350,00"),
-// data ("18/11", "novembro", "2026") e o momento ("hoje", "agendado",
-// "atrasado", "futuro"...).
 
 import type { Lancamento } from '@/types/lancamento';
 import { diferencaEmDias, type DataISO } from './datas';
@@ -142,11 +132,7 @@ export function casa(texto: string, palavras: readonly string[]): boolean {
   return palavras.every((p) => texto.includes(p));
 }
 
-/**
- * Itens que casam com o termo, dos mais relevantes para os menos:
- * título que começa com o termo > título que contém > resto; no empate,
- * o mais perto de hoje (atrasados e próximos antes do histórico antigo).
- */
+// Itens que casam com o termo: título que começa com o termo > título que contém > resto.
 export function buscar(itens: readonly ItemBuscavel[], termo: string): ItemBuscavel[] {
   const palavras = palavrasDoTermo(termo);
   if (palavras.length === 0) return [];

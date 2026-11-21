@@ -1,39 +1,15 @@
 @import "tailwindcss";
 
-/*
- * Visão Geral em 3 colunas: largura de desktop E tela deitada. Um iPad Pro em
- * pé (1024px de largura) fica com as 2 colunas do tablet, que respiram melhor.
- */
+/* Visão Geral em 3 colunas: largura de desktop E tela deitada. */
 @custom-variant largo (@media (min-width: 1024px) and (min-aspect-ratio: 1/1));
 
-/*
- * Painel sem rolagem (Visão Geral): telas com largura de desktop e altas o
- * bastante (computador e tablet deitado). Em notebooks muito baixos e em
- * tablets em pé, a página rola em vez de esticar ou espremer os cards.
- */
+/* Painel sem rolagem (Visão Geral): telas com largura de desktop e altas o bastante (computador e tablet deitado). */
 @custom-variant painel-fixo (@media (min-width: 1024px) and (min-height: 660px) and (min-aspect-ratio: 1/1));
 
-/*
- * Telas de acesso (/entrar, /criar-conta) em telas baixas (celular pequeno,
- * notebook com zoom): espaços e campos encolhem para caber sem rolar.
- */
+/* Telas de acesso em telas baixas: espaços e campos encolhem para caber sem rolar */
 @custom-variant baixa (@media (max-height: 760px));
 
-/*
- * TEMAS
- *
- * Cada cor da interface é um token semântico ("fundo de card", "texto
- * secundário"...) e não um hex solto. O valor de cada token muda conforme o
- * atributo data-theme do <html> (definido pelo ThemeContext).
- *
- * Utilitários gerados: bg-card, bg-card-alt, bg-surface, text-fg,
- * text-fg-muted, text-fg-subtle, border-line, text-marca...
- * Sobreposições usam o próprio texto com opacidade (bg-fg/5, border-fg/10),
- * o que funciona nos dois temas: clareia no escuro e escurece no claro.
- *
- * A sidebar e a dock são escuras nos dois temas (identidade da marca), por
- * isso continuam com cores fixas.
- */
+/* Temas: cada cor da interface é um token semântico, não um hex solto */
 :root {
   color-scheme: dark;
   --tema-surface: #101411;      /* painel principal */
@@ -132,11 +108,7 @@
   --color-pendente: #eab308;
 }
 
-/*
- * Estilos globais.
- * O reset fica em @layer base para que as utilities do Tailwind
- * (mt-4, mx-auto, space-y-2...) consigam sobrescrevê-lo.
- */
+/* Estilos globais. */
 @layer base {
   * {
     font-family: "Inter", sans-serif;
@@ -245,11 +217,7 @@
   box-shadow: 0 12px 32px var(--tema-sombra), inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
 
-/* ---------- Visão Geral no celular: saldo no fundo, folha por cima ----------
-   O saldo fica preso atrás (sticky) e, conforme a folha de conteúdo sobe,
-   recua: encolhe, desfoca e apaga. Animação guiada pela rolagem (CSS puro,
-   roda fora da thread principal). Sem suporte ou com "reduzir movimento",
-   o saldo só rola junto, sem efeito. */
+/* ---------- Visão Geral no celular: saldo preso no fundo, folha de conteúdo por cima ---------- */
 @keyframes saldo-recua {
   to {
     opacity: 0.1;
@@ -277,12 +245,7 @@
   }
 }
 
-/* Entradas da Visão Geral no celular:
-   - .folha-sobe: ao abrir, a folha de conteúdo sobe da parte de baixo
-   - .surge-do-fundo: cada bloco sobe e aparece conforme entra na tela ao rolar
-   - .entra-lateral: ao abrir, a Fila Inteligente chega deslizando da direita
-   - .fila-sai-de-lado: ao rolar, a Fila desliza para a direita enquanto sai
-     pelo topo; depois disso ela fica como fatia na borda (FilaLateral) */
+/* Entradas da Visão Geral no celular (.folha-sobe e .surge-do-fundo) */
 @keyframes entra-lateral {
   from {
     opacity: 0;
@@ -348,12 +311,7 @@
 .destaque-saida { --destaque: #ef4444; }
 .destaque-investimento { --destaque: #3b82f6; }
 
-/* ---------- Lançamentos: a lista sobe como uma folha ----------
-   Ao rolar, a folha da lista sobe e a área de cima (tipos, card e
-   formulário) fica travada e recua: encolhe, desfoca e apaga enquanto a
-   folha passa por cima.
-   Guiado pela rolagem (CSS puro). Sem suporte ou com "reduzir movimento",
-   tudo só rola normalmente. */
+/* ---------- Lançamentos: ao rolar, a lista sobe como uma folha ---------- */
 @keyframes recua-ao-sair {
   to {
     opacity: 0.15;
@@ -397,9 +355,7 @@
   box-shadow: inset 0 1px 0 var(--vidro-brilho), 0 20px 44px var(--tema-sombra);
 }
 
-/* Cobrinha de luz (site, contorno do celular): um trecho de luz verde que
-   corre pela borda (sobe por um lado, passa pelo topo e desce pelo outro).
-   A borda vira um anel com máscara e o brilho é um degradê cônico girando. */
+/* Cobrinha de luz do site: um trecho de luz verde que corre pelo contorno do celular */
 @property --cobra-angulo {
   syntax: '<angle>';
   inherits: false;
@@ -422,18 +378,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cobrinha { animation: none; opacity: 0; }
-}
-
-/* Flutuar (site): sobe e desce devagar, sem parar (etiquetas do notebook) */
-@keyframes flutua {
-  from { transform: translateY(0); }
-  to { transform: translateY(-12px); }
-}
-
-@utility animate-flutua {
-  animation: flutua 3.6s ease-in-out infinite alternate;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-flutua { animation: none; }
 }

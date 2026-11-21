@@ -30,12 +30,7 @@ interface PageHeaderDesktopProps extends PageHeaderProps {
 
 const MOLA = { type: "spring", stiffness: 400, damping: 36 } as const;
 
-// Cabeçalho das páginas internas no celular (mesma linguagem da Visão Geral):
-// - Parado: vazio, sem fundo; título grande e fino com ⌄ à esquerda,
-//   busca e sino numa cápsula de vidro à direita.
-// - Ao rolar: vira uma cápsula de vidro destacada das bordas e o título encolhe.
-// O ⌄ abre um menu com o tema (sol/lua) e as configurações.
-// Um "sentinela" de 1px antes do cabeçalho diz se a página saiu do topo.
+// Cabeçalho das páginas internas no celular (mesma linguagem da Visão Geral)
 export function PageHeaderMobile({
     titulo,
     busca = "",

@@ -28,10 +28,7 @@ interface NotificationBellProps {
   discreto?: boolean;
 }
 
-// Sino + painel de notificações. O painel é renderizado num portal (no <body>)
-// com um fundo desfocado por cima de toda a tela: o cabeçalho é sticky e cria
-// seu próprio contexto de z-index, então um overlay dentro dele não cobriria
-// a sidebar.
+// Sino + painel de notificações.
 const NotificationBell = ({ modulo = "geral", discreto = false }: NotificationBellProps) => {
   const { notificacoes, limparNotificacoes, marcarTodasComoLidas } = useNotifications();
   const lista = notificacoes[modulo] || [];

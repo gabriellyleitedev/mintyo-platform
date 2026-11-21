@@ -20,9 +20,6 @@ const INDICE: { id: string; rotulo: string; icone: LucideIcon }[] = [
 ];
 
 // Configurações: tudo o que dá para ajustar no Treeyo, em seções.
-// As mudanças salvam na hora (não tem botão "Salvar").
-//   celular: seções uma embaixo da outra
-//   lg:      índice fixo à esquerda (marca a seção visível) | seções
 export default function Configuracoes() {
     const [visivel, setVisivel] = useState(INDICE[0].id);
 

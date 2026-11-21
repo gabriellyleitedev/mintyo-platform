@@ -5,7 +5,8 @@ import { RECURSOS as R } from '@/site/textos';
 import { Etiqueta } from '@/site/componentes/TituloSecao';
 import { cascata, sobe } from '@/site/componentes/animacoes';
 import Contagem from '@/site/componentes/Contagem';
-import { reais, useContagem } from '@/site/componentes/usarContagem';
+import { useContagem } from '@/site/componentes/usarContagem';
+import { formatarMoeda } from '@/utils/formatters';
 import { cn } from '@/site/componentes/cn';
 
 const SUAVE = [0.16, 1, 0.3, 1] as const;
@@ -35,17 +36,7 @@ function useComputador() {
   return sim;
 }
 
-/*
- * Seção logo abaixo do notebook. No computador ela fica PRESA na tela
- * enquanto se rola: o título fica no alto e os três cartões são "puxados" de
- * baixo para cima, um depois do outro, saindo do desfoque. Quando cada cartão
- * chega, o painel dele se monta (números contando, barras, calendário) e fica
- * para fora da borda de baixo do cartão. Depois de todos chegarem, a seção
- * segura um pouco e segue a rolagem.
- * No celular não prende: os pilares aparecem um embaixo do outro. No iPad em
- * pé, cada pilar fica com o texto à esquerda e o cartão à direita (senão o
- * cartão ocupa a largura toda e fica enorme).
- */
+// Seção "Controle": três cartões que sobem com a rolagem, cada um com um painel que se monta.
 export default function Recursos() {
   const ref = useRef<HTMLElement>(null);
   const semMovimento = !!useReducedMotion();
@@ -126,6 +117,7 @@ function Pilar({ indice, titulo, texto, progresso, parado }: PilarProps) {
 
       {/* cartão: fundo fora de foco que entra em foco; o painel sai pela borda de baixo */}
       <motion.div
+        data-cabecalho-escuro
         className="relative mb-12 mt-6 aspect-[4/4.3] md:mt-0 lg:mt-6"
         style={progresso ? { y, willChange: 'transform' } : undefined}
         initial={progresso || parado ? false : { opacity: 0, y: 80 }}
@@ -219,7 +211,7 @@ function CartaoMes({ ativo, parado }: CartaoProps) {
             transition={{ duration: 0.6, delay: 0.9 + i * 0.12, ease: SUAVE }}
           >
             <span className="text-white/75">{f.nome}</span>
-            <span>{reais(f.valor)}</span>
+            <span>{formatarMoeda(f.valor)}</span>
           </motion.li>
         ))}
       </ul>
@@ -267,7 +259,7 @@ function CartaoContas({ ativo, parado }: CartaoProps) {
 
   return (
     <Vidro icone={<CalendarCheck className="h-4 w-4" />} titulo="Contas do mês" ativo={ativo} parado={parado}>
-      <p className="mt-4 text-[30px] font-semibold tracking-[-0.03em]"><Contagem valor={valor} formato={reais} /></p>
+      <p className="mt-4 text-[30px] font-semibold tracking-[-0.03em]"><Contagem valor={valor} formato={formatarMoeda} /></p>
       <p className="flex items-center gap-1.5 text-[12px] text-white/65">
         <i className="h-1.5 w-1.5 rounded-full bg-white/60" /> a pagar nos próximos 7 dias
       </p>

@@ -1,26 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { cn } from '@/site/componentes/cn';
 
-/*
- * GLOBO — horizonte do planeta verde com o sol nascendo (a imagem "globo
- * verde" do site antigo), desenhado ao vivo por um shader WebGL.
- *
- * Por que shader e não imagem/Three.js: é um único retângulo pintado pela placa
- * de vídeo, com poucos KB de código e sem biblioteca. Fica nítido em qualquer
- * tela e permite animar a luz.
- *
- * O que anima (visual limpo, igual à imagem; a novidade está no movimento):
- *  - o sol nasce conforme a seção entra na tela (rolagem);
- *  - a luz do horizonte acompanha levemente o mouse;
- *  - o planeta respira devagar (~6 s por ciclo): a atmosfera se expande e
- *    volta, a luz e o sol acompanham — parece vivo;
- *  - de tempos em tempos, um pulso de luz sai do sol e corre pela borda nos
- *    dois sentidos, como um sinal sendo transmitido;
- *  - um reflexo de luz desliza pela borda do horizonte.
- *
- * Economia: só desenha enquanto está visível; com "reduzir movimento" desenha
- * um quadro parado; sem WebGL, fica um degradê parado no lugar.
- */
+// Horizonte do planeta verde com o sol nascendo, desenhado ao vivo por um shader WebGL.
 
 const VERTEX = `
 attribute vec2 a_pos;

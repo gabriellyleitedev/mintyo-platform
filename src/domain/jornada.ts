@@ -1,16 +1,5 @@
-// Jornada financeira (tela Evolução do Saldo): tudo o que aconteceu desde o
-// primeiro lançamento até "hoje". Funções puras, mesmas regras do resumo:
-// saldo e totais consideram só o que foi realizado (Pago/Executado).
-//
-// Decisões:
-// - O início da jornada é o primeiro lançamento com data até hoje (qualquer
-//   status): é quando a pessoa começou a usar o Treeyo.
-// - Melhor/pior mês, média e sequência usam só meses FECHADOS. O mês atual
-//   está pela metade e distorceria a comparação.
-// - "Maior saldo" é o maior fechamento de mês (o mês atual conta com o saldo
-//   de hoje), o mesmo ponto que aparece no gráfico mensal.
-// - Constância conta semanas (blocos de 7 dias a partir do início) com pelo
-//   menos um registro: pequeno negócio não lança todo dia, mas toda semana.
+// Jornada financeira (tela Evolução do Saldo): tudo o que aconteceu desde o primeiro lançamento até
+// "hoje".
 
 import { reaisParaCentavos, type Centavos } from './dinheiro';
 import { diferencaEmDias, type DataISO } from './datas';

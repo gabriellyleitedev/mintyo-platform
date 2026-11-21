@@ -22,9 +22,7 @@ interface CalendarPickerProps {
   customTrigger?: ReactNode;
 }
 
-// Seletor de data. Abre num portal com o fundo desfocado (mesmo padrão das
-// notificações): painel de vidro ancorado ao botão no desktop, centralizado
-// no celular.
+// Seletor de data.
 export default function CalendarPicker({ value, onChange, customTrigger }: CalendarPickerProps) {
   const hoje = dataLocalISO();
   const selecionada = value && isDataISO(value) ? value : hoje;

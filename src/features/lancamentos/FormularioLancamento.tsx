@@ -57,11 +57,7 @@ const ESPECIE = { conta: "Espécie", outroBanco: "" };
 
 const realizadoNoStatus = (status: StatusLancamento | "") => status === "Pago" || status === "Executado";
 
-// Formulário de lançamento. O que o Treeyo já sabe vem preenchido:
-// - data de hoje, Pix e a conta usada por último;
-// - situação pela data (futuro fica pendente);
-// - categoria já usada traz a forma de pagamento e a conta da última vez;
-// - a frase rápida ("internet 189,90 ontem") preenche tudo de uma vez.
+// Formulário de lançamento.
 const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editando, modelo, aoCancelar, aoMudarTipo }: FormularioLancamentoProps) => {
 
     // Data local: toISOString() usaria UTC e sugeriria "amanhã" após as 21h
@@ -153,9 +149,8 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
         const val = mascaraData(e.target.value);
         const iso = brParaDataISO(val);
 
-        // Data incompleta ou inexistente (ex.: 31/02) fica vazia e é barrada
-        // na validação, em vez de manter silenciosamente a data anterior.
-        // Sem escolha manual, a situação acompanha a data: futuro fica pendente.
+        // Data incompleta ou inexistente (ex.: 31/02) fica vazia e é barrada na validação, em vez de manter
+        // silenciosamente a data anterior.
         setFormData(prev => ({
             ...prev,
             dataDisplay: val,

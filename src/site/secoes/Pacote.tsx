@@ -14,16 +14,7 @@ const SUAVE = [0.16, 1, 0.3, 1] as const;
 // atraso até o vidro e as outras colunas saírem de trás da aba da Treeyo
 const DEPOIS = 0.55;
 
-/*
- * Seção "Pacote": a Treeyo vendida como pacote fechado (paga uma vez, sem
- * mensalidade). Uma tabela de vidro pousada sobre as pedras compara com a
- * planilha e com os apps por assinatura; a coluna da Treeyo é um cartão
- * escuro que se destaca no fundo branco. A tabela abre em dois tempos: primeiro só a aba da Treeyo,
- * depois o vidro e as outras colunas saem de trás dela. No celular a tabela
- * cabe na tela (nomes curtos) e, em vez de sair para os lados, tudo sobe de
- * baixo: primeiro a coluna da Treeyo, depois o vidro e as linhas. Embaixo, o cartão do pacote com o botão.
- * No pé da seção, um brilho verde suave no lugar das pedras (fundo claro).
- */
+// Seção "Pacote": a Treeyo vendida como pacote fechado (paga uma vez, sem mensalidade).
 export default function Pacote() {
   const semMovimento = useReducedMotion();
   const celular = useCelular();
@@ -40,7 +31,7 @@ export default function Pacote() {
   const aberto = abriu || parado;
 
   return (
-    <section id="pacote" className="relative isolate overflow-hidden px-6 pb-28 pt-52 md:pb-40 md:pt-72">
+    <section id="pacote" className="relative isolate overflow-hidden px-4 pb-28 pt-52 sm:px-6 md:pb-40 md:pt-72">
       {/* brilho verde bem suave atrás da tabela e do cartão */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[70%] bg-[radial-gradient(55%_50%_at_50%_60%,rgb(31_186_17/0.10),transparent_70%)]" />
 
@@ -59,12 +50,16 @@ export default function Pacote() {
         <motion.p variants={sobe} className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-[#59625c]">{P.subtitulo}</motion.p>
       </motion.div>
 
-      {/* tabela: rótulos | Treeyo (destacada) | assinatura | planilha */}
-      <div ref={tabelaRef} className="-mx-2 mt-14 md:mx-auto md:mt-20 md:max-w-4xl">
+      {/* no celular, a tabela vira três cartões empilhados (não cabe em 4 colunas) */}
+      {celular && <ComparacaoVertical parado={parado} />}
+
+      {/* tabela: rótulos | Treeyo (destacada) | assinatura | planilha (tablet e computador) */}
+      {!celular && (
+      <div ref={tabelaRef} className="-mx-1 mt-14 md:mx-auto md:mt-20 md:max-w-4xl">
         <div
           className={cn(
             'relative grid',
-            celular ? 'grid-cols-[1fr_68px_54px_58px] text-[13px]' : 'grid-cols-[1.7fr_1fr_1fr_1fr] text-[15px]'
+            celular ? 'grid-cols-[1fr_64px_46px_54px] text-[13.5px]' : 'grid-cols-[1.7fr_1fr_1fr_1fr] text-[15px]'
           )}
           style={{ gridTemplateRows: celular ? `48px repeat(${linhas}, 60px) 20px` : `56px repeat(${linhas}, 52px) 24px` }}
         >
@@ -88,7 +83,7 @@ export default function Pacote() {
           />
 
           {/* cabeçalho */}
-          <Sai de={1} aberto={aberto} parado={parado} sobe={celular} className="z-20 self-end pb-3 pl-4 text-[12px] text-[#8a938d] md:pl-6 md:text-[13px]" style={{ gridColumn: 1, gridRow: 1 }}>O que você recebe</Sai>
+          <Sai de={1} aberto={aberto} parado={parado} sobe={celular} className="z-20 self-end pb-3 pl-3.5 text-[12px] text-[#8a938d] md:pl-6 md:text-[13px]" style={{ gridColumn: 1, gridRow: 1 }}>O que você recebe</Sai>
           {nomes.map((nome, c) => (
             <Sai
               key={nome}
@@ -113,7 +108,7 @@ export default function Pacote() {
                 parado={parado}
                 sobe={celular}
                 atraso={l * 0.04}
-                className={cn('z-20 flex items-center pl-4 pr-2 leading-snug text-[#101512]/85 md:pl-6 md:pr-0', l < linhas - 1 && 'border-b border-black/[0.06]')}
+                className={cn('z-20 flex items-center pl-3.5 pr-2 leading-snug text-[#101512]/85 md:pl-6 md:pr-0', l < linhas - 1 && 'border-b border-black/[0.06]')}
                 style={{ gridColumn: 1, gridRow: l + 2 }}
               >
                 {linha.nome}
@@ -146,6 +141,7 @@ export default function Pacote() {
           ))}
         </div>
       </div>
+      )}
 
       {/* cartão do pacote */}
       <motion.div
@@ -153,6 +149,7 @@ export default function Pacote() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.4 }}
         transition={{ duration: 1, ease: SUAVE }}
+        data-cabecalho-escuro
         className="mx-auto mt-14 flex max-w-4xl flex-col gap-8 rounded-[28px] bg-[#0d120e] p-7 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_40px_80px_-30px_rgb(16_21_18/0.6)] md:p-10 lg:flex-row lg:items-center"
       >
         <div className="lg:flex-1">
@@ -206,5 +203,67 @@ function Sai({ de, aberto, parado, sobe, atraso = 0, className, style, children 
     >
       {children}
     </motion.div>
+  );
+}
+
+// ---------- celular: a comparação em cartões empilhados ----------
+
+const PLANOS = [
+  { indice: 2, destaque: true }, // Treeyo
+  { indice: 1, destaque: false }, // apps por assinatura
+  { indice: 0, destaque: false }, // planilha
+] as const;
+
+function ComparacaoVertical({ parado }: { parado: boolean }) {
+  const recursos = P.linhas.slice(0, -1);
+  const custo = P.linhas[P.linhas.length - 1];
+  return (
+    <div className="mt-12 flex flex-col gap-3">
+      {PLANOS.map(({ indice, destaque }, i) => (
+        <motion.div
+          key={indice}
+          data-cabecalho-escuro={destaque || undefined}
+          initial={parado ? false : { opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.8, delay: i * 0.1, ease: SUAVE }}
+          className={cn(
+            'rounded-[24px] p-5',
+            destaque
+              ? 'bg-[#0d120e] text-white shadow-[0_30px_60px_-20px_rgb(16_21_18/0.5),0_0_60px_-20px_rgb(31_186_17/0.45)]'
+              : 'border border-black/[0.06] bg-[#f3f5f3] text-[#101512]'
+          )}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <p className="flex items-center gap-2 text-[16px] font-semibold">
+              {destaque && <MarcaTreeyo className="h-5 w-5 text-[#1fba11]" />}
+              {P.colunas[indice]}
+            </p>
+            <span className={cn('shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold', destaque ? 'bg-[#1fba11] text-[#041a02]' : 'bg-black/[0.06] text-[#59625c]')}>
+              {custo.valores[indice]}
+            </span>
+          </div>
+          <ul className="mt-4 space-y-2.5">
+            {recursos.map((linha) => {
+              const tem = linha.valores[indice] === true;
+              return (
+                <li
+                  key={linha.nome}
+                  className={cn(
+                    'flex items-center gap-2.5 text-[14px]',
+                    tem ? (destaque ? 'text-white/90' : 'text-[#101512]/85') : destaque ? 'text-white/35' : 'text-[#101512]/35'
+                  )}
+                >
+                  {tem
+                    ? <Check className={cn('h-4 w-4 shrink-0', destaque ? 'text-[#2ad81a]' : 'text-[#101512]/70')} strokeWidth={2.4} />
+                    : <Minus className="h-4 w-4 shrink-0 opacity-60" />}
+                  {linha.nome}
+                </li>
+              );
+            })}
+          </ul>
+        </motion.div>
+      ))}
+    </div>
   );
 }
