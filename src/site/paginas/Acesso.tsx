@@ -1,0 +1,96 @@
+import { useCallback, useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { MotionConfig, motion } from 'framer-motion';
+import Globo from '@/site/componentes/Globo';
+import FormEntrar from '@/site/acesso/FormEntrar';
+import FormCriarConta from '@/site/acesso/FormCriarConta';
+import { cn } from '@/site/componentes/cn';
+import { ACESSO } from '@/site/textos';
+import { ROTAS_SITE } from '@/site/rotas';
+import { ROUTES } from '@/constants/navigation';
+
+type Modo = 'entrar' | 'criarConta';
+
+// Até o backend existir, entrar ou criar conta abre o painel
+const ROTA_DEPOIS_DE_ENTRAR = ROUTES.visaoGeral;
+const ESPERA_SIMULADA = 700;
+const SUAVE = [0.16, 1, 0.3, 1] as const;
+
+const ABAS = [
+  { modo: 'entrar', rota: ROTAS_SITE.entrar },
+  { modo: 'criarConta', rota: ROTAS_SITE.criarConta },
+] as const;
+
+/*
+ * Telas /entrar e /criar-conta. A tela tem a altura exata da janela e não
+ * rola: o horizonte verde da Treeyo nasce no pé e, no centro, ficam as abas
+ * "Entrar | Criar conta" e o formulário. "Entrar" do site abre a primeira
+ * aba, "Seja Treeyo" abre a segunda. Só em telas muito baixas (celular
+ * deitado) aparece rolagem, para nada ficar cortado.
+ */
+export default function Acesso({ modo }: { modo: Modo }) {
+  const navigate = useNavigate();
+  const espera = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    document.title = `${modo === 'entrar' ? ACESSO.entrar.titulo : ACESSO.criarConta.titulo} · Treeyo`;
+  }, [modo]);
+  useEffect(() => () => window.clearTimeout(espera.current), []);
+
+  // simula o servidor: um instante de "carregando" e abre o painel
+  const abrirPainel = useCallback(() => {
+    espera.current = window.setTimeout(() => navigate(ROTA_DEPOIS_DE_ENTRAR), ESPERA_SIMULADA);
+  }, [navigate]);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="relative isolate h-svh overflow-y-auto overscroll-none bg-[#070a08] text-white">
+        {/* horizonte da Treeyo nascendo no pé da tela */}
+        <Globo className="pointer-events-none fixed inset-0 -z-10" horizonte={0.92} />
+
+        <div className="flex min-h-full flex-col items-center justify-center px-5 py-6 baixa:py-4">
+          <motion.main
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, ease: SUAVE }}
+            className="w-full max-w-[380px]"
+          >
+            <Link to={ROTAS_SITE.inicio} aria-label="Treeyo, voltar ao site" className="mx-auto mb-7 block w-fit baixa:mb-4">
+              <img src="/site/logo.png" alt="Treeyo" className="h-10 w-auto baixa:h-8" />
+            </Link>
+
+            {/* abas: a pílula clara desliza para a aba ativa */}
+            <nav aria-label="Acesso" className="mb-7 grid grid-cols-2 rounded-xl border border-white/10 bg-black/40 p-1 baixa:mb-5">
+              {ABAS.map((aba) => {
+                const ativa = aba.modo === modo;
+                return (
+                  <Link
+                    key={aba.modo}
+                    to={aba.rota}
+                    replace
+                    aria-current={ativa ? 'page' : undefined}
+                    className={cn(
+                      'relative rounded-lg py-2 text-center text-[14px] font-medium transition-colors duration-200',
+                      ativa ? 'text-white' : 'text-white/45 hover:text-white/80'
+                    )}
+                  >
+                    {ativa && (
+                      <motion.span
+                        layoutId="aba-acesso"
+                        transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                        className="absolute inset-0 rounded-lg border border-white/10 bg-white/[0.08]"
+                      />
+                    )}
+                    <span className="relative">{ACESSO.abas[aba.modo]}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {modo === 'entrar' ? <FormEntrar aoEntrar={abrirPainel} /> : <FormCriarConta aoCriar={abrirPainel} />}
+          </motion.main>
+        </div>
+      </div>
+    </MotionConfig>
+  );
+}

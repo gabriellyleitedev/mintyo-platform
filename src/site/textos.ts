@@ -216,3 +216,81 @@ export const RODAPE = {
   ],
   letreiro: 'Treeyo',
 } as const;
+
+// Telas de acesso (/entrar e /criar-conta)
+export const ACESSO = {
+  abas: { entrar: 'Entrar', criarConta: 'Criar conta' },
+  google: 'Continuar com Google',
+  ou: 'ou',
+  mostrarSenha: 'Mostrar senha',
+  esconderSenha: 'Esconder senha',
+
+  entrar: {
+    titulo: 'Bem-vindo de volta',
+    subtitulo: 'Entre para ver como está o seu MEI hoje.',
+    email: 'E-mail',
+    senha: 'Senha',
+    esqueci: 'Esqueci a senha',
+    botao: 'Entrar',
+    erroEmail: 'Confira o e-mail digitado',
+    erroSenha: 'Digite a sua senha',
+  },
+
+  criarConta: {
+    titulo: 'Seja Treeyo',
+    voltar: 'Voltar',
+    continuar: 'Continuar',
+
+    dados: {
+      titulo: 'Crie sua conta',
+      subtitulo: 'Grátis. Leva menos de um minuto.',
+      nome: 'Nome',
+      sobrenome: 'Sobrenome',
+      cpf: 'CPF',
+      celular: 'Celular',
+      email: 'E-mail',
+      erros: {
+        nome: 'Digite o seu nome',
+        sobrenome: 'Digite o seu sobrenome',
+        cpf: 'CPF inválido. Confira os números',
+        celular: 'Celular com DDD, ex.: (11) 98765-4321',
+        email: 'Confira o e-mail digitado',
+      },
+    },
+
+    senha: {
+      titulo: 'Crie sua senha',
+      subtitulo: 'Só você terá acesso a ela.',
+      senha: 'Senha',
+      confirmar: 'Repita a senha',
+      dica: 'Use 8 ou mais caracteres, com letras, números e símbolos',
+      forca: ['', 'Senha fraca', 'Senha razoável', 'Senha boa', 'Senha forte'],
+      // aparece uma por vez, a primeira que falta
+      regras: {
+        tamanho: 'Use 8 caracteres ou mais',
+        maiuscula: 'Falta uma letra maiúscula',
+        minuscula: 'Falta uma letra minúscula',
+        numero: 'Falta um número',
+        simbolo: 'Falta um símbolo (! @ # …)',
+        pessoal: 'Evite seu nome, e-mail ou senhas comuns',
+      },
+      termos: ['Li e aceito os ', 'Termos de uso', ' e a ', 'Política de privacidade', '.'],
+      erros: {
+        senha: 'A senha ainda não cumpre todas as regras',
+        confirmar: 'As senhas não são iguais',
+        termos: 'Aceite os termos para continuar',
+      },
+    },
+
+    codigo: {
+      titulo: 'Confirme seu e-mail',
+      subtitulo: 'Enviamos um código de 6 dígitos para',
+      rotulo: 'Código de verificação',
+      botao: 'Criar minha conta',
+      reenviar: 'Reenviar código',
+      reenviarEm: (s: number) => `Reenviar em ${s}s`,
+      reenviado: 'Código reenviado',
+      erro: 'Digite os 6 números do código',
+    },
+  },
+} as const;

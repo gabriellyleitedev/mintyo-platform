@@ -2,11 +2,10 @@ import { Link } from 'react-router-dom';
 import { motion, type Variants } from 'framer-motion';
 import Globo from '@/site/componentes/Globo';
 import { BOTOES, CRESCIMENTO } from '@/site/textos';
-import { ROUTES } from '@/constants/navigation';
+import { ROTAS_SITE } from '@/site/rotas';
 import { useCelular } from '@/utils/useCelular';
 
-// Até o login existir, "Comece agora" abre o painel direto
-const ROTA_COMECAR = ROUTES.visaoGeral;
+const ROTA_COMECAR = ROTAS_SITE.criarConta;
 
 // Entrada em cascata: cada bloco sobe e sai do desfoque, um depois do outro
 const cascata: Variants = {

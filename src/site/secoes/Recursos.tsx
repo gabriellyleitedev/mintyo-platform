@@ -104,7 +104,8 @@ function Pilar({ indice, titulo, texto, progresso, parado }: PilarProps) {
   const reserva = useMotionValue(1); // usado quando a seção não fica presa
   const p = progresso ?? reserva;
   const y = useTransform(p, [inicio, fim], ['60vh', '0vh']);
-  const desfoque = useTransform(p, [inicio, fim + 0.08], ['blur(28px)', 'blur(0px)']);
+  // "entra em foco" sem animar filter: blur (que travava): o fundo acende aos poucos
+  const nitidez = useTransform(p, [inicio, fim + 0.08], [0.35, 1]);
   const zoom = useTransform(p, [inicio, fim + 0.08], [1.3, 1]);
   const textoOpacidade = useTransform(p, [0, 0.12 + indice * 0.06], [0, 1]);
 
@@ -126,7 +127,7 @@ function Pilar({ indice, titulo, texto, progresso, parado }: PilarProps) {
       {/* cartão: fundo fora de foco que entra em foco; o painel sai pela borda de baixo */}
       <motion.div
         className="relative mb-12 mt-6 aspect-[4/4.3] md:mt-0 lg:mt-6"
-        style={progresso ? { y } : undefined}
+        style={progresso ? { y, willChange: 'transform' } : undefined}
         initial={progresso || parado ? false : { opacity: 0, y: 80 }}
         whileInView={progresso ? undefined : { opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
@@ -136,7 +137,7 @@ function Pilar({ indice, titulo, texto, progresso, parado }: PilarProps) {
           <motion.div
             aria-hidden
             className="absolute -inset-6"
-            style={{ background: FUNDOS[indice], filter: progresso ? desfoque : undefined, scale: progresso ? zoom : undefined }}
+            style={{ background: FUNDOS[indice], opacity: progresso ? nitidez : undefined, scale: progresso ? zoom : undefined }}
           />
           <div aria-hidden className="absolute inset-0 opacity-[0.18] mix-blend-overlay" style={{ backgroundImage: GRAO }} />
         </div>
@@ -161,7 +162,7 @@ function Vidro({ icone, titulo, ativo, parado, escuro, children }: CartaoProps &
       transition={{ duration: 1, ease: SUAVE }}
       className={cn(
         'h-full overflow-hidden rounded-[22px] border p-5 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_30px_60px_-20px_rgb(0_0_0/0.55)]',
-        escuro ? 'border-white/10 bg-[#111512]' : 'border-white/20 bg-[#0b0f0c]/45 backdrop-blur-2xl'
+        escuro ? 'border-white/10 bg-[#111512]' : 'border-white/20 bg-[#0b0f0c]/55'
       )}
     >
       <div className="flex items-center gap-2 text-[15px] font-medium">

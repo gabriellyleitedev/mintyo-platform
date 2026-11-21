@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { Check, Minus } from 'lucide-react';
 import { PACOTE as P } from '@/site/textos';
-import { ROUTES } from '@/constants/navigation';
+import { ROTAS_SITE } from '@/site/rotas';
 import { Etiqueta } from '@/site/componentes/TituloSecao';
 import { cascata, sobe } from '@/site/componentes/animacoes';
 import MarcaTreeyo from '@/site/componentes/MarcaTreeyo';
@@ -168,7 +168,7 @@ export default function Pacote() {
           ))}
         </ul>
         <Link
-          to={ROUTES.visaoGeral}
+          to={ROTAS_SITE.criarConta}
           className="rounded-full bg-[#1fba11] px-8 py-3.5 text-center text-base font-semibold md:self-start md:px-12 lg:self-auto text-[#041a02] shadow-[0_8px_30px_-8px_rgb(31_186_17/0.7)] transition-[transform,background-color] duration-300 hover:scale-[1.03] hover:bg-[#2ad81a] active:scale-95"
         >
           {P.cartao.botao}

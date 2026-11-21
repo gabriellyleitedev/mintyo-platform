@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { PRODUTO } from '@/site/textos';
 import TituloSecao, { Destaque } from '@/site/componentes/TituloSecao';
+import { useFundoCoberto } from '@/site/componentes/fundoCoberto';
 import { cn } from '@/site/componentes/cn';
 import TelaPainel from '@/site/componentes/TelaPainel';
 
@@ -32,7 +33,8 @@ export default function Produto() {
   const ref = useRef<HTMLDivElement>(null);
   const arteRef = useRef<HTMLDivElement>(null);
   const semMovimento = useReducedMotion();
-  const naTela = useInView(ref, { amount: 0.35 });
+  const coberto = useFundoCoberto();
+  const naTela = useInView(ref, { amount: 0.35 }) && !coberto;
   // a tela acende uma vez e fica viva enquanto a seção aparece
   const acendeu = useInView(ref, { amount: 0.35, once: true });
 
@@ -145,7 +147,7 @@ export default function Produto() {
           >
             {/* flutua sem parar, cada uma num ritmo */}
             <span
-              className="animate-flutua flex items-center gap-2 rounded-2xl border border-white/15 bg-white/[0.07] px-5 py-3 text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_20px_40px_-12px_rgb(0_0_0/0.7)] backdrop-blur-xl"
+              className="animate-flutua flex items-center gap-2 rounded-2xl border border-white/15 bg-white/[0.07] px-5 py-3 text-[15px] font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_20px_40px_-12px_rgb(0_0_0/0.7)] backdrop-blur-md will-change-transform"
               style={{ animationDuration: `${3.4 + i * 0.7}s`, animationDelay: `${i * -1.3}s` }}
             >
               <span className="h-2 w-2 rounded-full bg-[#1fba11] shadow-[0_0_8px_2px_rgb(31_186_17/0.6)]" />

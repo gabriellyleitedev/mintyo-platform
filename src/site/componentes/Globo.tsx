@@ -164,8 +164,10 @@ export default function Globo({ className, horizonte = 0.66 }: GloboProps) {
     };
 
     const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // limite de resolução: acima de 1.5x a diferença não aparece e pesa
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // limite de resolução: acima de 1.5x a diferença não aparece e pesa.
+    // No celular/tablet (toque), 1x: o brilho é difuso e a GPU agradece
+    const toque = window.matchMedia('(pointer: coarse)').matches;
+    const dpr = toque ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     let largura = 0;
     let altura = 0;
 

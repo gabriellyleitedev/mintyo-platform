@@ -14,6 +14,12 @@
 @custom-variant painel-fixo (@media (min-width: 1024px) and (min-height: 660px) and (min-aspect-ratio: 1/1));
 
 /*
+ * Telas de acesso (/entrar, /criar-conta) em telas baixas (celular pequeno,
+ * notebook com zoom): espaços e campos encolhem para caber sem rolar.
+ */
+@custom-variant baixa (@media (max-height: 760px));
+
+/*
  * TEMAS
  *
  * Cada cor da interface é um token semântico ("fundo de card", "texto

@@ -5,10 +5,9 @@ import { Menu, X } from 'lucide-react';
 import BotaoBrilho from '@/site/componentes/BotaoBrilho';
 import { cn } from '@/site/componentes/cn';
 import { BOTOES, MENU } from '@/site/textos';
-import { ROUTES } from '@/constants/navigation';
+import { ROTAS_SITE } from '@/site/rotas';
 
-// Até o login existir, "Entrar" e "Seja Treeyo" abrem o painel direto
-const ROTA_ENTRAR = ROUTES.visaoGeral;
+
 
 // Cabeçalho fixo do site. Transparente sobre a foto de abertura; ao rolar,
 // vira uma pílula de vidro escuro. Quando a parte clara do site (a folha
@@ -21,14 +20,18 @@ export default function Cabecalho() {
 
   useEffect(() => {
     const folha = document.querySelector('[data-fundo-claro]');
-    const aoRolar = () => {
+    let quadro = 0;
+    const medir = () => {
+      quadro = 0;
       setRolou(window.scrollY > 24);
       // a folha clara já chegou na altura do meio do cabeçalho?
       setClaro(!!folha && folha.getBoundingClientRect().top <= 44);
     };
-    aoRolar();
+    // no máximo uma medida por quadro (o scroll dispara várias vezes por quadro)
+    const aoRolar = () => { if (!quadro) quadro = requestAnimationFrame(medir); };
+    medir();
     window.addEventListener('scroll', aoRolar, { passive: true });
-    return () => window.removeEventListener('scroll', aoRolar);
+    return () => { window.removeEventListener('scroll', aoRolar); cancelAnimationFrame(quadro); };
   }, []);
 
   // Menu do celular aberto: trava a rolagem da página e fecha com Esc
@@ -64,7 +67,7 @@ export default function Cabecalho() {
 
         <div className="flex items-center gap-1 md:gap-4">
           <Link
-            to={ROTA_ENTRAR}
+            to={ROTAS_SITE.entrar}
             className={cn(
               'hidden rounded-full px-4 py-2 text-[17px] font-medium transition-colors duration-300 hover:text-[#1fba11] sm:block',
               claro ? 'text-[#101512]/85' : 'text-white/90'
@@ -73,7 +76,7 @@ export default function Cabecalho() {
             {BOTOES.entrar}
           </Link>
           <div className="hidden sm:block">
-            <BotaoBrilho para={ROTA_ENTRAR} className="px-14 py-[9px] text-[15px] leading-5">{BOTOES.sejaTreeyo}</BotaoBrilho>
+            <BotaoBrilho para={ROTAS_SITE.criarConta} className="px-14 py-[9px] text-[15px] leading-5">{BOTOES.sejaTreeyo}</BotaoBrilho>
           </div>
 
           <button
@@ -210,7 +213,7 @@ function MenuCelular({ aoFechar, claro }: { aoFechar: () => void; claro: boolean
                     {item.rotulo}
                   </a>
                 ) : (
-                  <Link to={ROTA_ENTRAR} onClick={aoFechar} className={corItem}>
+                  <Link to={ROTAS_SITE.entrar} onClick={aoFechar} className={corItem}>
                     {item.rotulo}
                   </Link>
                 )}
@@ -227,7 +230,7 @@ function MenuCelular({ aoFechar, claro }: { aoFechar: () => void; claro: boolean
           transition={{ duration: 0.6, delay: 0.18 + itens.length * 0.06, ease: SUAVE }}
         >
           <Link
-            to={ROTA_ENTRAR}
+            to={ROTAS_SITE.criarConta}
             onClick={aoFechar}
             className={cn(
               'block rounded-2xl py-3.5 text-center text-base font-semibold transition-transform duration-300 active:scale-[0.98]',

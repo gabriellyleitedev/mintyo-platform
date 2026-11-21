@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { FundoCobertoContexto } from '@/site/componentes/fundoCoberto';
 
 /*
  * Efeito "cortina": a seção de trás (fundo) fica parada na tela quando o fim
  * dela chega embaixo, e a seção da frente sobe por cima como uma folha de
  * cantos arredondados e BRANCA (igual à folha da tela de Lançamentos): dali
  * para baixo o site é claro. Enquanto a
- * folha cobre, o fundo afunda: escurece, desfoca e diminui um pouco.
+ * folha cobre, o fundo afunda: escurece e diminui um pouco. Depois de coberto,
+ * o fundo fica invisível (o navegador para de pintá-lo) e as animações dele param.
  */
 export default function Cortina({ fundo, children }: { fundo: ReactNode; children: ReactNode }) {
   const fundoRef = useRef<HTMLDivElement>(null);
@@ -30,20 +32,21 @@ export default function Cortina({ fundo, children }: { fundo: ReactNode; childre
   const { scrollYProgress } = useScroll({ target: folhaRef, offset: ['start end', 'start start'] });
   const escala = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
   const sombra = useTransform(scrollYProgress, [0, 1], [0, 0.75]);
-  const vidro = useTransform(scrollYProgress, [0.1, 0.7], [0, 1]);
+  // folha chegou ao topo: o fundo está todo escondido atrás dela
+  const [coberto, setCoberto] = useState(false);
+  useMotionValueEvent(scrollYProgress, 'change', (v) => setCoberto(v >= 0.999));
 
   return (
     <div className="relative">
-      <div ref={fundoRef} className="sticky z-0" style={{ top: topo }}>
-        <motion.div style={semMovimento ? undefined : { scale: escala }} className="origin-bottom">
-          {fundo}
-        </motion.div>
+      <div ref={fundoRef} className={coberto ? 'invisible sticky z-0' : 'sticky z-0'} style={{ top: topo }}>
+        <FundoCobertoContexto.Provider value={coberto}>
+          <motion.div style={semMovimento ? undefined : { scale: escala }} className="origin-bottom will-change-transform">
+            {fundo}
+          </motion.div>
+        </FundoCobertoContexto.Provider>
+        {/* só escurece: o desfoque da tela inteira (backdrop-blur) travava a rolagem */}
         {!semMovimento && (
-          <>
-            {/* desfoque fixo que só aparece aos poucos (mais leve que animar o blur) */}
-            <motion.div aria-hidden style={{ opacity: vidro }} className="pointer-events-none absolute inset-0 backdrop-blur-[6px]" />
-            <motion.div aria-hidden style={{ opacity: sombra }} className="pointer-events-none absolute inset-0 bg-black" />
-          </>
+          <motion.div aria-hidden style={{ opacity: sombra }} className="pointer-events-none absolute inset-0 bg-black" />
         )}
       </div>
 

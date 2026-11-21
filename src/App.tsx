@@ -13,9 +13,13 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import { LancamentosProvider } from '@/context/LancamentosContext';
 import { NotificationProvider } from '@/context/NotificationContext';
 import { ROUTES } from '@/constants/navigation';
+import { ROTAS_SITE } from '@/site/rotas';
 
 // O site é carregado à parte: quem abre o painel não baixa o código do site
 const Inicio = lazy(() => import('@/site/paginas/Inicio'));
+const Acesso = lazy(() => import('@/site/paginas/Acesso'));
+
+const fundoCarregando = <div className="min-h-svh bg-[#070a08]" />;
 
 const toastOptions: DefaultToastOptions = {
   style: {
@@ -38,7 +42,9 @@ function App() {
         <NotificationProvider>
           <Routes>
             {/* Site público */}
-            <Route path="/" element={<Suspense fallback={<div className="min-h-svh bg-[#070a08]" />}><Inicio /></Suspense>} />
+            <Route path={ROTAS_SITE.inicio} element={<Suspense fallback={fundoCarregando}><Inicio /></Suspense>} />
+            <Route path={ROTAS_SITE.entrar} element={<Suspense fallback={fundoCarregando}><Acesso modo="entrar" /></Suspense>} />
+            <Route path={ROTAS_SITE.criarConta} element={<Suspense fallback={fundoCarregando}><Acesso modo="criarConta" /></Suspense>} />
 
             {/* Painel */}
             <Route element={<Layout />}>
