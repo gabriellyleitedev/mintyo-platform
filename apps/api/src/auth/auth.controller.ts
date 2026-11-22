@@ -1,0 +1,107 @@
+import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiProperty, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import { Transform } from 'class-transformer';
+import { IsEmail, IsString, Length, MaxLength } from 'class-validator';
+import type { Request, Response } from 'express';
+import { IsName } from '../common/validation/name.js';
+import type { Env } from '../config/env.js';
+import { AuthService, REFRESH_TOKEN_TTL_MS, type Session } from './auth.service.js';
+import { Public } from './decorators.js';
+
+const toEmail = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toLowerCase() : value);
+
+export class LoginDto {
+  @ApiProperty({ example: 'teste@treeyo.dev' })
+  @Transform(toEmail)
+  @IsEmail({}, { message: 'E-mail inválido' })
+  @MaxLength(254)
+  email!: string;
+
+  @ApiProperty({ example: 'treeyo-dev-123' })
+  @IsString()
+  @MaxLength(128)
+  password!: string;
+}
+
+export class RegisterDto extends LoginDto {
+  @IsName('Ana')
+  firstName!: string;
+
+  @IsName('Souza')
+  lastName!: string;
+
+  @ApiProperty({ minLength: 8, maxLength: 128 })
+  @IsString()
+  @Length(8, 128, { message: 'A senha precisa ter de 8 a 128 caracteres' })
+  declare password: string;
+}
+
+// O refresh token fica num cookie que o JavaScript da página não lê (httpOnly) e só vai para /auth.
+const COOKIE = 'treeyo_refresh';
+const COOKIE_PATH = '/api/v1/auth';
+
+const readCookie = (request: Request) =>
+  request.headers.cookie
+    ?.split(';')
+    .map((part) => part.trim().split('='))
+    .find(([name]) => name === COOKIE)?.[1];
+
+@ApiTags('auth')
+@Public()
+// Mais rígido que o resto da API: freia quem tenta adivinhar senhas (padrão 10 por minuto por IP)
+@Throttle({ default: { limit: () => Number(process.env.AUTH_RATE_LIMIT_PER_MINUTE ?? 10), ttl: 60_000 } })
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private readonly auth: AuthService,
+    private readonly config: ConfigService<Env, true>,
+  ) {}
+
+  @Post('register')
+  @ApiCreatedResponse({ description: 'Sempre a mesma resposta, exista ou não conta com esse e-mail' })
+  async register(@Body() dto: RegisterDto) {
+    await this.auth.register(dto);
+    return { message: 'Se o e-mail puder ser usado, a conta foi criada.' };
+  }
+
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Token de acesso (15 min) no corpo; refresh token no cookie' })
+  @ApiUnauthorizedResponse({ description: 'E-mail ou senha incorretos (mesma mensagem para os dois)' })
+  async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
+    return this.respond(response, await this.auth.login(dto.email, dto.password));
+  }
+
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Novo token de acesso; o refresh token é trocado' })
+  async refresh(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    try {
+      return this.respond(response, await this.auth.refresh(readCookie(request)));
+    } catch (error) {
+      response.clearCookie(COOKIE, { path: COOKIE_PATH });
+      throw error;
+    }
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({ description: 'Encerra o login neste e em todos os tokens da mesma sessão' })
+  async logout(@Req() request: Request, @Res({ passthrough: true }) response: Response) {
+    await this.auth.logout(readCookie(request));
+    response.clearCookie(COOKIE, { path: COOKIE_PATH });
+  }
+
+  private respond(response: Response, { refreshToken, ...session }: Session) {
+    response.cookie(COOKIE, refreshToken, {
+      httpOnly: true,
+      secure: this.config.get('NODE_ENV', { infer: true }) === 'production',
+      sameSite: 'strict',
+      path: COOKIE_PATH,
+      maxAge: REFRESH_TOKEN_TTL_MS,
+    });
+    return session;
+  }
+}

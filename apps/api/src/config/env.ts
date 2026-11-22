@@ -10,10 +10,12 @@ export const envSchema = z
     NODE_ENV: z.enum(['development', 'test', 'production']),
     PORT: z.coerce.number().int().positive().default(3000),
     RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(100),
+    AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
     CORS_ORIGINS: origens,
     AUTH_MODE: z.enum(['dev', 'jwt']),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'use uma URL postgresql://' }),
     DEV_USER_ID: z.uuid().optional(),
+    JWT_SECRET: z.string().min(32, 'precisa de ao menos 32 caracteres').optional(),
   })
   .refine((env) => !(env.NODE_ENV === 'production' && env.AUTH_MODE === 'dev'), {
     path: ['AUTH_MODE'],
@@ -22,6 +24,10 @@ export const envSchema = z
   .refine((env) => env.AUTH_MODE !== 'dev' || env.DEV_USER_ID, {
     path: ['DEV_USER_ID'],
     message: 'obrigatório com AUTH_MODE=dev',
+  })
+  .refine((env) => env.AUTH_MODE !== 'jwt' || env.JWT_SECRET, {
+    path: ['JWT_SECRET'],
+    message: 'obrigatório com AUTH_MODE=jwt',
   });
 
 export type Env = z.infer<typeof envSchema>;

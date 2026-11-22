@@ -41,6 +41,7 @@ model User {
   id           String   @id @default(uuid(7)) @db.Uuid
   email        String   @unique
   passwordHash String
+  emailVerifiedAt DateTime?
   firstName    String
   lastName     String
   createdAt    DateTime @default(now())
@@ -50,6 +51,7 @@ model User {
   accounts     Account[]
   categories   Category[]
   transactions Transaction[]
+  refreshTokens RefreshToken[]
 
   @@map("users")
 }
@@ -128,4 +130,22 @@ model Transaction {
   @@index([userId, date])
   @@index([userId, status, date])
   @@map("transactions")
+}
+
+// Refresh token guardado só como hash. Cada uso troca o token; todos da mesma "família" (um login) caem juntos
+// se um token já usado aparecer de novo (sinal de roubo).
+model RefreshToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  userId    String    @db.Uuid
+  familyId  String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
 }

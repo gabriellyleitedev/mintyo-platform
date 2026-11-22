@@ -1,6 +1,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, type Prisma } from '../src/generated/prisma/client.js';
 import { cleanName, normalizeName } from '../src/common/text/normalize-name.js';
+import { hashPassword } from '../src/auth/password.js';
 
 if (process.env.NODE_ENV === 'production') {
   throw new Error('O seed não roda em produção.');
@@ -16,8 +17,8 @@ export const SEED_USERS = {
   other: { id: '0193a5b0-0000-7000-8000-000000000002', email: 'outro@treeyo.dev', firstName: 'Bruno', lastName: 'Lima' },
 } as const;
 
-// Hash inválido de propósito: ninguém entra com esses usuários até existir login.
-const SEM_SENHA = '!';
+// Senha só de desenvolvimento (o seed recusa produção); está no README.
+export const SENHA_DEV = 'treeyo-dev-123';
 
 // Gerador com semente fixa: o mesmo seed sempre gera os mesmos dados.
 function gerador(semente: number) {
@@ -82,7 +83,7 @@ async function semear(prisma: PrismaClient, chave: keyof typeof SEED_USERS) {
 
   // Recria do zero: rodar o seed de novo não duplica nada.
   await prisma.user.deleteMany({ where: { id: usuario.id } });
-  await prisma.user.create({ data: { ...usuario, passwordHash: SEM_SENHA, settings: { create: { nickname: usuario.firstName } } } });
+  await prisma.user.create({ data: { ...usuario, passwordHash: await hashPassword(SENHA_DEV), emailVerifiedAt: new Date(), settings: { create: { nickname: usuario.firstName } } } });
 
   const contas = await Promise.all(
     [...perfil.contas.map((nome) => ({ nome, kind: 'BANK' as const })), { nome: 'Espécie', kind: 'CASH' as const }].map(({ nome, kind }) =>

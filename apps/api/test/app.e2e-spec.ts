@@ -64,7 +64,7 @@ describe('API com AUTH_MODE=jwt (sem login ainda)', () => {
   let app: INestApplication<Server>;
 
   beforeAll(async () => {
-    app = await carregarApp({ ...MODO_DEV, AUTH_MODE: 'jwt' });
+    app = await carregarApp({ ...MODO_DEV, AUTH_MODE: 'jwt', JWT_SECRET: 'segredo-de-teste-com-mais-de-32-caracteres!!' });
   });
 
   afterAll(() => app.close());

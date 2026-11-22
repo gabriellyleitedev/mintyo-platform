@@ -7,6 +7,7 @@ const base = {
   AUTH_MODE: 'dev',
   DATABASE_URL: 'postgresql://treeyo:treeyo@localhost:5433/treeyo',
   DEV_USER_ID: '0193a5b0-0000-7000-8000-000000000001',
+  JWT_SECRET: 'x'.repeat(32),
 };
 
 describe('validateEnv', () => {
@@ -38,6 +39,14 @@ describe('validateEnv', () => {
 
   it('dispensa DEV_USER_ID com AUTH_MODE=jwt', () => {
     expect(validateEnv({ ...base, AUTH_MODE: 'jwt', DEV_USER_ID: undefined }).AUTH_MODE).toBe('jwt');
+  });
+
+  it('exige JWT_SECRET com AUTH_MODE=jwt', () => {
+    expect(() => validateEnv({ ...base, AUTH_MODE: 'jwt', JWT_SECRET: undefined })).toThrow(/JWT_SECRET: obrigatório com AUTH_MODE=jwt/);
+  });
+
+  it('recusa JWT_SECRET curto (menos de 32 caracteres)', () => {
+    expect(() => validateEnv({ ...base, JWT_SECRET: 'curto' })).toThrow(/JWT_SECRET: precisa de ao menos 32 caracteres/);
   });
 
   it('aceita produção com AUTH_MODE=jwt', () => {
