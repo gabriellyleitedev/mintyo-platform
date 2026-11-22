@@ -42,6 +42,7 @@ model User {
   email        String   @unique
   passwordHash String
   emailVerifiedAt DateTime?
+  termsAcceptedAt DateTime?
   firstName    String
   lastName     String
   createdAt    DateTime @default(now())

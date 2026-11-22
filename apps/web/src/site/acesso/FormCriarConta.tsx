@@ -1,24 +1,24 @@
-import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ShieldCheck } from 'lucide-react';
+import { cadastrar, reenviarCodigo } from '@/api/auth';
+import { ApiError } from '@/api/client';
+import { useAuth } from '@/context/AuthContext';
 import { BotaoPrincipal, BotaoSecundario, Campo, CampoSenha, LinhaErro } from '@/site/acesso/Campos';
-import {
-  celularValido, codigoValido, cpfValido, emailValido, esconderEmail, forcaSenha, mascaraCelular,
-  mascaraCpf, nomeValido, regrasSenha, SENHA_MAXIMA, senhaAceita, TAMANHO_CODIGO,
-} from '@/site/acesso/validacao';
+import PassoCodigo from '@/site/acesso/PassoCodigo';
+import { emailValido, forcaSenha, nomeValido, normalizarEmail, regrasSenha, SENHA_MAXIMA } from '@/site/acesso/validacao';
 import { cn } from '@/site/componentes/cn';
 import { ACESSO } from '@/site/textos';
 
 const T = ACESSO.criarConta;
-const ESPERA_REENVIO = 30; // segundos
 
 type Passo = 0 | 1 | 2;
-interface Dados { nome: string; sobrenome: string; cpf: string; celular: string; email: string }
+interface Dados { nome: string; sobrenome: string; email: string }
 
-// Cadastro em 3 passos: dados, senha e código de confirmação do e-mail.
+// Cadastro em 3 passos: dados, senha (a conta é criada aqui) e código de confirmação do e-mail.
 export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {
+  const { confirmarEmail } = useAuth();
   const [passo, setPasso] = useState<Passo>(0);
-  const [dados, setDados] = useState<Dados>({ nome: '', sobrenome: '', cpf: '', celular: '', email: '' });
+  const [dados, setDados] = useState<Dados>({ nome: '', sobrenome: '', email: '' });
 
   return (
     <>
@@ -33,7 +33,18 @@ export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {
         >
           {passo === 0 && <PassoDados inicial={dados} aoContinuar={(d) => { setDados(d); setPasso(1); }} />}
           {passo === 1 && <PassoSenha dados={dados} aoVoltar={() => setPasso(0)} aoContinuar={() => setPasso(2)} />}
-          {passo === 2 && <PassoCodigo email={dados.email} aoVoltar={() => setPasso(1)} aoConfirmar={aoCriar} />}
+          {passo === 2 && (
+            <PassoCodigo
+              email={dados.email}
+              {...T.codigo}
+              aoConfirmar={async (codigo) => {
+                await confirmarEmail(dados.email, codigo);
+                aoCriar();
+              }}
+              aoReenviar={() => reenviarCodigo(dados.email)}
+              aoVoltar={() => setPasso(0)}
+            />
+          )}
         </motion.div>
       </AnimatePresence>
     </>
@@ -60,11 +71,11 @@ function Etapas({ passo }: { passo: Passo }) {
   );
 }
 
-function Cabeca({ titulo, subtitulo, children }: { titulo: string; subtitulo: string; children?: React.ReactNode }) {
+function Cabeca({ titulo, subtitulo }: { titulo: string; subtitulo: string }) {
   return (
     <>
       <h1 className="text-[26px] font-semibold tracking-[-0.03em] baixa:text-[22px]">{titulo}</h1>
-      <p className="mt-1.5 text-[14px] text-white/50">{subtitulo}{children}</p>
+      <p className="mt-1.5 text-[14px] text-white/50">{subtitulo}</p>
     </>
   );
 }
@@ -72,10 +83,8 @@ function Cabeca({ titulo, subtitulo, children }: { titulo: string; subtitulo: st
 // ---------- 1. Seus dados ----------
 
 type CampoDados = keyof Dados;
-const ORDEM: CampoDados[] = ['nome', 'sobrenome', 'cpf', 'celular', 'email'];
-const VALIDA: Record<CampoDados, (v: string) => boolean> = {
-  nome: nomeValido, sobrenome: nomeValido, cpf: cpfValido, celular: celularValido, email: emailValido,
-};
+const ORDEM: CampoDados[] = ['nome', 'sobrenome', 'email'];
+const VALIDA: Record<CampoDados, (v: string) => boolean> = { nome: nomeValido, sobrenome: nomeValido, email: emailValido };
 
 function PassoDados({ inicial, aoContinuar }: { inicial: Dados; aoContinuar: (d: Dados) => void }) {
   const [d, setD] = useState(inicial);
@@ -91,7 +100,7 @@ function PassoDados({ inicial, aoContinuar }: { inicial: Dados; aoContinuar: (d:
     e.preventDefault();
     const errado = ORDEM.find((c) => !VALIDA[c](d[c]));
     if (errado) return setErro(errado);
-    aoContinuar({ ...d, nome: d.nome.trim(), sobrenome: d.sobrenome.trim(), email: d.email.trim().toLowerCase() });
+    aoContinuar({ nome: d.nome.trim(), sobrenome: d.sobrenome.trim(), email: normalizarEmail(d.email) });
   };
 
   return (
@@ -100,8 +109,6 @@ function PassoDados({ inicial, aoContinuar }: { inicial: Dados; aoContinuar: (d:
       <div className="mt-5 grid grid-cols-2 gap-2.5 baixa:mt-4">
         <Campo rotulo={D.nome} autoComplete="given-name" maxLength={60} value={d.nome} invalido={erro === 'nome'} onChange={(e) => mudar('nome', e.target.value)} />
         <Campo rotulo={D.sobrenome} autoComplete="family-name" maxLength={60} value={d.sobrenome} invalido={erro === 'sobrenome'} onChange={(e) => mudar('sobrenome', e.target.value)} />
-        <Campo rotulo={D.cpf} inputMode="numeric" autoComplete="off" value={d.cpf} invalido={erro === 'cpf'} onChange={(e) => mudar('cpf', mascaraCpf(e.target.value))} />
-        <Campo rotulo={D.celular} type="tel" inputMode="tel" autoComplete="tel-national" value={d.celular} invalido={erro === 'celular'} onChange={(e) => mudar('celular', mascaraCelular(e.target.value))} />
         <Campo
           className="col-span-2"
           rotulo={D.email}
@@ -125,28 +132,37 @@ function PassoDados({ inicial, aoContinuar }: { inicial: Dados; aoContinuar: (d:
 
 const CORES_FORCA = ['bg-white/10', 'bg-[#ff6b6b]', 'bg-[#f5b942]', 'bg-[#8fdc5a]', 'bg-[#1fba11]'];
 
+// O medidor só orienta enquanto digita; quem aceita ou recusa a senha é a API.
 function PassoSenha({ dados, aoVoltar, aoContinuar }: { dados: Dados; aoVoltar: () => void; aoContinuar: () => void }) {
   const S = T.senha;
   const [senha, setSenha] = useState('');
   const [confirmar, setConfirmar] = useState('');
   const [termos, setTermos] = useState(false);
-  const [erro, setErro] = useState<'senha' | 'confirmar' | 'termos' | null>(null);
+  const [erro, setErro] = useState('');
+  const [enviando, setEnviando] = useState(false);
 
   const pessoais = [dados.nome, dados.sobrenome, dados.email];
   const forca = forcaSenha(senha, pessoais);
-  // só a primeira regra que falta (uma coisa por vez)
   const falta = regrasSenha(senha, pessoais).find((r) => !r.ok);
 
-  const aoEnviar = (e: FormEvent) => {
+  const aoEnviar = async (e: FormEvent) => {
     e.preventDefault();
-    if (!senhaAceita(senha, pessoais)) return setErro('senha');
-    if (confirmar !== senha) return setErro('confirmar');
-    if (!termos) return setErro('termos');
-    aoContinuar();
+    if (enviando) return;
+    if (confirmar !== senha) return setErro(S.erros.confirmar);
+    if (!termos) return setErro(S.erros.termos);
+
+    setEnviando(true);
+    try {
+      await cadastrar({ firstName: dados.nome, lastName: dados.sobrenome, email: dados.email, password: senha, acceptTerms: termos });
+      aoContinuar();
+    } catch (falha) {
+      setEnviando(false);
+      setErro(falha instanceof ApiError ? falha.message : 'Algo deu errado. Tente de novo.');
+    }
   };
 
   return (
-    <form onSubmit={aoEnviar} noValidate>
+    <form onSubmit={(e) => void aoEnviar(e)} noValidate>
       {/* o navegador associa a senha nova a este login (gerenciador de senhas) */}
       <input type="email" name="username" autoComplete="username" value={dados.email} readOnly hidden />
       <Cabeca titulo={S.titulo} subtitulo={S.subtitulo} />
@@ -157,8 +173,8 @@ function PassoSenha({ dados, aoVoltar, aoContinuar }: { dados: Dados; aoVoltar: 
           autoComplete="new-password"
           maxLength={SENHA_MAXIMA}
           value={senha}
-          invalido={erro === 'senha'}
-          onChange={(e) => { setSenha(e.target.value); setErro(null); }}
+          invalido={Boolean(erro) && erro !== S.erros.termos && erro !== S.erros.confirmar}
+          onChange={(e) => { setSenha(e.target.value); setErro(''); }}
         />
         {/* força + o que falta (altura fixa: nada pula enquanto digita) */}
         <div className="h-9" aria-live="polite">
@@ -171,14 +187,13 @@ function PassoSenha({ dados, aoVoltar, aoContinuar }: { dados: Dados; aoVoltar: 
             {!senha ? S.dica : falta ? S.regras[falta.id] : S.forca[forca]}
           </p>
         </div>
-        {/* confirmação: evita criar a conta com uma senha digitada errado */}
         <CampoSenha
           rotulo={S.confirmar}
           autoComplete="new-password"
           maxLength={SENHA_MAXIMA}
           value={confirmar}
-          invalido={erro === 'confirmar'}
-          onChange={(e) => { setConfirmar(e.target.value); setErro(null); }}
+          invalido={erro === S.erros.confirmar}
+          onChange={(e) => { setConfirmar(e.target.value); setErro(''); }}
         />
       </div>
 
@@ -186,8 +201,8 @@ function PassoSenha({ dados, aoVoltar, aoContinuar }: { dados: Dados; aoVoltar: 
         <input
           type="checkbox"
           checked={termos}
-          onChange={(e) => { setTermos(e.target.checked); setErro(null); }}
-          className={cn('mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#1fba11]', erro === 'termos' && 'outline outline-1 outline-[#ff6b6b]')}
+          onChange={(e) => { setTermos(e.target.checked); setErro(''); }}
+          className={cn('mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#1fba11]', erro === S.erros.termos && 'outline outline-1 outline-[#ff6b6b]')}
         />
         <span>
           {/* viram links quando as páginas de Termos e Privacidade existirem */}
@@ -196,130 +211,10 @@ function PassoSenha({ dados, aoVoltar, aoContinuar }: { dados: Dados; aoVoltar: 
         </span>
       </label>
 
-      <div className="mt-2"><LinhaErro>{erro ? S.erros[erro] : ''}</LinhaErro></div>
+      <div className="mt-2"><LinhaErro>{erro}</LinhaErro></div>
       <div className="mt-2 flex gap-2.5">
         <BotaoSecundario aoClicar={aoVoltar}>{T.voltar}</BotaoSecundario>
-        <BotaoPrincipal>{T.continuar}</BotaoPrincipal>
-      </div>
-    </form>
-  );
-}
-
-// ---------- 3. Confirmar e-mail ----------
-
-function PassoCodigo({ email, aoVoltar, aoConfirmar }: { email: string; aoVoltar: () => void; aoConfirmar: () => void }) {
-  const C = T.codigo;
-  const [digitos, setDigitos] = useState<string[]>(() => Array.from({ length: TAMANHO_CODIGO }, () => ''));
-  const [erro, setErro] = useState(false);
-  const [enviando, setEnviando] = useState(false);
-  const [espera, setEspera] = useState(ESPERA_REENVIO);
-  const [reenviado, setReenviado] = useState(false);
-  const caixas = useRef<(HTMLInputElement | null)[]>([]);
-
-  // contagem para poder reenviar (evita disparar e-mails sem parar)
-  useEffect(() => {
-    if (espera <= 0) return;
-    const id = window.setTimeout(() => setEspera((s) => s - 1), 1000);
-    return () => window.clearTimeout(id);
-  }, [espera]);
-
-  useEffect(() => { caixas.current[0]?.focus(); }, []);
-
-  const preencher = (inicio: number, texto: string) => {
-    const novos = texto.replace(/\D/g, '').slice(0, TAMANHO_CODIGO - inicio).split('');
-    if (!novos.length) return;
-    setDigitos((atual) => {
-      const prox = [...atual];
-      novos.forEach((n, i) => { prox[inicio + i] = n; });
-      return prox;
-    });
-    setErro(false);
-    caixas.current[Math.min(inicio + novos.length, TAMANHO_CODIGO - 1)]?.focus();
-  };
-
-  const aoTeclar = (i: number, e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !digitos[i] && i > 0) {
-      e.preventDefault();
-      setDigitos((atual) => { const prox = [...atual]; prox[i - 1] = ''; return prox; });
-      caixas.current[i - 1]?.focus();
-    } else if (e.key === 'ArrowLeft' && i > 0) caixas.current[i - 1]?.focus();
-    else if (e.key === 'ArrowRight' && i < TAMANHO_CODIGO - 1) caixas.current[i + 1]?.focus();
-  };
-
-  const aoColar = (i: number, e: ClipboardEvent<HTMLInputElement>) => {
-    e.preventDefault();
-    preencher(i, e.clipboardData.getData('text'));
-  };
-
-  const aoEnviar = (e: FormEvent) => {
-    e.preventDefault();
-    if (enviando) return;
-    if (!codigoValido(digitos.join(''))) return setErro(true);
-    setEnviando(true);
-    aoConfirmar();
-  };
-
-  const reenviar = () => {
-    setEspera(ESPERA_REENVIO);
-    setReenviado(true);
-    setDigitos(Array.from({ length: TAMANHO_CODIGO }, () => ''));
-    caixas.current[0]?.focus();
-  };
-
-  return (
-    <form onSubmit={aoEnviar} noValidate>
-      <Cabeca titulo={C.titulo} subtitulo={`${C.subtitulo} `}>
-        <span className="font-medium text-white/85">{esconderEmail(email)}</span>
-      </Cabeca>
-
-      <fieldset className="mt-6 grid grid-cols-6 gap-2 baixa:mt-5">
-        <legend className="sr-only">{C.rotulo}</legend>
-        {digitos.map((dig, i) => (
-          <input
-            key={i}
-            ref={(el) => { caixas.current[i] = el; }}
-            value={dig}
-            inputMode="numeric"
-            autoComplete={i === 0 ? 'one-time-code' : 'off'}
-            aria-label={`${C.rotulo}, dígito ${i + 1}`}
-            aria-invalid={erro || undefined}
-            maxLength={TAMANHO_CODIGO}
-            onChange={(e) => {
-              const v = e.target.value.replace(/\D/g, '');
-              if (v.length > 1) return preencher(i, v); // preenchimento automático do celular
-              setDigitos((atual) => { const prox = [...atual]; prox[i] = v; return prox; });
-              setErro(false);
-              if (v && i < TAMANHO_CODIGO - 1) caixas.current[i + 1]?.focus();
-            }}
-            onKeyDown={(e) => aoTeclar(i, e)}
-            onPaste={(e) => aoColar(i, e)}
-            onFocus={(e) => e.target.select()}
-            className={cn(
-              'h-14 w-full min-w-0 rounded-xl border bg-black/40 text-center text-[22px] font-semibold text-white outline-none transition-colors baixa:h-12',
-              erro ? 'border-[#ff6b6b]/60' : 'border-white/10 focus:border-[#1fba11]/70'
-            )}
-          />
-        ))}
-      </fieldset>
-
-      <div className="mt-3 flex items-center justify-between text-[13px]">
-        <span className="flex items-center gap-1.5 text-white/40">
-          <ShieldCheck className="h-4 w-4" /> {reenviado && espera > 0 ? C.reenviado : ''}
-        </span>
-        <button
-          type="button"
-          disabled={espera > 0}
-          onClick={reenviar}
-          className="text-white/60 transition-colors enabled:hover:text-white disabled:text-white/30"
-        >
-          {espera > 0 ? C.reenviarEm(espera) : C.reenviar}
-        </button>
-      </div>
-
-      <div className="mt-2"><LinhaErro>{erro ? C.erro : ''}</LinhaErro></div>
-      <div className="mt-2 flex gap-2.5">
-        <BotaoSecundario aoClicar={aoVoltar}>{T.voltar}</BotaoSecundario>
-        <BotaoPrincipal carregando={enviando}>{C.botao}</BotaoPrincipal>
+        <BotaoPrincipal carregando={enviando}>{T.continuar}</BotaoPrincipal>
       </div>
     </form>
   );

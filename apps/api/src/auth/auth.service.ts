@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { ForbiddenException, HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env.js';
 import { EmailCodePurpose } from '../generated/prisma/client.js';
@@ -8,6 +8,7 @@ import { EmailCodeService, invalidCode } from './email-code.service.js';
 import { ACCESS_TOKEN_TTL_SECONDS, signAccessToken } from './jwt.js';
 import { LoginLockService, MAX_FAILURES } from './login-lock.service.js';
 import { dummyHash, hashPassword, verifyPassword } from './password.js';
+import { passwordProblem } from './password-policy.js';
 
 export const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -42,6 +43,9 @@ export class AuthService {
 
   // Mesma resposta e mesmo tempo para e-mail novo e já cadastrado: o cadastro não revela quem tem conta.
   async register({ password, ...data }: RegisterInput): Promise<void> {
+    const problem = passwordProblem(password, [data.firstName, data.lastName, data.email]);
+    if (problem) throw new BadRequestException(problem);
+
     const passwordHash = await hashPassword(password);
     const existing = await this.prisma.user.findUnique({ where: { email: data.email } });
     if (existing) {
@@ -49,7 +53,7 @@ export class AuthService {
       return;
     }
     const user = await this.prisma.user.create({
-      data: { ...data, passwordHash, settings: { create: { nickname: data.firstName } } },
+      data: { ...data, passwordHash, termsAcceptedAt: new Date(), settings: { create: { nickname: data.firstName } } },
     });
     await this.emailCodes.send(user, EmailCodePurpose.VERIFY_EMAIL);
   }

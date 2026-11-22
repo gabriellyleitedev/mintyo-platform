@@ -71,3 +71,16 @@ export interface Overview {
   recent: Transaction[];
   meiLimit: { revenue: number; limit: number; percent: number; remaining: number };
 }
+
+export interface UsuarioSessao {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+}
+
+export interface Sessao {
+  accessToken: string;
+  expiresIn: number;
+  user: UsuarioSessao;
+}

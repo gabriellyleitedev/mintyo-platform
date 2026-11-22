@@ -9,6 +9,8 @@ export const STORAGE_KEYS = {
   lembretes: '@treeyo:lembretes',
   /** Lido também pelo script inline do index.html (manter o mesmo nome) */
   tema: '@treeyo:tema',
+  /** Id de quem gravou os dados acima */
+  dono: '@treeyo:dono',
 } as const;
 
 export type ChaveStorage = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
@@ -29,6 +31,30 @@ export function salvarStorage(chave: ChaveStorage, valor: unknown): void {
   } catch {
     // storage cheio ou bloqueado: segue só em memória
   }
+}
+
+// Lançamentos antigos (de antes da API) e o tema não pertencem a uma conta: ficam.
+const DO_USUARIO: ChaveStorage[] = [STORAGE_KEYS.notificacoes, STORAGE_KEYS.perfil, STORAGE_KEYS.historicoBusca, STORAGE_KEYS.lembretes, STORAGE_KEYS.dono];
+
+export function apagarDadosDoUsuario(): void {
+  try {
+    DO_USUARIO.forEach((chave) => localStorage.removeItem(chave));
+  } catch {
+    // storage bloqueado: não há o que apagar
+  }
+}
+
+/** Marca o navegador como da pessoa; se era de outra, apaga os dados dela antes. Devolve true se trocou. */
+export function assumirDono(id: string): boolean {
+  try {
+    const atual = localStorage.getItem(STORAGE_KEYS.dono);
+    if (atual === id) return false;
+    apagarDadosDoUsuario();
+    localStorage.setItem(STORAGE_KEYS.dono, id);
+  } catch {
+    // storage bloqueado: segue só em memória
+  }
+  return true;
 }
 
 // Auxiliares para os interpretadores dos dados lidos

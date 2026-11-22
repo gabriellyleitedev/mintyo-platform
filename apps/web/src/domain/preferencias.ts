@@ -1,7 +1,6 @@
 // Preferências do usuário, editadas em Configurações e lidas pelo app todo.
 // Ficam no localStorage (chave "perfil", que já guardava o nome).
 
-import { USUARIO } from '@/constants/usuario';
 import { isOneOf, isRecord } from '@/utils/storage';
 import { BANCOS_SUGERIDOS, METODOS_PAGAMENTO, type MetodoPagamento } from '@/types/lancamento';
 import type { Centavos } from './dinheiro';
@@ -31,8 +30,8 @@ export interface Preferencias {
 }
 
 export const PREFERENCIAS_PADRAO: Preferencias = {
-  nomeCompleto: USUARIO.nomeCompleto,
-  apelido: USUARIO.apelido,
+  nomeCompleto: '',
+  apelido: '',
   saudacao: 'a',
   foto: '',
   nomeNegocio: '',
@@ -81,7 +80,7 @@ export function interpretarPreferencias(dados: unknown): Preferencias {
   };
 }
 
-/** Iniciais para o avatar: "Gabrielly Leite" -> "GL" */
+/** Iniciais para o avatar: "Ana Souza" -> "AS" */
 export function iniciaisDe(nome: string): string {
   const partes = nome.trim().split(/\s+/).filter(Boolean);
   if (partes.length === 0) return '?';

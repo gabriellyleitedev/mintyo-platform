@@ -4,7 +4,7 @@ import { STORAGE_KEYS } from './storage';
 // para "apagar tudo". O tema fica de fora: é do aparelho, não dos dados. Os lançamentos ficam na API;
 // a chave antiga deles só entra no "apagar tudo".
 
-const CHAVES_DE_DADOS = Object.values(STORAGE_KEYS).filter((c) => c !== STORAGE_KEYS.tema && c !== STORAGE_KEYS.lancamentos);
+const CHAVES_DE_DADOS = Object.values(STORAGE_KEYS).filter((c) => c !== STORAGE_KEYS.tema && c !== STORAGE_KEYS.lancamentos && c !== STORAGE_KEYS.dono);
 
 /** Lê cada chave como JSON (o que não for JSON válido fica de fora) */
 export function lerDadosLocais(): Record<string, unknown> {

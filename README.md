@@ -2,7 +2,7 @@
 
 Controle financeiro simples para o Microempreendedor Individual (MEI): entradas, saídas, contas a pagar e o limite de faturamento do ano, num só lugar.
 
-> **Em construção.** O painel já usa a API própria (NestJS + PostgreSQL). O login já existe na API (`AUTH_MODE=jwt`); as telas de entrar e criar conta ainda não usam ele, então em desenvolvimento o painel entra com um usuário de teste (`AUTH_MODE=dev`).
+> **Em construção.** O painel usa a API própria (NestJS + PostgreSQL), com login de verdade: cadastro, código por e-mail, sessão e bloqueio por senha errada.
 
 ## Stack
 
@@ -30,7 +30,7 @@ npm run dev:api                             # API em http://localhost:3000
 npm run dev:web                             # site e painel em http://localhost:5173
 ```
 
-- Painel: http://localhost:5173/visao-geral (entra como a usuária de teste do seed)
+- Painel: http://localhost:5173/entrar com `teste@treeyo.dev` e a senha `treeyo-dev-123` (usuária de exemplo do seed). Contas novas recebem o código de confirmação no terminal da API.
 - Documentação da API (Swagger): http://localhost:3000/api/docs
 - Ver o banco: `npm run db:studio -w @treeyo/api`
 
@@ -79,6 +79,8 @@ apps/
 - **Exclusão lógica** (`deletedAt`): o lançamento some das telas, mas fica no banco, e o "desfazer" funciona.
 - **Ids gerados no app** (UUID v7, que segue a ordem de cadastro): a tela usa o lançamento antes da resposta da API; a API recusa id repetido.
 - **Login:** senha com scrypt; token de acesso JWT de 15 min; refresh token em cookie `httpOnly`, guardado só como hash e trocado a cada uso (reusar um token antigo derruba a sessão inteira). A conta só entra depois de confirmar o e-mail com um código de 6 números (15 min, 3 tentativas, guardado como hash). 3 senhas erradas seguidas bloqueiam o login daquele e-mail por 15 min (a tentativa é contada antes de conferir a senha, então chutes em paralelo não passam de 3); a dona recebe um aviso com código para destravar. O bloqueio vale igual para e-mail sem conta. Cadastro, login e reenvio do código respondem igual exista ou não a conta, e o limite de tentativas nessas rotas é menor. Em desenvolvimento o e-mail aparece no terminal da API; em produção a API não sobe sem um provedor de e-mail.
+- **Front só mostra a tela.** Regras, validação de verdade e decisões ficam na API. O token de acesso fica só na memória da página (nunca no `localStorage`); o refresh token, num cookie que o JavaScript não lê. Renovar a sessão é serializado entre abas (Web Locks), senão a troca do refresh token pareceria roubo. Ao sair, ou se outra pessoa entra no mesmo navegador, os dados da anterior são apagados da tela e do navegador.
+- **Senha:** 8 a 128 caracteres, com maiúscula, minúscula, número e símbolo, sem o próprio nome ou e-mail e fora da lista de senhas comuns. Quem decide é a API; o medidor do cadastro só orienta. O aceite dos Termos fica registrado na conta.
 - **Usuário de teste protegido:** `AUTH_MODE=dev` é recusado em produção, o código dele só é carregado nesse modo e a API não sobe se o usuário não existir no banco.
 - **Erros num formato só**, sem detalhes internos; Helmet, CORS só para as origens configuradas e limite de pedidos por minuto.
 - **Sem CPF e sem celular** por enquanto (minimização de dados, LGPD).

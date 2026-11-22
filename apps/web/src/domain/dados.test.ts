@@ -94,7 +94,7 @@ describe('preferências', () => {
   });
 
   it('gera iniciais do nome', () => {
-    expect(iniciaisDe('Gabrielly dos Santos Leite')).toBe('GL');
+    expect(iniciaisDe('Ana dos Santos Souza')).toBe('AS');
     expect(iniciaisDe('Ana')).toBe('A');
     expect(iniciaisDe('  ')).toBe('?');
   });

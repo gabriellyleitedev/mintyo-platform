@@ -8,6 +8,8 @@ import Lancamento from '@/pages/Lancamento'
 import EvolucaoSaldo from '@/pages/EvolucaoSaldo'
 import EmBreve from '@/pages/EmBreve'
 import Configuracoes from '@/pages/Configuracoes'
+import RotaProtegida from '@/components/layout/RotaProtegida';
+import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { PreferenciasProvider } from '@/context/PreferenciasContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { LancamentosProvider } from '@/context/LancamentosContext';
@@ -37,37 +39,47 @@ const toastOptions: DefaultToastOptions = {
 function App() {
   return (
     <ThemeProvider>
-      <PreferenciasProvider>
-        <NotificationProvider>
-          <Routes>
-            {/* Site público */}
-            <Route path={ROTAS_SITE.inicio} element={<Suspense fallback={fundoCarregando}><Inicio /></Suspense>} />
-            <Route path={ROTAS_SITE.entrar} element={<Suspense fallback={fundoCarregando}><Acesso modo="entrar" /></Suspense>} />
-            <Route path={ROTAS_SITE.criarConta} element={<Suspense fallback={fundoCarregando}><Acesso modo="criarConta" /></Suspense>} />
-
-            {/* Painel: só ele busca os lançamentos na API */}
-            <Route element={<LancamentosProvider><Layout /></LancamentosProvider>}>
-              <Route path={ROUTES.visaoGeral} element={<VisaoGeral />} />
-              <Route path={ROUTES.lancamento} element={<Lancamento />} />
-              <Route path={ROUTES.evolucaoSaldo} element={<EvolucaoSaldo />} />
-
-              {/* Telas ainda não construídas */}
-              <Route path={ROUTES.resultado} element={<EmBreve titulo="Resultado" />} />
-              <Route path={ROUTES.fluxoProjetado} element={<EmBreve titulo="Fluxo de Caixa Projetado" />} />
-              <Route path={ROUTES.configuracoes} element={<Configuracoes />} />
-
-              {/* Qualquer URL desconhecida volta para a Visão Geral */}
-              <Route path="*" element={<Navigate to={ROUTES.visaoGeral} replace />} />
-            </Route>
-          </Routes>
-        </NotificationProvider>
-      </PreferenciasProvider>
+      <AuthProvider>
+        <Rotas />
+      </AuthProvider>
 
       <Analytics />
 
       {/* Toast global */}
       <Toaster position="top-center" toastOptions={toastOptions} />
     </ThemeProvider>
+  );
+}
+
+// Trocou a pessoa: preferências e avisos recomeçam do zero, sem nada da anterior na memória.
+function Rotas() {
+  const { usuario } = useAuth();
+  return (
+    <PreferenciasProvider key={usuario?.id ?? 'sem-sessao'}>
+      <NotificationProvider>
+        <Routes>
+          {/* Site público */}
+          <Route path={ROTAS_SITE.inicio} element={<Suspense fallback={fundoCarregando}><Inicio /></Suspense>} />
+          <Route path={ROTAS_SITE.entrar} element={<Suspense fallback={fundoCarregando}><Acesso modo="entrar" /></Suspense>} />
+          <Route path={ROTAS_SITE.criarConta} element={<Suspense fallback={fundoCarregando}><Acesso modo="criarConta" /></Suspense>} />
+
+          {/* Painel: só abre com sessão */}
+          <Route element={<RotaProtegida><LancamentosProvider><Layout /></LancamentosProvider></RotaProtegida>}>
+            <Route path={ROUTES.visaoGeral} element={<VisaoGeral />} />
+            <Route path={ROUTES.lancamento} element={<Lancamento />} />
+            <Route path={ROUTES.evolucaoSaldo} element={<EvolucaoSaldo />} />
+
+            {/* Telas ainda não construídas */}
+            <Route path={ROUTES.resultado} element={<EmBreve titulo="Resultado" />} />
+            <Route path={ROUTES.fluxoProjetado} element={<EmBreve titulo="Fluxo de Caixa Projetado" />} />
+            <Route path={ROUTES.configuracoes} element={<Configuracoes />} />
+
+            {/* Qualquer URL desconhecida volta para a Visão Geral */}
+            <Route path="*" element={<Navigate to={ROUTES.visaoGeral} replace />} />
+          </Route>
+        </Routes>
+      </NotificationProvider>
+    </PreferenciasProvider>
   );
 }
 

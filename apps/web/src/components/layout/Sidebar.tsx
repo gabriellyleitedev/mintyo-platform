@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { MoreHorizontal, PanelLeftClose, PanelLeftOpen, Search, type LucideIcon } from 'lucide-react';
+import { LogOut, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Search, type LucideIcon } from 'lucide-react';
 import { NAV_ITEMS, ROUTES } from '@/constants/navigation';
+import { useAuth } from '@/context/AuthContext';
 import { usePreferencias } from '@/context/PreferenciasContext';
 import ConteudoAvatar from '@/components/ui/Avatar';
 import { useLancamentos } from '@/context/LancamentosContext';
@@ -31,6 +32,7 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, onOpenSearch, flutuante = false 
     const { pathname } = useLocation();
     const { lancamentos } = useLancamentos();
     const { preferencias } = usePreferencias();
+    const { sair } = useAuth();
     const mei = useMemo(() => limiteMei(lancamentos, dataLocalISO(), preferencias.limiteMei), [lancamentos, preferencias.limiteMei]);
 
     return (
@@ -137,6 +139,15 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, onOpenSearch, flutuante = false 
                         >
                             <MoreHorizontal size={16} />
                         </Link>
+                        <button
+                            type="button"
+                            onClick={() => void sair()}
+                            aria-label="Sair da conta"
+                            title="Sair"
+                            className="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                        >
+                            <LogOut size={16} />
+                        </button>
                     </>
                 )}
             </div>

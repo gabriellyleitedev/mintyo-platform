@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useAuth } from '@/context/AuthContext';
 import { STORAGE_KEYS, lerStorage, salvarStorage } from '@/utils/storage';
 import { PREFERENCIAS_PADRAO, iniciaisDe, interpretarPreferencias, limparBancos, type Preferencias } from '@/domain/preferencias';
 
@@ -15,13 +16,24 @@ const PreferenciasContext = createContext<PreferenciasContextValue | null>(null)
 
 // Fonte única das preferências (nome, MEI, padrões dos formulários...).
 export function PreferenciasProvider({ children }: { children: ReactNode }) {
-  const [preferencias, setPreferencias] = useState<Preferencias>(
+  const { usuario } = useAuth();
+  const [salvas, setPreferencias] = useState<Preferencias>(
     () => lerStorage(STORAGE_KEYS.perfil, PREFERENCIAS_PADRAO, interpretarPreferencias)
   );
 
   useEffect(() => {
-    salvarStorage(STORAGE_KEYS.perfil, preferencias);
-  }, [preferencias]);
+    if (usuario) salvarStorage(STORAGE_KEYS.perfil, salvas);
+  }, [salvas, usuario]);
+
+  // Sem nome escolhido em Configurações, usa o da conta
+  const preferencias = useMemo(
+    () => ({
+      ...salvas,
+      nomeCompleto: salvas.nomeCompleto || (usuario ? `${usuario.firstName} ${usuario.lastName}` : ''),
+      apelido: salvas.apelido || usuario?.firstName || '',
+    }),
+    [salvas, usuario],
+  );
 
   const atualizarPreferencias = useCallback((mudancas: Partial<Preferencias>) => {
     setPreferencias((atual) => {

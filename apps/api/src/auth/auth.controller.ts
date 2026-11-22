@@ -13,7 +13,7 @@ import {
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsString, Length, Matches, MaxLength } from 'class-validator';
+import { Equals, IsEmail, IsString, Length, Matches, MaxLength } from 'class-validator';
 import type { Request, Response } from 'express';
 import { IsName } from '../common/validation/name.js';
 import type { Env } from '../config/env.js';
@@ -55,6 +55,10 @@ export class RegisterDto extends LoginDto {
   @IsString()
   @Length(8, 128, { message: 'A senha precisa ter de 8 a 128 caracteres' })
   declare password: string;
+
+  @ApiProperty({ example: true, description: 'Aceite dos Termos de uso e da Política de privacidade' })
+  @Equals(true, { message: 'Aceite os termos para continuar' })
+  acceptTerms!: boolean;
 }
 
 // O refresh token fica num cookie que o JavaScript da página não lê (httpOnly) e só vai para /auth.
@@ -81,8 +85,8 @@ export class AuthController {
 
   @Post('register')
   @ApiCreatedResponse({ description: 'Sempre a mesma resposta, exista ou não conta com esse e-mail' })
-  async register(@Body() dto: RegisterDto) {
-    await this.auth.register(dto);
+  async register(@Body() { firstName, lastName, email, password }: RegisterDto) {
+    await this.auth.register({ firstName, lastName, email, password });
     return { message: CODE_SENT };
   }
 

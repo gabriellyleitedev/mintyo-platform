@@ -16,14 +16,14 @@ const MODO_JWT = { NODE_ENV: 'test', AUTH_MODE: 'jwt', JWT_SECRET: SEGREDO, CORS
 
 const sufixo = randomUUID().slice(0, 8);
 const email = `ana-${sufixo}@teste.dev`;
-const SENHA = 'uma senha boa 123';
+const SENHA = 'Uma senha boa 123!';
 
 let app: INestApplication<Server>;
 let http: ReturnType<typeof request>;
 const enviados: MailMessage[] = [];
 
 const cadastrar = (dados: Record<string, unknown> = {}) =>
-  http.post('/api/v1/auth/register').send({ firstName: 'Ana', lastName: 'Teste', email, password: SENHA, ...dados });
+  http.post('/api/v1/auth/register').send({ firstName: 'Ana', lastName: 'Teste', email, password: SENHA, acceptTerms: true, ...dados });
 const tentados = new Set<string>();
 const entrar = (senha = SENHA, comEmail = email) => {
   tentados.add(comEmail);
@@ -80,6 +80,7 @@ describe('cadastro', () => {
     expect(usuario.passwordHash).toMatch(/^scrypt\$/);
     expect(usuario.passwordHash).not.toContain(SENHA);
     expect(usuario.emailVerifiedAt).toBeNull();
+    expect(usuario.termsAcceptedAt).not.toBeNull();
     expect(ultimoCodigo()).toMatch(/^\d{6}$/);
     expect((await codigoPendente(email))?.codeHash).not.toContain(ultimoCodigo());
   });
@@ -92,6 +93,9 @@ describe('cadastro', () => {
 
   it.each([
     ['senha curta', { password: '1234567' }],
+    ['senha sem símbolo', { password: 'Abcdefg12' }],
+    ['senha com o próprio nome', { password: 'Teste#2026x' }],
+    ['sem aceitar os termos', { acceptTerms: false }],
     ['e-mail inválido', { email: 'nao-e-email' }],
     ['campo a mais', { emailVerifiedAt: '2026-01-01' }],
   ])('recusa %s com 400', async (_caso, dados) => {

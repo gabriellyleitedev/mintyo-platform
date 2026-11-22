@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { STORAGE_KEYS, isOneOf, isRecord, lerStorage, salvarStorage, textoOuVazio } from "@/utils/storage";
 import {
   MODULOS_NOTIFICACAO,
@@ -59,11 +60,12 @@ interface NotificationProviderProps {
 }
 
 export const NotificationProvider = ({ children }: NotificationProviderProps) => {
+  const { usuario } = useAuth();
   const [notificacoes, setNotificacoes] = useState(carregarNotificacoes);
 
   useEffect(() => {
-    salvarStorage(STORAGE_KEYS.notificacoes, notificacoes);
-  }, [notificacoes]);
+    if (usuario) salvarStorage(STORAGE_KEYS.notificacoes, notificacoes);
+  }, [notificacoes, usuario]);
 
   const adicionarNotificacao = useCallback((novaNotif: NovaNotificacao) => {
     const modulo = novaNotif.modulo || "geral";

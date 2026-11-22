@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, api } from './client';
+import { ApiError, api, definirSessao } from './client';
+import type { Sessao } from './types';
 
 function responder(status: number, corpo?: unknown) {
   const fetchFalso = vi.fn().mockResolvedValue(
@@ -9,7 +10,14 @@ function responder(status: number, corpo?: unknown) {
   return fetchFalso;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+const sessao = (token: string): Sessao => ({ accessToken: token, expiresIn: 900, user: { id: '1', email: 'a@b.dev', firstName: 'Ana', lastName: 'Souza' } });
+const json = (status: number, corpo?: unknown) =>
+  new Response(corpo === undefined ? null : JSON.stringify(corpo), { status, headers: { 'Content-Type': 'application/json' } });
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  definirSessao(null);
+});
 
 describe('api', () => {
   it('monta a URL com os filtros e ignora os vazios', async () => {
@@ -37,14 +45,46 @@ describe('api', () => {
     );
   });
 
-  it('erro 5xx sem mensagem (API desligada atrás do proxy) sugere ligar a API', async () => {
+  it('erro 5xx sem mensagem vira aviso genérico, sem detalhe do servidor', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 502 })));
-    await expect(api('/health')).rejects.toThrow('O servidor não respondeu. Confira se a API está ligada.');
+    await expect(api('/health')).rejects.toThrow('O servidor não respondeu. Tente de novo em instantes.');
   });
 
   it('servidor desligado vira mensagem clara', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     await expect(api('/health')).rejects.toThrow(/Sem conexão com o servidor/);
     await expect(api('/health')).rejects.toHaveProperty('status', 0);
+  });
+
+  it('com sessão, manda o token de acesso no cabeçalho', async () => {
+    const fetchFalso = responder(200, {});
+    definirSessao(sessao('token-1'));
+    await api('/users/me');
+    const [, opcoes] = fetchFalso.mock.calls[0] as [string, RequestInit];
+    expect(opcoes.headers).toMatchObject({ Authorization: 'Bearer token-1' });
+  });
+
+  it('token vencido: renova uma vez e repete o pedido com o token novo', async () => {
+    const fetchFalso = vi.fn()
+      .mockResolvedValueOnce(json(401, { message: 'Faça login' }))
+      .mockResolvedValueOnce(json(200, sessao('token-2')))
+      .mockResolvedValueOnce(json(200, { ok: true }));
+    vi.stubGlobal('fetch', fetchFalso);
+    definirSessao(sessao('token-1'));
+    await expect(api('/users/me')).resolves.toEqual({ ok: true });
+    expect(fetchFalso.mock.calls[1][0]).toBe('/api/v1/auth/refresh');
+    expect((fetchFalso.mock.calls[2] as [string, RequestInit])[1].headers).toMatchObject({ Authorization: 'Bearer token-2' });
+  });
+
+  it('renovação recusada encerra a sessão e devolve o 401', async () => {
+    const aoMudar = vi.fn();
+    const { observarSessao } = await import('./client');
+    observarSessao(aoMudar);
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(json(401, { message: 'Faça login' }))
+      .mockResolvedValueOnce(json(401, { message: 'Sua sessão terminou. Entre de novo.' })));
+    definirSessao(sessao('token-1'));
+    await expect(api('/users/me')).rejects.toHaveProperty('status', 401);
+    expect(aoMudar).toHaveBeenLastCalledWith(null);
   });
 });

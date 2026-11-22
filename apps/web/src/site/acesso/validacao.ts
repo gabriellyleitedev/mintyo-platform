@@ -1,6 +1,4 @@
-// Regras de cadastro e login da Treeyo.
-
-const soDigitos = (v: string) => v.replace(/\D/g, '');
+// Ajuda visual das telas de acesso. Quem aceita ou recusa os dados é a API.
 
 /** Tira acentos e deixa minúsculo: "José" -> "jose" */
 const normalizar = (v: string) => v.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -24,45 +22,6 @@ export function emailValido(v: string): boolean {
 
 /** Forma única do e-mail (para comparar e guardar): sem espaços, minúsculo */
 export const normalizarEmail = (v: string) => v.trim().toLowerCase();
-
-// ---------- CPF (identifica a pessoa: um CPF, uma conta) ----------
-
-export function mascaraCpf(v: string): string {
-  const d = soDigitos(v).slice(0, 11);
-  if (d.length > 9) return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6, 9)}-${d.slice(9)}`;
-  if (d.length > 6) return `${d.slice(0, 3)}.${d.slice(3, 6)}.${d.slice(6)}`;
-  if (d.length > 3) return `${d.slice(0, 3)}.${d.slice(3)}`;
-  return d;
-}
-
-/** Confere os dois dígitos verificadores (e recusa 000.000.000-00 e afins) */
-export function cpfValido(v: string): boolean {
-  const d = soDigitos(v);
-  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
-  const digito = (ate: number) => {
-    let soma = 0;
-    for (let i = 0; i < ate; i++) soma += Number(d[i]) * (ate + 1 - i);
-    const resto = (soma * 10) % 11;
-    return resto === 10 ? 0 : resto;
-  };
-  return digito(9) === Number(d[9]) && digito(10) === Number(d[10]);
-}
-
-// ---------- celular (recuperar a conta e verificação em duas etapas) ----------
-
-export function mascaraCelular(v: string): string {
-  const d = soDigitos(v).slice(0, 11);
-  if (d.length > 7) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
-  if (d.length > 2) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
-  if (d.length > 0) return `(${d}`;
-  return d;
-}
-
-/** Celular brasileiro: DDD válido + 9 dígitos começando com 9 */
-export function celularValido(v: string): boolean {
-  const d = soDigitos(v);
-  return d.length === 11 && /^[1-9][1-9]9\d{8}$/.test(d);
-}
 
 // ---------- senha ----------
 
@@ -104,13 +63,10 @@ export function forcaSenha(senha: string, pessoais: string[] = []): 0 | 1 | 2 | 
   return cumpridas >= 4 ? 2 : 1;
 }
 
-export const senhaAceita = (senha: string, pessoais: string[] = []) =>
-  regrasSenha(senha, pessoais).every((r) => r.ok);
 
 // ---------- código de verificação ----------
 
 export const TAMANHO_CODIGO = 6;
-export const codigoValido = (v: string) => new RegExp(`^\\d{${TAMANHO_CODIGO}}$`).test(v);
 
 /** "ana.souza@gmail.com" -> "an•••••••@gmail.com" (mostrar sem expor tudo) */
 export function esconderEmail(v: string): string {

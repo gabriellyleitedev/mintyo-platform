@@ -1,41 +1,90 @@
 import { useState, type FormEvent } from 'react';
-import { BotaoGoogle, BotaoPrincipal, CampoSenha, Campo, Divisor, LinhaErro } from '@/site/acesso/Campos';
-import { emailValido } from '@/site/acesso/validacao';
+import { destravarLogin, reenviarCodigo } from '@/api/auth';
+import { ApiError } from '@/api/client';
+import { useAuth } from '@/context/AuthContext';
+import { BotaoPrincipal, CampoSenha, Campo, LinhaErro } from '@/site/acesso/Campos';
+import PassoCodigo from '@/site/acesso/PassoCodigo';
+import { emailValido, normalizarEmail } from '@/site/acesso/validacao';
 import { ACESSO } from '@/site/textos';
 
 const T = ACESSO.entrar;
 
-// Login: e-mail + senha ou Google.
+type Etapa = 'senha' | 'confirmar' | 'destravar';
+
+// Login: e-mail e senha; se a API pedir, confirma o e-mail ou destrava o login com o código.
 export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
+  const { entrar, confirmarEmail } = useAuth();
+  const [etapa, setEtapa] = useState<Etapa>('senha');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
-  const [erro, setErro] = useState<'email' | 'senha' | null>(null);
-  const [enviando, setEnviando] = useState<null | 'form' | 'google'>(null);
+  const [erro, setErro] = useState('');
+  const [aviso, setAviso] = useState('');
+  const [enviando, setEnviando] = useState(false);
 
-  const enviar = (como: 'form' | 'google') => {
-    if (enviando) return;
-    setEnviando(como);
-    aoEntrar();
-  };
-
-  const aoEnviar = (e: FormEvent) => {
+  const aoEnviar = async (e: FormEvent) => {
     e.preventDefault();
-    if (!emailValido(email)) return setErro('email');
-    if (!senha) return setErro('senha');
-    enviar('form');
+    if (enviando) return;
+    if (!emailValido(email)) return setErro(T.erroEmail);
+    if (!senha) return setErro(T.erroSenha);
+
+    setEnviando(true);
+    setAviso('');
+    try {
+      await entrar(normalizarEmail(email), senha);
+      aoEntrar();
+    } catch (falha) {
+      setEnviando(false);
+      setSenha('');
+      if (falha instanceof ApiError && falha.status === 403) {
+        void reenviarCodigo(normalizarEmail(email)).catch(() => undefined);
+        return setEtapa('confirmar');
+      }
+      if (falha instanceof ApiError && falha.status === 423) return setEtapa('destravar');
+      setErro(falha instanceof ApiError ? falha.message : 'Algo deu errado. Tente de novo.');
+    }
   };
+
+  const voltarParaSenha = (mensagem = '') => {
+    setEtapa('senha');
+    setErro('');
+    setAviso(mensagem);
+  };
+
+  if (etapa === 'confirmar') {
+    return (
+      <PassoCodigo
+        email={email}
+        {...T.confirmar}
+        aoConfirmar={async (codigo) => {
+          await confirmarEmail(normalizarEmail(email), codigo);
+          aoEntrar();
+        }}
+        aoReenviar={() => reenviarCodigo(normalizarEmail(email))}
+        aoVoltar={() => voltarParaSenha()}
+      />
+    );
+  }
+
+  if (etapa === 'destravar') {
+    return (
+      <PassoCodigo
+        email={email}
+        {...T.destravar}
+        aoConfirmar={async (codigo) => {
+          await destravarLogin(normalizarEmail(email), codigo);
+          voltarParaSenha(T.destravado);
+        }}
+        aoVoltar={() => voltarParaSenha()}
+      />
+    );
+  }
 
   return (
     <>
       <h1 className="text-center text-[28px] font-semibold tracking-[-0.03em] baixa:text-[24px]">{T.titulo}</h1>
       <p className="mt-2 text-center text-[15px] text-white/50 baixa:mt-1 baixa:text-[14px]">{T.subtitulo}</p>
 
-      <div className="mt-7 baixa:mt-5">
-        <BotaoGoogle carregando={enviando === 'google'} aoClicar={() => enviar('google')} />
-      </div>
-      <Divisor />
-
-      <form onSubmit={aoEnviar} noValidate className="flex flex-col gap-3 baixa:gap-2.5">
+      <form onSubmit={(e) => void aoEnviar(e)} noValidate className="mt-7 flex flex-col gap-3 baixa:mt-5 baixa:gap-2.5">
         <Campo
           rotulo={T.email}
           type="email"
@@ -44,20 +93,19 @@ export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
           autoCapitalize="none"
           maxLength={254}
           value={email}
-          invalido={erro === 'email'}
-          onChange={(e) => { setEmail(e.target.value); setErro(null); }}
+          invalido={erro === T.erroEmail}
+          onChange={(e) => { setEmail(e.target.value); setErro(''); }}
         />
         <CampoSenha
           rotulo={T.senha}
           autoComplete="current-password"
           maxLength={128}
           value={senha}
-          invalido={erro === 'senha'}
-          onChange={(e) => { setSenha(e.target.value); setErro(null); }}
+          invalido={Boolean(erro) && erro !== T.erroEmail}
+          onChange={(e) => { setSenha(e.target.value); setErro(''); }}
         />
-        {/* "Esqueci a senha" entra junto com o servidor (precisa enviar e-mail) */}
-        <LinhaErro>{erro === 'email' ? T.erroEmail : erro === 'senha' ? T.erroSenha : ''}</LinhaErro>
-        <BotaoPrincipal carregando={enviando === 'form'}>{T.botao}</BotaoPrincipal>
+        {aviso && !erro ? <p role="status" className="min-h-5 text-[13px] text-[#5fe04f]">{aviso}</p> : <LinhaErro>{erro}</LinhaErro>}
+        <BotaoPrincipal carregando={enviando}>{T.botao}</BotaoPrincipal>
       </form>
     </>
   );

@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig, motion } from 'framer-motion';
 import Globo from '@/site/componentes/Globo';
 import FormEntrar from '@/site/acesso/FormEntrar';
@@ -11,9 +11,6 @@ import { ROUTES } from '@/constants/navigation';
 
 type Modo = 'entrar' | 'criarConta';
 
-// Até o backend existir, entrar ou criar conta abre o painel
-const ROTA_DEPOIS_DE_ENTRAR = ROUTES.visaoGeral;
-const ESPERA_SIMULADA = 700;
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 
 const ABAS = [
@@ -24,17 +21,18 @@ const ABAS = [
 // Telas /entrar e /criar-conta.
 export default function Acesso({ modo }: { modo: Modo }) {
   const navigate = useNavigate();
-  const espera = useRef<number | undefined>(undefined);
+  const state: unknown = useLocation().state;
 
   useEffect(() => {
     document.title = `${modo === 'entrar' ? ACESSO.entrar.titulo : ACESSO.criarConta.titulo} · Treeyo`;
   }, [modo]);
-  useEffect(() => () => window.clearTimeout(espera.current), []);
 
-  // simula o servidor: um instante de "carregando" e abre o painel
+  // Volta para a tela do painel que pediu o login (só caminhos internos)
   const abrirPainel = useCallback(() => {
-    espera.current = window.setTimeout(() => navigate(ROTA_DEPOIS_DE_ENTRAR), ESPERA_SIMULADA);
-  }, [navigate]);
+    const destino = typeof state === 'object' && state !== null && 'voltarPara' in state ? state.voltarPara : null;
+    const interno = typeof destino === 'string' && destino.startsWith('/') && !destino.startsWith('//');
+    void navigate(interno ? destino : ROUTES.visaoGeral, { replace: true });
+  }, [navigate, state]);
 
   return (
     <MotionConfig reducedMotion="user">

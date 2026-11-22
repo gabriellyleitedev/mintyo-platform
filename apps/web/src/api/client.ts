@@ -1,4 +1,6 @@
-// Cliente HTTP da API. Em desenvolvimento o Vite repassa /api para localhost:3000 (vite.config.ts).
+import type { Sessao } from './types';
+
+// Em desenvolvimento o Vite repassa /api para localhost:3000 (vite.config.ts).
 const BASE_URL = import.meta.env.VITE_API_URL ?? '/api/v1';
 
 export class ApiError extends Error {
@@ -20,6 +22,20 @@ interface RequestOptions {
   signal?: AbortSignal;
 }
 
+// O token de acesso vive só na memória: some ao fechar a aba e nenhum script lê do navegador.
+let tokenDeAcesso: string | null = null;
+let aoMudarSessao: (sessao: Sessao | null) => void = () => {};
+let renovando: Promise<Sessao | null> | null = null;
+
+export function definirSessao(sessao: Sessao | null) {
+  tokenDeAcesso = sessao?.accessToken ?? null;
+  aoMudarSessao(sessao);
+}
+
+export function observarSessao(callback: (sessao: Sessao | null) => void) {
+  aoMudarSessao = callback;
+}
+
 function buildUrl(path: string, query?: Query): string {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query ?? {})) {
@@ -34,23 +50,48 @@ async function errorFrom(response: Response): Promise<ApiError> {
   const body: unknown = await response.json().catch(() => null);
   const message = typeof body === 'object' && body !== null && 'message' in body ? body.message : null;
   const text = Array.isArray(message) ? message.join('. ') : typeof message === 'string' ? message : null;
-  const padrao = response.status >= 500 ? 'O servidor não respondeu. Confira se a API está ligada.' : 'Não foi possível falar com o servidor';
+  const padrao = response.status >= 500 ? 'O servidor não respondeu. Tente de novo em instantes.' : 'Não foi possível falar com o servidor';
   return new ApiError(response.status, text ?? padrao);
 }
 
-export async function api<T>(path: string, { method = 'GET', body, query, signal }: RequestOptions = {}): Promise<T> {
-  let response: Response;
+async function enviar(path: string, { method = 'GET', body, query, signal }: RequestOptions): Promise<Response> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (tokenDeAcesso) headers.Authorization = `Bearer ${tokenDeAcesso}`;
   try {
-    response = await fetch(buildUrl(path, query), {
+    return await fetch(buildUrl(path, query), {
       method,
       signal,
       credentials: 'include',
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
-    throw new ApiError(0, 'Sem conexão com o servidor. Confira se a API está ligada.');
+    throw new ApiError(0, 'Sem conexão com o servidor. Confira sua internet.');
+  }
+}
+
+const comTrava = <T>(tarefa: () => Promise<T>): Promise<T> =>
+  'locks' in navigator ? navigator.locks.request('treeyo-sessao', tarefa) : tarefa();
+
+// Uma renovação por vez, também entre abas: o refresh token é trocado a cada uso e reusar um antigo derruba a sessão.
+export function renovarSessao(): Promise<Sessao | null> {
+  renovando ??= comTrava(async () => {
+    const response = await enviar('/auth/refresh', { method: 'POST' }).catch(() => null);
+    const sessao = response?.ok ? ((await response.json()) as Sessao) : null;
+    definirSessao(sessao);
+    return sessao;
+  }).finally(() => {
+    renovando = null;
+  });
+  return renovando;
+}
+
+export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  let response = await enviar(path, options);
+  if (response.status === 401 && tokenDeAcesso && !path.startsWith('/auth/')) {
+    if (await renovarSessao()) response = await enviar(path, options);
   }
 
   if (!response.ok) throw await errorFrom(response);

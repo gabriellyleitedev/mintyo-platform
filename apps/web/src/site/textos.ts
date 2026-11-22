@@ -288,8 +288,6 @@ export const RODAPE = {
 // Telas de acesso (/entrar e /criar-conta)
 export const ACESSO = {
   abas: { entrar: 'Entrar', criarConta: 'Criar conta' },
-  google: 'Continuar com Google',
-  ou: 'ou',
   mostrarSenha: 'Mostrar senha',
   esconderSenha: 'Esconder senha',
 
@@ -301,6 +299,25 @@ export const ACESSO = {
     botao: 'Entrar',
     erroEmail: 'Confira o e-mail digitado',
     erroSenha: 'Digite a sua senha',
+    destravado: 'Login destravado. Digite a senha de novo.',
+    confirmar: {
+      titulo: 'Confirme seu e-mail',
+      subtitulo: 'Falta só isso para entrar. Enviamos um código de 6 números para',
+      botao: 'Confirmar e entrar',
+    },
+    destravar: {
+      titulo: 'Login bloqueado',
+      subtitulo: 'Depois de 3 senhas erradas, o login fica bloqueado por 15 minutos. Se a conta existir, enviamos um código para',
+      botao: 'Destravar',
+    },
+  },
+
+  codigo: {
+    rotulo: 'Código de verificação',
+    reenviar: 'Reenviar código',
+    reenviarEm: (s: number) => `Reenviar em ${s}s`,
+    reenviado: 'Código reenviado',
+    erro: 'Digite os 6 números do código',
   },
 
   criarConta: {
@@ -313,14 +330,10 @@ export const ACESSO = {
       subtitulo: 'Grátis. Leva menos de um minuto.',
       nome: 'Nome',
       sobrenome: 'Sobrenome',
-      cpf: 'CPF',
-      celular: 'Celular',
       email: 'E-mail',
       erros: {
         nome: 'Digite o seu nome',
         sobrenome: 'Digite o seu sobrenome',
-        cpf: 'CPF inválido. Confira os números',
-        celular: 'Celular com DDD, ex.: (11) 98765-4321',
         email: 'Confira o e-mail digitado',
       },
     },
@@ -343,7 +356,6 @@ export const ACESSO = {
       },
       termos: ['Li e aceito os ', 'Termos de uso', ' e a ', 'Política de privacidade', '.'],
       erros: {
-        senha: 'A senha ainda não cumpre todas as regras',
         confirmar: 'As senhas não são iguais',
         termos: 'Aceite os termos para continuar',
       },
@@ -351,13 +363,8 @@ export const ACESSO = {
 
     codigo: {
       titulo: 'Confirme seu e-mail',
-      subtitulo: 'Enviamos um código de 6 dígitos para',
-      rotulo: 'Código de verificação',
+      subtitulo: 'Enviamos um código de 6 números para',
       botao: 'Criar minha conta',
-      reenviar: 'Reenviar código',
-      reenviarEm: (s: number) => `Reenviar em ${s}s`,
-      reenviado: 'Código reenviado',
-      erro: 'Digite os 6 números do código',
     },
   },
 } as const;

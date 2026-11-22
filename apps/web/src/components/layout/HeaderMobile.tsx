@@ -8,6 +8,7 @@ import { dataLocalISO } from '@/domain/datas';
 import NotificationBell from '@/components/ui/NotificationBell';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import { ROUTES } from '@/constants/navigation';
+import { useAuth } from '@/context/AuthContext';
 import { usePreferencias } from '@/context/PreferenciasContext';
 import ConteudoAvatar from '@/components/ui/Avatar';
 import { boasVindas } from '@/domain/preferencias';
@@ -155,6 +156,7 @@ interface MenuPerfilProps {
 // Menu do perfil: painel de vidro sobre a tela desfocada (mesmo padrão das
 // notificações e do calendário).
 function MenuPerfil({ posicao, onFechar }: MenuPerfilProps) {
+  const { sair } = useAuth();
   const { preferencias } = usePreferencias();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onFechar();
@@ -219,7 +221,7 @@ function MenuPerfil({ posicao, onFechar }: MenuPerfilProps) {
         <div className="h-px bg-line mx-2" />
 
         <div className="pt-1">
-          <button type="button" className={`${item} text-red-500 hover:bg-red-500/10`} onClick={onFechar}>
+          <button type="button" className={`${item} text-red-500 hover:bg-red-500/10`} onClick={() => { onFechar(); void sair(); }}>
             <LogOut size={17} />
             Sair
           </button>
