@@ -8,6 +8,7 @@ import Lancamento from '@/pages/Lancamento'
 import EvolucaoSaldo from '@/pages/EvolucaoSaldo'
 import EmBreve from '@/pages/EmBreve'
 import Configuracoes from '@/pages/Configuracoes'
+import { PAINEL_LIBERADO } from '@/constants/acesso';
 import { PreferenciasProvider } from '@/context/PreferenciasContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { LancamentosProvider } from '@/context/LancamentosContext';
@@ -47,19 +48,24 @@ function App() {
             <Route path={ROTAS_SITE.criarConta} element={<Suspense fallback={fundoCarregando}><Acesso modo="criarConta" /></Suspense>} />
 
             {/* Painel */}
-            <Route element={<Layout />}>
-              <Route path={ROUTES.visaoGeral} element={<VisaoGeral />} />
-              <Route path={ROUTES.lancamento} element={<Lancamento />} />
-              <Route path={ROUTES.evolucaoSaldo} element={<EvolucaoSaldo />} />
+            {PAINEL_LIBERADO ? (
+              <Route element={<Layout />}>
+                <Route path={ROUTES.visaoGeral} element={<VisaoGeral />} />
+                <Route path={ROUTES.lancamento} element={<Lancamento />} />
+                <Route path={ROUTES.evolucaoSaldo} element={<EvolucaoSaldo />} />
 
-              {/* Telas ainda não construídas */}
-              <Route path={ROUTES.resultado} element={<EmBreve titulo="Resultado" />} />
-              <Route path={ROUTES.fluxoProjetado} element={<EmBreve titulo="Fluxo de Caixa Projetado" />} />
-              <Route path={ROUTES.configuracoes} element={<Configuracoes />} />
+                {/* Telas ainda não construídas */}
+                <Route path={ROUTES.resultado} element={<EmBreve titulo="Resultado" />} />
+                <Route path={ROUTES.fluxoProjetado} element={<EmBreve titulo="Fluxo de Caixa Projetado" />} />
+                <Route path={ROUTES.configuracoes} element={<Configuracoes />} />
 
-              {/* Qualquer URL desconhecida volta para a Visão Geral */}
-              <Route path="*" element={<Navigate to={ROUTES.visaoGeral} replace />} />
-            </Route>
+                {/* Qualquer URL desconhecida volta para a Visão Geral */}
+                <Route path="*" element={<Navigate to={ROUTES.visaoGeral} replace />} />
+              </Route>
+            ) : (
+              // Site publicado: o painel ainda não abre; qualquer outra URL volta para o início
+              <Route path="*" element={<Navigate to={ROTAS_SITE.inicio} replace />} />
+            )}
           </Routes>
         </NotificationProvider>
       </LancamentosProvider>

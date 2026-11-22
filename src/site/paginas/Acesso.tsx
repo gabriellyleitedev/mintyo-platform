@@ -8,6 +8,8 @@ import { cn } from '@/site/componentes/cn';
 import { ACESSO } from '@/site/textos';
 import { ROTAS_SITE } from '@/site/rotas';
 import { ROUTES } from '@/constants/navigation';
+import { PAINEL_LIBERADO } from '@/constants/acesso';
+import toast from 'react-hot-toast';
 
 type Modo = 'entrar' | 'criarConta';
 
@@ -33,7 +35,11 @@ export default function Acesso({ modo }: { modo: Modo }) {
 
   // simula o servidor: um instante de "carregando" e abre o painel
   const abrirPainel = useCallback(() => {
-    espera.current = window.setTimeout(() => navigate(ROTA_DEPOIS_DE_ENTRAR), ESPERA_SIMULADA);
+    espera.current = window.setTimeout(() => {
+      if (PAINEL_LIBERADO) return void navigate(ROTA_DEPOIS_DE_ENTRAR);
+      toast('O acesso ao painel abre em breve.');
+      void navigate(ROTAS_SITE.inicio);
+    }, ESPERA_SIMULADA);
   }, [navigate]);
 
   return (
