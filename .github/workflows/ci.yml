@@ -1,0 +1,69 @@
+# Roda a cada push e pull request: instala do zero, confere o código e testa a API contra um Postgres de verdade.
+name: CI
+
+on:
+  push:
+    branches: [main, develop, 'feat/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+# Um push novo na mesma branch cancela a verificação anterior
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Lint, testes e build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: treeyo
+          POSTGRES_PASSWORD: treeyo
+          POSTGRES_DB: treeyo
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U treeyo -d treeyo"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      # Só para o banco temporário do CI (o mesmo do .env.example)
+      DATABASE_URL: postgresql://treeyo:treeyo@localhost:5433/treeyo
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      # Só falha com vulnerabilidade crítica; as altas conhecidas estão explicadas no README
+      - name: Auditoria das dependências
+        run: npm audit --audit-level=critical
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Banco (migrações e dados de exemplo)
+        run: |
+          npm run db:deploy -w @treeyo/api
+          npm run db:seed -w @treeyo/api
+
+      - name: Testes
+        run: npm test
+
+      - name: Build
+        run: npm run build

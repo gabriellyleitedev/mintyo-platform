@@ -2,42 +2,95 @@
 
 Controle financeiro simples para o Microempreendedor Individual (MEI): entradas, saídas, contas a pagar e o limite de faturamento do ano, num só lugar.
 
-> **Em construção.** Hoje é só o front-end (site, login e painel); os dados ficam salvos no navegador. A próxima etapa é a API.
+> **Em construção.** O painel já usa a API própria (NestJS + PostgreSQL). Ainda falta o login de verdade: hoje a API entra sempre com um usuário de teste (`AUTH_MODE=dev`), só em desenvolvimento.
 
 ## Stack
 
-**Front-end:** React 19 · TypeScript · Vite · Tailwind CSS v4 · Framer Motion · Vitest
+**Front-end:** React 19 · TypeScript · Vite · Tailwind CSS v4 · TanStack Query · Framer Motion · Vitest
 
-**Back-end (próxima etapa):** Node.js · NestJS · PostgreSQL · Prisma
+**Back-end:** Node.js · NestJS 12 · PostgreSQL 17 · Prisma 7 · Vitest + Supertest
 
-## Rodando
+**Infra:** monorepo com npm workspaces · Docker Compose (banco local) · GitHub Actions (CI)
 
-Monorepo com npm workspaces: `apps/web` (front-end) e `apps/api` (back-end).
+## Rodando do zero
+
+Precisa de **Node 26** (veja `.nvmrc`) e **Docker** (Docker Desktop no Windows/Mac).
 
 ```bash
-npm install
-npm run dev:web  # front-end em desenvolvimento
-npm test         # testes de todos os apps
-npm run build    # build de todos os apps
+git clone https://github.com/gabriellyleitedev/treeyo-dashboard-saas.git
+cd treeyo-dashboard-saas
+npm ci                                      # instala tudo e gera o cliente do Prisma
+
+docker compose up -d                        # sobe o PostgreSQL na porta 5433
+cp apps/api/.env.example apps/api/.env      # configuração local da API (Windows: copy)
+npm run db:migrate -w @treeyo/api           # cria as tabelas
+npm run db:seed -w @treeyo/api              # dados de exemplo (pode rodar de novo: não duplica)
+
+npm run dev:api                             # API em http://localhost:3000
+npm run dev:web                             # site e painel em http://localhost:5173
 ```
 
-O painel usa a API: com o Docker ligado, `docker compose up -d`, `npm run db:migrate -w @treeyo/api` e `npm run db:seed -w @treeyo/api` (dados de exemplo), depois `npm run dev:api` e `npm run dev:web`.
+- Painel: http://localhost:5173/visao-geral (entra como a usuária de teste do seed)
+- Documentação da API (Swagger): http://localhost:3000/api/docs
+- Ver o banco: `npm run db:studio -w @treeyo/api`
+
+> O banco do Docker usa a porta **5433** para não brigar com um PostgreSQL já instalado no computador (que costuma usar a 5432).
+
+## Scripts
+
+| Comando | O que faz |
+|---|---|
+| `npm test` | Testes do front e da API (a API precisa do banco ligado e do seed) |
+| `npm run lint` | ESLint nos dois apps |
+| `npm run build` | Build dos dois apps |
+| `npm run db:migrate -w @treeyo/api` | Cria/aplica migrações em desenvolvimento |
+| `npm run db:deploy -w @treeyo/api` | Aplica migrações já criadas (CI e produção) |
+| `npm run db:seed -w @treeyo/api` | Recria os 2 usuários de exemplo (recusa rodar em produção) |
+| `npm run bench:dashboard -w @treeyo/api` | Mede a Visão Geral com 5 mil lançamentos por usuário (meta: p95 < 200 ms) |
 
 ## Estrutura
 
 ```
-apps/web/src/
-├── site/         # site público (/), login (/entrar) e cadastro (/criar-conta)
-├── pages/        # uma página por rota do painel
-├── features/     # componentes de cada tela do painel
-├── components/   # layout e componentes compartilhados
-├── domain/       # regras de negócio (dinheiro, datas, resumo), com testes
-├── context/      # estado global
-├── constants/    # rotas e dados fixos
-├── types/        # tipos compartilhados
-├── utils/        # funções utilitárias (formatação, storage, imagem)
-├── styles/       # CSS global e temas
-└── dev/          # ferramentas só de desenvolvimento (modo demo)
+apps/
+├── web/src/                 # front-end (React)
+│   ├── site/                # site público (/), login (/entrar) e cadastro (/criar-conta)
+│   ├── pages/               # uma página por rota do painel
+│   ├── features/            # componentes de cada tela do painel
+│   ├── api/                 # cliente HTTP, TanStack Query e tradução API ↔ telas
+│   ├── context/             # estado global (lançamentos vêm da API)
+│   ├── domain/              # regras usadas na tela (busca, extrato, cópia de segurança), com testes
+│   └── components, utils, styles, types, constants
+└── api/
+    ├── prisma/              # schema, migrações e seed
+    ├── src/
+    │   ├── auth/            # guarda global, @Public(), @CurrentUser(), modos dev e jwt
+    │   ├── domain/          # dinheiro, datas e cálculos da Visão Geral (sem Nest, com testes)
+    │   ├── modules/         # transactions, dashboard, accounts, categories, users, health
+    │   ├── config/          # variáveis de ambiente validadas com Zod
+    │   └── prisma/          # PrismaService
+    ├── test/                # testes e2e contra o banco
+    └── bench/               # benchmark da Visão Geral
 ```
 
-Imports usam o alias `@/` para `src/`.
+## Decisões e segurança
+
+- **Dados isolados por usuário.** Toda consulta filtra pelo dono; dado de outro usuário responde 404, igual a um que não existe. No banco, o lançamento aponta para banco e categoria pelo par `(id, userId)` (chave estrangeira composta): mesmo com um bug na API, o banco recusa misturar dados de pessoas diferentes. Os testes e2e tentam ler, editar, apagar e restaurar dados de outro usuário.
+- **Dinheiro em centavos** (inteiro; `BigInt` no banco), com trava no banco para valor maior que zero.
+- **Exclusão lógica** (`deletedAt`): o lançamento some das telas, mas fica no banco, e o "desfazer" funciona.
+- **Ids gerados no app** (UUID v7, que segue a ordem de cadastro): a tela usa o lançamento antes da resposta da API; a API recusa id repetido.
+- **Usuário de teste protegido:** `AUTH_MODE=dev` é recusado em produção, o código dele só é carregado nesse modo e a API não sobe se o usuário não existir no banco.
+- **Erros num formato só**, sem detalhes internos; Helmet, CORS só para as origens configuradas e limite de pedidos por minuto.
+- **Sem CPF e sem celular** por enquanto (minimização de dados, LGPD).
+- **Scripts de instalação de dependências desligados** (`allowScripts` no `package.json`): o esbuild e o Prisma funcionam sem eles, e o `@scarf/scarf` só enviaria estatísticas de uso.
+
+### Vulnerabilidades conhecidas
+
+O `npm audit` aponta 3 alertas altos numa só origem: a biblioteca `effect` usada pela ferramenta de linha de comando do Prisma (`prisma` → `@prisma/config`), que lê o arquivo de configuração do Prisma ao gerar o cliente e aplicar migrações. Nenhum dado de usuário passa por ali. A correção sugerida pelo npm seria voltar para o Prisma 6, então o alerta fica registrado até o Prisma publicar a versão corrigida. O CI falha apenas com vulnerabilidade crítica.
+
+## CI
+
+A cada push e pull request, o GitHub Actions instala do zero (`npm ci`), roda a auditoria, o lint, as migrações e o seed num PostgreSQL próprio, todos os testes e o build (`.github/workflows/ci.yml`).
+
+## Publicação
+
+O site publicado na Vercel ainda é a versão da branch `main`, que guarda os dados no navegador. Para o painel com API ir para o ar faltam: hospedar a API e o banco, definir `VITE_API_URL` na Vercel (veja `apps/web/.env.example`), liberar o domínio no `CORS_ORIGINS` da API e trocar o *Root Directory* da Vercel para `apps/web`.
