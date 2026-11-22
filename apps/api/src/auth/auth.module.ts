@@ -2,11 +2,13 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import type { Env } from '../config/env.js';
+import { MailModule } from '../mail/mail.module.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthController } from './auth.controller.js';
 import { AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 import { AuthStrategy } from './auth-strategy.js';
+import { EmailVerificationService } from './email-verification.service.js';
 import { JwtAuthStrategy } from './jwt-auth.strategy.js';
 
 export async function createAuthStrategy(config: ConfigService<Env, true>, prisma: PrismaService): Promise<AuthStrategy> {
@@ -18,9 +20,11 @@ export async function createAuthStrategy(config: ConfigService<Env, true>, prism
 }
 
 @Module({
+  imports: [MailModule],
   controllers: [AuthController],
   providers: [
     AuthService,
+    EmailVerificationService,
     { provide: AuthStrategy, inject: [ConfigService, PrismaService], useFactory: createAuthStrategy },
     { provide: APP_GUARD, useClass: AuthGuard },
   ],

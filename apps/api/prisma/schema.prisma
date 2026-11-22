@@ -52,6 +52,7 @@ model User {
   categories   Category[]
   transactions Transaction[]
   refreshTokens RefreshToken[]
+  emailVerification EmailVerification?
 
   @@map("users")
 }
@@ -148,4 +149,16 @@ model RefreshToken {
   @@index([userId])
   @@index([familyId])
   @@map("refresh_tokens")
+}
+
+model EmailVerification {
+  userId    String   @id @db.Uuid
+  codeHash  String
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("email_verifications")
 }

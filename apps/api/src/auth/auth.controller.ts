@@ -1,9 +1,18 @@
 import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse, ApiProperty, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiCreatedResponse,
+  ApiForbiddenResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiProperty,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Transform } from 'class-transformer';
-import { IsEmail, IsString, Length, MaxLength } from 'class-validator';
+import { IsEmail, IsString, Length, Matches, MaxLength } from 'class-validator';
 import type { Request, Response } from 'express';
 import { IsName } from '../common/validation/name.js';
 import type { Env } from '../config/env.js';
@@ -12,13 +21,22 @@ import { Public } from './decorators.js';
 
 const toEmail = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toLowerCase() : value);
 
-export class LoginDto {
+export class EmailDto {
   @ApiProperty({ example: 'teste@treeyo.dev' })
   @Transform(toEmail)
   @IsEmail({}, { message: 'E-mail inválido' })
   @MaxLength(254)
   email!: string;
+}
 
+export class VerifyEmailDto extends EmailDto {
+  @ApiProperty({ example: '123456' })
+  @IsString()
+  @Matches(/^\d{6}$/, { message: 'O código tem 6 números' })
+  code!: string;
+}
+
+export class LoginDto extends EmailDto {
   @ApiProperty({ example: 'treeyo-dev-123' })
   @IsString()
   @MaxLength(128)
@@ -41,6 +59,7 @@ export class RegisterDto extends LoginDto {
 // O refresh token fica num cookie que o JavaScript da página não lê (httpOnly) e só vai para /auth.
 const COOKIE = 'treeyo_refresh';
 const COOKIE_PATH = '/api/v1/auth';
+const CODE_SENT = 'Se o e-mail puder ser usado, enviamos um código para ele.';
 
 const readCookie = (request: Request) =>
   request.headers.cookie
@@ -63,13 +82,30 @@ export class AuthController {
   @ApiCreatedResponse({ description: 'Sempre a mesma resposta, exista ou não conta com esse e-mail' })
   async register(@Body() dto: RegisterDto) {
     await this.auth.register(dto);
-    return { message: 'Se o e-mail puder ser usado, a conta foi criada.' };
+    return { message: CODE_SENT };
+  }
+
+  @Post('verify-email')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'E-mail confirmado: já entra, como no login' })
+  @ApiBadRequestResponse({ description: 'Código inválido, vencido ou com tentativas esgotadas' })
+  async verifyEmail(@Body() dto: VerifyEmailDto, @Res({ passthrough: true }) response: Response) {
+    return this.respond(response, await this.auth.verifyEmail(dto.email, dto.code));
+  }
+
+  @Post('resend-code')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Sempre a mesma resposta; um código novo no máximo a cada 60 segundos' })
+  async resendCode(@Body() dto: EmailDto) {
+    await this.auth.resendCode(dto.email);
+    return { message: CODE_SENT };
   }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'Token de acesso (15 min) no corpo; refresh token no cookie' })
   @ApiUnauthorizedResponse({ description: 'E-mail ou senha incorretos (mesma mensagem para os dois)' })
+  @ApiForbiddenResponse({ description: 'Senha certa, mas o e-mail ainda não foi confirmado' })
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
     return this.respond(response, await this.auth.login(dto.email, dto.password));
   }

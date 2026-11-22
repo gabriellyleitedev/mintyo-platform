@@ -1,8 +1,9 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { EmailVerificationService, invalidCode } from './email-verification.service.js';
 import { ACCESS_TOKEN_TTL_SECONDS, signAccessToken } from './jwt.js';
 import { dummyHash, hashPassword, verifyPassword } from './password.js';
 
@@ -31,16 +32,33 @@ export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService<Env, true>,
+    private readonly emailVerification: EmailVerificationService,
   ) {}
 
-  // Mesma resposta para e-mail novo e já cadastrado: o cadastro não revela quem tem conta.
-  async register(input: RegisterInput): Promise<void> {
-    const exists = await this.prisma.user.findUnique({ where: { email: input.email }, select: { id: true } });
-    if (exists) return;
-    const { password, ...data } = input;
-    await this.prisma.user.create({
-      data: { ...data, passwordHash: await hashPassword(password), settings: { create: { nickname: data.firstName } } },
+  // Mesma resposta e mesmo tempo para e-mail novo e já cadastrado: o cadastro não revela quem tem conta.
+  async register({ password, ...data }: RegisterInput): Promise<void> {
+    const passwordHash = await hashPassword(password);
+    const existing = await this.prisma.user.findUnique({ where: { email: data.email } });
+    if (existing) {
+      if (!existing.emailVerifiedAt) await this.emailVerification.send(existing);
+      return;
+    }
+    const user = await this.prisma.user.create({
+      data: { ...data, passwordHash, settings: { create: { nickname: data.firstName } } },
     });
+    await this.emailVerification.send(user);
+  }
+
+  async resendCode(email: string): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (user && !user.emailVerifiedAt) await this.emailVerification.send(user);
+  }
+
+  async verifyEmail(email: string, code: string): Promise<Session> {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user || user.emailVerifiedAt) throw invalidCode();
+    await this.emailVerification.verify(user.id, code);
+    return this.createSession(user, randomUUID());
   }
 
   async login(email: string, password: string): Promise<Session> {
@@ -48,6 +66,7 @@ export class AuthService {
     // Sem usuário, confere contra um hash qualquer: a resposta demora o mesmo e não revela o e-mail
     const ok = await verifyPassword(password, user?.passwordHash ?? (await dummyHash()));
     if (!user || !ok) throw invalid();
+    if (!user.emailVerifiedAt) throw new ForbiddenException('Confirme seu e-mail para entrar');
     return this.createSession(user, randomUUID());
   }
 

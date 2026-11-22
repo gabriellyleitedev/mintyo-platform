@@ -2,7 +2,7 @@
 
 Controle financeiro simples para o Microempreendedor Individual (MEI): entradas, saídas, contas a pagar e o limite de faturamento do ano, num só lugar.
 
-> **Em construção.** O painel já usa a API própria (NestJS + PostgreSQL). Ainda falta o login de verdade: hoje a API entra sempre com um usuário de teste (`AUTH_MODE=dev`), só em desenvolvimento.
+> **Em construção.** O painel já usa a API própria (NestJS + PostgreSQL). O login já existe na API (`AUTH_MODE=jwt`); as telas de entrar e criar conta ainda não usam ele, então em desenvolvimento o painel entra com um usuário de teste (`AUTH_MODE=dev`).
 
 ## Stack
 
@@ -78,6 +78,7 @@ apps/
 - **Dinheiro em centavos** (inteiro; `BigInt` no banco), com trava no banco para valor maior que zero.
 - **Exclusão lógica** (`deletedAt`): o lançamento some das telas, mas fica no banco, e o "desfazer" funciona.
 - **Ids gerados no app** (UUID v7, que segue a ordem de cadastro): a tela usa o lançamento antes da resposta da API; a API recusa id repetido.
+- **Login:** senha com scrypt; token de acesso JWT de 15 min; refresh token em cookie `httpOnly`, guardado só como hash e trocado a cada uso (reusar um token antigo derruba a sessão inteira). A conta só entra depois de confirmar o e-mail com um código de 6 números (15 min, 5 tentativas, guardado como hash). Cadastro, login e reenvio do código respondem igual exista ou não a conta, e o limite de tentativas nessas rotas é menor. Em desenvolvimento o e-mail aparece no terminal da API; em produção a API não sobe sem um provedor de e-mail.
 - **Usuário de teste protegido:** `AUTH_MODE=dev` é recusado em produção, o código dele só é carregado nesse modo e a API não sobe se o usuário não existir no banco.
 - **Erros num formato só**, sem detalhes internos; Helmet, CORS só para as origens configuradas e limite de pedidos por minuto.
 - **Sem CPF e sem celular** por enquanto (minimização de dados, LGPD).
