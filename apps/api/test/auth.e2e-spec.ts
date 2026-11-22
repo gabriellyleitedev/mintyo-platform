@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
@@ -24,7 +24,12 @@ const enviados: MailMessage[] = [];
 
 const cadastrar = (dados: Record<string, unknown> = {}) =>
   http.post('/api/v1/auth/register').send({ firstName: 'Ana', lastName: 'Teste', email, password: SENHA, ...dados });
-const entrar = (senha = SENHA, comEmail = email) => http.post('/api/v1/auth/login').send({ email: comEmail, password: senha });
+const tentados = new Set<string>();
+const entrar = (senha = SENHA, comEmail = email) => {
+  tentados.add(comEmail);
+  return http.post('/api/v1/auth/login').send({ email: comEmail, password: senha });
+};
+const destravar = (code: string, comEmail = email) => http.post('/api/v1/auth/unlock').send({ email: comEmail, code });
 const cookieDe = (resposta: request.Response) => ([] as string[]).concat(resposta.headers['set-cookie'] ?? []).find((c) => c.startsWith('treeyo_refresh='));
 const renovar = (cookie: string) => http.post('/api/v1/auth/refresh').set('Cookie', cookie.split(';')[0]);
 const comToken = (token: string) => http.get('/api/v1/users/me').set('Authorization', `Bearer ${token}`);
@@ -32,13 +37,23 @@ const confirmar = (code: string, comEmail = email) => http.post('/api/v1/auth/ve
 const reenviar = (comEmail = email) => http.post('/api/v1/auth/resend-code').send({ email: comEmail });
 const ultimoCodigo = (para = email) => enviados.findLast((m) => m.to === para)?.subject.match(/\d{6}/)?.[0];
 const codigoErrado = (certo: string) => String((Number(certo) + 1) % 1_000_000).padStart(6, '0');
-const usuarioDe = (comEmail: string) => prisma.user.findUniqueOrThrow({ where: { email: comEmail }, include: { emailVerification: true } });
+const usuarioDe = (comEmail: string) => prisma.user.findUniqueOrThrow({ where: { email: comEmail }, include: { emailCodes: true } });
+const codigoPendente = async (comEmail: string) => (await usuarioDe(comEmail)).emailCodes.find((c) => c.purpose === 'VERIFY_EMAIL');
+const hashDoEmail = (comEmail: string) => createHash('sha256').update(comEmail).digest('hex');
 // Simula o tempo passando sem esperar o relógio de verdade
 const envelhecerCodigo = async (comEmail: string, ms: number) => {
-  const { id } = await usuarioDe(comEmail);
+  const atual = (await codigoPendente(comEmail))!;
   const atras = (data: Date) => new Date(data.getTime() - ms);
-  const atual = await prisma.emailVerification.findUniqueOrThrow({ where: { userId: id } });
-  await prisma.emailVerification.update({ where: { userId: id }, data: { createdAt: atras(atual.createdAt), expiresAt: atras(atual.expiresAt) } });
+  await prisma.emailCode.update({
+    where: { userId_purpose: { userId: atual.userId, purpose: atual.purpose } },
+    data: { createdAt: atras(atual.createdAt), expiresAt: atras(atual.expiresAt) },
+  });
+};
+const novaConta = async (prefixo: string) => {
+  const conta = `${prefixo}-${sufixo}@teste.dev`;
+  await cadastrar({ email: conta }).expect(201);
+  await confirmar(ultimoCodigo(conta)!, conta).expect(200);
+  return conta;
 };
 
 beforeAll(async () => {
@@ -54,6 +69,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await app?.close();
   await prisma.user.deleteMany({ where: { email: { endsWith: `${sufixo}@teste.dev` } } });
+  await prisma.loginAttempt.deleteMany({ where: { emailHash: { in: [...tentados].map(hashDoEmail) } } });
   await prisma.$disconnect();
 });
 
@@ -65,7 +81,7 @@ describe('cadastro', () => {
     expect(usuario.passwordHash).not.toContain(SENHA);
     expect(usuario.emailVerifiedAt).toBeNull();
     expect(ultimoCodigo()).toMatch(/^\d{6}$/);
-    expect(usuario.emailVerification?.codeHash).not.toContain(ultimoCodigo());
+    expect((await codigoPendente(email))?.codeHash).not.toContain(ultimoCodigo());
   });
 
   it('e-mail repetido (com outra caixa) recebe a mesma resposta e não duplica', async () => {
@@ -112,7 +128,7 @@ describe('confirmação do e-mail', () => {
     await confirmar(antigo).expect(400);
     await reenviar().expect(200);
     expect(ultimoCodigo()).toBeDefined();
-    expect((await usuarioDe(email)).emailVerification?.attempts).toBe(0);
+    expect((await codigoPendente(email))?.attempts).toBe(0);
   });
 
   it('código certo confirma o e-mail e já entra', async () => {
@@ -122,7 +138,7 @@ describe('confirmação do e-mail', () => {
     expect(cookieDe(resposta)).toBeDefined();
     const usuario = await usuarioDe(email);
     expect(usuario.emailVerifiedAt).not.toBeNull();
-    expect(usuario.emailVerification).toBeNull();
+    expect(await codigoPendente(email)).toBeUndefined();
   });
 
   it('depois de confirmado, o código não serve de novo e nada é reenviado', async () => {
@@ -133,11 +149,11 @@ describe('confirmação do e-mail', () => {
     expect(enviados.length).toBe(antes);
   });
 
-  it('depois de 5 tentativas erradas, nem o código certo vale', async () => {
+  it('depois de 3 tentativas erradas, nem o código certo vale', async () => {
     const outro = `tentativas-${sufixo}@teste.dev`;
     await cadastrar({ email: outro }).expect(201);
     const certo = ultimoCodigo(outro)!;
-    for (let i = 0; i < 5; i++) await confirmar(codigoErrado(certo), outro).expect(400);
+    for (let i = 0; i < 3; i++) await confirmar(codigoErrado(certo), outro).expect(400);
     await confirmar(certo, outro).expect(400);
     expect((await usuarioDe(outro)).emailVerifiedAt).toBeNull();
   });
@@ -225,12 +241,73 @@ describe('refresh e sair', () => {
   });
 });
 
+describe('bloqueio depois de 3 senhas erradas', () => {
+  const MENSAGEM = 'Login bloqueado por 15 minutos depois de 3 senhas erradas. Se a conta existir, enviamos um código para destravar.';
+
+  it('2 erros dão 401; o 3º bloqueia, avisa por e-mail e nem a senha certa entra', async () => {
+    const conta = await novaConta('bloqueio');
+    await entrar('errada', conta).expect(401);
+    await entrar('errada', conta).expect(401);
+    const terceira = await entrar('errada', conta).expect(423);
+    expect((terceira.body as ErrorResponse).message).toBe(MENSAGEM);
+    expect(enviados.at(-1)).toMatchObject({ to: conta, subject: 'Login bloqueado na Treeyo' });
+    await entrar(SENHA, conta).expect(423);
+  });
+
+  it('o código do e-mail destrava e a senha volta a ser pedida', async () => {
+    const conta = `bloqueio-${sufixo}@teste.dev`;
+    const codigo = enviados.at(-1)!.text.match(/\d{6}/)![0];
+    await destravar(codigoErrado(codigo), conta).expect(400);
+    await destravar(codigo, conta).expect(200);
+    await destravar(codigo, conta).expect(400);
+    await entrar('errada', conta).expect(401);
+    await entrar(SENHA, conta).expect(200);
+  });
+
+  it('e-mail sem conta bloqueia igual, sem enviar nada', async () => {
+    const ninguem = `fantasma-${sufixo}@teste.dev`;
+    const antes = enviados.length;
+    await entrar('errada', ninguem).expect(401);
+    await entrar('errada', ninguem).expect(401);
+    const terceira = await entrar('errada', ninguem).expect(423);
+    expect((terceira.body as ErrorResponse).message).toBe(MENSAGEM);
+    expect(enviados.length).toBe(antes);
+    await destravar('123456', ninguem).expect(400);
+  });
+
+  it('acertar a senha zera a contagem', async () => {
+    const conta = await novaConta('zera');
+    await entrar('errada', conta).expect(401);
+    await entrar('errada', conta).expect(401);
+    await entrar(SENHA, conta).expect(200);
+    await entrar('errada', conta).expect(401);
+    await entrar('errada', conta).expect(401);
+  });
+
+  it('chutes em paralelo não passam de 3 conferências', async () => {
+    const conta = await novaConta('paralelo');
+    const respostas = await Promise.all(Array.from({ length: 8 }, () => entrar('errada', conta)));
+    expect(respostas.filter((r) => r.status === 401)).toHaveLength(2);
+    expect(respostas.filter((r) => r.status === 423)).toHaveLength(6);
+  });
+
+  it('passados os 15 minutos, a senha certa entra de novo', async () => {
+    const conta = `paralelo-${sufixo}@teste.dev`;
+    await prisma.loginAttempt.update({ where: { emailHash: hashDoEmail(conta) }, data: { lockedUntil: new Date(Date.now() - 1000) } });
+    await entrar(SENHA, conta).expect(200);
+  });
+});
+
 describe('limite de tentativas', () => {
   it('passa do limite por minuto: 429', async () => {
     const outra = await carregarApp({ ...MODO_JWT, AUTH_RATE_LIMIT_PER_MINUTE: '3' });
     const h = request(outra.getHttpServer());
-    for (let i = 0; i < 3; i++) await h.post('/api/v1/auth/login').send({ email, password: 'errada' }).expect(401);
-    await h.post('/api/v1/auth/login').send({ email, password: 'errada' }).expect(429);
+    const tentar = (i: number) => {
+      tentados.add(`limite-${i}-${sufixo}@teste.dev`);
+      return h.post('/api/v1/auth/login').send({ email: `limite-${i}-${sufixo}@teste.dev`, password: 'errada' });
+    };
+    for (let i = 0; i < 3; i++) await tentar(i).expect(401);
+    await tentar(3).expect(429);
     await outra.close();
   });
 });

@@ -1,10 +1,12 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env.js';
+import { EmailCodePurpose } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { EmailVerificationService, invalidCode } from './email-verification.service.js';
+import { EmailCodeService, invalidCode } from './email-code.service.js';
 import { ACCESS_TOKEN_TTL_SECONDS, signAccessToken } from './jwt.js';
+import { LoginLockService, MAX_FAILURES } from './login-lock.service.js';
 import { dummyHash, hashPassword, verifyPassword } from './password.js';
 
 export const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -26,13 +28,16 @@ export interface RegisterInput {
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 const invalid = () => new UnauthorizedException('E-mail ou senha incorretos');
 const expired = () => new UnauthorizedException('Sua sessão terminou. Entre de novo.');
+const locked = () =>
+  new HttpException('Login bloqueado por 15 minutos depois de 3 senhas erradas. Se a conta existir, enviamos um código para destravar.', HttpStatus.LOCKED);
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService<Env, true>,
-    private readonly emailVerification: EmailVerificationService,
+    private readonly emailCodes: EmailCodeService,
+    private readonly loginLock: LoginLockService,
   ) {}
 
   // Mesma resposta e mesmo tempo para e-mail novo e já cadastrado: o cadastro não revela quem tem conta.
@@ -40,34 +45,54 @@ export class AuthService {
     const passwordHash = await hashPassword(password);
     const existing = await this.prisma.user.findUnique({ where: { email: data.email } });
     if (existing) {
-      if (!existing.emailVerifiedAt) await this.emailVerification.send(existing);
+      if (!existing.emailVerifiedAt) await this.emailCodes.send(existing, EmailCodePurpose.VERIFY_EMAIL);
       return;
     }
     const user = await this.prisma.user.create({
       data: { ...data, passwordHash, settings: { create: { nickname: data.firstName } } },
     });
-    await this.emailVerification.send(user);
+    await this.emailCodes.send(user, EmailCodePurpose.VERIFY_EMAIL);
   }
 
   async resendCode(email: string): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { email } });
-    if (user && !user.emailVerifiedAt) await this.emailVerification.send(user);
+    if (user && !user.emailVerifiedAt) await this.emailCodes.send(user, EmailCodePurpose.VERIFY_EMAIL);
   }
 
   async verifyEmail(email: string, code: string): Promise<Session> {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user || user.emailVerifiedAt) throw invalidCode();
-    await this.emailVerification.verify(user.id, code);
+    await this.emailCodes.consume(user.id, EmailCodePurpose.VERIFY_EMAIL, code);
+    await this.prisma.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } });
     return this.createSession(user, randomUUID());
   }
 
+  // 3 senhas erradas seguidas travam o e-mail por 15 min, exista a conta ou não; a dona recebe um código para destravar.
   async login(email: string, password: string): Promise<Session> {
+    const attempt = await this.loginLock.begin(email);
+    if (attempt.blocked) throw locked();
+
     const user = await this.prisma.user.findUnique({ where: { email } });
     // Sem usuário, confere contra um hash qualquer: a resposta demora o mesmo e não revela o e-mail
     const ok = await verifyPassword(password, user?.passwordHash ?? (await dummyHash()));
-    if (!user || !ok) throw invalid();
+    if (!user || !ok) {
+      if (attempt.failures < MAX_FAILURES) throw invalid();
+      await this.loginLock.lock(email);
+      if (user) await this.emailCodes.send(user, EmailCodePurpose.UNLOCK_LOGIN);
+      throw locked();
+    }
+
+    await this.loginLock.clear(email);
     if (!user.emailVerifiedAt) throw new ForbiddenException('Confirme seu e-mail para entrar');
     return this.createSession(user, randomUUID());
+  }
+
+  // Destrava o login; a senha continua sendo pedida em seguida.
+  async unlock(email: string, code: string): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user) throw invalidCode();
+    await this.emailCodes.consume(user.id, EmailCodePurpose.UNLOCK_LOGIN, code);
+    await this.loginLock.clear(email);
   }
 
   // Cada refresh troca o token. Token já usado de novo = provável roubo: derruba todo o login (a família).

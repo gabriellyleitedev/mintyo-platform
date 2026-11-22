@@ -52,7 +52,7 @@ model User {
   categories   Category[]
   transactions Transaction[]
   refreshTokens RefreshToken[]
-  emailVerification EmailVerification?
+  emailCodes    EmailCode[]
 
   @@map("users")
 }
@@ -151,14 +151,31 @@ model RefreshToken {
   @@map("refresh_tokens")
 }
 
-model EmailVerification {
-  userId    String   @id @db.Uuid
+enum EmailCodePurpose {
+  VERIFY_EMAIL
+  UNLOCK_LOGIN
+}
+
+model EmailCode {
+  userId    String           @db.Uuid
+  purpose   EmailCodePurpose
   codeHash  String
-  attempts  Int      @default(0)
+  attempts  Int              @default(0)
   expiresAt DateTime
-  createdAt DateTime @default(now())
+  createdAt DateTime         @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map("email_verifications")
+  @@id([userId, purpose])
+  @@map("email_codes")
+}
+
+// Por e-mail digitado (existindo conta ou não), guardado como hash: o bloqueio não revela quem tem conta.
+model LoginAttempt {
+  emailHash   String    @id
+  failures    Int       @default(0)
+  lockedUntil DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  @@map("login_attempts")
 }

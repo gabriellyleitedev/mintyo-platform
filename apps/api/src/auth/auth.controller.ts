@@ -7,6 +7,7 @@ import {
   ApiNoContentResponse,
   ApiOkResponse,
   ApiProperty,
+  ApiResponse,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -29,7 +30,7 @@ export class EmailDto {
   email!: string;
 }
 
-export class VerifyEmailDto extends EmailDto {
+export class EmailCodeDto extends EmailDto {
   @ApiProperty({ example: '123456' })
   @IsString()
   @Matches(/^\d{6}$/, { message: 'O código tem 6 números' })
@@ -89,8 +90,17 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'E-mail confirmado: já entra, como no login' })
   @ApiBadRequestResponse({ description: 'Código inválido, vencido ou com tentativas esgotadas' })
-  async verifyEmail(@Body() dto: VerifyEmailDto, @Res({ passthrough: true }) response: Response) {
+  async verifyEmail(@Body() dto: EmailCodeDto, @Res({ passthrough: true }) response: Response) {
     return this.respond(response, await this.auth.verifyEmail(dto.email, dto.code));
+  }
+
+  @Post('unlock')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Login destravado; a senha continua sendo pedida' })
+  @ApiBadRequestResponse({ description: 'Código inválido, vencido ou com tentativas esgotadas' })
+  async unlock(@Body() dto: EmailCodeDto) {
+    await this.auth.unlock(dto.email, dto.code);
+    return { message: 'Login destravado. Pode entrar de novo.' };
   }
 
   @Post('resend-code')
@@ -106,6 +116,7 @@ export class AuthController {
   @ApiOkResponse({ description: 'Token de acesso (15 min) no corpo; refresh token no cookie' })
   @ApiUnauthorizedResponse({ description: 'E-mail ou senha incorretos (mesma mensagem para os dois)' })
   @ApiForbiddenResponse({ description: 'Senha certa, mas o e-mail ainda não foi confirmado' })
+  @ApiResponse({ status: HttpStatus.LOCKED, description: '3 senhas erradas seguidas: bloqueado por 15 min (igual exista a conta ou não)' })
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) response: Response) {
     return this.respond(response, await this.auth.login(dto.email, dto.password));
   }

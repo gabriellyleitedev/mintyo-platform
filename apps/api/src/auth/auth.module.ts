@@ -8,8 +8,9 @@ import { AuthController } from './auth.controller.js';
 import { AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 import { AuthStrategy } from './auth-strategy.js';
-import { EmailVerificationService } from './email-verification.service.js';
+import { EmailCodeService } from './email-code.service.js';
 import { JwtAuthStrategy } from './jwt-auth.strategy.js';
+import { LoginLockService } from './login-lock.service.js';
 
 export async function createAuthStrategy(config: ConfigService<Env, true>, prisma: PrismaService): Promise<AuthStrategy> {
   if (config.get('AUTH_MODE', { infer: true }) === 'jwt') return new JwtAuthStrategy(config.get('JWT_SECRET', { infer: true }));
@@ -24,7 +25,8 @@ export async function createAuthStrategy(config: ConfigService<Env, true>, prism
   controllers: [AuthController],
   providers: [
     AuthService,
-    EmailVerificationService,
+    EmailCodeService,
+    LoginLockService,
     { provide: AuthStrategy, inject: [ConfigService, PrismaService], useFactory: createAuthStrategy },
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
