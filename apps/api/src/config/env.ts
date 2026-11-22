@@ -16,6 +16,13 @@ export const envSchema = z
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'use uma URL postgresql://' }),
     DEV_USER_ID: z.uuid().optional(),
     JWT_SECRET: z.string().min(32, 'precisa de ao menos 32 caracteres').optional(),
+    // Quantos proxies ficam na frente da API (Vercel e Render): sem isso o IP de todo mundo parece o mesmo
+    TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+    MAIL_PROVIDER: z.enum(['console', 'gmail', 'resend']).default('console'),
+    MAIL_FROM: z.string().min(3).optional(),
+    GMAIL_USER: z.email().optional(),
+    GMAIL_APP_PASSWORD: z.string().min(16).optional(),
+    RESEND_API_KEY: z.string().startsWith('re_').optional(),
   })
   .refine((env) => !(env.NODE_ENV === 'production' && env.AUTH_MODE === 'dev'), {
     path: ['AUTH_MODE'],
@@ -28,6 +35,22 @@ export const envSchema = z
   .refine((env) => env.AUTH_MODE !== 'jwt' || env.JWT_SECRET, {
     path: ['JWT_SECRET'],
     message: 'obrigatório com AUTH_MODE=jwt',
+  })
+  .refine((env) => !(env.NODE_ENV === 'production' && env.MAIL_PROVIDER === 'console'), {
+    path: ['MAIL_PROVIDER'],
+    message: 'em produção use gmail ou resend',
+  })
+  .refine((env) => env.MAIL_PROVIDER === 'console' || env.MAIL_FROM, {
+    path: ['MAIL_FROM'],
+    message: 'obrigatório para enviar e-mail',
+  })
+  .refine((env) => env.MAIL_PROVIDER !== 'gmail' || (env.GMAIL_USER && env.GMAIL_APP_PASSWORD), {
+    path: ['GMAIL_APP_PASSWORD'],
+    message: 'GMAIL_USER e GMAIL_APP_PASSWORD são obrigatórios com MAIL_PROVIDER=gmail',
+  })
+  .refine((env) => env.MAIL_PROVIDER !== 'resend' || env.RESEND_API_KEY, {
+    path: ['RESEND_API_KEY'],
+    message: 'obrigatório com MAIL_PROVIDER=resend',
   });
 
 export type Env = z.infer<typeof envSchema>;

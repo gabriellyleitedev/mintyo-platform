@@ -12,7 +12,8 @@ export default defineConfig({
     path: 'prisma/migrations',
     seed: 'tsx prisma/seed.ts',
   },
+  // Migrações usam a conexão direta (sem pooling) quando houver uma, como no Neon
   datasource: {
-    url: env('DATABASE_URL'),
+    url: process.env.DIRECT_URL ?? env('DATABASE_URL'),
   },
 });

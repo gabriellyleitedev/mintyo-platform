@@ -1,0 +1,36 @@
+# API na Render (plano grátis). Os segredos ficam só no painel da Render (sync: false).
+services:
+  - type: web
+    name: treeyo-api
+    runtime: node
+    plan: free
+    region: ohio
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build -w @treeyo/api
+    startCommand: npm run db:deploy -w @treeyo/api && npm run start -w @treeyo/api
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: '26'
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_MODE
+        value: jwt
+      - key: TRUST_PROXY
+        value: '2'
+      - key: MAIL_PROVIDER
+        value: gmail
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: GMAIL_USER
+        sync: false
+      - key: GMAIL_APP_PASSWORD
+        sync: false

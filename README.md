@@ -8,7 +8,7 @@ Controle financeiro simples para o Microempreendedor Individual (MEI): entradas,
 
 **Front-end:** React 19 · TypeScript · Vite · Tailwind CSS v4 · TanStack Query · Framer Motion · Vitest
 
-**Back-end:** Node.js · NestJS 12 · PostgreSQL 17 · Prisma 7 · Vitest + Supertest
+**Back-end:** Node.js · NestJS 12 · PostgreSQL 18 · Prisma 7 · Vitest + Supertest
 
 **Infra:** monorepo com npm workspaces · Docker Compose (banco local) · GitHub Actions (CI)
 
@@ -94,6 +94,21 @@ O `npm audit` aponta 3 alertas altos numa só origem: a biblioteca `effect` usad
 
 A cada push e pull request, o GitHub Actions instala do zero (`npm ci`), roda a auditoria, o lint, as migrações e o seed num PostgreSQL próprio, todos os testes e o build (`.github/workflows/ci.yml`).
 
-## Publicação
+## Publicação (custo zero)
 
-O site publicado na Vercel ainda é a versão da branch `main`, que guarda os dados no navegador. Para o painel com API ir para o ar faltam: hospedar a API e o banco, definir `VITE_API_URL` na Vercel (veja `apps/web/.env.example`), liberar o domínio no `CORS_ORIGINS` da API e trocar o *Root Directory* da Vercel para `apps/web`.
+| Parte | Onde | Observação |
+|---|---|---|
+| Site e painel | Vercel (`apps/web`, `vercel.json`) | Repassa `/api` para a API: para o navegador é o mesmo site, e o cookie de login continua `SameSite=Strict` |
+| API | Render, plano grátis (`render.yaml`) | Dorme após 15 min sem uso; o primeiro acesso demora até 1 min. Aplica as migrações ao subir |
+| Banco | Neon, PostgreSQL 18 (AWS Ohio, ao lado da API) | `DATABASE_URL` com pooling para a API, `DIRECT_URL` sem pooling para as migrações |
+| E-mail | Gmail com senha de app (`MAIL_PROVIDER=gmail`) | Grátis e sem domínio. Com domínio próprio, trocar para `MAIL_PROVIDER=resend` |
+
+Passo a passo:
+
+1. **Neon:** criar o projeto (só o Postgres ligado) e copiar as duas URLs de conexão (com e sem pooling).
+2. **Gmail:** conta só da Treeyo, verificação em duas etapas ligada, gerar uma senha de app.
+3. **Render:** *New → Blueprint* apontando para este repositório (lê o `render.yaml`). Preencher no painel: `DATABASE_URL`, `DIRECT_URL`, `CORS_ORIGINS` (o endereço do site na Vercel), `MAIL_FROM` (ex.: `Treeyo <conta@gmail.com>`), `GMAIL_USER` e `GMAIL_APP_PASSWORD`. O `JWT_SECRET` é gerado pela própria Render.
+4. **Vercel:** *Root Directory* = `apps/web`. Se a Render der outro endereço que não `treeyo-api.onrender.com`, ajustar o `apps/web/vercel.json`.
+5. Conferir `https://<site>.vercel.app/api/v1/health`, criar uma conta e receber o código.
+
+`TRUST_PROXY=2` (Vercel e Render na frente da API) faz o limite de tentativas usar o IP de quem acessa, e não o do proxy. Segredos nunca vão para o Git nem para o front: ficam só no painel da Render.

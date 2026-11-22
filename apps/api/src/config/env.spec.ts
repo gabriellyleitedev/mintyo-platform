@@ -50,7 +50,8 @@ describe('validateEnv', () => {
   });
 
   it('aceita produção com AUTH_MODE=jwt', () => {
-    expect(validateEnv({ ...base, NODE_ENV: 'production', AUTH_MODE: 'jwt' }).NODE_ENV).toBe('production');
+    const resend = { MAIL_PROVIDER: 'resend', MAIL_FROM: 'Treeyo <oi@treeyo.com.br>', RESEND_API_KEY: 're_teste' };
+    expect(validateEnv({ ...base, NODE_ENV: 'production', AUTH_MODE: 'jwt', ...resend }).NODE_ENV).toBe('production');
   });
 
   it.each([
@@ -63,5 +64,27 @@ describe('validateEnv', () => {
     ['DATABASE_URL de outro banco', { DATABASE_URL: 'mysql://treeyo:treeyo@localhost:3306/treeyo' }],
   ])('recusa %s', (_caso, alteracao) => {
     expect(() => validateEnv({ ...base, ...alteracao })).toThrow(/Configuração inválida/);
+  });
+
+  describe('e-mail', () => {
+    const producao = { ...base, NODE_ENV: 'production', AUTH_MODE: 'jwt', DEV_USER_ID: undefined };
+    const gmail = { MAIL_PROVIDER: 'gmail', MAIL_FROM: 'Treeyo <treeyo.app@gmail.com>', GMAIL_USER: 'treeyo.app@gmail.com', GMAIL_APP_PASSWORD: 'abcd efgh ijkl mnop' };
+
+    it('em produção recusa o e-mail só no terminal', () => {
+      expect(() => validateEnv(producao)).toThrow(/MAIL_PROVIDER: em produção use gmail ou resend/);
+    });
+
+    it('aceita Gmail completo em produção', () => {
+      expect(validateEnv({ ...producao, ...gmail }).MAIL_PROVIDER).toBe('gmail');
+    });
+
+    it('Gmail sem senha de app ou sem remetente é recusado', () => {
+      expect(() => validateEnv({ ...producao, ...gmail, GMAIL_APP_PASSWORD: undefined })).toThrow(/GMAIL_APP_PASSWORD/);
+      expect(() => validateEnv({ ...producao, ...gmail, MAIL_FROM: undefined })).toThrow(/MAIL_FROM: obrigatório/);
+    });
+
+    it('Resend exige a chave', () => {
+      expect(() => validateEnv({ ...producao, MAIL_PROVIDER: 'resend', MAIL_FROM: 'Treeyo <oi@treeyo.com.br>' })).toThrow(/RESEND_API_KEY/);
+    });
   });
 });

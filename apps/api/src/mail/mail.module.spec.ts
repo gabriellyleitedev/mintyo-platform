@@ -1,14 +1,36 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { GmailMailer } from './gmail.mailer.js';
 import { createMailer } from './mail.module.js';
 import { ConsoleMailer } from './mailer.js';
+import { ResendMailer } from './resend.mailer.js';
+
+const FROM = 'Treeyo <oi@treeyo.com.br>';
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe('createMailer', () => {
-  it('fora de produção escreve o e-mail no terminal', () => {
-    expect(createMailer('development')).toBeInstanceOf(ConsoleMailer);
-    expect(createMailer('test')).toBeInstanceOf(ConsoleMailer);
+  it('escolhe o envio pelo MAIL_PROVIDER', () => {
+    expect(createMailer({ MAIL_PROVIDER: 'console' })).toBeInstanceOf(ConsoleMailer);
+    expect(createMailer({ MAIL_PROVIDER: 'gmail', MAIL_FROM: FROM, GMAIL_USER: 'treeyo.app@gmail.com', GMAIL_APP_PASSWORD: 'abcdefghijklmnop' })).toBeInstanceOf(GmailMailer);
+    expect(createMailer({ MAIL_PROVIDER: 'resend', MAIL_FROM: FROM, RESEND_API_KEY: 're_teste' })).toBeInstanceOf(ResendMailer);
+  });
+});
+
+describe('ResendMailer', () => {
+  it('manda remetente, destino e texto com a chave no cabeçalho', async () => {
+    const fetchFalso = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchFalso);
+    await new ResendMailer(FROM, 're_teste').send({ to: 'ana@teste.dev', subject: 'Oi', text: 'Olá' });
+    const [url, opcoes] = fetchFalso.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://api.resend.com/emails');
+    expect(opcoes.headers).toMatchObject({ Authorization: 'Bearer re_teste' });
+    expect(JSON.parse(opcoes.body as string)).toEqual({ from: FROM, to: ['ana@teste.dev'], subject: 'Oi', text: 'Olá' });
   });
 
-  it('recusa subir em produção sem provedor de e-mail', () => {
-    expect(() => createMailer('production')).toThrow(/provedor de e-mail/);
+  it('recusa do Resend vira erro sem expor a chave', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 403 })));
+    const envio = new ResendMailer(FROM, 're_segredo').send({ to: 'ana@teste.dev', subject: 'Oi', text: 'Olá' });
+    await expect(envio).rejects.toThrow('Resend recusou o envio (HTTP 403)');
+    await expect(envio).rejects.not.toThrow(/re_segredo/);
   });
 });
