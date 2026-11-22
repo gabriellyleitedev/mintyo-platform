@@ -20,6 +20,7 @@ import { dataISOParaBR, dataLocalISO } from '@/domain/datas';
 import { filtrarExtrato, ordenarPorCadastro, situacaoDe } from '@/domain/extrato';
 import { TIPOS_LANCAMENTO, statusDoTipo, type Lancamento as LancamentoItem, type TipoLancamento } from '@/types/lancamento';
 import type { TipoNotificacao } from '@/types/notificacao';
+import { novoIdLancamento } from '@/utils/id';
 
 // Colunas da lista: celular (info | valor | excluir), md (6 colunas), lg (8 colunas)
 const COLUNAS_LISTA = "grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 md:grid-cols-[3.5rem_6.5rem_8rem_minmax(0,1fr)_5.5rem_2rem] lg:grid-cols-[3.5rem_6.5rem_8rem_minmax(0,1fr)_5rem_minmax(0,1fr)_5.5rem_2rem] lg:gap-x-6";
@@ -42,7 +43,7 @@ const Lancamento = () => {
     // Teclado de novo lançamento, tela de sucesso e item recém-criado em destaque na lista
     const [teclado, setTeclado] = useState<TipoLancamento | null>(tipoDaUrl);
     const [sucesso, setSucesso] = useState<{ lancamento: LancamentoItem; origem?: { x: number; y: number } } | null>(null);
-    const [destaque, setDestaque] = useState<number | null>(null);
+    const [destaque, setDestaque] = useState<string | null>(null);
     const [tipoAtivo, setTipoAtivo] = useState<TipoLancamento>(tipoDaUrl ?? "Entrada");
 
     // Atalho tocado já estando nesta tela: a página não remonta, então reabre aqui
@@ -54,7 +55,7 @@ const Lancamento = () => {
     // A busca global (Ctrl+K) abre esta tela já filtrada com ?busca=termo
     const [busca, setBusca] = useState(() => searchParams.get("busca") ?? ""); // Guarda o que o usuário esta digitando no campo de pesquisa
 
-    const { lancamentos: lista, adicionarLancamento, atualizarLancamento, removerLancamento } = useLancamentos();
+    const { lancamentos: lista, adicionarLancamento, atualizarLancamento, removerLancamento, restaurarLancamento } = useLancamentos();
     const { adicionarNotificacao } = useNotifications();
 
     // Busca com o mesmo índice da busca global: sem acento, por palavra,
@@ -69,7 +70,7 @@ const Lancamento = () => {
 
     // Repetir: o formulário vem com os mesmos dados e a data de hoje (novo lançamento)
     const repetir = (item: LancamentoItem) =>
-        setModal({ tipo: item.tipo, modelo: { ...item, id: Date.now(), data: hoje, status: statusDoTipo(item.tipo, true) } });
+        setModal({ tipo: item.tipo, modelo: { ...item, id: novoIdLancamento(), data: hoje, status: statusDoTipo(item.tipo, true) } });
 
     const salvar = (novo: LancamentoItem) => {
         const anterior = modal?.editando;
@@ -98,19 +99,18 @@ const Lancamento = () => {
     };
 
     // Ao fechar o sucesso: rola até o item novo na lista, destaca e oferece desfazer
+    // Os efeitos ficam fora do setState: o React pode repetir a função de atualização (o aviso saía duplicado).
     const fecharSucesso = useCallback(() => {
-        setSucesso((atual) => {
-            if (!atual) return null;
-            const novo = atual.lancamento;
-            setDestaque(novo.id);
-            setTimeout(() => {
-                document.getElementById(`lancamento-${novo.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-            }, 320);
-            setTimeout(() => setDestaque((id) => (id === novo.id ? null : id)), 2600);
-            toastComDesfazer(`${novo.tipo} registrada: ${novo.categoria} · ${formatarMoeda(novo.valor)}`, () => removerLancamento(novo.id));
-            return null;
-        });
-    }, [removerLancamento]);
+        const novo = sucesso?.lancamento;
+        setSucesso(null);
+        if (!novo) return;
+        setDestaque(novo.id);
+        setTimeout(() => {
+            document.getElementById(`lancamento-${novo.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 320);
+        setTimeout(() => setDestaque((id) => (id === novo.id ? null : id)), 2600);
+        toastComDesfazer(`${novo.tipo} registrada: ${novo.categoria} · ${formatarMoeda(novo.valor)}`, () => removerLancamento(novo.id));
+    }, [sucesso, removerLancamento]);
 
     // Pagou/recebeu agora: a data passa a ser a do pagamento (hoje)
     const concluir = (item: LancamentoItem) => {
@@ -128,7 +128,7 @@ const Lancamento = () => {
             titulo: "Lançamento removido",
             mensagem: `${item.tipo} de ${formatarMoeda(item.valor)} foi removido`
         });
-        toastComDesfazer(`Excluído: ${item.categoria || item.tipo} · ${formatarMoeda(item.valor)}`, () => adicionarLancamento(item));
+        toastComDesfazer(`Excluído: ${item.categoria || item.tipo} · ${formatarMoeda(item.valor)}`, () => restaurarLancamento(item));
     };
 
     const coresDoBotao = (tipo: TipoLancamento) => {

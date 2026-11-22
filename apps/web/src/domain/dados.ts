@@ -4,6 +4,7 @@
 import type { Lancamento, TipoLancamento } from '@/types/lancamento';
 import { normalizar } from './busca';
 import { isRecord } from '@/utils/storage';
+import { compararIdsDesc } from '@/utils/id';
 
 // ---------- Cópia de segurança ----------
 
@@ -43,7 +44,7 @@ const celula = (valor: string) => (/[";\n\r]/.test(valor) ? `"${valor.replace(/"
 export function lancamentosParaCsv(lancamentos: readonly Lancamento[]): string {
   const cabecalho = ['Data', 'Tipo', 'Descrição', 'Valor (R$)', 'Situação', 'Forma de pagamento', 'Banco'];
   const linhas = [...lancamentos]
-    .sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id)
+    .sort((a, b) => b.data.localeCompare(a.data) || compararIdsDesc(a.id, b.id))
     .map((l) => [
       l.data.split('-').reverse().join('/'),
       l.tipo,

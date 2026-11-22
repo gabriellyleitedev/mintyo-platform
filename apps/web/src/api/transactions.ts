@@ -1,0 +1,71 @@
+// Ponte entre a API (inglês, centavos, ids de banco/categoria) e o modelo das telas (Lancamento).
+import { dataISOParaBR } from '@/domain/datas';
+import { reaisParaCentavos } from '@/domain/dinheiro';
+import { CONTA_ESPECIE, statusDoTipo, type Lancamento, type MetodoPagamento, type TipoLancamento } from '@/types/lancamento';
+import { ensureAccount, ensureCategory } from './catalog';
+import { api } from './client';
+import type { PaymentMethod, Transaction, TransactionInput, TransactionPage, TransactionType } from './types';
+
+const TIPO: Record<TransactionType, TipoLancamento> = { INCOME: 'Entrada', EXPENSE: 'Saída', INVESTMENT: 'Investimento' };
+const TYPE: Record<TipoLancamento, TransactionType> = { Entrada: 'INCOME', Saída: 'EXPENSE', Investimento: 'INVESTMENT' };
+const METODO: Record<PaymentMethod, MetodoPagamento> = { PIX: 'Pix', DEBIT: 'Débito', CREDIT: 'Crédito', CASH: 'Dinheiro' };
+const METHOD: Record<MetodoPagamento, PaymentMethod> = { Pix: 'PIX', Débito: 'DEBIT', Crédito: 'CREDIT', Dinheiro: 'CASH' };
+
+export function toLancamento(t: Transaction): Lancamento {
+  const tipo = TIPO[t.type];
+  return {
+    id: t.id,
+    tipo,
+    data: t.date,
+    dataDisplay: dataISOParaBR(t.date),
+    categoria: t.category.name,
+    valor: t.amountCents / 100,
+    status: statusDoTipo(tipo, t.status === 'COMPLETED'),
+    metodo: METODO[t.paymentMethod],
+    conta: t.account.name,
+    outroBanco: '',
+  };
+}
+
+const isRealizado = (l: Lancamento) => l.status === 'Pago' || l.status === 'Executado';
+
+// Banco e categoria vêm pelo nome; a API devolve o cadastro que já existe ou cria um novo.
+async function toInput(l: Lancamento): Promise<TransactionInput> {
+  const especie = l.metodo === 'Dinheiro';
+  const [account, category] = await Promise.all([
+    ensureAccount(especie ? CONTA_ESPECIE : l.conta, especie ? 'CASH' : 'BANK'),
+    ensureCategory(TYPE[l.tipo], l.categoria),
+  ]);
+  return {
+    type: TYPE[l.tipo],
+    status: isRealizado(l) ? 'COMPLETED' : 'PENDING',
+    amountCents: reaisParaCentavos(l.valor),
+    date: l.data,
+    paymentMethod: METHOD[l.metodo],
+    accountId: account.id,
+    categoryId: category.id,
+  };
+}
+
+const PAGE_SIZE = 100;
+
+// Busca todas as páginas: a primeira diz o total, as outras vêm em paralelo.
+export async function fetchAllTransactions(signal?: AbortSignal): Promise<Transaction[]> {
+  const page = (n: number) => api<TransactionPage>('/transactions', { query: { page: n, pageSize: PAGE_SIZE }, signal });
+  const first = await page(1);
+  const pages = Math.ceil(first.total / PAGE_SIZE);
+  const rest = await Promise.all(Array.from({ length: Math.max(pages - 1, 0) }, (_, i) => page(i + 2)));
+  return [first, ...rest].flatMap((p) => p.items);
+}
+
+export async function createTransaction(l: Lancamento): Promise<Transaction> {
+  return api<Transaction>('/transactions', { method: 'POST', body: { id: l.id, ...(await toInput(l)) } });
+}
+
+export async function updateTransaction(l: Lancamento): Promise<Transaction> {
+  return api<Transaction>(`/transactions/${l.id}`, { method: 'PATCH', body: await toInput(l) });
+}
+
+export const deleteTransaction = (id: string) => api<void>(`/transactions/${id}`, { method: 'DELETE' });
+
+export const restoreTransaction = (id: string) => api<Transaction>(`/transactions/${id}/restore`, { method: 'POST' });

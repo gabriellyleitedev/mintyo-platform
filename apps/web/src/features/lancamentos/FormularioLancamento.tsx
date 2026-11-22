@@ -22,6 +22,7 @@ import {
     type StatusLancamento,
     type TipoLancamento,
 } from "@/types/lancamento";
+import { novoIdLancamento } from "@/utils/id";
 
 // Estado dos campos enquanto o usuário preenche ("" = ainda não escolhido)
 interface FormLancamento {
@@ -234,7 +235,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
             valor: valor.centavos / 100,
             conta: bancoFinal,
             outroBanco: formData.conta === "Outro" ? formData.outroBanco : "",
-            id: editando?.id ?? Date.now(),
+            id: editando?.id ?? novoIdLancamento(),
             tipo: tipoSelecionado
         });
 

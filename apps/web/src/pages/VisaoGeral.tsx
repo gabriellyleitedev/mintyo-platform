@@ -7,7 +7,8 @@ import RemindersPanel from '@/features/dashboard/RemindersPanel';
 import TreeyoAssistant from '@/features/dashboard/TreeyoAssistant';
 import SaldoCard from '@/features/dashboard/SaldoCard';
 import SaldoHero from '@/features/dashboard/SaldoHero';
-import { useResumoFinanceiro } from '@/features/dashboard/useResumoFinanceiro';
+import { useResumoFinanceiro, type ResumoFinanceiro } from '@/features/dashboard/useResumoFinanceiro';
+import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
 import Header from '@/components/layout/Header';
 import GlowTopo from '@/components/ui/GlowTopo';
 import TituloSecao from '@/components/ui/TituloSecao';
@@ -18,15 +19,29 @@ import { boasVindas } from '@/domain/preferencias';
 import { dataLocalISO } from '@/domain/datas';
 import { saldoPrevisto } from '@/domain/resumo';
 
+// Espera os números da API; o painel só desenha quando eles chegam.
 function VisaoGeral() {
+    // Data de referência do painel (o seletor do cabeçalho permite ver outro dia)
+    const [dataRef, setDataRef] = useState(dataLocalISO);
+    const consulta = useResumoFinanceiro(dataRef);
+
+    if (consulta.data) return <PainelVisaoGeral resumo={consulta.data} dataRef={dataRef} setDataRef={setDataRef} />;
+    if (consulta.error) return <SemConexao mensagem={consulta.error.message} aoTentarDeNovo={() => void consulta.refetch()} />;
+    return <Carregando />;
+}
+
+interface PainelProps {
+    resumo: ResumoFinanceiro;
+    dataRef: string;
+    setDataRef: (data: string) => void;
+}
+
+function PainelVisaoGeral({ resumo, dataRef, setDataRef }: PainelProps) {
     const { adicionarNotificacao } = useNotifications();
     const { lancamentos } = useLancamentos();
     const { preferencias } = usePreferencias();
     const hasChecked = useRef(false);
 
-    // Data de referência do painel (o seletor do cabeçalho permite ver outro dia)
-    const [dataRef, setDataRef] = useState(dataLocalISO);
-    const resumo = useResumoFinanceiro(dataRef);
     const previsto7 = useMemo(() => saldoPrevisto(lancamentos, dataRef, 7), [lancamentos, dataRef]);
 
     // Celular: quando a Fila sai pelo topo ao rolar, a fatia lateral aparece

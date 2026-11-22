@@ -21,7 +21,7 @@ npm test         # testes de todos os apps
 npm run build    # build de todos os apps
 ```
 
-Para ver com dados de exemplo, abra com `?demo=1` (só em desenvolvimento).
+O painel usa a API: com o Docker ligado, `docker compose up -d`, `npm run db:migrate -w @treeyo/api` e `npm run db:seed -w @treeyo/api` (dados de exemplo), depois `npm run dev:api` e `npm run dev:web`.
 
 ## Estrutura
 

@@ -6,25 +6,15 @@ import { createQueryClient } from './api/queryClient'
 import App from './App'
 import './styles/index.css'
 
-async function iniciar() {
-  // Modo demonstração (?demo=1 / ?demo=0).
-  if (import.meta.env.DEV) {
-    const { aplicarModoDemo } = await import('./dev/modoDemo')
-    aplicarModoDemo()
-  }
+const root = document.getElementById('root')
+if (!root) throw new Error('Elemento #root não encontrado no index.html')
 
-  const root = document.getElementById('root')
-  if (!root) throw new Error('Elemento #root não encontrado no index.html')
-
-  createRoot(root).render(
-    <StrictMode>
-      <QueryClientProvider client={createQueryClient()}>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </QueryClientProvider>
-    </StrictMode>
-  )
-}
-
-void iniciar()
+createRoot(root).render(
+  <StrictMode>
+    <QueryClientProvider client={createQueryClient()}>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </QueryClientProvider>
+  </StrictMode>
+)

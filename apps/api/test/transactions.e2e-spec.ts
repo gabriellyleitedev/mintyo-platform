@@ -106,6 +106,23 @@ describe('POST /transactions', () => {
     expect(resposta.body).toMatchObject({ statusCode: 400, error: 'BAD_REQUEST', path: URL });
   });
 
+  it('aceita o id gerado pelo app', async () => {
+    const id = randomUUID();
+    expect((await criar({ id })).id).toBe(id);
+    const repetido = await http.post(URL).send(novo({ id })).expect(409);
+    expect((repetido.body as ErrorResponse).message).toBe('Já existe um lançamento com esse id');
+  });
+
+  it('id de um lançamento do outro usuário responde 409 e não mexe nele', async () => {
+    await http.post(URL).send(novo({ id: lancamentoB.id })).expect(409);
+    await lancamentoBIntacto();
+  });
+
+  it('PATCH não troca o id', async () => {
+    const criado = await criar();
+    await http.patch(`${URL}/${criado.id}`).send({ id: randomUUID() }).expect(400);
+  });
+
   it('recusa banco do outro usuário', async () => {
     const resposta = await http.post(URL).send(novo({ accountId: dadosB.contaId })).expect(400);
     expect((resposta.body as ErrorResponse).message).toBe('Banco não encontrado');
@@ -215,5 +232,22 @@ describe('DELETE /transactions/:id', () => {
 
     const noBanco = await prisma.transaction.findUniqueOrThrow({ where: { id: criado.id } });
     expect(noBanco.deletedAt).toBeInstanceOf(Date);
+  });
+
+  it('desfaz a exclusão com restore', async () => {
+    const criado = await criar();
+    await http.delete(`${URL}/${criado.id}`).expect(204);
+    await http.post(`${URL}/${criado.id}/restore`).expect(200);
+    await http.get(`${URL}/${criado.id}`).expect(200);
+    // Só restaura o que está apagado
+    await http.post(`${URL}/${criado.id}/restore`).expect(404);
+  });
+
+  it('NÃO restaura lançamento do outro usuário', async () => {
+    await prisma.transaction.update({ where: { id: lancamentoB.id }, data: { deletedAt: new Date('2099-01-01') } });
+    await http.post(`${URL}/${lancamentoB.id}/restore`).expect(404);
+    const doB = await prisma.transaction.findUniqueOrThrow({ where: { id: lancamentoB.id } });
+    expect(doB.deletedAt).toEqual(new Date('2099-01-01'));
+    await prisma.transaction.update({ where: { id: lancamentoB.id }, data: { deletedAt: null, updatedAt: lancamentoB.updatedAt } });
   });
 });

@@ -11,13 +11,14 @@ import {
   ultimoDaCategoria,
   type FiltroExtrato,
 } from './extrato';
+import { novoIdLancamento } from '@/utils/id';
 
 const HOJE = '2026-11-18';
 
 let proximoId = 1;
 function lanc(parcial: Partial<Lancamento> & Pick<Lancamento, 'tipo' | 'valor' | 'data'>): Lancamento {
   return {
-    id: proximoId++,
+    id: novoIdLancamento(proximoId++),
     dataDisplay: '',
     categoria: 'Teste',
     status: parcial.tipo === 'Investimento' ? 'Executado' : 'Pago',

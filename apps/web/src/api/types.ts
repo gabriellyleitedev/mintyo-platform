@@ -48,3 +48,26 @@ export interface TransactionInput {
   categoryId: string;
   description?: string;
 }
+
+export interface BalancePoint {
+  date: string;
+  balance: number;
+  movement: number;
+}
+
+export interface PendingGroup {
+  items: Transaction[];
+  total: number;
+}
+
+export interface Overview {
+  date: string;
+  hasTransactions: boolean;
+  balance: number;
+  monthChange: number;
+  month: { income: number; expenses: number; investments: number; result: number };
+  balanceSeries: BalancePoint[];
+  pending: { overdue: PendingGroup; dueToday: PendingGroup; next7Days: PendingGroup };
+  recent: Transaction[];
+  meiLimit: { revenue: number; limit: number; percent: number; remaining: number };
+}

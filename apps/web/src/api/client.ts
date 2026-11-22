@@ -34,7 +34,8 @@ async function errorFrom(response: Response): Promise<ApiError> {
   const body: unknown = await response.json().catch(() => null);
   const message = typeof body === 'object' && body !== null && 'message' in body ? body.message : null;
   const text = Array.isArray(message) ? message.join('. ') : typeof message === 'string' ? message : null;
-  return new ApiError(response.status, text ?? 'Não foi possível falar com o servidor');
+  const padrao = response.status >= 500 ? 'O servidor não respondeu. Confira se a API está ligada.' : 'Não foi possível falar com o servidor';
+  return new ApiError(response.status, text ?? padrao);
 }
 
 export async function api<T>(path: string, { method = 'GET', body, query, signal }: RequestOptions = {}): Promise<T> {

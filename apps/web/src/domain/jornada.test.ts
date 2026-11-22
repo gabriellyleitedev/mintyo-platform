@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Lancamento } from '@/types/lancamento';
 import { calcularJornada, fimDoMes, proximoMes } from './jornada';
+import { novoIdLancamento } from '@/utils/id';
 
 let proximoId = 1;
 function lanc(parcial: Partial<Lancamento> & Pick<Lancamento, 'tipo' | 'valor' | 'data'>): Lancamento {
   return {
-    id: proximoId++,
+    id: novoIdLancamento(proximoId++),
     dataDisplay: '',
     categoria: 'Teste',
     status: parcial.tipo === 'Investimento' ? 'Executado' : 'Pago',

@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Lancamento } from '@/types/lancamento';
 import { interpretarFrase } from './lancamentoRapido';
+import { novoIdLancamento } from '@/utils/id';
 
 const HOJE = '2026-11-18';
 
 let proximoId = 1;
 function lanc(parcial: Partial<Lancamento> & Pick<Lancamento, 'tipo' | 'categoria'>): Lancamento {
   return {
-    id: proximoId++,
+    id: novoIdLancamento(proximoId++),
     valor: 100,
     data: '2026-10-10',
     dataDisplay: '',

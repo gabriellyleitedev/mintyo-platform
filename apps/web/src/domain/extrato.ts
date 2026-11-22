@@ -4,6 +4,7 @@ import type { Lancamento, TipoLancamento } from '@/types/lancamento';
 import type { DataISO } from './datas';
 import { inicioDoMes, isPendente, isRealizado, somarDias } from './resumo';
 import { casa, indexarLancamentos, normalizar, palavrasDoTermo } from './busca';
+import { compararIdsDesc } from '@/utils/id';
 
 export const PERIODOS = ['mes', 'mes-anterior', '30d', '90d', 'tudo'] as const;
 export type Periodo = (typeof PERIODOS)[number];
@@ -45,12 +46,12 @@ export interface FiltroExtrato {
 
 /** Mais recente primeiro; no mesmo dia, o cadastrado por último primeiro. */
 export function ordenarRecentes(a: Lancamento, b: Lancamento): number {
-  return b.data.localeCompare(a.data) || b.id - a.id;
+  return b.data.localeCompare(a.data) || compararIdsDesc(a.id, b.id);
 }
 
 // Ordem de chegada: o cadastrado por último primeiro, seja qual for a data do lançamento.
 export function ordenarPorCadastro(a: Lancamento, b: Lancamento): number {
-  return b.id - a.id;
+  return compararIdsDesc(a.id, b.id);
 }
 
 /** Lançamentos que passam em todos os filtros, do mais recente ao mais antigo. */

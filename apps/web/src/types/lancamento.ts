@@ -15,8 +15,8 @@ export const METODOS_PAGAMENTO = ['Pix', 'Débito', 'Crédito', 'Dinheiro'] as c
 export type MetodoPagamento = (typeof METODOS_PAGAMENTO)[number];
 
 export interface Lancamento {
-  /** Gerado com Date.now() no momento do cadastro */
-  id: number;
+  /** UUID v7 da API (segue a ordem de cadastro quando comparado como texto) */
+  id: string;
   tipo: TipoLancamento;
   /** Data no formato ISO (AAAA-MM-DD) */
   data: string;

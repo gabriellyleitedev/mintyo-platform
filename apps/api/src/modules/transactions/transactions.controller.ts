@@ -46,6 +46,14 @@ export class TransactionsController {
     return this.transactions.update(user.id, id, dto);
   }
 
+  @Post(':id/restore')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Lançamento apagado volta a valer (desfazer)' })
+  @ApiNotFoundResponse({ description: 'Não está apagado, não existe ou é de outro usuário' })
+  restore(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.transactions.restore(user.id, id);
+  }
+
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse({ description: 'Lançamento apagado' })

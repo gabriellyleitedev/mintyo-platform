@@ -37,6 +37,11 @@ describe('api', () => {
     );
   });
 
+  it('erro 5xx sem mensagem (API desligada atrás do proxy) sugere ligar a API', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 502 })));
+    await expect(api('/health')).rejects.toThrow('O servidor não respondeu. Confira se a API está ligada.');
+  });
+
   it('servidor desligado vira mensagem clara', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     await expect(api('/health')).rejects.toThrow(/Sem conexão com o servidor/);

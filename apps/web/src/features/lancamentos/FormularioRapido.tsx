@@ -53,7 +53,7 @@ export default function FormularioRapido({ tipo, historico, aoConfirmar, aoDetal
         : doFrase?.origem.conta === "frase" ? doFrase.conta : (anterior && anterior.metodo !== "Dinheiro" ? anterior.conta : null) ?? preferencias.bancoPadrao;
     const status = statusDoTipo(tipo, realizado);
 
-    const montar = (centavos: number, id: number): Lancamento => ({
+    const montar = (centavos: number, id: string): Lancamento => ({
         id,
         tipo,
         data,

@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { TransactionType } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -26,10 +26,15 @@ export class TransactionsService {
 
   async create(userId: string, dto: CreateTransactionDto): Promise<TransactionResponse> {
     await this.checkReferences(userId, dto.type, dto.accountId, dto.categoryId);
-    const created = await this.prisma.transaction.create({
-      data: { ...dto, userId, amountCents: BigInt(dto.amountCents), date: toDbDate(dto.date), description: dto.description || null },
-      include,
-    });
+    const created = await this.prisma.transaction
+      .create({
+        data: { ...dto, userId, amountCents: BigInt(dto.amountCents), date: toDbDate(dto.date), description: dto.description || null },
+        include,
+      })
+      .catch((error: unknown) => {
+        if ((error as { code?: string }).code === 'P2002') throw new ConflictException('Já existe um lançamento com esse id');
+        throw error;
+      });
     return toResponse(created);
   }
 
@@ -93,6 +98,16 @@ export class TransactionsService {
       data: { deletedAt: new Date() },
     });
     if (count === 0) throw new NotFoundException('Lançamento não encontrado');
+  }
+
+  // Desfaz a exclusão lógica.
+  async restore(userId: string, id: string): Promise<TransactionResponse> {
+    const { count } = await this.prisma.transaction.updateMany({
+      where: { id, userId, deletedAt: { not: null } },
+      data: { deletedAt: null },
+    });
+    if (count === 0) throw new NotFoundException('Lançamento apagado não encontrado');
+    return this.findOne(userId, id);
   }
 
   // Lançamento de outro usuário responde 404, igual a um que não existe: não revela que ele existe.

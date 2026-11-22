@@ -38,7 +38,6 @@ function App() {
   return (
     <ThemeProvider>
       <PreferenciasProvider>
-      <LancamentosProvider>
         <NotificationProvider>
           <Routes>
             {/* Site público */}
@@ -46,8 +45,8 @@ function App() {
             <Route path={ROTAS_SITE.entrar} element={<Suspense fallback={fundoCarregando}><Acesso modo="entrar" /></Suspense>} />
             <Route path={ROTAS_SITE.criarConta} element={<Suspense fallback={fundoCarregando}><Acesso modo="criarConta" /></Suspense>} />
 
-            {/* Painel */}
-            <Route element={<Layout />}>
+            {/* Painel: só ele busca os lançamentos na API */}
+            <Route element={<LancamentosProvider><Layout /></LancamentosProvider>}>
               <Route path={ROUTES.visaoGeral} element={<VisaoGeral />} />
               <Route path={ROUTES.lancamento} element={<Lancamento />} />
               <Route path={ROUTES.evolucaoSaldo} element={<EvolucaoSaldo />} />
@@ -62,7 +61,6 @@ function App() {
             </Route>
           </Routes>
         </NotificationProvider>
-      </LancamentosProvider>
       </PreferenciasProvider>
 
       <Analytics />
