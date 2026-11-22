@@ -12,7 +12,7 @@ export async function carregarApp(env: Record<string, string>) {
   const modulo = await import('../../src/app.module.js');
   const setup = await import('../../src/app.setup.js');
   const ref = await Test.createTestingModule({ imports: [modulo.AppModule] }).compile();
-  const app = setup.configureApp(ref.createNestApplication<INestApplication<Server>>());
+  const app = setup.configureApp(ref.createNestApplication<INestApplication<Server>>({ bodyParser: false }));
   await app.init();
   return app;
 }

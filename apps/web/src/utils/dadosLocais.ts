@@ -1,9 +1,10 @@
 import { STORAGE_KEYS } from './storage';
 
-// Tudo o que o Treeyo guarda neste navegador, para a cópia de segurança e
-// para "apagar tudo". O tema fica de fora: é do aparelho, não dos dados.
+// O que o Treeyo guarda neste navegador (lembretes, avisos, preferências), para a cópia de segurança e
+// para "apagar tudo". O tema fica de fora: é do aparelho, não dos dados. Os lançamentos ficam na API;
+// a chave antiga deles só entra no "apagar tudo".
 
-const CHAVES_DE_DADOS = Object.values(STORAGE_KEYS).filter((c) => c !== STORAGE_KEYS.tema);
+const CHAVES_DE_DADOS = Object.values(STORAGE_KEYS).filter((c) => c !== STORAGE_KEYS.tema && c !== STORAGE_KEYS.lancamentos);
 
 /** Lê cada chave como JSON (o que não for JSON válido fica de fora) */
 export function lerDadosLocais(): Record<string, unknown> {
@@ -32,7 +33,7 @@ export function gravarDadosLocais(dados: Record<string, unknown>): void {
 }
 
 export function apagarDadosLocais(): void {
-  for (const chave of CHAVES_DE_DADOS) {
+  for (const chave of [...CHAVES_DE_DADOS, STORAGE_KEYS.lancamentos]) {
     try { localStorage.removeItem(chave); } catch { /* bloqueado */ }
   }
   try { sessionStorage.clear(); } catch { /* bloqueado */ }

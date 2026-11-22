@@ -5,6 +5,7 @@ import {
   createTransaction,
   deleteTransaction,
   fetchAllTransactions,
+  replaceTransactions,
   restoreTransaction,
   toLancamento,
   updateTransaction,
@@ -24,8 +25,8 @@ interface LancamentosContextValue {
   removerLancamento: (id: Lancamento['id']) => void;
   /** Desfaz uma exclusão */
   restaurarLancamento: (item: Lancamento) => void;
-  /** Troca a lista inteira (renomear categoria, apagar tudo) */
-  substituirLancamentos: (lista: Lancamento[]) => void;
+  /** Troca a lista inteira (renomear categoria, apagar todos, restaurar cópia). Diz se a API confirmou */
+  substituirLancamentos: (lista: Lancamento[]) => Promise<boolean>;
 }
 
 const LancamentosContext = createContext<LancamentosContextValue | null>(null);
@@ -85,10 +86,13 @@ export function LancamentosProvider({ children }: { children: ReactNode }) {
     'Não foi possível desfazer',
   );
 
+  const substituir = useEscritaOtimista(queryClient, replaceTransactions, (_lista, nova: readonly Lancamento[]) => [...nova], 'Não foi possível salvar');
+
   const { mutate: mutarCriar } = criar;
   const { mutate: mutarAtualizar } = atualizar;
   const { mutate: mutarRemover } = remover;
   const { mutate: mutarRestaurar } = restaurar;
+  const { mutateAsync: mutarSubstituir } = substituir;
   const { refetch } = consulta;
 
   const adicionarLancamento = useCallback((novo: Lancamento) => mutarCriar(novo), [mutarCriar]);
@@ -96,10 +100,11 @@ export function LancamentosProvider({ children }: { children: ReactNode }) {
   const removerLancamento = useCallback((id: string) => mutarRemover(id), [mutarRemover]);
   const restaurarLancamento = useCallback((item: Lancamento) => mutarRestaurar(item), [mutarRestaurar]);
   const recarregar = useCallback(() => void refetch(), [refetch]);
-  // Ganha rotas próprias na API na etapa 8c
-  const substituirLancamentos = useCallback(() => {
-    toast.error('Disponível em breve');
-  }, []);
+  // O erro já vira aviso no onError; aqui só diz se deu certo
+  const substituirLancamentos = useCallback(
+    (lista: Lancamento[]) => mutarSubstituir(lista).then(() => true, () => false),
+    [mutarSubstituir],
+  );
 
   const value = useMemo(
     () => ({

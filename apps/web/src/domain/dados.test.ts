@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Lancamento } from '@/types/lancamento';
 import {
+  lancamentosDaCopia,
   categoriasComContagem,
   encontrarSaldoInicial,
   lancamentosParaCsv,
@@ -98,3 +99,45 @@ describe('preferências', () => {
     expect(iniciaisDe('  ')).toBe('?');
   });
 });
+
+describe('lancamentosDaCopia', () => {
+  const antigo = { id: 1763380800000, tipo: 'Saída', data: '2025-11-17', dataDisplay: '17/11/2025', categoria: ' Aluguel ', valor: 1500.5, status: 'Pago', metodo: 'Pix', conta: 'Nubank PJ', outroBanco: '' };
+
+  it('converte o formato antigo: id numérico vira UUID v7 do mesmo instante', () => {
+    const [l] = lancamentosDaCopia([antigo]);
+    expect(l).toMatchObject({ tipo: 'Saída', valor: 1500.5, categoria: 'Aluguel', conta: 'Nubank PJ' });
+    expect(l.id).toMatch(/^019a91af-aa00-7/);
+  });
+
+  it('mantém a ordem de cadastro dos ids antigos', () => {
+    const [a, b] = lancamentosDaCopia([antigo, { ...antigo, id: antigo.id + 1000 }]);
+    expect(a.id < b.id).toBe(true);
+  });
+
+  it('aceita cópias novas com UUID e valor em texto', () => {
+    const id = '019a9204-6c00-7abc-8def-0123456789ab';
+    expect(lancamentosDaCopia([{ ...antigo, id, valor: '1.500,50' }])[0]).toMatchObject({ id, valor: 1500.5 });
+  });
+
+  it('dinheiro vai para Espécie e nomes vazios ganham um padrão', () => {
+    const [l] = lancamentosDaCopia([{ ...antigo, metodo: 'Dinheiro', conta: '', categoria: '   ' }]);
+    expect(l).toMatchObject({ conta: 'Espécie', categoria: 'Sem categoria' });
+  });
+
+  it('deixa de fora itens estragados e repetidos', () => {
+    const lista = lancamentosDaCopia([
+      antigo,
+      antigo,
+      { ...antigo, id: 2, data: '2025-02-30' },
+      { ...antigo, id: 3, valor: 0 },
+      { ...antigo, id: 4, tipo: 'Transferência' },
+      'lixo',
+    ]);
+    expect(lista).toHaveLength(1);
+  });
+
+  it('não quebra quando a cópia não tem lançamentos', () => {
+    expect(lancamentosDaCopia(undefined)).toEqual([]);
+  });
+});
+

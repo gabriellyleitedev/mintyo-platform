@@ -1,9 +1,11 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { normalizeName } from '../../common/text/normalize-name.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { TransactionType } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateTransactionDto } from './dto/create-transaction.dto.js';
 import type { ListTransactionsQuery } from './dto/list-transactions.query.js';
+import type { ReplaceTransactionItemDto } from './dto/replace-transactions.dto.js';
 import type { UpdateTransactionDto } from './dto/update-transaction.dto.js';
 import {
   toDbDate,
@@ -110,6 +112,50 @@ export class TransactionsService {
     return this.findOne(userId, id);
   }
 
+  // Troca a lista inteira de uma vez (renomear categoria, apagar todos, restaurar cópia, desfazer).
+  // Quem sai da lista é apagado de forma lógica; quem volta com o mesmo id é restaurado.
+  async replaceAll(userId: string, items: ReplaceTransactionItemDto[]): Promise<{ total: number }> {
+    const ids = items.map((item) => item.id);
+    if (new Set(ids).size !== ids.length) throw new BadRequestException('A lista tem lançamentos repetidos');
+
+    return this.prisma.$transaction(
+      async (tx) => {
+        const existing = await tx.transaction.findMany({ where: { id: { in: ids } } });
+        if (existing.some((t) => t.userId !== userId)) throw new ConflictException('A lista tem lançamentos que não são seus');
+
+        const accounts = await ensureAccounts(tx, userId, items);
+        const categories = await ensureCategories(tx, userId, items);
+        await tx.transaction.updateMany({ where: { userId, deletedAt: null, id: { notIn: ids } }, data: { deletedAt: new Date() } });
+
+        const byId = new Map(existing.map((t) => [t.id, t]));
+        const toCreate: Prisma.TransactionCreateManyInput[] = [];
+        for (const item of items) {
+          const data = {
+            type: item.type,
+            status: item.status,
+            amountCents: BigInt(item.amountCents),
+            date: toDbDate(item.date),
+            paymentMethod: item.paymentMethod,
+            accountId: accounts.get(normalizeName(item.accountName))!,
+            categoryId: categories.get(`${item.type}|${normalizeName(item.categoryName)}`)!,
+            description: item.description || null,
+          };
+          const current = byId.get(item.id);
+          if (!current) toCreate.push({ id: item.id, userId, ...data });
+          // Só regrava o que mudou: renomear uma categoria não reescreve os outros milhares de lançamentos
+          else if (current.deletedAt || changed(current, data)) await tx.transaction.update({ where: { id: item.id }, data: { ...data, deletedAt: null } });
+        }
+        if (toCreate.length) await tx.transaction.createMany({ data: toCreate });
+
+        // Bancos e categorias que ficaram sem nenhum lançamento (nem apagado) saem
+        await tx.category.deleteMany({ where: { userId, transactions: { none: {} } } });
+        await tx.account.deleteMany({ where: { userId, transactions: { none: {} }, defaultFor: { none: {} } } });
+        return { total: items.length };
+      },
+      { timeout: 60_000 },
+    );
+  }
+
   // Lançamento de outro usuário responde 404, igual a um que não existe: não revela que ele existe.
   private async findOwned(userId: string, id: string): Promise<TransactionWithRefs> {
     const transaction = await this.prisma.transaction.findFirst({ where: { id, userId, deletedAt: null }, include });
@@ -126,4 +172,52 @@ export class TransactionsService {
     if (!category) throw new BadRequestException('Categoria não encontrada');
     if (category.type !== type) throw new BadRequestException('A categoria não é deste tipo de lançamento');
   }
+}
+
+type Tx = Prisma.TransactionClient;
+type TransactionData = Omit<Prisma.TransactionUncheckedCreateInput, 'userId'>;
+
+function changed(current: Prisma.TransactionGetPayload<object>, data: TransactionData): boolean {
+  return (
+    current.type !== data.type ||
+    current.status !== data.status ||
+    current.amountCents !== data.amountCents ||
+    current.date.getTime() !== (data.date as Date).getTime() ||
+    current.paymentMethod !== data.paymentMethod ||
+    current.accountId !== data.accountId ||
+    current.categoryId !== data.categoryId ||
+    current.description !== data.description
+  );
+}
+
+async function ensureAccounts(tx: Tx, userId: string, items: ReplaceTransactionItemDto[]) {
+  const unique = new Map(items.map((i) => [normalizeName(i.accountName), i]));
+  const ids = new Map<string, string>();
+  for (const [normalizedName, item] of unique) {
+    const account = await tx.account.upsert({
+      where: { userId_normalizedName: { userId, normalizedName } },
+      create: { userId, name: item.accountName, normalizedName, kind: item.accountKind },
+      update: {},
+      select: { id: true },
+    });
+    ids.set(normalizedName, account.id);
+  }
+  return ids;
+}
+
+async function ensureCategories(tx: Tx, userId: string, items: ReplaceTransactionItemDto[]) {
+  const unique = new Map(items.map((i) => [`${i.type}|${normalizeName(i.categoryName)}`, i]));
+  const ids = new Map<string, string>();
+  for (const [key, item] of unique) {
+    const normalizedName = normalizeName(item.categoryName);
+    const category = await tx.category.upsert({
+      where: { userId_type_normalizedName: { userId, type: item.type, normalizedName } },
+      create: { userId, type: item.type, name: item.categoryName, normalizedName },
+      // Renomear com outra grafia ("aluguel" → "Aluguel") atualiza o nome exibido
+      update: { name: item.categoryName },
+      select: { id: true },
+    });
+    ids.set(key, category.id);
+  }
+  return ids;
 }

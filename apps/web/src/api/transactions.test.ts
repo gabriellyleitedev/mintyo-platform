@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createTransaction, fetchAllTransactions, toLancamento } from './transactions';
+import { createTransaction, fetchAllTransactions, replaceTransactions, toLancamento } from './transactions';
 import type { Transaction } from './types';
 
 const transacao = (parcial: Partial<Transaction> = {}): Transaction => ({
@@ -83,3 +83,22 @@ describe('fetchAllTransactions', () => {
     expect(todas.map((t) => t.id)).toEqual(['t1', 't2', 't3']);
   });
 });
+
+describe('replaceTransactions', () => {
+  it('envia a lista inteira com banco e categoria pelo nome', async () => {
+    const fetchFalso = vi.fn().mockResolvedValue(json({ total: 1 }));
+    vi.stubGlobal('fetch', fetchFalso);
+
+    await replaceTransactions([
+      { id: 'a', tipo: 'Entrada', data: '2026-11-21', dataDisplay: '', categoria: 'Vendas', valor: 10, status: 'Pendente', metodo: 'Dinheiro', conta: 'X', outroBanco: '' },
+    ]);
+
+    const [url, opcoes] = fetchFalso.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('/api/v1/transactions');
+    expect(opcoes.method).toBe('PUT');
+    expect(JSON.parse(opcoes.body as string)).toEqual({
+      items: [{ id: 'a', type: 'INCOME', status: 'PENDING', amountCents: 1000, date: '2026-11-21', paymentMethod: 'CASH', accountName: 'Espécie', accountKind: 'CASH', categoryName: 'Vendas' }],
+    });
+  });
+});
+

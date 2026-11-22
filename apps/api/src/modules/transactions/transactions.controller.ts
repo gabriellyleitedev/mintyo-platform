@@ -1,6 +1,7 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Put, Query } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiConflictResponse,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -12,6 +13,7 @@ import type { AuthUser } from '../../auth/auth-strategy.js';
 import { CurrentUser } from '../../auth/decorators.js';
 import { CreateTransactionDto } from './dto/create-transaction.dto.js';
 import { ListTransactionsQuery } from './dto/list-transactions.query.js';
+import { ReplaceTransactionsDto } from './dto/replace-transactions.dto.js';
 import { UpdateTransactionDto } from './dto/update-transaction.dto.js';
 import { TransactionsService } from './transactions.service.js';
 
@@ -32,6 +34,13 @@ export class TransactionsController {
   @ApiOkResponse({ description: 'Página de lançamentos, do mais recente para o mais antigo' })
   list(@CurrentUser() user: AuthUser, @Query() query: ListTransactionsQuery) {
     return this.transactions.list(user.id, query);
+  }
+
+  @Put()
+  @ApiOkResponse({ description: 'Troca a lista inteira (renomear categoria, apagar todos, restaurar cópia, desfazer)' })
+  @ApiConflictResponse({ description: 'A lista tem lançamentos de outro usuário' })
+  replaceAll(@CurrentUser() user: AuthUser, @Body() dto: ReplaceTransactionsDto) {
+    return this.transactions.replaceAll(user.id, dto.items);
   }
 
   @Get(':id')

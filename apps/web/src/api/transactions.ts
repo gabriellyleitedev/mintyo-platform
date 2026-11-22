@@ -66,6 +66,25 @@ export async function updateTransaction(l: Lancamento): Promise<Transaction> {
   return api<Transaction>(`/transactions/${l.id}`, { method: 'PATCH', body: await toInput(l) });
 }
 
+// Troca a lista inteira (renomear categoria, apagar todos, restaurar cópia, desfazer). Banco e categoria vão pelo nome.
+export function replaceTransactions(lista: readonly Lancamento[]) {
+  const items = lista.map((l) => {
+    const especie = l.metodo === 'Dinheiro';
+    return {
+      id: l.id,
+      type: TYPE[l.tipo],
+      status: isRealizado(l) ? 'COMPLETED' : 'PENDING',
+      amountCents: reaisParaCentavos(l.valor),
+      date: l.data,
+      paymentMethod: METHOD[l.metodo],
+      accountName: especie ? CONTA_ESPECIE : l.conta,
+      accountKind: especie ? 'CASH' : 'BANK',
+      categoryName: l.categoria,
+    };
+  });
+  return api<{ total: number }>('/transactions', { method: 'PUT', body: { items } });
+}
+
 export const deleteTransaction = (id: string) => api<void>(`/transactions/${id}`, { method: 'DELETE' });
 
 export const restoreTransaction = (id: string) => api<Transaction>(`/transactions/${id}/restore`, { method: 'POST' });

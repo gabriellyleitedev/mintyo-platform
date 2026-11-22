@@ -1,10 +1,12 @@
 // Operações sobre os dados do usuário usadas em Configurações: cópia de segurança, planilha,
 // categorias e saldo inicial.
 
-import type { Lancamento, TipoLancamento } from '@/types/lancamento';
 import { normalizar } from './busca';
-import { isRecord } from '@/utils/storage';
-import { compararIdsDesc } from '@/utils/id';
+import { isOneOf, isRecord, textoOuVazio as texto } from '@/utils/storage';
+import { converterValorDigitado } from '@/utils/formatters';
+import { METODOS_PAGAMENTO, STATUS_INVESTIMENTO, STATUS_PAGAMENTO, TIPOS_LANCAMENTO, type Lancamento, type TipoLancamento } from '@/types/lancamento';
+import { isDataISO } from './datas';
+import { compararIdsDesc, novoIdLancamento } from '@/utils/id';
 
 // ---------- Cópia de segurança ----------
 
@@ -31,6 +33,53 @@ export function lerBackup(texto: string): Backup | null {
   } catch {
     return null;
   }
+}
+
+// ---------- Lançamentos da cópia ----------
+
+const STATUS_VALIDOS = [...STATUS_PAGAMENTO, ...STATUS_INVESTIMENTO];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const nomeLimpo = (valor: unknown, padrao: string) => texto(valor).replace(/\s+/g, ' ').trim().slice(0, 60) || padrao;
+
+// Cópias antigas (antes da API) têm id numérico (o instante do cadastro) e valor em reais. O id antigo vira
+// um UUID v7 do mesmo instante, para a ordem de cadastro continuar igual.
+function lancamentoDaCopia(item: unknown): Lancamento | null {
+  if (!isRecord(item)) return null;
+  const { id, tipo, status, metodo, valor } = item;
+  if (!isOneOf(TIPOS_LANCAMENTO, tipo) || !isOneOf(STATUS_VALIDOS, status) || !isOneOf(METODOS_PAGAMENTO, metodo)) return null;
+  const data = texto(item.data);
+  const reais = typeof valor === 'number' ? valor : converterValorDigitado(texto(valor));
+  if (!isDataISO(data) || !(reais > 0)) return null;
+
+  return {
+    id: typeof id === 'string' && UUID.test(id) ? id.toLowerCase() : novoIdLancamento(typeof id === 'number' && id > 0 ? id : undefined),
+    tipo,
+    status,
+    metodo,
+    valor: reais,
+    data,
+    dataDisplay: texto(item.dataDisplay),
+    categoria: nomeLimpo(item.categoria, 'Sem categoria'),
+    conta: metodo === 'Dinheiro' ? 'Espécie' : nomeLimpo(item.conta, 'Sem banco'),
+    outroBanco: '',
+  };
+}
+
+/** Lançamentos válidos de uma cópia; itens estragados ou repetidos ficam de fora. */
+export function lancamentosDaCopia(dados: unknown): Lancamento[] {
+  if (!Array.isArray(dados)) return [];
+  // Repetido pelo id da cópia (o id antigo ganha um final aleatório ao virar UUID)
+  const vistos = new Set<string>();
+  const lista: Lancamento[] = [];
+  for (const item of dados) {
+    const l = lancamentoDaCopia(item);
+    if (!l) continue;
+    const original = isRecord(item) && (typeof item.id === 'number' || typeof item.id === 'string') ? String(item.id) : l.id;
+    if (vistos.has(original)) continue;
+    vistos.add(original);
+    lista.push(l);
+  }
+  return lista;
 }
 
 // ---------- Planilha ----------

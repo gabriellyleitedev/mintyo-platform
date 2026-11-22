@@ -126,9 +126,9 @@ export function SecaoCategorias() {
         if (!para || para === editando.de) { setEditando(null); return; }
         const antes = lancamentos;
         const juntou = doTipo.some((c) => c.nome.toLowerCase() === para.toLowerCase() && c.nome !== editando.de);
-        substituirLancamentos(renomearCategoria(lancamentos, tipo, editando.de, para));
+        void substituirLancamentos(renomearCategoria(lancamentos, tipo, editando.de, para));
         setEditando(null);
-        toastComDesfazer(juntou ? `“${editando.de}” juntou com “${para}”` : `Agora se chama “${para}”`, () => substituirLancamentos(antes));
+        toastComDesfazer(juntou ? `“${editando.de}” juntou com “${para}”` : `Agora se chama “${para}”`, () => void substituirLancamentos(antes));
     };
 
     return (

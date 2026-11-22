@@ -6,9 +6,10 @@ import { useLancamentos } from "@/context/LancamentosContext";
 import { useNotifications } from "@/context/NotificationContext";
 import { usePreferencias } from "@/context/PreferenciasContext";
 import { dataLocalISO } from "@/domain/datas";
-import { lancamentosParaCsv, lerBackup, montarBackup } from "@/domain/dados";
+import { lancamentosDaCopia, lancamentosParaCsv, lerBackup, montarBackup } from "@/domain/dados";
 import { MODULOS_NOTIFICACAO } from "@/types/notificacao";
 import { apagarDadosLocais, baixarArquivo, gravarDadosLocais, lerDadosLocais } from "@/utils/dadosLocais";
+import { STORAGE_KEYS } from "@/utils/storage";
 import { toastComDesfazer } from "@/features/lancamentos/desfazer";
 import { Linha, Secao, estiloBotao, estiloBotaoPerigo } from "./pecas";
 
@@ -50,7 +51,9 @@ export function SecaoDados() {
     const nomeArquivo = (preferencias.nomeNegocio || "treeyo").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "treeyo";
 
     const baixarCopia = () => {
-        baixarArquivo(`${nomeArquivo}-copia-${hoje}.json`, JSON.stringify(montarBackup(lerDadosLocais()), null, 2), "application/json");
+        // Lançamentos (da API) + o que fica no navegador (lembretes, avisos, preferências)
+        const dados = { ...lerDadosLocais(), [STORAGE_KEYS.lancamentos]: lancamentos };
+        baixarArquivo(`${nomeArquivo}-copia-${hoje}.json`, JSON.stringify(montarBackup(dados), null, 2), "application/json");
         toast.success("Cópia baixada. Guarde num lugar seguro.");
     };
 
@@ -69,20 +72,29 @@ export function SecaoDados() {
         pedir("restaurar");
     };
 
-    // Os contextos leem o storage ao abrir o app: depois de gravar, recarrega
+    // Lançamentos vão para a API primeiro: se ela recusar, nada no navegador é apagado.
+    // Os outros contextos leem o storage ao abrir o app, por isso recarrega no fim.
+    const trocarERecarregar = async (lista: Parameters<typeof substituirLancamentos>[0], depois: () => void) => {
+        const aviso = toast.loading("Salvando...");
+        const ok = await substituirLancamentos(lista);
+        toast.dismiss(aviso);
+        if (!ok) return;
+        depois();
+        window.location.reload();
+    };
+
     const confirmarAcao = () => {
+        setAberto(false);
         if (acao === "restaurar" && restaurando) {
-            gravarDadosLocais(restaurando);
-            window.location.reload();
+            const copia = restaurando;
+            void trocarERecarregar(lancamentosDaCopia(copia[STORAGE_KEYS.lancamentos]), () => gravarDadosLocais(copia));
         } else if (acao === "apagar-lancamentos") {
             const antes = lancamentos;
-            substituirLancamentos([]);
-            toastComDesfazer(`${antes.length} ${antes.length === 1 ? "lançamento apagado" : "lançamentos apagados"}`, () => substituirLancamentos(antes));
+            void substituirLancamentos([]);
+            toastComDesfazer(`${antes.length} ${antes.length === 1 ? "lançamento apagado" : "lançamentos apagados"}`, () => void substituirLancamentos(antes));
         } else if (acao === "apagar-tudo") {
-            apagarDadosLocais();
-            window.location.reload();
+            void trocarERecarregar([], apagarDadosLocais);
         }
-        setAberto(false);
     };
 
     const textos: Record<Confirmacao, { titulo: string; mensagem: string; botao: string }> = {
@@ -98,14 +110,14 @@ export function SecaoDados() {
         },
         "apagar-tudo": {
             titulo: "Apagar tudo e começar do zero?",
-            mensagem: "Lançamentos, lembretes, avisos e preferências deste aparelho serão apagados. Não dá para desfazer, a não ser que você tenha uma cópia.",
+            mensagem: "Os lançamentos da sua conta e os lembretes, avisos e preferências deste aparelho serão apagados. Não dá para desfazer, a não ser que você tenha uma cópia.",
             botao: "Apagar tudo",
         },
     };
 
     return (
         <>
-            <Secao id="dados" icone={Database} titulo="Seus dados" descricao="Tudo fica salvo só neste aparelho e navegador. Faça uma cópia de vez em quando.">
+            <Secao id="dados" icone={Database} titulo="Seus dados" descricao="Os lançamentos ficam salvos na sua conta. Lembretes e preferências ficam neste aparelho: faça uma cópia de vez em quando.">
                 <Linha rotulo="Cópia de segurança" ajuda="Um arquivo com tudo o que você registrou. Serve para trocar de celular ou computador.">
                     <div className="flex flex-wrap gap-2">
                         <button type="button" onClick={baixarCopia} className={estiloBotao}><Download size={15} /> Baixar cópia</button>
