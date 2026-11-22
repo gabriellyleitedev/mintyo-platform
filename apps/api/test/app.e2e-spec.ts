@@ -1,26 +1,13 @@
 import type { Server } from 'node:http';
 import { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ErrorResponse } from '../src/common/filters/http-exception.filter.js';
+import { ORIGEM_LIBERADA, carregarApp } from './support/app.js';
 
-const ORIGEM_LIBERADA = 'http://localhost:5173';
 // A Ana do seed (npm run db:seed)
 const ANA_ID = '0193a5b0-0000-7000-8000-000000000001';
 const MODO_DEV = { NODE_ENV: 'test', AUTH_MODE: 'dev', DEV_USER_ID: ANA_ID, CORS_ORIGINS: ORIGEM_LIBERADA };
-
-// O ConfigModule valida o ambiente ao carregar o AppModule: o env vem antes do import.
-async function carregarApp(env: Record<string, string>) {
-  Object.assign(process.env, env);
-  vi.resetModules();
-  const modulo = await import('../src/app.module.js');
-  const setup = await import('../src/app.setup.js');
-  const ref = await Test.createTestingModule({ imports: [modulo.AppModule] }).compile();
-  const app = setup.configureApp(ref.createNestApplication<INestApplication<Server>>());
-  await app.init();
-  return app;
-}
 
 describe('API (e2e)', () => {
   let app: INestApplication<Server>;

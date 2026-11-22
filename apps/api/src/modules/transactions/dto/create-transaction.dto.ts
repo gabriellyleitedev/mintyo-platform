@@ -1,0 +1,45 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
+import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsCalendarDate } from '../../../common/validation/is-calendar-date.js';
+import { MAX_AMOUNT_CENTS } from '../../../domain/money.js';
+import { PaymentMethod, TransactionStatus, TransactionType } from '../../../generated/prisma/enums.js';
+
+export class CreateTransactionDto {
+  @ApiProperty({ enum: TransactionType })
+  @IsEnum(TransactionType)
+  type!: TransactionType;
+
+  @ApiProperty({ enum: TransactionStatus })
+  @IsEnum(TransactionStatus)
+  status!: TransactionStatus;
+
+  @ApiProperty({ example: 150050, description: 'Valor em centavos (R$ 1.500,50 = 150050)' })
+  @IsInt({ message: 'amountCents precisa ser um número inteiro de centavos' })
+  @Min(1, { message: 'O valor precisa ser maior que zero' })
+  @Max(MAX_AMOUNT_CENTS, { message: 'Esse valor é alto demais' })
+  amountCents!: number;
+
+  @ApiProperty({ example: '2026-11-21' })
+  @IsCalendarDate()
+  date!: string;
+
+  @ApiProperty({ enum: PaymentMethod })
+  @IsEnum(PaymentMethod)
+  paymentMethod!: PaymentMethod;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  accountId!: string;
+
+  @ApiProperty({ format: 'uuid' })
+  @IsUUID()
+  categoryId!: string;
+
+  @ApiPropertyOptional({ maxLength: 200, description: 'Texto vazio apaga a descrição' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
+  description?: string;
+}
