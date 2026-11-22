@@ -11,6 +11,7 @@ export const envSchema = z
     PORT: z.coerce.number().int().positive().default(3000),
     CORS_ORIGINS: origens,
     AUTH_MODE: z.enum(['dev', 'jwt']),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'use uma URL postgresql://' }),
   })
   .refine((env) => !(env.NODE_ENV === 'production' && env.AUTH_MODE === 'dev'), {
     path: ['AUTH_MODE'],

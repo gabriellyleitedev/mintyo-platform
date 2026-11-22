@@ -22,6 +22,8 @@
   "include": [
     "src",
     "test",
-    "vitest.config.ts"
+    "prisma",
+    "vitest.config.ts",
+    "prisma.config.ts"
   ]
 }

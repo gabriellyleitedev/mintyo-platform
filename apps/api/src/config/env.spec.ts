@@ -5,6 +5,7 @@ const base = {
   NODE_ENV: 'development',
   CORS_ORIGINS: 'http://localhost:5173',
   AUTH_MODE: 'dev',
+  DATABASE_URL: 'postgresql://treeyo:treeyo@localhost:5433/treeyo',
 };
 
 describe('validateEnv', () => {
@@ -37,6 +38,8 @@ describe('validateEnv', () => {
     ['AUTH_MODE desconhecido', { AUTH_MODE: 'admin' }],
     ['origem inválida', { CORS_ORIGINS: 'não-é-url' }],
     ['porta inválida', { PORT: 'abc' }],
+    ['DATABASE_URL ausente', { DATABASE_URL: undefined }],
+    ['DATABASE_URL de outro banco', { DATABASE_URL: 'mysql://treeyo:treeyo@localhost:3306/treeyo' }],
   ])('recusa %s', (_caso, alteracao) => {
     expect(() => validateEnv({ ...base, ...alteracao })).toThrow(/Configuração inválida/);
   });

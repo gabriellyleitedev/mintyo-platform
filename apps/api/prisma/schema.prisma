@@ -1,0 +1,131 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  INVESTMENT
+}
+
+enum TransactionStatus {
+  COMPLETED
+  PENDING
+}
+
+enum PaymentMethod {
+  PIX
+  DEBIT
+  CREDIT
+  CASH
+}
+
+enum AccountKind {
+  BANK
+  CASH
+}
+
+enum Greeting {
+  FEMININE
+  MASCULINE
+  NEUTRAL
+}
+
+model User {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  settings     UserSettings?
+  accounts     Account[]
+  categories   Category[]
+  transactions Transaction[]
+
+  @@map("users")
+}
+
+model UserSettings {
+  userId               String        @id @db.Uuid
+  nickname             String?
+  greeting             Greeting      @default(NEUTRAL)
+  businessName         String?
+  isMei                Boolean       @default(true)
+  annualLimitCents     BigInt        @default(8100000)
+  defaultPaymentMethod PaymentMethod @default(PIX)
+  defaultAccountId     String?       @db.Uuid
+  timezone             String        @default("America/Sao_Paulo")
+  updatedAt            DateTime      @updatedAt
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  defaultAccount Account? @relation(fields: [defaultAccountId, userId], references: [id, userId])
+
+  @@map("user_settings")
+}
+
+model Account {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  userId         String      @db.Uuid
+  name           String
+  normalizedName String
+  kind           AccountKind @default(BANK)
+  createdAt      DateTime    @default(now())
+
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  defaultFor   UserSettings[]
+
+  @@unique([userId, normalizedName])
+  @@unique([id, userId])
+  @@map("accounts")
+}
+
+model Category {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  userId         String          @db.Uuid
+  type           TransactionType
+  name           String
+  normalizedName String
+  createdAt      DateTime        @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@unique([userId, type, normalizedName])
+  @@unique([id, userId])
+  @@map("categories")
+}
+
+// Banco e categoria são ligados pelo par (id, userId): o banco não aceita apontar para dados de outro usuário.
+model Transaction {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  userId        String            @db.Uuid
+  type          TransactionType
+  status        TransactionStatus
+  amountCents   BigInt
+  date          DateTime          @db.Date
+  paymentMethod PaymentMethod
+  accountId     String            @db.Uuid
+  categoryId    String            @db.Uuid
+  description   String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  deletedAt     DateTime?
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account  Account  @relation(fields: [accountId, userId], references: [id, userId], onDelete: Restrict)
+  category Category @relation(fields: [categoryId, userId], references: [id, userId], onDelete: Restrict)
+
+  @@index([userId, date])
+  @@index([userId, status, date])
+  @@map("transactions")
+}

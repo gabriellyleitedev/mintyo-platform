@@ -39,6 +39,11 @@ describe('API (e2e)', () => {
     expect(typeof corpo.timestamp).toBe('string');
   });
 
+  it('conecta ao banco na subida', async () => {
+    const { PrismaService } = await import('../src/prisma/prisma.service.js');
+    await expect(app.get(PrismaService).$queryRaw`SELECT 1 AS ok`).resolves.toEqual([{ ok: 1 }]);
+  });
+
   it('envia os cabeçalhos de segurança do helmet', async () => {
     const resposta = await request(app.getHttpServer()).get('/api/v1/health');
     expect(resposta.headers['x-content-type-options']).toBe('nosniff');

@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
 import ts from 'typescript';
 import { defineConfig, type Plugin } from 'vitest/config';
 
@@ -23,11 +25,17 @@ function typescriptComDecorators(): Plugin {
   };
 }
 
+// Só o DATABASE_URL vem do .env (no CI ele vem do ambiente); o resto cada teste define.
+const DATABASE_URL = process.env.DATABASE_URL ?? (existsSync('.env') ? parseEnv(readFileSync('.env', 'utf8')).DATABASE_URL : undefined);
+
 export default defineConfig({
   plugins: [typescriptComDecorators()],
   esbuild: false,
   test: {
     include: ['src/**/*.spec.ts', 'test/**/*.e2e-spec.ts'],
     environment: 'node',
+    env: DATABASE_URL ? { DATABASE_URL } : {},
+    // Subir a API carrega o cliente do Prisma; com os testes em paralelo passa dos 10 s padrão.
+    hookTimeout: 30_000,
   },
 });
