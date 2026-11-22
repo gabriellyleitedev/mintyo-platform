@@ -29,6 +29,7 @@ describe('senha', () => {
     expect(ok('Aninha#Forte99x', pessoais).pessoal).toBe(false);
     expect(ok('Senha123!').pessoal).toBe(false);
     expect(ok('Cafe#Verde42', pessoais).pessoal).toBe(true);
+    expect(ok('Comida#Gmail9', pessoais).pessoal).toBe(true);
   });
 
   it('força de 0 a 4', () => {

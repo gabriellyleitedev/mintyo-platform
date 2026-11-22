@@ -20,4 +20,9 @@ describe('passwordProblem', () => {
   ])('recusa senha %s', (_caso, senha, mensagem) => {
     expect(passwordProblem(senha, ANA)).toBe(mensagem);
   });
+
+  it('do e-mail só considera o que vem antes do @', () => {
+    expect(passwordProblem('Comida#Gmail9', ANA)).toBeNull();
+    expect(passwordProblem('Souza.Mais#9', ANA)).toBe('Evite seu nome, e-mail ou senhas comuns');
+  });
 });

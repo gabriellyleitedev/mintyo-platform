@@ -288,6 +288,7 @@ export const RODAPE = {
 // Telas de acesso (/entrar e /criar-conta)
 export const ACESSO = {
   abas: { entrar: 'Entrar', criarConta: 'Criar conta' },
+  servidorLigando: 'Ligando o servidor, só um instante…',
   mostrarSenha: 'Mostrar senha',
   esconderSenha: 'Esconder senha',
 

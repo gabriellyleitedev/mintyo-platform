@@ -1,10 +1,19 @@
+import { useEffect, useState } from 'react';
 import { Loader2, WifiOff } from 'lucide-react';
 
 export function Carregando({ texto = 'Carregando seus dados...' }: { texto?: string }) {
+  const [demorando, setDemorando] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setDemorando(true), 4000);
+    return () => window.clearTimeout(id);
+  }, []);
+
   return (
     <div role="status" className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-fg-muted">
       <Loader2 aria-hidden="true" className="h-6 w-6 animate-spin" />
       <p className="text-sm">{texto}</p>
+      {/* A API grátis dorme sem uso: deixa claro que a demora é do servidor, não da internet */}
+      {demorando && <p className="max-w-xs text-center text-xs text-fg-subtle">O servidor está ligando. Na primeira visita pode levar até 1 minuto.</p>}
     </div>
   );
 }

@@ -13,7 +13,8 @@ const RULES: { message: string; ok: (password: string, personal: string[]) => bo
     message: 'Evite seu nome, e-mail ou senhas comuns',
     ok: (p, personal) => {
       const password = plain(p);
-      const parts = personal.flatMap((value) => plain(value).split(/[\s@._-]+/)).filter((part) => part.length >= 3);
+      // Do e-mail só vale o que vem antes do @: "gmail" e "com" não são dado pessoal
+      const parts = personal.flatMap((value) => plain(value.split('@')[0]).split(/[\s._-]+/)).filter((part) => part.length >= 3);
       return !COMMON.some((common) => password.includes(common)) && !parts.some((part) => password.includes(part));
     },
   },

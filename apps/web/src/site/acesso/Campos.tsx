@@ -1,4 +1,4 @@
-import { useState, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { cn } from '@/site/componentes/cn';
 import { ACESSO } from '@/site/textos';
@@ -71,8 +71,23 @@ export function BotaoPrincipal({ children, carregando, className }: { children: 
         className
       )}
     >
-      {carregando ? <Loader2 className="h-5 w-5 animate-spin" /> : children}
+      {carregando ? <Carregando /> : children}
     </button>
+  );
+}
+
+// Depois de alguns segundos, avisa que a demora é do servidor (a API grátis dorme sem uso), não da internet da pessoa
+function Carregando() {
+  const [demorando, setDemorando] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setDemorando(true), 4000);
+    return () => window.clearTimeout(id);
+  }, []);
+  return (
+    <span role="status" className="flex items-center gap-2 text-[14px]">
+      <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+      {demorando && ACESSO.servidorLigando}
+    </span>
   );
 }
 

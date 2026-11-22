@@ -50,6 +50,11 @@ describe('api', () => {
     await expect(api('/health')).rejects.toThrow('O servidor não respondeu. Tente de novo em instantes.');
   });
 
+  it('servidor que não responde a tempo vira mensagem clara', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new DOMException('demorou', 'TimeoutError')));
+    await expect(api('/health')).rejects.toEqual(new ApiError(0, 'O servidor não respondeu a tempo. Tente de novo em instantes.'));
+  });
+
   it('servidor desligado vira mensagem clara', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
     await expect(api('/health')).rejects.toThrow(/Sem conexão com o servidor/);

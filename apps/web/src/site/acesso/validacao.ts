@@ -40,7 +40,7 @@ const SENHAS_COMUNS = ['12345678', '123456789', 'password', 'senha123', 'qwerty'
 export function regrasSenha(senha: string, pessoais: string[] = []): RegraSenha[] {
   const s = normalizar(senha);
   const partes = pessoais
-    .flatMap((p) => normalizar(p).split(/[\s@._-]+/))
+    .flatMap((p) => normalizar(p.split('@')[0]).split(/[\s._-]+/))
     .filter((p) => p.length >= 3);
   const comum = SENHAS_COMUNS.some((c) => s.includes(c));
   return [

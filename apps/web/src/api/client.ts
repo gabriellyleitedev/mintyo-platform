@@ -22,6 +22,9 @@ interface RequestOptions {
   signal?: AbortSignal;
 }
 
+// A API grátis dorme sem uso e leva até 1 min para acordar; depois disso, desiste com uma mensagem clara.
+const LIMITE_ESPERA = 90_000;
+
 // O token de acesso vive só na memória: some ao fechar a aba e nenhum script lê do navegador.
 let tokenDeAcesso: string | null = null;
 let aoMudarSessao: (sessao: Sessao | null) => void = () => {};
@@ -61,12 +64,15 @@ async function enviar(path: string, { method = 'GET', body, query, signal }: Req
   try {
     return await fetch(buildUrl(path, query), {
       method,
-      signal,
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(LIMITE_ESPERA)]) : AbortSignal.timeout(LIMITE_ESPERA),
       credentials: 'include',
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch (error) {
+    if (error instanceof DOMException && error.name === 'TimeoutError') {
+      throw new ApiError(0, 'O servidor não respondeu a tempo. Tente de novo em instantes.');
+    }
     if (error instanceof DOMException && error.name === 'AbortError') throw error;
     throw new ApiError(0, 'Sem conexão com o servidor. Confira sua internet.');
   }
