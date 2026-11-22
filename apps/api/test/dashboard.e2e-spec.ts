@@ -1,0 +1,138 @@
+import { randomUUID } from 'node:crypto';
+import type { Server } from 'node:http';
+import type { INestApplication } from '@nestjs/common';
+import { PrismaPg } from '@prisma/adapter-pg';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { todayIn } from '../src/domain/dates.js';
+import { PrismaClient, type Prisma } from '../src/generated/prisma/client.js';
+import type { Overview } from '../src/modules/dashboard/dashboard.service.js';
+import { ORIGEM_LIBERADA, carregarApp } from './support/app.js';
+
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+const URL = '/api/v1/dashboard/overview';
+const HOJE = '2026-11-17';
+
+const sufixo = randomUUID().slice(0, 8);
+const A = { id: randomUUID(), email: `a-${sufixo}@teste.dev` };
+const B = { id: randomUUID(), email: `b-${sufixo}@teste.dev` };
+
+type Lancamento = Pick<Prisma.TransactionCreateManyInput, 'type' | 'status' | 'amountCents' | 'date' | 'deletedAt'>;
+
+async function criarUsuario({ id, email }: typeof A, lancamentos: Lancamento[], limiteMei?: bigint) {
+  await prisma.user.create({
+    data: {
+      id, email, passwordHash: '!', firstName: 'Teste', lastName: 'Painel',
+      settings: limiteMei ? { create: { annualLimitCents: limiteMei } } : undefined,
+    },
+  });
+  const conta = await prisma.account.create({ data: { userId: id, name: 'Banco', normalizedName: 'banco' } });
+  const categorias = Object.fromEntries(
+    await Promise.all(
+      (['INCOME', 'EXPENSE', 'INVESTMENT'] as const).map(async (type) => {
+        const c = await prisma.category.create({ data: { userId: id, type, name: type, normalizedName: type.toLowerCase() } });
+        return [type, c.id] as const;
+      }),
+    ),
+  );
+  await prisma.transaction.createMany({
+    data: lancamentos.map((l, i) => ({
+      ...l, userId: id, paymentMethod: 'PIX', accountId: conta.id, categoryId: categorias[l.type],
+      // createdAt crescente: desempata "os últimos" de forma previsível
+      createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, i)),
+    })),
+  });
+}
+
+const dia = (iso: string) => new Date(`${iso}T00:00:00Z`);
+const l = (type: Lancamento['type'], amountCents: number, date: string, extra: Partial<Lancamento> = {}): Lancamento => ({
+  type, status: 'COMPLETED', amountCents: BigInt(amountCents), date: dia(date), ...extra,
+});
+
+let app: INestApplication<Server>;
+let overview: Overview;
+
+beforeAll(async () => {
+  // Mesmos lançamentos de apps/web/src/domain/resumo.test.ts
+  await criarUsuario(
+    A,
+    [
+      l('INCOME', 100000, '2026-10-30'),
+      l('INCOME', 50050, '2026-11-05'),
+      l('EXPENSE', 20025, '2026-11-10'),
+      l('INVESTMENT', 30000, '2026-11-12'),
+      l('EXPENSE', 99900, '2026-11-15', { status: 'PENDING' }),
+      l('INVESTMENT', 5000, '2026-11-20', { status: 'PENDING' }),
+      l('INCOME', 777700, '2026-11-16', { deletedAt: new Date() }), // apagado: não conta
+    ],
+    1_000_000n,
+  );
+  // O B tem valores enormes nos mesmos dias: não pode aparecer nos números da A.
+  await criarUsuario(B, [
+    l('INCOME', 9_999_999, '2026-11-10'),
+    l('EXPENSE', 8_888_888, '2026-11-17', { status: 'PENDING' }),
+    l('INVESTMENT', 7_777_777, '2026-11-01'),
+  ]);
+
+  app = await carregarApp({ NODE_ENV: 'test', AUTH_MODE: 'dev', DEV_USER_ID: A.id, CORS_ORIGINS: ORIGEM_LIBERADA });
+  overview = (await request(app.getHttpServer()).get(URL).query({ date: HOJE }).expect(200)).body as Overview;
+});
+
+afterAll(async () => {
+  await app?.close();
+  const ids = [A.id, B.id];
+  await prisma.transaction.deleteMany({ where: { userId: { in: ids } } });
+  await prisma.user.deleteMany({ where: { id: { in: ids } } });
+  await prisma.$disconnect();
+});
+
+describe('GET /dashboard/overview', () => {
+  it('saldo, variação e totais do mês (mesmos números do front)', () => {
+    expect(overview).toMatchObject({
+      date: HOJE,
+      hasTransactions: true,
+      balance: 100025,
+      monthChange: 25,
+      month: { income: 50050, expenses: 20025, investments: 30000, result: 30025 },
+    });
+  });
+
+  it('série de 30 dias terminando hoje', () => {
+    const serie = overview.balanceSeries;
+    expect(serie).toHaveLength(30);
+    expect(serie.at(-1)).toEqual({ date: HOJE, balance: 100025, movement: 0 });
+    expect(serie.find((p) => p.date === '2026-11-10')).toEqual({ date: '2026-11-10', balance: 130025, movement: -20025 });
+    expect(serie.find((p) => p.date === '2026-11-12')).toEqual({ date: '2026-11-12', balance: 100025, movement: -30000 });
+  });
+
+  it('pendências por urgência com os lançamentos completos', () => {
+    expect(overview.pending.overdue).toMatchObject({ total: 99900, items: [{ date: '2026-11-15', type: 'EXPENSE' }] });
+    expect(overview.pending.dueToday).toEqual({ items: [], total: 0 });
+    expect(overview.pending.next7Days).toMatchObject({ total: 5000, items: [{ date: '2026-11-20', type: 'INVESTMENT' }] });
+    expect(overview.pending.overdue.items[0]).toHaveProperty('category.name', 'EXPENSE');
+  });
+
+  it('últimos 4 lançamentos até hoje, do mais recente para o mais antigo', () => {
+    expect(overview.recent.map((t) => [t.date, t.amountCents])).toEqual([
+      ['2026-11-15', 99900],
+      ['2026-11-12', 30000],
+      ['2026-11-10', 20025],
+      ['2026-11-05', 50050],
+    ]);
+  });
+
+  it('limite do MEI usa o limite configurado pelo usuário', () => {
+    const { percent, ...centavos } = overview.meiLimit;
+    expect(centavos).toEqual({ revenue: 150050, limit: 1_000_000, remaining: 849950 });
+    expect(percent).toBeCloseTo(15.005, 6); // só desenha a barra; o dinheiro acima é exato
+  });
+
+  it('sem data usa hoje no fuso do usuário', async () => {
+    const resposta = await request(app.getHttpServer()).get(URL).expect(200);
+    expect((resposta.body as Overview).date).toBe(todayIn('America/Sao_Paulo'));
+  });
+
+  it.each(['2026-02-30', '17/11/2026', 'hoje'])('recusa data "%s" com 400', async (date) => {
+    await request(app.getHttpServer()).get(URL).query({ date }).expect(400);
+  });
+});

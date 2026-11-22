@@ -13,6 +13,7 @@ describe('validateEnv', () => {
   it('aceita uma configuração válida e aplica os padrões', () => {
     const env = validateEnv(base);
     expect(env.PORT).toBe(3000);
+    expect(env.RATE_LIMIT_PER_MINUTE).toBe(100);
     expect(env.CORS_ORIGINS).toEqual(['http://localhost:5173']);
   });
 
@@ -47,6 +48,7 @@ describe('validateEnv', () => {
     ['AUTH_MODE desconhecido', { AUTH_MODE: 'admin' }],
     ['origem inválida', { CORS_ORIGINS: 'não-é-url' }],
     ['porta inválida', { PORT: 'abc' }],
+    ['limite de pedidos zero', { RATE_LIMIT_PER_MINUTE: '0' }],
     ['DEV_USER_ID que não é UUID', { DEV_USER_ID: '123' }],
     ['DATABASE_URL ausente', { DATABASE_URL: undefined }],
     ['DATABASE_URL de outro banco', { DATABASE_URL: 'mysql://treeyo:treeyo@localhost:3306/treeyo' }],

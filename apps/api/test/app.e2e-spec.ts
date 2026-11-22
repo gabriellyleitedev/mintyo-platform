@@ -39,6 +39,12 @@ describe('API (e2e)', () => {
     await expect(app.get(PrismaService).$queryRaw`SELECT 1 AS ok`).resolves.toEqual([{ ok: 1 }]);
   });
 
+  it('documenta as rotas no Swagger', async () => {
+    const resposta = await request(app.getHttpServer()).get('/api/docs-json').expect(200);
+    const rotas = Object.keys((resposta.body as { paths: Record<string, unknown> }).paths);
+    expect(rotas).toEqual(expect.arrayContaining(['/api/v1/dashboard/overview', '/api/v1/transactions', '/api/v1/transactions/{id}']));
+  });
+
   it('envia os cabeçalhos de segurança do helmet', async () => {
     const resposta = await request(app.getHttpServer()).get('/api/v1/health');
     expect(resposta.headers['x-content-type-options']).toBe('nosniff');

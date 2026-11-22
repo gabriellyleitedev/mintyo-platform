@@ -23,6 +23,7 @@
     "src",
     "test",
     "prisma",
+    "bench",
     "vitest.config.ts",
     "prisma.config.ts"
   ]

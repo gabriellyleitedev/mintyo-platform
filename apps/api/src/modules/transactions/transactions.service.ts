@@ -1,58 +1,23 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { centsFromBigInt } from '../../domain/money.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { TransactionType } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateTransactionDto } from './dto/create-transaction.dto.js';
 import type { ListTransactionsQuery } from './dto/list-transactions.query.js';
 import type { UpdateTransactionDto } from './dto/update-transaction.dto.js';
-
-const include = {
-  account: { select: { id: true, name: true } },
-  category: { select: { id: true, name: true } },
-} satisfies Prisma.TransactionInclude;
-
-type TransactionWithRefs = Prisma.TransactionGetPayload<{ include: typeof include }>;
-
-export interface TransactionResponse {
-  id: string;
-  type: TransactionWithRefs['type'];
-  status: TransactionWithRefs['status'];
-  amountCents: number;
-  date: string;
-  paymentMethod: TransactionWithRefs['paymentMethod'];
-  description: string | null;
-  account: { id: string; name: string };
-  category: { id: string; name: string };
-  createdAt: Date;
-  updatedAt: Date;
-}
+import {
+  toDbDate,
+  toTransactionResponse as toResponse,
+  transactionInclude as include,
+  type TransactionResponse,
+  type TransactionWithRefs,
+} from './transaction.mapper.js';
 
 export interface TransactionPage {
   items: TransactionResponse[];
   total: number;
   page: number;
   pageSize: number;
-}
-
-// A coluna é DATE: meia-noite UTC representa o dia do calendário, sem fuso.
-const toDbDate = (date: string) => new Date(`${date}T00:00:00Z`);
-
-// Lista explícita do que sai: coluna nova no banco não vaza para a API sem querer.
-function toResponse(t: TransactionWithRefs): TransactionResponse {
-  return {
-    id: t.id,
-    type: t.type,
-    status: t.status,
-    amountCents: centsFromBigInt(t.amountCents),
-    date: t.date.toISOString().slice(0, 10),
-    paymentMethod: t.paymentMethod,
-    description: t.description,
-    account: t.account,
-    category: t.category,
-    createdAt: t.createdAt,
-    updatedAt: t.updatedAt,
-  };
 }
 
 @Injectable()

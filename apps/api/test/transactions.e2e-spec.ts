@@ -6,7 +6,8 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ErrorResponse } from '../src/common/filters/http-exception.filter.js';
 import { PrismaClient } from '../src/generated/prisma/client.js';
-import type { TransactionPage, TransactionResponse } from '../src/modules/transactions/transactions.service.js';
+import type { TransactionResponse } from '../src/modules/transactions/transaction.mapper.js';
+import type { TransactionPage } from '../src/modules/transactions/transactions.service.js';
 import { ORIGEM_LIBERADA, carregarApp } from './support/app.js';
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });

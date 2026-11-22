@@ -9,6 +9,7 @@ export const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']),
     PORT: z.coerce.number().int().positive().default(3000),
+    RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(100),
     CORS_ORIGINS: origens,
     AUTH_MODE: z.enum(['dev', 'jwt']),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'use uma URL postgresql://' }),

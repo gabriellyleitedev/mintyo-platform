@@ -12,7 +12,8 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "bench:dashboard": "npm run build && tsx bench/dashboard.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.0",

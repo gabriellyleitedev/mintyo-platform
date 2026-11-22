@@ -1,0 +1,92 @@
+import { Injectable } from '@nestjs/common';
+import { addDays, startOfMonth, todayIn, type IsoDate } from '../../domain/dates.js';
+import { centsFromBigInt, type Cents } from '../../domain/money.js';
+import {
+  MEI_ANNUAL_LIMIT_CENTS,
+  balanceAt,
+  balanceSeries,
+  meiLimit,
+  pendingByUrgency,
+  periodTotals,
+  type BalancePoint,
+  type LedgerEntry,
+  type MeiLimit,
+  type PendingByUrgency,
+  type PeriodTotals,
+} from '../../domain/overview.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import {
+  toDbDate,
+  toTransactionResponse,
+  transactionInclude,
+  type TransactionResponse,
+} from '../transactions/transaction.mapper.js';
+
+const DEFAULT_TIMEZONE = 'America/Sao_Paulo';
+const SERIES_DAYS = 30;
+const RECENT_COUNT = 4;
+
+export interface Overview {
+  date: IsoDate;
+  hasTransactions: boolean;
+  balance: Cents;
+  /** Quanto o saldo mudou desde o fim do mês anterior */
+  monthChange: Cents;
+  month: PeriodTotals;
+  /** Saldo dos últimos 30 dias; os gráficos de 7 e 14 dias são o final desta lista */
+  balanceSeries: BalancePoint[];
+  pending: PendingByUrgency<TransactionResponse>;
+  recent: TransactionResponse[];
+  meiLimit: MeiLimit;
+}
+
+@Injectable()
+export class DashboardService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async overview(userId: string, requestedDate?: IsoDate): Promise<Overview> {
+    const settings = await this.prisma.userSettings.findUnique({
+      where: { userId },
+      select: { timezone: true, annualLimitCents: true },
+    });
+    const date = requestedDate ?? todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
+    const active = { userId, deletedAt: null };
+
+    // Só as 4 colunas que as contas usam; pendências e últimos vêm completos, mas são poucos.
+    const [rows, pendingRows, recentRows] = await this.prisma.$transaction([
+      this.prisma.transaction.findMany({ where: active, select: { type: true, status: true, amountCents: true, date: true } }),
+      this.prisma.transaction.findMany({
+        where: { ...active, status: 'PENDING', date: { lte: toDbDate(addDays(date, 7)) } },
+        include: transactionInclude,
+      }),
+      this.prisma.transaction.findMany({
+        where: { ...active, date: { lte: toDbDate(date) } },
+        include: transactionInclude,
+        orderBy: [{ date: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
+        take: RECENT_COUNT,
+      }),
+    ]);
+
+    const entries: LedgerEntry[] = rows.map((r) => ({
+      type: r.type,
+      status: r.status,
+      amountCents: centsFromBigInt(r.amountCents),
+      date: r.date.toISOString().slice(0, 10),
+    }));
+    const monthStart = startOfMonth(date);
+    const balance = balanceAt(entries, date);
+    const limit = settings ? centsFromBigInt(settings.annualLimitCents) : MEI_ANNUAL_LIMIT_CENTS;
+
+    return {
+      date,
+      hasTransactions: entries.length > 0,
+      balance,
+      monthChange: balance - balanceAt(entries, addDays(monthStart, -1)),
+      month: periodTotals(entries, monthStart, date),
+      balanceSeries: balanceSeries(entries, date, SERIES_DAYS),
+      pending: pendingByUrgency(pendingRows.map(toTransactionResponse), date),
+      recent: recentRows.map(toTransactionResponse),
+      meiLimit: meiLimit(entries, date, limit),
+    };
+  }
+}
