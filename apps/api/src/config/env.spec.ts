@@ -6,6 +6,7 @@ const base = {
   CORS_ORIGINS: 'http://localhost:5173',
   AUTH_MODE: 'dev',
   DATABASE_URL: 'postgresql://treeyo:treeyo@localhost:5433/treeyo',
+  DEV_USER_ID: '0193a5b0-0000-7000-8000-000000000001',
 };
 
 describe('validateEnv', () => {
@@ -30,6 +31,14 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...base, NODE_ENV: 'production' })).toThrow(/AUTH_MODE=dev não é permitido em produção/);
   });
 
+  it('exige DEV_USER_ID com AUTH_MODE=dev', () => {
+    expect(() => validateEnv({ ...base, DEV_USER_ID: undefined })).toThrow(/DEV_USER_ID: obrigatório com AUTH_MODE=dev/);
+  });
+
+  it('dispensa DEV_USER_ID com AUTH_MODE=jwt', () => {
+    expect(validateEnv({ ...base, AUTH_MODE: 'jwt', DEV_USER_ID: undefined }).AUTH_MODE).toBe('jwt');
+  });
+
   it('aceita produção com AUTH_MODE=jwt', () => {
     expect(validateEnv({ ...base, NODE_ENV: 'production', AUTH_MODE: 'jwt' }).NODE_ENV).toBe('production');
   });
@@ -38,6 +47,7 @@ describe('validateEnv', () => {
     ['AUTH_MODE desconhecido', { AUTH_MODE: 'admin' }],
     ['origem inválida', { CORS_ORIGINS: 'não-é-url' }],
     ['porta inválida', { PORT: 'abc' }],
+    ['DEV_USER_ID que não é UUID', { DEV_USER_ID: '123' }],
     ['DATABASE_URL ausente', { DATABASE_URL: undefined }],
     ['DATABASE_URL de outro banco', { DATABASE_URL: 'mysql://treeyo:treeyo@localhost:3306/treeyo' }],
   ])('recusa %s', (_caso, alteracao) => {

@@ -6,6 +6,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ErrorResponse } from '../src/common/filters/http-exception.filter.js';
 
 const ORIGEM_LIBERADA = 'http://localhost:5173';
+// A Ana do seed (npm run db:seed)
+const ANA_ID = '0193a5b0-0000-7000-8000-000000000001';
+const MODO_DEV = { NODE_ENV: 'test', AUTH_MODE: 'dev', DEV_USER_ID: ANA_ID, CORS_ORIGINS: ORIGEM_LIBERADA };
 
 // O ConfigModule valida o ambiente ao carregar o AppModule: o env vem antes do import.
 async function carregarApp(env: Record<string, string>) {
@@ -23,7 +26,7 @@ describe('API (e2e)', () => {
   let app: INestApplication<Server>;
 
   beforeAll(async () => {
-    app = await carregarApp({ NODE_ENV: 'test', AUTH_MODE: 'dev', CORS_ORIGINS: ORIGEM_LIBERADA });
+    app = await carregarApp(MODO_DEV);
   });
 
   afterAll(() => app.close());
@@ -37,6 +40,11 @@ describe('API (e2e)', () => {
     const corpo = resposta.body as ErrorResponse;
     expect(corpo).toMatchObject({ statusCode: 404, error: 'NOT_FOUND', path: '/api/v1/nao-existe' });
     expect(typeof corpo.timestamp).toBe('string');
+  });
+
+  it('GET /api/v1/users/me devolve o usuário de teste', async () => {
+    const resposta = await request(app.getHttpServer()).get('/api/v1/users/me').expect(200);
+    expect(resposta.body).toEqual({ id: ANA_ID, email: 'teste@treeyo.dev', firstName: 'Ana', lastName: 'Souza' });
   });
 
   it('conecta ao banco na subida', async () => {
@@ -59,10 +67,35 @@ describe('API (e2e)', () => {
   });
 });
 
+describe('API com AUTH_MODE=jwt (sem login ainda)', () => {
+  let app: INestApplication<Server>;
+
+  beforeAll(async () => {
+    app = await carregarApp({ ...MODO_DEV, AUTH_MODE: 'jwt' });
+  });
+
+  afterAll(() => app.close());
+
+  it('rota protegida responde 401 no formato padrão', async () => {
+    const resposta = await request(app.getHttpServer()).get('/api/v1/users/me').expect(401);
+    expect(resposta.body).toMatchObject({ statusCode: 401, error: 'UNAUTHORIZED', path: '/api/v1/users/me' });
+  });
+
+  it('rota pública continua aberta', async () => {
+    await request(app.getHttpServer()).get('/api/v1/health').expect(200);
+  });
+});
+
 describe('Subida da API', () => {
   it('não sobe em produção com AUTH_MODE=dev', async () => {
-    await expect(carregarApp({ NODE_ENV: 'production', AUTH_MODE: 'dev', CORS_ORIGINS: ORIGEM_LIBERADA })).rejects.toThrow(
+    await expect(carregarApp({ ...MODO_DEV, NODE_ENV: 'production' })).rejects.toThrow(
       /AUTH_MODE=dev não é permitido em produção/,
+    );
+  });
+
+  it('não sobe com DEV_USER_ID que não existe no banco', async () => {
+    await expect(carregarApp({ ...MODO_DEV, DEV_USER_ID: '0193a5b0-0000-7000-8000-0000000000ff' })).rejects.toThrow(
+      /não existe no banco/,
     );
   });
 });

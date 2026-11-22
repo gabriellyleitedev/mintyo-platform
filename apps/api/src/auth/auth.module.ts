@@ -1,0 +1,24 @@
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import type { Env } from '../config/env.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { AuthGuard } from './auth.guard.js';
+import { AuthStrategy } from './auth-strategy.js';
+import { JwtAuthStrategy } from './jwt-auth.strategy.js';
+
+export async function createAuthStrategy(config: ConfigService<Env, true>, prisma: PrismaService): Promise<AuthStrategy> {
+  if (config.get('AUTH_MODE', { infer: true }) === 'jwt') return new JwtAuthStrategy();
+
+  // Import sob demanda: fora do modo dev, o código do usuário de teste nem é carregado.
+  const { DevAuthStrategy } = await import('./dev/dev-auth.strategy.js');
+  return DevAuthStrategy.create(config.get('NODE_ENV', { infer: true }), config.get('DEV_USER_ID', { infer: true }), prisma);
+}
+
+@Module({
+  providers: [
+    { provide: AuthStrategy, inject: [ConfigService, PrismaService], useFactory: createAuthStrategy },
+    { provide: APP_GUARD, useClass: AuthGuard },
+  ],
+})
+export class AuthModule {}

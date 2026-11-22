@@ -12,10 +12,15 @@ export const envSchema = z
     CORS_ORIGINS: origens,
     AUTH_MODE: z.enum(['dev', 'jwt']),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, error: 'use uma URL postgresql://' }),
+    DEV_USER_ID: z.uuid().optional(),
   })
   .refine((env) => !(env.NODE_ENV === 'production' && env.AUTH_MODE === 'dev'), {
     path: ['AUTH_MODE'],
     message: 'AUTH_MODE=dev não é permitido em produção',
+  })
+  .refine((env) => env.AUTH_MODE !== 'dev' || env.DEV_USER_ID, {
+    path: ['DEV_USER_ID'],
+    message: 'obrigatório com AUTH_MODE=dev',
   });
 
 export type Env = z.infer<typeof envSchema>;
