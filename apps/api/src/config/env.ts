@@ -1,0 +1,30 @@
+import { z } from 'zod';
+
+const origens = z
+  .string()
+  .transform((valor) => valor.split(',').map((origem) => origem.trim()).filter(Boolean))
+  .pipe(z.array(z.url()).min(1, 'informe ao menos uma origem'));
+
+export const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']),
+    PORT: z.coerce.number().int().positive().default(3000),
+    CORS_ORIGINS: origens,
+    AUTH_MODE: z.enum(['dev', 'jwt']),
+  })
+  .refine((env) => !(env.NODE_ENV === 'production' && env.AUTH_MODE === 'dev'), {
+    path: ['AUTH_MODE'],
+    message: 'AUTH_MODE=dev não é permitido em produção',
+  });
+
+export type Env = z.infer<typeof envSchema>;
+
+// Falha na subida com uma mensagem legível em vez de seguir com configuração inválida.
+export function validateEnv(config: Record<string, unknown>): Env {
+  const resultado = envSchema.safeParse(config);
+  if (!resultado.success) {
+    const erros = resultado.error.issues.map((issue) => `- ${issue.path.join('.') || 'env'}: ${issue.message}`);
+    throw new Error(`Configuração inválida:\n${erros.join('\n')}`);
+  }
+  return resultado.data;
+}

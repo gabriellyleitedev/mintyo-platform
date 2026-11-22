@@ -6,6 +6,7 @@
   ],
   "scripts": {
     "dev:web": "npm run dev -w @treeyo/web",
+    "dev:api": "npm run dev -w @treeyo/api",
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"
