@@ -1,5 +1,5 @@
 import { createHash, randomInt, timingSafeEqual } from 'node:crypto';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { EmailCodePurpose } from '../generated/prisma/client.js';
 import { Mailer } from '../mail/mailer.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -39,6 +39,8 @@ const MESSAGES: Record<EmailCodePurpose, (code: string) => { subject: string; bo
 
 @Injectable()
 export class EmailCodeService {
+  private readonly logger = new Logger(EmailCodeService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly mailer: Mailer,
@@ -54,8 +56,11 @@ export class EmailCodeService {
     const data = { codeHash: hashCode(user.id, purpose, code), attempts: 0, expiresAt: new Date(Date.now() + CODE_TTL_MS), createdAt: new Date() };
     await this.prisma.emailCode.upsert({ where: key, create: { userId: user.id, purpose, ...data }, update: data });
 
+    // Em segundo plano: a tela não espera o e-mail, e o tempo de resposta não revela se saiu um e-mail
     const { subject, body } = MESSAGES[purpose](code);
-    await this.mailer.send({ to: user.email, subject, text: [`Olá, ${user.firstName}!`, ...body].join('\n\n') });
+    this.mailer
+      .send({ to: user.email, subject, text: [`Olá, ${user.firstName}!`, ...body].join('\n\n') })
+      .catch((error: unknown) => this.logger.error(`Falha ao enviar o código (${purpose}): ${error instanceof Error ? error.message : String(error)}`));
   }
 
   /** Confere e gasta o código; lança erro se for inválido, vencido ou sem tentativas. */

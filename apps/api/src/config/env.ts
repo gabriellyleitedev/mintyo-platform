@@ -18,11 +18,13 @@ export const envSchema = z
     JWT_SECRET: z.string().min(32, 'precisa de ao menos 32 caracteres').optional(),
     // Quantos proxies ficam na frente da API (Vercel e Render): sem isso o IP de todo mundo parece o mesmo
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
-    MAIL_PROVIDER: z.enum(['console', 'gmail', 'resend']).default('console'),
+    MAIL_PROVIDER: z.enum(['console', 'google-script', 'gmail', 'resend']).default('console'),
     MAIL_FROM: z.string().min(3).optional(),
     GMAIL_USER: z.email().optional(),
     GMAIL_APP_PASSWORD: z.string().min(16).optional(),
     RESEND_API_KEY: z.string().startsWith('re_').optional(),
+    MAIL_SCRIPT_URL: z.url({ protocol: /^https$/, hostname: /^script\.google\.com$/, error: 'use a URL https://script.google.com/... do script' }).optional(),
+    MAIL_SCRIPT_SECRET: z.string().min(32, 'precisa de ao menos 32 caracteres').optional(),
   })
   .refine((env) => !(env.NODE_ENV === 'production' && env.AUTH_MODE === 'dev'), {
     path: ['AUTH_MODE'],
@@ -38,9 +40,13 @@ export const envSchema = z
   })
   .refine((env) => !(env.NODE_ENV === 'production' && env.MAIL_PROVIDER === 'console'), {
     path: ['MAIL_PROVIDER'],
-    message: 'em produção use gmail ou resend',
+    message: 'em produção use google-script, gmail ou resend',
   })
-  .refine((env) => env.MAIL_PROVIDER === 'console' || env.MAIL_FROM, {
+  .refine((env) => env.MAIL_PROVIDER !== 'google-script' || (env.MAIL_SCRIPT_URL && env.MAIL_SCRIPT_SECRET), {
+    path: ['MAIL_SCRIPT_SECRET'],
+    message: 'MAIL_SCRIPT_URL e MAIL_SCRIPT_SECRET são obrigatórios com MAIL_PROVIDER=google-script',
+  })
+  .refine((env) => !['gmail', 'resend'].includes(env.MAIL_PROVIDER) || env.MAIL_FROM, {
     path: ['MAIL_FROM'],
     message: 'obrigatório para enviar e-mail',
   })

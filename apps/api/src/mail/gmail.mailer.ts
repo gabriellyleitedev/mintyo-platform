@@ -11,7 +11,16 @@ export class GmailMailer extends Mailer {
     appPassword: string,
   ) {
     super();
-    this.transport = createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass: appPassword } });
+    this.transport = createTransport({
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
+      auth: { user, pass: appPassword },
+      // Sem limite, um SMTP bloqueado (como na Render grátis) prende o envio por minutos
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 15_000,
+    });
   }
 
   async send({ to, subject, text }: MailMessage): Promise<void> {

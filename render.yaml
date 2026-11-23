@@ -19,7 +19,7 @@ services:
       - key: TRUST_PROXY
         value: '2'
       - key: MAIL_PROVIDER
-        value: gmail
+        value: google-script
       - key: JWT_SECRET
         generateValue: true
       - key: DATABASE_URL
@@ -28,9 +28,7 @@ services:
         sync: false
       - key: CORS_ORIGINS
         sync: false
-      - key: MAIL_FROM
+      - key: MAIL_SCRIPT_URL
         sync: false
-      - key: GMAIL_USER
-        sync: false
-      - key: GMAIL_APP_PASSWORD
+      - key: MAIL_SCRIPT_SECRET
         sync: false

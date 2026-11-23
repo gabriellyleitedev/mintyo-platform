@@ -71,7 +71,7 @@ describe('validateEnv', () => {
     const gmail = { MAIL_PROVIDER: 'gmail', MAIL_FROM: 'Treeyo <treeyo.app@gmail.com>', GMAIL_USER: 'treeyo.app@gmail.com', GMAIL_APP_PASSWORD: 'abcd efgh ijkl mnop' };
 
     it('em produção recusa o e-mail só no terminal', () => {
-      expect(() => validateEnv(producao)).toThrow(/MAIL_PROVIDER: em produção use gmail ou resend/);
+      expect(() => validateEnv(producao)).toThrow(/MAIL_PROVIDER: em produção use google-script, gmail ou resend/);
     });
 
     it('aceita Gmail completo em produção', () => {
@@ -81,6 +81,13 @@ describe('validateEnv', () => {
     it('Gmail sem senha de app ou sem remetente é recusado', () => {
       expect(() => validateEnv({ ...producao, ...gmail, GMAIL_APP_PASSWORD: undefined })).toThrow(/GMAIL_APP_PASSWORD/);
       expect(() => validateEnv({ ...producao, ...gmail, MAIL_FROM: undefined })).toThrow(/MAIL_FROM: obrigatório/);
+    });
+
+    it('script do Google exige a URL do script.google.com e o segredo', () => {
+      const script = { MAIL_PROVIDER: 'google-script', MAIL_SCRIPT_URL: 'https://script.google.com/macros/s/abc/exec', MAIL_SCRIPT_SECRET: 's'.repeat(32) };
+      expect(validateEnv({ ...producao, ...script }).MAIL_PROVIDER).toBe('google-script');
+      expect(() => validateEnv({ ...producao, ...script, MAIL_SCRIPT_SECRET: undefined })).toThrow(/MAIL_SCRIPT_SECRET/);
+      expect(() => validateEnv({ ...producao, ...script, MAIL_SCRIPT_URL: 'https://outro.site/exec' })).toThrow(/script\.google\.com/);
     });
 
     it('Resend exige a chave', () => {

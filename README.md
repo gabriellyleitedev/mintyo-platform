@@ -101,14 +101,15 @@ A cada push e pull request, o GitHub Actions instala do zero (`npm ci`), roda a 
 | Site e painel | Vercel (`apps/web`, `vercel.json`) | Repassa `/api` para a API: para o navegador é o mesmo site, e o cookie de login continua `SameSite=Strict` |
 | API | Render, plano grátis (`render.yaml`) | Dorme após 15 min sem uso; o primeiro acesso demora até 1 min. Aplica as migrações ao subir |
 | Banco | Neon, PostgreSQL 18 (AWS Ohio, ao lado da API) | `DATABASE_URL` com pooling para a API, `DIRECT_URL` sem pooling para as migrações |
-| E-mail | Gmail com senha de app (`MAIL_PROVIDER=gmail`) | Grátis e sem domínio. Com domínio próprio, trocar para `MAIL_PROVIDER=resend` |
+| E-mail | Gmail da Treeyo por um Google Apps Script (`MAIL_PROVIDER=google-script`) | Grátis e sem domínio, por HTTPS (a Render grátis bloqueia SMTP). Até 100 e-mails por dia. Com domínio próprio, trocar para `MAIL_PROVIDER=resend` |
 
 Passo a passo:
 
 1. **Neon:** criar o projeto (só o Postgres ligado) e copiar as duas URLs de conexão (com e sem pooling).
-2. **Gmail:** conta só da Treeyo, verificação em duas etapas ligada, gerar uma senha de app.
-3. **Render:** *New → Blueprint* apontando para este repositório (lê o `render.yaml`). Preencher no painel: `DATABASE_URL`, `DIRECT_URL`, `CORS_ORIGINS` (o endereço do site na Vercel), `MAIL_FROM` (ex.: `Treeyo <conta@gmail.com>`), `GMAIL_USER` e `GMAIL_APP_PASSWORD`. O `JWT_SECRET` é gerado pela própria Render.
+2. **E-mail:** na conta Gmail da Treeyo (verificação em duas etapas ligada), criar um projeto em script.google.com com o código de `apps/api/google-script/enviar-email.gs`, guardar um segredo longo em *Propriedades do script* (`SEGREDO`) e publicar como *App da Web* (executar como a própria conta, acesso: qualquer pessoa). O segredo impede que outra pessoa use o script.
+3. **Render:** *New → Blueprint* apontando para este repositório (lê o `render.yaml`). Preencher no painel: `DATABASE_URL`, `DIRECT_URL`, `CORS_ORIGINS` (o endereço do site na Vercel), `MAIL_SCRIPT_URL` (o endereço do App da Web, termina em `/exec`) e `MAIL_SCRIPT_SECRET` (o mesmo segredo do script). O `JWT_SECRET` é gerado pela própria Render.
 4. **Vercel:** *Root Directory* = `apps/web`. Se a Render der outro endereço que não `treeyo-api.onrender.com`, ajustar o `apps/web/vercel.json`.
 5. Conferir `https://<site>.vercel.app/api/v1/health`, criar uma conta e receber o código.
+6. `.github/workflows/manter-api-acordada.yml` chama a API a cada 10 min para ela não dormir (a Render grátis dorme após 15 min sem uso).
 
 `TRUST_PROXY=2` (Vercel e Render na frente da API) faz o limite de tentativas usar o IP de quem acessa, e não o do proxy. Segredos nunca vão para o Git nem para o front: ficam só no painel da Render.
