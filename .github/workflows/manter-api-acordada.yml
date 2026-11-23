@@ -1,0 +1,19 @@
+# A API grátis da Render dorme depois de 15 min sem uso. Chamar a cada 10 min mantém o login abrindo na hora.
+# Passa pelo site da Vercel: confere o caminho inteiro (site, repasse e API). Se falhar, o GitHub avisa por e-mail.
+name: Manter a API acordada
+
+on:
+  schedule:
+    # Fora da virada da hora, quando o GitHub atrasa mais os agendamentos
+    - cron: '7,17,27,37,47,57 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Chamar /api/v1/health
+        run: curl --fail --silent --show-error --max-time 90 --retry 2 https://treeyo.vercel.app/api/v1/health
