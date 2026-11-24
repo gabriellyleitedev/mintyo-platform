@@ -11,6 +11,7 @@ import { MODULOS_NOTIFICACAO } from "@/types/notificacao";
 import { apagarDadosLocais, baixarArquivo, gravarDadosLocais, lerDadosLocais } from "@/utils/dadosLocais";
 import { STORAGE_KEYS } from "@/utils/storage";
 import { toastComDesfazer } from "@/features/lancamentos/desfazer";
+import ExcluirConta from "./ExcluirConta";
 import { Linha, Secao, estiloBotao, estiloBotaoPerigo } from "./pecas";
 
 // Notificações, cópia de segurança, planilha e apagar dados.
@@ -137,17 +138,18 @@ export function SecaoDados() {
                 </Linha>
             </Secao>
 
-            <Secao id="apagar" icone={ShieldAlert} titulo="Apagar dados" descricao="Cuidado: estas ações tiram informações do aparelho." perigo>
+            <Secao id="apagar" icone={ShieldAlert} titulo="Apagar dados" descricao="Cuidado: o que sai daqui é apagado de verdade." perigo>
                 <Linha rotulo="Apagar todos os lançamentos" ajuda="Mantém seu nome e preferências.">
                     <button type="button" disabled={lancamentos.length === 0} onClick={() => pedir("apagar-lancamentos")} className={`${estiloBotaoPerigo} disabled:opacity-40 disabled:cursor-not-allowed`}>
                         <Trash2 size={15} /> Apagar lançamentos
                     </button>
                 </Linha>
-                <Linha rotulo="Começar do zero" ajuda="Apaga tudo deste aparelho, como no primeiro dia.">
+                <Linha rotulo="Começar do zero" ajuda="Apaga os lançamentos da conta e o que está neste aparelho. A conta continua.">
                     <button type="button" onClick={() => pedir("apagar-tudo")} className={estiloBotaoPerigo}>
                         <Trash2 size={15} /> Apagar tudo
                     </button>
                 </Linha>
+                <ExcluirConta />
             </Secao>
 
             <ConfirmModal

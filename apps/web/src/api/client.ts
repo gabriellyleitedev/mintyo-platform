@@ -1,3 +1,4 @@
+import { demoAtiva, pedirDemo } from '@/demo/demo';
 import type { Sessao } from './types';
 
 // Em desenvolvimento o Vite repassa /api para localhost:3000 (vite.config.ts).
@@ -15,7 +16,7 @@ export class ApiError extends Error {
 
 type Query = Record<string, string | number | undefined>;
 
-interface RequestOptions {
+export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   query?: Query;
@@ -81,12 +82,15 @@ async function enviar(path: string, { method = 'GET', body, query, signal }: Req
 const comTrava = <T>(tarefa: () => Promise<T>): Promise<T> =>
   'locks' in navigator ? navigator.locks.request('treeyo-sessao', tarefa) : tarefa();
 
+// Só o 401 encerra a sessão: servidor dormindo, sem internet ou limite de pedidos lançam erro e dá para tentar de novo.
 // Uma renovação por vez, também entre abas: o refresh token é trocado a cada uso e reusar um antigo derruba a sessão.
 export function renovarSessao(): Promise<Sessao | null> {
   renovando ??= comTrava(async () => {
-    const response = await enviar('/auth/refresh', { method: 'POST' }).catch(() => null);
-    const sessao = response?.ok ? ((await response.json()) as Sessao) : null;
-    definirSessao(sessao);
+    const response = await enviar('/auth/refresh', { method: 'POST' });
+    if (!response.ok && response.status !== 401) throw await errorFrom(response);
+    const sessao = response.ok ? ((await response.json()) as Sessao) : null;
+    // Abriu a demonstração enquanto isso: a renovação não toma o lugar dela
+    if (!demoAtiva()) definirSessao(sessao);
     return sessao;
   }).finally(() => {
     renovando = null;
@@ -95,6 +99,7 @@ export function renovarSessao(): Promise<Sessao | null> {
 }
 
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  if (demoAtiva() && !path.startsWith('/auth/')) return pedirDemo<T>(path, options);
   let response = await enviar(path, options);
   if (response.status === 401 && tokenDeAcesso && !path.startsWith('/auth/')) {
     if (await renovarSessao()) response = await enviar(path, options);

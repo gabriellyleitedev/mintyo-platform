@@ -87,12 +87,12 @@ describe('PUT /transactions', () => {
     expect(new Set((await ativos()).map((t) => t.category.id)).size).toBe(1);
   });
 
-  it('apagar todos e desfazer: os mesmos ids voltam', async () => {
+  it('apagar todos tira do banco de vez; desfazer traz os mesmos ids', async () => {
     const lista = [item(), item({ amountCents: 2000 })];
     await trocar(lista).expect(200);
     await trocar([]).expect(200, { total: 0 });
     expect(await ativos()).toHaveLength(0);
-    expect(await prisma.transaction.count({ where: { userId: A.id, deletedAt: { not: null } } })).toBe(2);
+    expect(await prisma.transaction.count({ where: { userId: A.id } })).toBe(0);
 
     await trocar(lista).expect(200);
     expect((await ativos()).map((t) => t.id).sort()).toEqual(lista.map((l) => l.id).sort());

@@ -23,7 +23,7 @@ export class GmailMailer extends Mailer {
     });
   }
 
-  async send({ to, subject, text }: MailMessage): Promise<void> {
-    await this.transport.sendMail({ from: this.from, to, subject, text });
+  async send({ to, subject, text, html }: MailMessage): Promise<void> {
+    await this.transport.sendMail({ from: this.from, to, subject, text, html });
   }
 }

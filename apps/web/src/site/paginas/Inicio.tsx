@@ -9,7 +9,7 @@ import Cortina from '@/site/componentes/Cortina';
 import { useRolagemSuave } from '@/site/componentes/useRolagemSuave';
 import VoltarAoTopo from '@/site/componentes/VoltarAoTopo';
 import Seguranca from '@/site/secoes/Seguranca';
-import Pacote from '@/site/secoes/Pacote';
+import Planos from '@/site/secoes/Planos';
 import Ajuda from '@/site/secoes/Ajuda';
 import Rodape from '@/site/secoes/Rodape';
 
@@ -33,7 +33,7 @@ export default function Inicio() {
         <Cortina fundo={<Produto />}>
           <Recursos />
           <Seguranca />
-          <Pacote />
+          <Planos />
           <Ajuda />
           <Rodape />
         </Cortina>

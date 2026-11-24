@@ -4,7 +4,7 @@
 export const MENU = [
   { rotulo: 'Treeyo', ancora: '#treeyo' },
   { rotulo: 'Segurança', ancora: '#seguranca' },
-  { rotulo: 'Pacote', ancora: '#pacote' },
+  { rotulo: 'Planos', ancora: '#planos' },
   { rotulo: 'Ajuda', ancora: '#ajuda' },
 ] as const;
 
@@ -12,6 +12,7 @@ export const BOTOES = {
   entrar: 'Entrar',
   sejaTreeyo: 'Seja Treeyo',
   comeceAgora: 'Comece agora',
+  verDemo: 'Ver demonstração',
   saibaMais: 'Saiba mais',
 } as const;
 
@@ -172,17 +173,17 @@ export const SEGURANCA = {
   tituloDestaque: 'só seus.',
   subtitulo: 'O dinheiro do seu MEI é assunto seu. A Treeyo foi feita para guardar cada dado com cuidado.',
   itens: [
-    { titulo: 'Só você vê os seus dados', texto: 'Cada conta é separada da outra. Ninguém além de você acessa os seus lançamentos.' },
+    { titulo: 'Sua conta é só sua', texto: 'Cada conta é separada da outra. Nenhum outro usuário acessa os seus lançamentos.' },
     { titulo: 'Nem nós vemos a sua senha', texto: 'Guardamos só uma versão embaralhada dela, que não dá para desfazer.' },
     { titulo: 'A Treeyo não mexe no seu dinheiro', texto: 'Não pedimos a senha do banco nem fazemos pagamentos. A gente organiza, você decide.' },
-    { titulo: 'Seus dados, suas regras', texto: 'Baixe uma cópia ou apague tudo quando quiser, como manda a LGPD.' },
+    { titulo: 'Seus dados, suas regras', texto: 'Baixe uma cópia ou exclua a sua conta de vez quando quiser, como manda a LGPD.' },
   ],
   // cartão "Quem vê os seus números" (responde a dúvida real do MEI)
   cartao: {
     titulo: 'Quem vê os seus números',
     linhas: [
       { quem: 'Você', detalhe: 'Dono da conta', ve: true, estado: 'Vê tudo' },
-      { quem: 'Equipe Treeyo', detalhe: 'Nem quem faz o app', ve: false, estado: 'Não vê' },
+      { quem: 'Equipe Treeyo', detalhe: 'Só para manutenção', ve: false, estado: 'Restrito' },
       { quem: 'Outras contas', detalhe: 'Cada MEI no seu canto', ve: false, estado: 'Não vê' },
       { quem: 'Seu banco', detalhe: 'Não pedimos a senha', ve: false, estado: 'Sem acesso' },
     ],
@@ -190,37 +191,37 @@ export const SEGURANCA = {
   },
 } as const;
 
-// Seção Pacote: a Treeyo vendida como pacote fechado (sem mensalidade)
-export const PACOTE = {
-  etiqueta: 'Pacote',
+// Seção Planos: comparação com as alternativas e os 3 planos (valores ainda não definidos)
+export const PLANOS = {
+  etiqueta: 'Planos',
   titulo: 'Feita para o MEI de hoje.',
-  tituloSegundaLinha: 'Sem mensalidade.',
-  subtitulo: 'Todo app cobra assinatura todo mês. A Treeyo não: você fecha o pacote uma vez e o sistema cuida do resto.',
-  colunas: ['Planilha', 'Apps por assinatura', 'Treeyo Pacote'],
+  tituloSegundaLinha: 'Escolha como crescer.',
+  subtitulo: 'Comece do tamanho do seu negócio. São três planos, e cada um traz tudo do anterior.',
+  colunas: ['Planilha', 'Apps por assinatura', 'Treeyo Árvore'],
   // no celular a tabela é estreita: nomes curtos
   colunasCurtas: ['Planilha', 'Apps', 'Treeyo'],
-  // [planilha, assinatura, treeyo]: true = tem, false = não tem, texto = detalhe
+  // [planilha, assinatura, treeyo]: true = tem, false = não tem
   linhas: [
     { nome: 'Entradas e saídas organizadas', valores: [true, true, true] },
     { nome: 'Limite do MEI em tempo real', valores: [false, true, true] },
     { nome: 'Alertas automáticos', valores: [false, true, true] },
     { nome: 'Fila Inteligente', valores: [false, false, true] },
     { nome: 'Lembrete do DAS', valores: [false, false, true] },
-    { nome: 'Custo', valores: ['Seu tempo', 'Todo mês', 'Uma vez'] },
   ],
-  cartao: {
-    nome: 'Pacote Treeyo',
-    preco: 'Valor de lançamento em breve',
-    detalhe: 'Pagamento único · sem mensalidade',
-    itens: ['Painel completo do MEI', 'Fila Inteligente e alertas', 'Limite do MEI em tempo real', 'Lembretes e DAS em dia'],
-    botao: 'Quero o pacote',
-  },
+  preco: 'Valor de lançamento em breve',
+  botao: 'Escolher',
+  destaque: 'Recomendado',
+  itens: [
+    { id: 'SEED', slug: 'semente', nome: 'Semente', resumo: 'Para organizar o dinheiro', recursos: ['Entradas e saídas organizadas', 'Painel do MEI'], destaque: false },
+    { id: 'SPROUT', slug: 'broto', nome: 'Broto', resumo: 'Para não perder prazos', recursos: ['Tudo do Semente', 'Limite do MEI em tempo real', 'Alertas automáticos', 'Lembrete do DAS'], destaque: true },
+    { id: 'TREE', slug: 'arvore', nome: 'Árvore', resumo: 'Para decidir com tudo à mão', recursos: ['Tudo do Broto', 'Fila Inteligente'], destaque: false },
+  ],
 } as const;
 
 // Canais de contato do bloco "Fale com a gente" (seção Ajuda).
 export const CONTATO: { whatsapp: string; email: string } = {
   whatsapp: '',
-  email: 'contato@treeyo.com.br',
+  email: 'treeyo.app@gmail.com',
 };
 
 // Seção Ajuda: perguntas frequentes, em linguagem simples
@@ -234,8 +235,8 @@ export const AJUDA = {
       resposta: 'Não. Você anota o que entrou e o que saiu, em poucos segundos, e a Treeyo faz as contas por você. Ela mostra quanto sobrou, o que vence e quando prestar atenção.',
     },
     {
-      pergunta: 'Tem mensalidade?',
-      resposta: 'Não. Você fecha o pacote uma vez e usa sem pagar todo mês.',
+      pergunta: 'Quanto custa?',
+      resposta: 'Os valores de lançamento saem em breve. Você escolhe entre Semente, Broto e Árvore ao criar a conta e nada é cobrado agora.',
     },
     {
       pergunta: 'A Treeyo paga o meu DAS?',
@@ -255,7 +256,7 @@ export const AJUDA = {
     },
     {
       pergunta: 'Posso apagar os meus dados?',
-      resposta: 'Pode, quando quiser. Em Configurações você baixa uma cópia de tudo ou apaga os seus dados de vez.',
+      resposta: 'Pode, quando quiser. Em Configurações você baixa uma cópia de tudo, apaga os lançamentos ou exclui a conta de vez.',
     },
   ],
   contato: {
@@ -273,13 +274,17 @@ export const RODAPE = {
       { rotulo: 'Visão Geral', href: '#produto' },
       { rotulo: 'Alertas', href: '#solucoes' },
       { rotulo: 'Controle', href: '#recursos' },
-      { rotulo: 'Pacote', href: '#pacote' },
+      { rotulo: 'Planos', href: '#planos' },
     ] },
-    // só links que levam a algum lugar (sem "Sobre", Termos e Privacidade até existirem)
+    // só links que levam a algum lugar
     { titulo: 'Ajuda', links: [
       { rotulo: 'Perguntas frequentes', href: '#ajuda' },
       { rotulo: 'Fale conosco', href: '#contato' },
       { rotulo: 'Segurança', href: '#seguranca' },
+    ] },
+    { titulo: 'Documentos', links: [
+      { rotulo: 'Termos de uso', href: '/termos' },
+      { rotulo: 'Privacidade', href: '/privacidade' },
     ] },
   ],
   letreiro: 'Treeyo',
@@ -289,6 +294,7 @@ export const RODAPE = {
 export const ACESSO = {
   abas: { entrar: 'Entrar', criarConta: 'Criar conta' },
   servidorLigando: 'Ligando o servidor, só um instante…',
+  demo: 'Só quer conhecer?',
   mostrarSenha: 'Mostrar senha',
   esconderSenha: 'Esconder senha',
 
@@ -313,6 +319,14 @@ export const ACESSO = {
     },
   },
 
+  esqueci: {
+    link: 'Esqueci a senha',
+    trocada: 'Senha trocada. Entre com a nova senha.',
+    email: { titulo: 'Esqueceu a senha?', subtitulo: 'Digite o seu e-mail. Se a conta existir, enviamos um código.' },
+    senha: { titulo: 'Crie a nova senha', subtitulo: 'No próximo passo você digita o código do e-mail.' },
+    codigo: { titulo: 'Confirme que é você', subtitulo: 'Se a conta existir, enviamos um código de 6 números para', botao: 'Trocar a senha' },
+  },
+
   codigo: {
     rotulo: 'Código de verificação',
     reenviar: 'Reenviar código',
@@ -326,9 +340,16 @@ export const ACESSO = {
     voltar: 'Voltar',
     continuar: 'Continuar',
 
+    plano: {
+      titulo: 'Escolha seu plano',
+      subtitulo: 'Nada é cobrado agora.',
+      erro: 'Escolha um plano para continuar',
+      escolhido: 'Plano',
+    },
+
     dados: {
       titulo: 'Crie sua conta',
-      subtitulo: 'Grátis. Leva menos de um minuto.',
+      subtitulo: 'Leva menos de um minuto. Nada é cobrado agora.',
       nome: 'Nome',
       sobrenome: 'Sobrenome',
       email: 'E-mail',

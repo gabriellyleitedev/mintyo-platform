@@ -232,6 +232,9 @@ function MenuCelular({ aoFechar, claro }: { aoFechar: () => void; claro: boolean
           exit={{ opacity: 0, transition: { duration: 0.15 } }}
           transition={{ duration: 0.6, delay: 0.18 + itens.length * 0.06, ease: SUAVE }}
         >
+          <Link to={ROTAS_SITE.demo} onClick={aoFechar} className={cn('mb-2.5 block rounded-2xl border py-3.5 text-center text-base font-semibold', claro ? 'border-black/15 text-[#101512]' : 'border-white/20 text-white')}>
+            {BOTOES.verDemo}
+          </Link>
           <Link
             to={ROTAS_SITE.criarConta}
             onClick={aoFechar}

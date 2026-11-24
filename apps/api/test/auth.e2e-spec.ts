@@ -23,7 +23,7 @@ let http: ReturnType<typeof request>;
 const enviados: MailMessage[] = [];
 
 const cadastrar = (dados: Record<string, unknown> = {}) =>
-  http.post('/api/v1/auth/register').send({ firstName: 'Ana', lastName: 'Teste', email, password: SENHA, acceptTerms: true, ...dados });
+  http.post('/api/v1/auth/register').send({ firstName: 'Ana', lastName: 'Teste', email, password: SENHA, plan: 'SPROUT', acceptTerms: true, ...dados });
 const tentados = new Set<string>();
 const entrar = (senha = SENHA, comEmail = email) => {
   tentados.add(comEmail);
@@ -96,6 +96,8 @@ describe('cadastro', () => {
     ['senha sem símbolo', { password: 'Abcdefg12' }],
     ['senha com o próprio nome', { password: 'Teste#2026x' }],
     ['sem aceitar os termos', { acceptTerms: false }],
+    ['sem plano', { plan: undefined }],
+    ['com plano que não existe', { plan: 'VIP' }],
     ['e-mail inválido', { email: 'nao-e-email' }],
     ['campo a mais', { emailVerifiedAt: '2026-01-01' }],
   ])('recusa %s com 400', async (_caso, dados) => {
@@ -299,6 +301,165 @@ describe('bloqueio depois de 3 senhas erradas', () => {
     const conta = `paralelo-${sufixo}@teste.dev`;
     await prisma.loginAttempt.update({ where: { emailHash: hashDoEmail(conta) }, data: { lockedUntil: new Date(Date.now() - 1000) } });
     await entrar(SENHA, conta).expect(200);
+  });
+});
+
+describe('esqueci a senha', () => {
+  const NOVA = 'Outra boa 456!';
+  const esqueci = (conta: string) => http.post('/api/v1/auth/forgot-password').send({ email: conta });
+  const redefinir = (conta: string, code: string, password = NOVA) => http.post('/api/v1/auth/reset-password').send({ email: conta, code, password });
+  const codigoDe = (conta: string) => enviados.findLast((m) => m.to === conta && m.subject === 'Nova senha na Treeyo')!.text.match(/\d{6}/)![0];
+
+  it('troca a senha, derruba as sessões abertas e a senha antiga deixa de valer', async () => {
+    const conta = await novaConta('esqueci');
+    const cookie = cookieDe(await entrar(SENHA, conta).expect(200))!;
+    await esqueci(conta).expect(200);
+    const codigo = codigoDe(conta);
+    await redefinir(conta, codigoErrado(codigo)).expect(400);
+    await redefinir(conta, codigo).expect(200);
+    await redefinir(conta, codigo).expect(400);
+    await renovar(cookie).expect(401);
+    await entrar(SENHA, conta).expect(401);
+    await entrar(NOVA, conta).expect(200);
+  });
+
+  it('destrava o login bloqueado', async () => {
+    const conta = await novaConta('esqueci-travada');
+    for (let i = 0; i < 3; i++) await entrar('errada', conta);
+    await esqueci(conta).expect(200);
+    await redefinir(conta, codigoDe(conta)).expect(200);
+    await entrar(NOVA, conta).expect(200);
+  });
+
+  it('e-mail sem conta: mesma resposta e nada é enviado', async () => {
+    const conta = await novaConta('esqueci-igual');
+    const existe = await esqueci(conta).expect(200);
+    const antes = enviados.length;
+    const naoExiste = await esqueci(`nada-${sufixo}@teste.dev`).expect(200);
+    expect(naoExiste.body).toEqual(existe.body);
+    expect(enviados.length).toBe(antes);
+    await redefinir(`nada-${sufixo}@teste.dev`, '123456').expect(400);
+  });
+
+  it('senha fraca é recusada sem gastar o código; o nome só entra na regra com o código certo', async () => {
+    const conta = await novaConta('esqueci-fraca');
+    await esqueci(conta).expect(200);
+    const codigo = codigoDe(conta);
+    await redefinir(conta, codigo, 'fracafraca').expect(400);
+    const comNome = 'Souteste 987!';
+    const errado = await redefinir(conta, codigoErrado(codigo), comNome).expect(400);
+    expect((errado.body as ErrorResponse).message).toBe('Código inválido ou vencido');
+    const certo = await redefinir(conta, codigo, comNome).expect(400);
+    expect((certo.body as ErrorResponse).message).toBe('Evite seu nome, e-mail ou senhas comuns');
+    await redefinir(conta, codigo).expect(200);
+  });
+
+  it('o código de confirmar e-mail não troca a senha', async () => {
+    const conta = `esqueci-outro-${sufixo}@teste.dev`;
+    await cadastrar({ email: conta }).expect(201);
+    await redefinir(conta, ultimoCodigo(conta)!).expect(400);
+  });
+
+  it('no máximo 10 códigos por dia', async () => {
+    const conta = await novaConta('esqueci-limite');
+    const total = () => enviados.filter((m) => m.to === conta && m.subject === 'Nova senha na Treeyo').length;
+    const { id } = await usuarioDe(conta);
+    const onde = { userId_purpose: { userId: id, purpose: 'RESET_PASSWORD' as const } };
+    for (let i = 0; i < 12; i++) {
+      await esqueci(conta).expect(200);
+      await prisma.emailCode.update({ where: onde, data: { createdAt: new Date(Date.now() - 61_000) } });
+    }
+    expect(total()).toBe(10);
+    await prisma.emailCode.update({ where: onde, data: { windowStart: new Date(Date.now() - 25 * 3_600_000) } });
+    await esqueci(conta).expect(200);
+    expect(total()).toBe(11);
+  });
+});
+
+describe('excluir a conta', () => {
+  const excluir = (token: string, password: string) => http.delete('/api/v1/users/me').set('Authorization', `Bearer ${token}`).send({ password });
+  const tokenDe = async (conta: string) => ((await entrar(SENHA, conta).expect(200)).body as { accessToken: string }).accessToken;
+
+  it('sem login: 401', async () => {
+    await http.delete('/api/v1/users/me').send({ password: SENHA }).expect(401);
+  });
+
+  it('senha errada não apaga; 3 erros bloqueiam', async () => {
+    const conta = await novaConta('excluir-errada');
+    const token = await tokenDe(conta);
+    await excluir(token, 'errada').expect(400);
+    await excluir(token, 'errada').expect(400);
+    await excluir(token, 'errada').expect(423);
+    await excluir(token, SENHA).expect(423);
+    await usuarioDe(conta);
+  });
+
+  it('apaga tudo da pessoa, só dela, e a sessão deixa de valer', async () => {
+    const conta = await novaConta('excluir');
+    const { id: userId } = await usuarioDe(conta);
+    const token = await tokenDe(conta);
+    const banco = await prisma.account.create({ data: { userId, name: 'Itaú', normalizedName: 'itau' } });
+    const cat = await prisma.category.create({ data: { userId, type: 'EXPENSE', name: 'Luz', normalizedName: 'luz' } });
+    await prisma.userSettings.update({ where: { userId }, data: { defaultAccountId: banco.id } });
+    await prisma.transaction.create({
+      data: { userId, type: 'EXPENSE', status: 'COMPLETED', amountCents: 500n, date: new Date('2026-05-01'), paymentMethod: 'PIX', accountId: banco.id, categoryId: cat.id },
+    });
+    const outros = await prisma.user.count({ where: { id: { not: userId }, email: { endsWith: `${sufixo}@teste.dev` } } });
+
+    await excluir(token, SENHA).expect(204);
+    const onde = { where: { userId } };
+    const restos = await Promise.all([
+      prisma.user.count({ where: { id: userId } }), prisma.transaction.count(onde), prisma.account.count(onde), prisma.category.count(onde),
+      prisma.refreshToken.count(onde), prisma.emailCode.count(onde), prisma.userSettings.count(onde),
+    ]);
+    expect(restos).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    expect(await prisma.user.count({ where: { id: { not: userId }, email: { endsWith: `${sufixo}@teste.dev` } } })).toBe(outros);
+    await comToken(token).expect(404);
+    await entrar(SENHA, conta).expect(401);
+  });
+});
+
+describe('limpeza automática', () => {
+  it('apaga de vez o lançamento excluído há mais de 7 dias e mantém o recente', async () => {
+    const conta = await novaConta('limpeza');
+    const { id: userId } = await usuarioDe(conta);
+    const banco = await prisma.account.create({ data: { userId, name: 'Itaú', normalizedName: 'itau' } });
+    const cat = await prisma.category.create({ data: { userId, type: 'EXPENSE', name: 'Luz', normalizedName: 'luz' } });
+    const dia = 24 * 3_600_000;
+    const criar = (deletedAt: Date | null) => prisma.transaction.create({
+      data: { userId, type: 'EXPENSE', status: 'COMPLETED', amountCents: 1n, date: new Date('2026-05-01'), paymentMethod: 'PIX', accountId: banco.id, categoryId: cat.id, deletedAt },
+    });
+    await criar(new Date(Date.now() - 8 * dia));
+    const recente = await criar(new Date(Date.now() - dia));
+    const ativo = await criar(null);
+    const { CleanupService } = await import('../src/modules/cleanup/cleanup.service.js');
+    await app.get(CleanupService, { strict: false }).run();
+    const ficou = await prisma.transaction.findMany({ where: { userId }, select: { id: true } });
+    expect(ficou.map((t) => t.id).sort()).toEqual([recente.id, ativo.id].sort());
+  });
+});
+
+describe('ninguém vira outra pessoa nem admin', () => {
+  it.each([['role', 'admin'], ['isAdmin', true], ['admin', true], ['id', randomUUID()], ['userId', randomUUID()]])('cadastro com "%s" a mais: 400', async (campo, valor) => {
+    await cadastrar({ email: `adm-${sufixo}@teste.dev`, [campo]: valor }).expect(400);
+  });
+
+  it('trocar o id dentro do token (sem a chave do servidor): 401', async () => {
+    const { accessToken } = (await entrar().expect(200)).body as { accessToken: string };
+    const vitima = await novaConta('vitima');
+    const [cabeca, corpo, assinatura] = accessToken.split('.');
+    const dados = { ...(JSON.parse(Buffer.from(corpo, 'base64url').toString()) as object), sub: (await usuarioDe(vitima)).id, role: 'admin' };
+    await comToken([cabeca, Buffer.from(JSON.stringify(dados)).toString('base64url'), assinatura].join('.')).expect(401);
+    const semAssinatura = Buffer.from(JSON.stringify({ alg: 'none' })).toString('base64url');
+    await comToken(`${semAssinatura}.${Buffer.from(JSON.stringify(dados)).toString('base64url')}.`).expect(401);
+  });
+
+  it('mandar o id de outra pessoa no pedido não muda de quem são os dados', async () => {
+    const { accessToken } = (await entrar().expect(200)).body as { accessToken: string };
+    const { id } = await usuarioDe(`vitima-${sufixo}@teste.dev`);
+    const eu = await http.get('/api/v1/users/me').query({ id, userId: id }).set('x-user-id', id).set('Authorization', `Bearer ${accessToken}`).expect(200);
+    expect((eu.body as { email: string }).email).toBe(email);
+    await http.get('/api/v1/transactions').query({ userId: id }).set('Authorization', `Bearer ${accessToken}`).expect(400);
   });
 });
 

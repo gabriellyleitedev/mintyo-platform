@@ -30,5 +30,6 @@ export async function createAuthStrategy(config: ConfigService<Env, true>, prism
     { provide: AuthStrategy, inject: [ConfigService, PrismaService], useFactory: createAuthStrategy },
     { provide: APP_GUARD, useClass: AuthGuard },
   ],
+  exports: [AuthService],
 })
 export class AuthModule {}

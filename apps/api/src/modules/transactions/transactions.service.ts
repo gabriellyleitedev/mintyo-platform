@@ -125,7 +125,9 @@ export class TransactionsService {
 
         const accounts = await ensureAccounts(tx, userId, items);
         const categories = await ensureCategories(tx, userId, items);
-        await tx.transaction.updateMany({ where: { userId, deletedAt: null, id: { notIn: ids } }, data: { deletedAt: new Date() } });
+        // Lista vazia = "apagar todos": sai do banco de vez (o desfazer manda a lista inteira de novo)
+        if (!ids.length) await tx.transaction.deleteMany({ where: { userId } });
+        else await tx.transaction.updateMany({ where: { userId, deletedAt: null, id: { notIn: ids } }, data: { deletedAt: new Date() } });
 
         const byId = new Map(existing.map((t) => [t.id, t]));
         const toCreate: Prisma.TransactionCreateManyInput[] = [];

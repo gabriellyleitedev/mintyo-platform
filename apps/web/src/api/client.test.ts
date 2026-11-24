@@ -92,4 +92,28 @@ describe('api', () => {
     await expect(api('/users/me')).rejects.toHaveProperty('status', 401);
     expect(aoMudar).toHaveBeenLastCalledWith(null);
   });
+
+  it.each([429, 502])('renovação com erro passageiro (%i) não encerra a sessão', async (status) => {
+    const { observarSessao } = await import('./client');
+    definirSessao(sessao('token-1'));
+    const aoMudar = vi.fn();
+    observarSessao(aoMudar);
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(json(401, { message: 'Faça login' }))
+      .mockResolvedValueOnce(json(status)));
+    await expect(api('/users/me')).rejects.toHaveProperty('status', status);
+    expect(aoMudar).not.toHaveBeenCalled();
+  });
+
+  it('renovação sem conexão não encerra a sessão', async () => {
+    const { observarSessao } = await import('./client');
+    definirSessao(sessao('token-1'));
+    const aoMudar = vi.fn();
+    observarSessao(aoMudar);
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(json(401, { message: 'Faça login' }))
+      .mockRejectedValueOnce(new TypeError('Failed to fetch')));
+    await expect(api('/users/me')).rejects.toHaveProperty('status', 0);
+    expect(aoMudar).not.toHaveBeenCalled();
+  });
 });

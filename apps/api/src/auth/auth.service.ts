@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { BadRequestException, ForbiddenException, HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env.js';
-import { EmailCodePurpose } from '../generated/prisma/client.js';
+import { EmailCodePurpose, type Plan } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { EmailCodeService, invalidCode } from './email-code.service.js';
 import { ACCESS_TOKEN_TTL_SECONDS, signAccessToken } from './jwt.js';
@@ -24,6 +24,7 @@ export interface RegisterInput {
   lastName: string;
   email: string;
   password: string;
+  plan: Plan;
 }
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -97,6 +98,54 @@ export class AuthService {
     if (!user) throw invalidCode();
     await this.emailCodes.consume(user.id, EmailCodePurpose.UNLOCK_LOGIN, code);
     await this.loginLock.clear(email);
+  }
+
+  async forgotPassword(email: string): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (user) await this.emailCodes.send(user, EmailCodePurpose.RESET_PASSWORD);
+  }
+
+  // O código prova que o e-mail é da pessoa: também confirma a conta, destrava o login e derruba as sessões abertas.
+  async resetPassword(email: string, code: string, password: string): Promise<void> {
+    const check = (personal: string[]) => {
+      const problem = passwordProblem(password, personal);
+      if (problem) throw new BadRequestException(problem);
+    };
+    check([email]);
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user) throw invalidCode();
+    // O nome só entra na regra depois do código certo: antes, a recusa revelaria o nome de quem tem conta
+    await this.emailCodes.consume(user.id, EmailCodePurpose.RESET_PASSWORD, code, () => check([user.firstName, user.lastName, email]));
+
+    const passwordHash = await hashPassword(password);
+    await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id: user.id }, data: { passwordHash, emailVerifiedAt: user.emailVerifiedAt ?? new Date() } }),
+      this.prisma.refreshToken.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } }),
+      this.prisma.emailCode.deleteMany({ where: { userId: user.id } }),
+    ]);
+    await this.loginLock.clear(email);
+  }
+
+  // Apaga a conta e tudo dela de vez. Pede a senha (com o mesmo limite do login): sessão roubada não basta.
+  async deleteAccount(userId: string, password: string): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw expired();
+    const attempt = await this.loginLock.begin(user.email);
+    if (attempt.blocked) throw locked();
+    if (!(await verifyPassword(password, user.passwordHash))) {
+      // 400 e não 401: 401 faria o site renovar a sessão e tentar de novo, contando dois erros
+      if (attempt.failures < MAX_FAILURES) throw new BadRequestException('Senha incorreta');
+      await this.loginLock.lock(user.email);
+      await this.emailCodes.send(user, EmailCodePurpose.UNLOCK_LOGIN);
+      throw locked();
+    }
+    // Lançamentos e padrões apontam para os bancos: saem antes; o resto vai junto com o usuário
+    await this.prisma.$transaction([
+      this.prisma.transaction.deleteMany({ where: { userId } }),
+      this.prisma.userSettings.deleteMany({ where: { userId } }),
+      this.prisma.user.delete({ where: { id: userId } }),
+    ]);
+    await this.loginLock.clear(user.email);
   }
 
   // Cada refresh troca o token. Token já usado de novo = provável roubo: derruba todo o login (a família).

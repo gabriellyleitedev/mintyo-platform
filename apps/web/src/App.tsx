@@ -8,6 +8,7 @@ import Lancamento from '@/pages/Lancamento'
 import EvolucaoSaldo from '@/pages/EvolucaoSaldo'
 import EmBreve from '@/pages/EmBreve'
 import Configuracoes from '@/pages/Configuracoes'
+import AbrirDemo from '@/demo/AbrirDemo';
 import RotaProtegida from '@/components/layout/RotaProtegida';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { PreferenciasProvider } from '@/context/PreferenciasContext';
@@ -20,6 +21,8 @@ import { ROTAS_SITE } from '@/site/rotas';
 // O site é carregado à parte: quem abre o painel não baixa o código do site
 const Inicio = lazy(() => import('@/site/paginas/Inicio'));
 const Acesso = lazy(() => import('@/site/paginas/Acesso'));
+
+const Documento = lazy(() => import('@/site/paginas/Documento'));
 
 const fundoCarregando = <div className="min-h-svh bg-[#070a08]" />;
 
@@ -62,6 +65,10 @@ function Rotas() {
           <Route path={ROTAS_SITE.inicio} element={<Suspense fallback={fundoCarregando}><Inicio /></Suspense>} />
           <Route path={ROTAS_SITE.entrar} element={<Suspense fallback={fundoCarregando}><Acesso modo="entrar" /></Suspense>} />
           <Route path={ROTAS_SITE.criarConta} element={<Suspense fallback={fundoCarregando}><Acesso modo="criarConta" /></Suspense>} />
+
+          <Route path={ROTAS_SITE.termos} element={<Suspense fallback={fundoCarregando}><Documento id="termos" /></Suspense>} />
+          <Route path={ROTAS_SITE.privacidade} element={<Suspense fallback={fundoCarregando}><Documento id="privacidade" /></Suspense>} />
+          <Route path={ROTAS_SITE.demo} element={<AbrirDemo />} />
 
           {/* Painel: só abre com sessão */}
           <Route element={<RotaProtegida><LancamentosProvider><Layout /></LancamentosProvider></RotaProtegida>}>

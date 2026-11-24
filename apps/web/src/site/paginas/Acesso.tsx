@@ -5,7 +5,7 @@ import Globo from '@/site/componentes/Globo';
 import FormEntrar from '@/site/acesso/FormEntrar';
 import FormCriarConta from '@/site/acesso/FormCriarConta';
 import { cn } from '@/site/componentes/cn';
-import { ACESSO } from '@/site/textos';
+import { ACESSO, BOTOES } from '@/site/textos';
 import { ROTAS_SITE } from '@/site/rotas';
 import { ROUTES } from '@/constants/navigation';
 
@@ -21,7 +21,8 @@ const ABAS = [
 // Telas /entrar e /criar-conta.
 export default function Acesso({ modo }: { modo: Modo }) {
   const navigate = useNavigate();
-  const state: unknown = useLocation().state;
+  const local = useLocation();
+  const state: unknown = local.state;
 
   useEffect(() => {
     document.title = `${modo === 'entrar' ? ACESSO.entrar.titulo : ACESSO.criarConta.titulo} · Treeyo`;
@@ -58,8 +59,9 @@ export default function Acesso({ modo }: { modo: Modo }) {
                 return (
                   <Link
                     key={aba.modo}
-                    to={aba.rota}
+                    to={{ pathname: aba.rota, search: local.search }}
                     replace
+                    state={state}
                     aria-current={ativa ? 'page' : undefined}
                     className={cn(
                       'relative rounded-lg py-2 text-center text-[14px] font-medium transition-colors duration-200',
@@ -80,6 +82,11 @@ export default function Acesso({ modo }: { modo: Modo }) {
             </nav>
 
             {modo === 'entrar' ? <FormEntrar aoEntrar={abrirPainel} /> : <FormCriarConta aoCriar={abrirPainel} />}
+
+            <p className="mt-5 text-center text-[14px] text-white/60">
+              {ACESSO.demo}{' '}
+              <Link to={ROTAS_SITE.demo} className="font-semibold text-[#5fe04f] hover:underline">{BOTOES.verDemo}</Link>
+            </p>
           </motion.main>
         </div>
       </div>

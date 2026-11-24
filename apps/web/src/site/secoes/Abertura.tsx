@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
 import { aoLiberarSom, tocarPlim } from '@/site/componentes/somNotificacao';
-import { ABERTURA } from '@/site/textos';
+import { ABERTURA, BOTOES } from '@/site/textos';
+import { ROTAS_SITE } from '@/site/rotas';
 import MarcaTreeyo from '@/site/componentes/MarcaTreeyo';
 
 // Tempo entre uma notificação e outra (na rajada da entrada e depois)
@@ -50,6 +52,12 @@ export default function Abertura() {
               ))}
             </span>
           </h1>
+          <Link
+            to={ROTAS_SITE.demo}
+            className="mt-6 inline-flex h-12 items-center rounded-full bg-[#1fba11] px-7 text-[16px] font-semibold text-[#041a02] shadow-[0_8px_30px_-8px_rgb(31_186_17/0.7)] transition-[transform,background-color] duration-300 hover:scale-[1.03] hover:bg-[#2ad81a] active:scale-95"
+          >
+            {BOTOES.verDemo}
+          </Link>
         </div>
       </div>
     </section>

@@ -23,15 +23,15 @@ describe('GoogleScriptMailer', () => {
   it('manda o segredo e a mensagem; "ok" do script é sucesso', async () => {
     const fetchFalso = vi.fn().mockResolvedValue(new Response('ok', { status: 200 }));
     vi.stubGlobal('fetch', fetchFalso);
-    await new GoogleScriptMailer(SCRIPT, 'segredo').send({ to: 'ana@teste.dev', subject: 'Oi', text: 'Olá' });
+    await new GoogleScriptMailer(SCRIPT, 'segredo').send({ to: 'ana@teste.dev', subject: 'Oi', text: 'Olá', html: '<p>Olá</p>' });
     const [url, opcoes] = fetchFalso.mock.calls[0] as [string, RequestInit];
     expect(url).toBe(SCRIPT);
-    expect(JSON.parse(opcoes.body as string)).toEqual({ secret: 'segredo', to: 'ana@teste.dev', subject: 'Oi', text: 'Olá' });
+    expect(JSON.parse(opcoes.body as string)).toEqual({ secret: 'segredo', to: 'ana@teste.dev', subject: 'Oi', text: 'Olá', html: '<p>Olá</p>' });
   });
 
   it('segredo errado ("negado") vira falha, sem expor o segredo', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('negado', { status: 200 })));
-    const envio = new GoogleScriptMailer(SCRIPT, 'segredo-super').send({ to: 'ana@teste.dev', subject: 'Oi', text: 'Olá' });
+    const envio = new GoogleScriptMailer(SCRIPT, 'segredo-super').send({ to: 'ana@teste.dev', subject: 'Oi', text: 'Olá', html: '<p>Olá</p>' });
     await expect(envio).rejects.toThrow('O script do Google recusou o envio (HTTP 200)');
     await expect(envio).rejects.not.toThrow(/segredo-super/);
   });
@@ -41,16 +41,16 @@ describe('ResendMailer', () => {
   it('manda remetente, destino e texto com a chave no cabeçalho', async () => {
     const fetchFalso = vi.fn().mockResolvedValue(new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchFalso);
-    await new ResendMailer(FROM, 're_teste').send({ to: 'ana@teste.dev', subject: 'Oi', text: 'Olá' });
+    await new ResendMailer(FROM, 're_teste').send({ to: 'ana@teste.dev', subject: 'Oi', text: 'Olá', html: '<p>Olá</p>' });
     const [url, opcoes] = fetchFalso.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('https://api.resend.com/emails');
     expect(opcoes.headers).toMatchObject({ Authorization: 'Bearer re_teste' });
-    expect(JSON.parse(opcoes.body as string)).toEqual({ from: FROM, to: ['ana@teste.dev'], subject: 'Oi', text: 'Olá' });
+    expect(JSON.parse(opcoes.body as string)).toEqual({ from: FROM, to: ['ana@teste.dev'], subject: 'Oi', text: 'Olá', html: '<p>Olá</p>' });
   });
 
   it('recusa do Resend vira erro sem expor a chave', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 403 })));
-    const envio = new ResendMailer(FROM, 're_segredo').send({ to: 'ana@teste.dev', subject: 'Oi', text: 'Olá' });
+    const envio = new ResendMailer(FROM, 're_segredo').send({ to: 'ana@teste.dev', subject: 'Oi', text: 'Olá', html: '<p>Olá</p>' });
     await expect(envio).rejects.toThrow('Resend recusou o envio (HTTP 403)');
     await expect(envio).rejects.not.toThrow(/re_segredo/);
   });

@@ -9,11 +9,11 @@ export class ResendMailer extends Mailer {
     super();
   }
 
-  async send({ to, subject, text }: MailMessage): Promise<void> {
+  async send({ to, subject, text, html }: MailMessage): Promise<void> {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: this.from, to: [to], subject, text }),
+      body: JSON.stringify({ from: this.from, to: [to], subject, text, html }),
       signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) throw new Error(`Resend recusou o envio (HTTP ${response.status})`);

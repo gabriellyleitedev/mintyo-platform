@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   ApiBadRequestResponse,
@@ -13,10 +13,11 @@ import {
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Transform } from 'class-transformer';
-import { Equals, IsEmail, IsString, Length, Matches, MaxLength } from 'class-validator';
+import { Equals, IsEmail, IsEnum, IsString, Length, Matches, MaxLength } from 'class-validator';
 import type { Request, Response } from 'express';
 import { IsName } from '../common/validation/name.js';
 import type { Env } from '../config/env.js';
+import { Plan } from '../generated/prisma/client.js';
 import { AuthService, REFRESH_TOKEN_TTL_MS, type Session } from './auth.service.js';
 import { Public } from './decorators.js';
 
@@ -56,9 +57,20 @@ export class RegisterDto extends LoginDto {
   @Length(8, 128, { message: 'A senha precisa ter de 8 a 128 caracteres' })
   declare password: string;
 
+  @ApiProperty({ enum: Plan, example: Plan.SPROUT })
+  @IsEnum(Plan, { message: 'Escolha um plano' })
+  plan!: Plan;
+
   @ApiProperty({ example: true, description: 'Aceite dos Termos de uso e da Política de privacidade' })
   @Equals(true, { message: 'Aceite os termos para continuar' })
   acceptTerms!: boolean;
+}
+
+export class ResetPasswordDto extends EmailCodeDto {
+  @ApiProperty({ minLength: 8, maxLength: 128 })
+  @IsString()
+  @Length(8, 128, { message: 'A senha precisa ter de 8 a 128 caracteres' })
+  password!: string;
 }
 
 // O refresh token fica num cookie que o JavaScript da página não lê (httpOnly) e só vai para /auth.
@@ -85,8 +97,8 @@ export class AuthController {
 
   @Post('register')
   @ApiCreatedResponse({ description: 'Sempre a mesma resposta, exista ou não conta com esse e-mail' })
-  async register(@Body() { firstName, lastName, email, password }: RegisterDto) {
-    await this.auth.register({ firstName, lastName, email, password });
+  async register(@Body() { firstName, lastName, email, password, plan }: RegisterDto) {
+    await this.auth.register({ firstName, lastName, email, password, plan });
     return { message: CODE_SENT };
   }
 
@@ -115,6 +127,23 @@ export class AuthController {
     return { message: CODE_SENT };
   }
 
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Sempre a mesma resposta; um código por minuto e no máximo 10 por dia' })
+  async forgotPassword(@Body() dto: EmailDto) {
+    await this.auth.forgotPassword(dto.email);
+    return { message: CODE_SENT };
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Senha trocada; todas as sessões abertas caem' })
+  @ApiBadRequestResponse({ description: 'Senha fraca ou código inválido, vencido ou com tentativas esgotadas' })
+  async resetPassword(@Body() dto: ResetPasswordDto) {
+    await this.auth.resetPassword(dto.email, dto.code, dto.password);
+    return { message: 'Senha trocada. Entre com a nova senha.' };
+  }
+
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'Token de acesso (15 min) no corpo; refresh token no cookie' })
@@ -132,7 +161,8 @@ export class AuthController {
     try {
       return this.respond(response, await this.auth.refresh(readCookie(request)));
     } catch (error) {
-      response.clearCookie(COOKIE, { path: COOKIE_PATH });
+      // Falha passageira (banco fora, por exemplo) não apaga o login
+      if (error instanceof UnauthorizedException) response.clearCookie(COOKIE, { path: COOKIE_PATH });
       throw error;
     }
   }

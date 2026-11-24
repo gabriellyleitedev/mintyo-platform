@@ -9,11 +9,11 @@ export class GoogleScriptMailer extends Mailer {
     super();
   }
 
-  async send({ to, subject, text }: MailMessage): Promise<void> {
+  async send({ to, subject, text, html }: MailMessage): Promise<void> {
     const response = await fetch(this.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ secret: this.secret, to, subject, text }),
+      body: JSON.stringify({ secret: this.secret, to, subject, text, html }),
       signal: AbortSignal.timeout(15_000),
     });
     const answer = response.ok ? (await response.text()).trim() : '';

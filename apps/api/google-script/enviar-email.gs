@@ -5,6 +5,6 @@ function doPost(e) {
   const segredo = PropertiesService.getScriptProperties().getProperty('SEGREDO');
   if (!segredo || pedido.secret !== segredo) return ContentService.createTextOutput('negado');
 
-  MailApp.sendEmail({ to: pedido.to, subject: pedido.subject, body: pedido.text, name: 'Treeyo' });
+  MailApp.sendEmail({ to: pedido.to, subject: pedido.subject, body: pedido.text, htmlBody: pedido.html, name: 'Treeyo' });
   return ContentService.createTextOutput('ok');
 }

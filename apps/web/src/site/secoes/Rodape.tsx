@@ -30,7 +30,7 @@ export default function Rodape() {
               <img src="/site/logo.png" alt="Treeyo" className="h-8 w-auto" />
               <p className="mt-5 text-[14px] leading-relaxed text-[#59625c]">{R.descricao}</p>
             </div>
-            <nav aria-label="Rodapé" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-8 sm:whitespace-nowrap lg:gap-14 xl:gap-20">
+            <nav aria-label="Rodapé" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 sm:gap-8 sm:whitespace-nowrap lg:gap-14 xl:gap-20">
               {R.colunas.map((coluna) => (
                 <div key={coluna.titulo}>
                   <p className="text-[14px] font-medium text-[#101512]">{coluna.titulo}</p>

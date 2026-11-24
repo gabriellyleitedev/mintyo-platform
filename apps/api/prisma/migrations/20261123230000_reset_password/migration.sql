@@ -1,0 +1,6 @@
+-- AlterEnum
+ALTER TYPE "EmailCodePurpose" ADD VALUE 'RESET_PASSWORD';
+
+-- AlterTable
+ALTER TABLE "email_codes" ADD COLUMN     "sentCount" INTEGER NOT NULL DEFAULT 1,
+ADD COLUMN     "windowStart" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;

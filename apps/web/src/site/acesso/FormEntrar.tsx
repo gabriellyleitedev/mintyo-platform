@@ -3,13 +3,14 @@ import { destravarLogin, reenviarCodigo } from '@/api/auth';
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/context/AuthContext';
 import { BotaoPrincipal, CampoSenha, Campo, LinhaErro } from '@/site/acesso/Campos';
+import EsqueciSenha from '@/site/acesso/EsqueciSenha';
 import PassoCodigo from '@/site/acesso/PassoCodigo';
 import { emailValido, normalizarEmail } from '@/site/acesso/validacao';
 import { ACESSO } from '@/site/textos';
 
 const T = ACESSO.entrar;
 
-type Etapa = 'senha' | 'confirmar' | 'destravar';
+type Etapa = 'senha' | 'confirmar' | 'destravar' | 'esqueci';
 
 // Login: e-mail e senha; se a API pedir, confirma o e-mail ou destrava o login com o código.
 export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
@@ -79,6 +80,20 @@ export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
     );
   }
 
+  if (etapa === 'esqueci') {
+    return (
+      <EsqueciSenha
+        emailInicial={email}
+        aoVoltar={() => voltarParaSenha()}
+        aoTrocar={(comEmail) => {
+          setEmail(comEmail);
+          setSenha('');
+          voltarParaSenha(ACESSO.esqueci.trocada);
+        }}
+      />
+    );
+  }
+
   return (
     <>
       <h1 className="text-center text-[28px] font-semibold tracking-[-0.03em] baixa:text-[24px]">{T.titulo}</h1>
@@ -106,6 +121,9 @@ export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
         />
         {aviso && !erro ? <p role="status" className="min-h-5 text-[13px] text-[#5fe04f]">{aviso}</p> : <LinhaErro>{erro}</LinhaErro>}
         <BotaoPrincipal carregando={enviando}>{T.botao}</BotaoPrincipal>
+        <button type="button" onClick={() => { setErro(''); setEtapa('esqueci'); }} className="mx-auto py-1 text-[14px] text-white/60 transition-colors hover:text-white">
+          {ACESSO.esqueci.link}
+        </button>
       </form>
     </>
   );

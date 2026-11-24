@@ -1,23 +1,29 @@
 import { useState, type FormEvent } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { cadastrar, reenviarCodigo } from '@/api/auth';
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/context/AuthContext';
-import { BotaoPrincipal, BotaoSecundario, Campo, CampoSenha, LinhaErro } from '@/site/acesso/Campos';
+import { BotaoPrincipal, BotaoSecundario, Campo, LinhaErro } from '@/site/acesso/Campos';
+import CamposNovaSenha from '@/site/acesso/CamposNovaSenha';
 import PassoCodigo from '@/site/acesso/PassoCodigo';
-import { emailValido, forcaSenha, nomeValido, normalizarEmail, regrasSenha, SENHA_MAXIMA } from '@/site/acesso/validacao';
+import { emailValido, nomeValido, normalizarEmail } from '@/site/acesso/validacao';
 import { cn } from '@/site/componentes/cn';
-import { ACESSO } from '@/site/textos';
+import { planoDoLink, type Plano } from '@/site/planos';
+import { ROTAS_SITE } from '@/site/rotas';
+import { ACESSO, PLANOS } from '@/site/textos';
 
 const T = ACESSO.criarConta;
 
-type Passo = 0 | 1 | 2;
+type Passo = 0 | 1 | 2 | 3;
 interface Dados { nome: string; sobrenome: string; email: string }
 
-// Cadastro em 3 passos: dados, senha (a conta é criada aqui) e código de confirmação do e-mail.
+// Cadastro em 4 passos: plano (pulado se já veio no link), dados, senha (a conta é criada aqui) e código de confirmação do e-mail.
 export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {
   const { confirmarEmail } = useAuth();
-  const [passo, setPasso] = useState<Passo>(0);
+  const { search } = useLocation();
+  const [plano, setPlano] = useState<Plano | null>(() => planoDoLink(search));
+  const [passo, setPasso] = useState<Passo>(plano ? 1 : 0);
   const [dados, setDados] = useState<Dados>({ nome: '', sobrenome: '', email: '' });
 
   return (
@@ -31,9 +37,10 @@ export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {
           exit={{ opacity: 0, x: -24 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
         >
-          {passo === 0 && <PassoDados inicial={dados} aoContinuar={(d) => { setDados(d); setPasso(1); }} />}
-          {passo === 1 && <PassoSenha dados={dados} aoVoltar={() => setPasso(0)} aoContinuar={() => setPasso(2)} />}
-          {passo === 2 && (
+          {passo === 0 && <PassoPlano inicial={plano} aoContinuar={(p) => { setPlano(p); setPasso(1); }} />}
+          {passo === 1 && plano && <PassoDados plano={plano} inicial={dados} aoVoltar={() => setPasso(0)} aoContinuar={(d) => { setDados(d); setPasso(2); }} />}
+          {passo === 2 && plano && <PassoSenha plano={plano} dados={dados} aoVoltar={() => setPasso(1)} aoContinuar={() => setPasso(3)} />}
+          {passo === 3 && (
             <PassoCodigo
               email={dados.email}
               {...T.codigo}
@@ -42,7 +49,7 @@ export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {
                 aoCriar();
               }}
               aoReenviar={() => reenviarCodigo(dados.email)}
-              aoVoltar={() => setPasso(0)}
+              aoVoltar={() => setPasso(1)}
             />
           )}
         </motion.div>
@@ -51,12 +58,12 @@ export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {
   );
 }
 
-// Três tracinhos: quanto do cadastro já foi
+// Quatro tracinhos: quanto do cadastro já foi
 function Etapas({ passo }: { passo: Passo }) {
   return (
-    <div className="mb-6 baixa:mb-4" role="progressbar" aria-valuemin={1} aria-valuemax={3} aria-valuenow={passo + 1} aria-label="Etapas do cadastro">
+    <div className="mb-6 baixa:mb-4" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={passo + 1} aria-label="Etapas do cadastro">
       <div className="flex gap-1.5">
-        {[0, 1, 2].map((i) => (
+        {[0, 1, 2, 3].map((i) => (
           <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
             <motion.span
               className="block h-full rounded-full bg-[#1fba11]"
@@ -80,13 +87,60 @@ function Cabeca({ titulo, subtitulo }: { titulo: string; subtitulo: string }) {
   );
 }
 
-// ---------- 1. Seus dados ----------
+// ---------- 1. Seu plano ----------
+
+function PassoPlano({ inicial, aoContinuar }: { inicial: Plano | null; aoContinuar: (p: Plano) => void }) {
+  const [plano, setPlano] = useState(inicial);
+  const [erro, setErro] = useState('');
+
+  const aoEnviar = (e: FormEvent) => {
+    e.preventDefault();
+    if (!plano) return setErro(T.plano.erro);
+    aoContinuar(plano);
+  };
+
+  return (
+    <form onSubmit={aoEnviar} noValidate>
+      <Cabeca titulo={T.plano.titulo} subtitulo={T.plano.subtitulo} />
+      <div role="radiogroup" aria-label={T.plano.titulo} className="mt-5 flex flex-col gap-2.5 baixa:mt-4">
+        {PLANOS.itens.map((p) => (
+          <label
+            key={p.id}
+            className={cn(
+              'flex cursor-pointer items-start gap-3 rounded-xl border bg-black/40 px-4 py-3 transition-colors duration-200',
+              plano?.id === p.id ? 'border-[#1fba11]/70' : 'border-white/10 hover:border-white/25'
+            )}
+          >
+            <input
+              type="radio"
+              name="plano"
+              checked={plano?.id === p.id}
+              onChange={() => { setPlano(p); setErro(''); }}
+              className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#1fba11]"
+            />
+            <span className="min-w-0">
+              <span className="flex items-center gap-2 text-[15px] font-semibold">
+                {p.nome}
+                {p.destaque && <span className="rounded-full bg-[#1fba11] px-2 py-0.5 text-[11px] text-[#041a02]">{PLANOS.destaque}</span>}
+              </span>
+              <span className="mt-0.5 block text-[13px] leading-snug text-white/50">{p.recursos.join(' · ')}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <div className="mt-2"><LinhaErro>{erro}</LinhaErro></div>
+      <BotaoPrincipal className="mt-2">{T.continuar}</BotaoPrincipal>
+    </form>
+  );
+}
+
+// ---------- 2. Seus dados ----------
 
 type CampoDados = keyof Dados;
 const ORDEM: CampoDados[] = ['nome', 'sobrenome', 'email'];
 const VALIDA: Record<CampoDados, (v: string) => boolean> = { nome: nomeValido, sobrenome: nomeValido, email: emailValido };
 
-function PassoDados({ inicial, aoContinuar }: { inicial: Dados; aoContinuar: (d: Dados) => void }) {
+function PassoDados({ plano, inicial, aoVoltar, aoContinuar }: { plano: Plano; inicial: Dados; aoVoltar: () => void; aoContinuar: (d: Dados) => void }) {
   const [d, setD] = useState(inicial);
   const [erro, setErro] = useState<CampoDados | null>(null);
   const D = T.dados;
@@ -105,7 +159,7 @@ function PassoDados({ inicial, aoContinuar }: { inicial: Dados; aoContinuar: (d:
 
   return (
     <form onSubmit={aoEnviar} noValidate>
-      <Cabeca titulo={D.titulo} subtitulo={D.subtitulo} />
+      <Cabeca titulo={D.titulo} subtitulo={`${T.plano.escolhido} ${plano.nome}. ${D.subtitulo}`} />
       <div className="mt-5 grid grid-cols-2 gap-2.5 baixa:mt-4">
         <Campo rotulo={D.nome} autoComplete="given-name" maxLength={60} value={d.nome} invalido={erro === 'nome'} onChange={(e) => mudar('nome', e.target.value)} />
         <Campo rotulo={D.sobrenome} autoComplete="family-name" maxLength={60} value={d.sobrenome} invalido={erro === 'sobrenome'} onChange={(e) => mudar('sobrenome', e.target.value)} />
@@ -123,27 +177,23 @@ function PassoDados({ inicial, aoContinuar }: { inicial: Dados; aoContinuar: (d:
         />
       </div>
       <div className="mt-2"><LinhaErro>{erro ? D.erros[erro] : ''}</LinhaErro></div>
-      <BotaoPrincipal className="mt-2">{T.continuar}</BotaoPrincipal>
+      <div className="mt-2 flex gap-2.5">
+        <BotaoSecundario aoClicar={aoVoltar}>{T.voltar}</BotaoSecundario>
+        <BotaoPrincipal>{T.continuar}</BotaoPrincipal>
+      </div>
     </form>
   );
 }
 
-// ---------- 2. Sua senha ----------
+// ---------- 3. Sua senha ----------
 
-const CORES_FORCA = ['bg-white/10', 'bg-[#ff6b6b]', 'bg-[#f5b942]', 'bg-[#8fdc5a]', 'bg-[#1fba11]'];
-
-// O medidor só orienta enquanto digita; quem aceita ou recusa a senha é a API.
-function PassoSenha({ dados, aoVoltar, aoContinuar }: { dados: Dados; aoVoltar: () => void; aoContinuar: () => void }) {
+function PassoSenha({ plano, dados, aoVoltar, aoContinuar }: { plano: Plano; dados: Dados; aoVoltar: () => void; aoContinuar: () => void }) {
   const S = T.senha;
   const [senha, setSenha] = useState('');
   const [confirmar, setConfirmar] = useState('');
   const [termos, setTermos] = useState(false);
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
-
-  const pessoais = [dados.nome, dados.sobrenome, dados.email];
-  const forca = forcaSenha(senha, pessoais);
-  const falta = regrasSenha(senha, pessoais).find((r) => !r.ok);
 
   const aoEnviar = async (e: FormEvent) => {
     e.preventDefault();
@@ -153,7 +203,7 @@ function PassoSenha({ dados, aoVoltar, aoContinuar }: { dados: Dados; aoVoltar: 
 
     setEnviando(true);
     try {
-      await cadastrar({ firstName: dados.nome, lastName: dados.sobrenome, email: dados.email, password: senha, acceptTerms: termos });
+      await cadastrar({ firstName: dados.nome, lastName: dados.sobrenome, email: dados.email, password: senha, plan: plano.id, acceptTerms: termos });
       aoContinuar();
     } catch (falha) {
       setEnviando(false);
@@ -167,35 +217,15 @@ function PassoSenha({ dados, aoVoltar, aoContinuar }: { dados: Dados; aoVoltar: 
       <input type="email" name="username" autoComplete="username" value={dados.email} readOnly hidden />
       <Cabeca titulo={S.titulo} subtitulo={S.subtitulo} />
 
-      <div className="mt-5 flex flex-col gap-2.5 baixa:mt-4">
-        <CampoSenha
-          rotulo={S.senha}
-          autoComplete="new-password"
-          maxLength={SENHA_MAXIMA}
-          value={senha}
-          invalido={Boolean(erro) && erro !== S.erros.termos && erro !== S.erros.confirmar}
-          onChange={(e) => { setSenha(e.target.value); setErro(''); }}
-        />
-        {/* força + o que falta (altura fixa: nada pula enquanto digita) */}
-        <div className="h-9" aria-live="polite">
-          <div className="flex gap-1" aria-hidden>
-            {[1, 2, 3, 4].map((n) => (
-              <span key={n} className={cn('h-1 flex-1 rounded-full transition-colors duration-300', forca >= n ? CORES_FORCA[forca] : 'bg-white/10')} />
-            ))}
-          </div>
-          <p className={cn('mt-2 text-[12px]', senha && !falta ? 'text-[#5fe04f]' : 'text-white/50')}>
-            {!senha ? S.dica : falta ? S.regras[falta.id] : S.forca[forca]}
-          </p>
-        </div>
-        <CampoSenha
-          rotulo={S.confirmar}
-          autoComplete="new-password"
-          maxLength={SENHA_MAXIMA}
-          value={confirmar}
-          invalido={erro === S.erros.confirmar}
-          onChange={(e) => { setConfirmar(e.target.value); setErro(''); }}
-        />
-      </div>
+      <CamposNovaSenha
+        senha={senha}
+        confirmar={confirmar}
+        pessoais={[dados.nome, dados.sobrenome, dados.email]}
+        senhaInvalida={Boolean(erro) && erro !== S.erros.termos && erro !== S.erros.confirmar}
+        confirmarInvalida={erro === S.erros.confirmar}
+        aoMudarSenha={(v) => { setSenha(v); setErro(''); }}
+        aoMudarConfirmar={(v) => { setConfirmar(v); setErro(''); }}
+      />
 
       <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-[13px] leading-snug text-white/60">
         <input
@@ -205,9 +235,9 @@ function PassoSenha({ dados, aoVoltar, aoContinuar }: { dados: Dados; aoVoltar: 
           className={cn('mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#1fba11]', erro === S.erros.termos && 'outline outline-1 outline-[#ff6b6b]')}
         />
         <span>
-          {/* viram links quando as páginas de Termos e Privacidade existirem */}
-          {S.termos[0]}<span className="text-white">{S.termos[1]}</span>
-          {S.termos[2]}<span className="text-white">{S.termos[3]}</span>{S.termos[4]}
+          {/* em outra aba: o cadastro não se perde */}
+          {S.termos[0]}<Link to={ROTAS_SITE.termos} target="_blank" className="text-white underline">{S.termos[1]}</Link>
+          {S.termos[2]}<Link to={ROTAS_SITE.privacidade} target="_blank" className="text-white underline">{S.termos[3]}</Link>{S.termos[4]}
         </span>
       </label>
 

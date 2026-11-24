@@ -15,10 +15,27 @@ export const STORAGE_KEYS = {
 
 export type ChaveStorage = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
 
+const memoria = new Map<string, string>();
+const NA_MEMORIA: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = {
+  getItem: (chave) => memoria.get(chave) ?? null,
+  setItem: (chave, valor) => void memoria.set(chave, valor),
+  removeItem: (chave) => void memoria.delete(chave),
+};
+let soMemoria = false;
+
+/** Demonstração: lê e grava só na memória, sem tocar no que está salvo no navegador */
+export function usarMemoria(ligar: boolean): void {
+  soMemoria = ligar;
+  memoria.clear();
+}
+
+/** Onde os dados ficam agora. Pode lançar erro se o navegador bloquear o localStorage */
+export const armazenamento = () => (soMemoria ? NA_MEMORIA : localStorage);
+
 // O storage pode ter sido gravado por uma versão antiga do app ou editado à mão: sempre validar.
 export function lerStorage<T>(chave: ChaveStorage, padrao: T, interpretar: (dados: unknown) => T): T {
   try {
-    const salvo = localStorage.getItem(chave);
+    const salvo = armazenamento().getItem(chave);
     return salvo ? interpretar(JSON.parse(salvo)) : padrao;
   } catch {
     return padrao;
@@ -27,7 +44,7 @@ export function lerStorage<T>(chave: ChaveStorage, padrao: T, interpretar: (dado
 
 export function salvarStorage(chave: ChaveStorage, valor: unknown): void {
   try {
-    localStorage.setItem(chave, JSON.stringify(valor));
+    armazenamento().setItem(chave, JSON.stringify(valor));
   } catch {
     // storage cheio ou bloqueado: segue só em memória
   }
@@ -38,7 +55,7 @@ const DO_USUARIO: ChaveStorage[] = [STORAGE_KEYS.notificacoes, STORAGE_KEYS.perf
 
 export function apagarDadosDoUsuario(): void {
   try {
-    DO_USUARIO.forEach((chave) => localStorage.removeItem(chave));
+    DO_USUARIO.forEach((chave) => armazenamento().removeItem(chave));
   } catch {
     // storage bloqueado: não há o que apagar
   }
@@ -47,10 +64,10 @@ export function apagarDadosDoUsuario(): void {
 /** Marca o navegador como da pessoa; se era de outra, apaga os dados dela antes. Devolve true se trocou. */
 export function assumirDono(id: string): boolean {
   try {
-    const atual = localStorage.getItem(STORAGE_KEYS.dono);
+    const atual = armazenamento().getItem(STORAGE_KEYS.dono);
     if (atual === id) return false;
     apagarDadosDoUsuario();
-    localStorage.setItem(STORAGE_KEYS.dono, id);
+    armazenamento().setItem(STORAGE_KEYS.dono, id);
   } catch {
     // storage bloqueado: segue só em memória
   }

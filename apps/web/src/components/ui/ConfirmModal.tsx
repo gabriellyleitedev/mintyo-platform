@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle } from "lucide-react";
 
@@ -8,13 +8,15 @@ interface ConfirmModalProps {
     message: string;
     /** Texto do botão de confirmação (padrão "Excluir") */
     confirmLabel?: string;
+    /** Campo extra entre o texto e os botões (ex.: senha) */
+    children?: ReactNode;
     onConfirm: () => void;
     onCancel: () => void;
 }
 
 // Confirmação de ação destrutiva. O foco começa em "Cancelar" (a opção segura)
 // e Esc cancela; o fundo desfoca para concentrar a atenção na decisão.
-export default function ConfirmModal({ isOpen, title, message, confirmLabel = "Excluir", onConfirm, onCancel }: ConfirmModalProps) {
+export default function ConfirmModal({ isOpen, title, message, confirmLabel = "Excluir", children, onConfirm, onCancel }: ConfirmModalProps) {
     useEffect(() => {
         if (!isOpen) return;
         const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCancel();
@@ -51,6 +53,7 @@ export default function ConfirmModal({ isOpen, title, message, confirmLabel = "E
                                 <p id="confirm-mensagem" className="text-sm text-fg-muted mt-1">{message}</p>
                             </div>
                         </div>
+                        {children}
                         <div className="flex justify-end gap-2 mt-5">
                             <button
                                 autoFocus

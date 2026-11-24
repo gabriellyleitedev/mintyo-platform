@@ -2,8 +2,8 @@ import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { Check, Minus } from 'lucide-react';
-import { PACOTE as P } from '@/site/textos';
-import { ROTAS_SITE } from '@/site/rotas';
+import { PLANOS as P } from '@/site/textos';
+import { linkDoPlano } from '@/site/planos';
 import { Etiqueta } from '@/site/componentes/TituloSecao';
 import { cascata, sobe } from '@/site/componentes/animacoes';
 import MarcaTreeyo from '@/site/componentes/MarcaTreeyo';
@@ -14,8 +14,8 @@ const SUAVE = [0.16, 1, 0.3, 1] as const;
 // atraso até o vidro e as outras colunas saírem de trás da aba da Treeyo
 const DEPOIS = 0.55;
 
-// Seção "Pacote": a Treeyo vendida como pacote fechado (paga uma vez, sem mensalidade).
-export default function Pacote() {
+// Seção "Planos": a Treeyo comparada com as alternativas e os 3 planos.
+export default function Planos() {
   const semMovimento = useReducedMotion();
   const celular = useCelular();
   const [planilha, assinatura, treeyo] = celular ? P.colunasCurtas : P.colunas;
@@ -31,8 +31,8 @@ export default function Pacote() {
   const aberto = abriu || parado;
 
   return (
-    <section id="pacote" className="relative isolate overflow-hidden px-4 pb-28 pt-52 sm:px-6 md:pb-40 md:pt-72">
-      {/* brilho verde bem suave atrás da tabela e do cartão */}
+    <section id="planos" className="relative isolate overflow-hidden px-4 pb-28 pt-52 sm:px-6 md:pb-40 md:pt-72">
+      {/* brilho verde bem suave atrás da tabela e dos planos */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[70%] bg-[radial-gradient(55%_50%_at_50%_60%,rgb(31_186_17/0.10),transparent_70%)]" />
 
       <motion.div
@@ -131,9 +131,8 @@ export default function Pacote() {
                     )}
                     style={{ gridColumn: c + 2, gridRow: l + 2 }}
                   >
-                    {valor === true && <Check className={cn('h-4 w-4', destaque ? 'text-[#2ad81a]' : 'text-[#101512]/70')} strokeWidth={2.4} />}
-                    {valor === false && <Minus className="h-4 w-4 text-black/20" />}
-                    {typeof valor === 'string' && <span className={cn('max-w-[4.5em] text-[12px] md:max-w-none md:text-[13px]', destaque && 'font-semibold')}>{valor}</span>}
+                    {valor && <Check className={cn('h-4 w-4', destaque ? 'text-[#2ad81a]' : 'text-[#101512]/70')} strokeWidth={2.4} />}
+                    {!valor && <Minus className="h-4 w-4 text-black/20" />}
                   </Sai>
                 );
               })}
@@ -143,34 +142,46 @@ export default function Pacote() {
       </div>
       )}
 
-      {/* cartão do pacote */}
-      <motion.div
-        initial={semMovimento ? false : { opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.4 }}
-        transition={{ duration: 1, ease: SUAVE }}
-        data-cabecalho-escuro
-        className="mx-auto mt-14 flex max-w-4xl flex-col gap-8 rounded-[28px] bg-[#0d120e] p-7 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_40px_80px_-30px_rgb(16_21_18/0.6)] md:p-10 lg:flex-row lg:items-center"
-      >
-        <div className="lg:flex-1">
-          <p className="flex items-center gap-2 text-[15px] font-medium text-white">
-            <MarcaTreeyo className="h-5 w-5 text-[#1fba11]" /> {P.cartao.nome}
-          </p>
-          <p className="mt-3 text-[22px] font-medium tracking-[-0.02em] text-white md:text-[26px]">{P.cartao.preco}</p>
-          <p className="mt-1 text-[14px] text-[#2ad81a]">{P.cartao.detalhe}</p>
-        </div>
-        <ul className="grid gap-2 text-[14px] text-white/80 sm:grid-cols-2 lg:flex-1 lg:grid-cols-1">
-          {P.cartao.itens.map((item) => (
-            <li key={item} className="flex items-center gap-2"><Check className="h-4 w-4 text-[#1fba11]" strokeWidth={2.4} />{item}</li>
-          ))}
-        </ul>
-        <Link
-          to={ROTAS_SITE.criarConta}
-          className="rounded-full bg-[#1fba11] px-8 py-3.5 text-center text-base font-semibold md:self-start md:px-12 lg:self-auto text-[#041a02] shadow-[0_8px_30px_-8px_rgb(31_186_17/0.7)] transition-[transform,background-color] duration-300 hover:scale-[1.03] hover:bg-[#2ad81a] active:scale-95"
-        >
-          {P.cartao.botao}
-        </Link>
-      </motion.div>
+      {/* os 3 planos */}
+      <div className="mx-auto mt-14 grid max-w-4xl gap-4 lg:grid-cols-3">
+        {P.itens.map((plano, i) => (
+          <motion.div
+            key={plano.id}
+            initial={semMovimento ? false : { opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.9, delay: i * 0.1, ease: SUAVE }}
+            data-cabecalho-escuro
+            className={cn(
+              'flex flex-col rounded-[28px] border bg-[#0d120e] p-7 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_40px_80px_-30px_rgb(16_21_18/0.6)]',
+              plano.destaque ? 'border-[#1fba11]/70' : 'border-transparent'
+            )}
+          >
+            <div className="flex min-h-7 items-center justify-between gap-2">
+              <p className="flex items-center gap-2 text-[18px] font-semibold text-white">
+                <MarcaTreeyo className="h-5 w-5 text-[#1fba11]" /> {plano.nome}
+              </p>
+              {plano.destaque && <span className="rounded-full bg-[#1fba11] px-3 py-1 text-[12px] font-semibold text-[#041a02]">{P.destaque}</span>}
+            </div>
+            <p className="mt-3 text-[15px] text-white/80">{plano.resumo}</p>
+            <p className="mt-1 text-[14px] text-[#2ad81a]">{P.preco}</p>
+            <ul className="mb-7 mt-6 grid gap-2 text-[14px] text-white/80">
+              {plano.recursos.map((item) => (
+                <li key={item} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-[#1fba11]" strokeWidth={2.4} />{item}</li>
+              ))}
+            </ul>
+            <Link
+              to={linkDoPlano(plano)}
+              className={cn(
+                'mt-auto rounded-full px-6 py-3.5 text-center text-base font-semibold transition-[transform,background-color] duration-300 hover:scale-[1.03] active:scale-95',
+                plano.destaque ? 'bg-[#1fba11] text-[#041a02] hover:bg-[#2ad81a]' : 'bg-white/10 text-white hover:bg-white/[0.16]'
+              )}
+            >
+              {P.botao} {plano.nome}
+            </Link>
+          </motion.div>
+        ))}
+      </div>
     </section>
   );
 }
@@ -208,18 +219,16 @@ function Sai({ de, aberto, parado, sobe, atraso = 0, className, style, children 
 
 // ---------- celular: a comparação em cartões empilhados ----------
 
-const PLANOS = [
+const COLUNAS = [
   { indice: 2, destaque: true }, // Treeyo
   { indice: 1, destaque: false }, // apps por assinatura
   { indice: 0, destaque: false }, // planilha
 ] as const;
 
 function ComparacaoVertical({ parado }: { parado: boolean }) {
-  const recursos = P.linhas.slice(0, -1);
-  const custo = P.linhas[P.linhas.length - 1];
   return (
     <div className="mt-12 flex flex-col gap-3">
-      {PLANOS.map(({ indice, destaque }, i) => (
+      {COLUNAS.map(({ indice, destaque }, i) => (
         <motion.div
           key={indice}
           data-cabecalho-escuro={destaque || undefined}
@@ -239,13 +248,10 @@ function ComparacaoVertical({ parado }: { parado: boolean }) {
               {destaque && <MarcaTreeyo className="h-5 w-5 text-[#1fba11]" />}
               {P.colunas[indice]}
             </p>
-            <span className={cn('shrink-0 rounded-full px-3 py-1 text-[12px] font-semibold', destaque ? 'bg-[#1fba11] text-[#041a02]' : 'bg-black/[0.06] text-[#59625c]')}>
-              {custo.valores[indice]}
-            </span>
           </div>
           <ul className="mt-4 space-y-2.5">
-            {recursos.map((linha) => {
-              const tem = linha.valores[indice] === true;
+            {P.linhas.map((linha) => {
+              const tem = linha.valores[indice];
               return (
                 <li
                   key={linha.nome}

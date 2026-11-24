@@ -26,6 +26,13 @@ enum PaymentMethod {
   CASH
 }
 
+// Semente, Broto e Árvore
+enum Plan {
+  SEED
+  SPROUT
+  TREE
+}
+
 enum AccountKind {
   BANK
   CASH
@@ -43,6 +50,8 @@ model User {
   passwordHash String
   emailVerifiedAt DateTime?
   termsAcceptedAt DateTime?
+  // Plano escolhido no cadastro (ainda sem cobrança); vazio nas contas de antes dos planos
+  plan         Plan?
   firstName    String
   lastName     String
   createdAt    DateTime @default(now())
@@ -155,6 +164,7 @@ model RefreshToken {
 enum EmailCodePurpose {
   VERIFY_EMAIL
   UNLOCK_LOGIN
+  RESET_PASSWORD
 }
 
 model EmailCode {
@@ -164,6 +174,9 @@ model EmailCode {
   attempts  Int              @default(0)
   expiresAt DateTime
   createdAt DateTime         @default(now())
+  // Quantos códigos saíram desde windowStart (limite por dia)
+  sentCount   Int      @default(1)
+  windowStart DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

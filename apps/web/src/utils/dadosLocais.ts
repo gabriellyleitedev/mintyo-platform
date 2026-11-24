@@ -1,4 +1,5 @@
-import { STORAGE_KEYS } from './storage';
+import { demoAtiva } from '@/demo/demo';
+import { STORAGE_KEYS, armazenamento } from './storage';
 
 // O que o Treeyo guarda neste navegador (lembretes, avisos, preferências), para a cópia de segurança e
 // para "apagar tudo". O tema fica de fora: é do aparelho, não dos dados. Os lançamentos ficam na API;
@@ -11,7 +12,7 @@ export function lerDadosLocais(): Record<string, unknown> {
   const dados: Record<string, unknown> = {};
   for (const chave of CHAVES_DE_DADOS) {
     try {
-      const bruto = localStorage.getItem(chave);
+      const bruto = armazenamento().getItem(chave);
       if (bruto !== null) dados[chave] = JSON.parse(bruto);
     } catch {
       // chave corrompida: não entra na cópia
@@ -24,8 +25,8 @@ export function lerDadosLocais(): Record<string, unknown> {
 export function gravarDadosLocais(dados: Record<string, unknown>): void {
   for (const chave of CHAVES_DE_DADOS) {
     try {
-      if (chave in dados) localStorage.setItem(chave, JSON.stringify(dados[chave]));
-      else localStorage.removeItem(chave);
+      if (chave in dados) armazenamento().setItem(chave, JSON.stringify(dados[chave]));
+      else armazenamento().removeItem(chave);
     } catch {
       // storage cheio ou bloqueado
     }
@@ -34,8 +35,10 @@ export function gravarDadosLocais(dados: Record<string, unknown>): void {
 
 export function apagarDadosLocais(): void {
   for (const chave of [...CHAVES_DE_DADOS, STORAGE_KEYS.lancamentos]) {
-    try { localStorage.removeItem(chave); } catch { /* bloqueado */ }
+    try { armazenamento().removeItem(chave); } catch { /* bloqueado */ }
   }
+  // Na demonstração a aba continua marcada como demonstração
+  if (demoAtiva()) return;
   try { sessionStorage.clear(); } catch { /* bloqueado */ }
 }
 

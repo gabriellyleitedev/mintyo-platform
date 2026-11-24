@@ -1,0 +1,178 @@
+// Servidor de mentira da demonstração: responde às rotas da API na memória da aba, sem rede e sem gravar nada.
+// As contas são as da própria API (mesmo arquivo), para a demonstração nunca mostrar um número diferente.
+import { addDays, startOfMonth } from '../../../api/src/domain/dates';
+import { balanceAt, balanceSeries, meiLimit, pendingByUrgency, periodTotals } from '../../../api/src/domain/overview';
+import { ApiError, type RequestOptions } from '@/api/client';
+import type { Account, AccountKind, Category, Overview, Transaction, TransactionInput, TransactionPage, TransactionType } from '@/api/types';
+import { dataLocalISO, type DataISO } from '@/domain/datas';
+import { compararIdsDesc, novoIdLancamento } from '@/utils/id';
+
+interface ItemTroca extends Omit<TransactionInput, 'accountId' | 'categoryId'> {
+  id: string;
+  accountName: string;
+  accountKind: AccountKind;
+  categoryName: string;
+}
+
+const mesmoNome = (a: string, b: string) => a.trim().toLocaleLowerCase('pt-BR') === b.trim().toLocaleLowerCase('pt-BR');
+const naoExiste = () => new ApiError(404, 'Lançamento não encontrado');
+
+export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
+  let contas: Account[] = [];
+  let categorias: Category[] = [];
+  let lancamentos: Transaction[] = [];
+  const apagados = new Map<string, Transaction>();
+
+  const conta = (name: string, kind: AccountKind = 'BANK') => {
+    let achada = contas.find((c) => mesmoNome(c.name, name));
+    if (!achada) contas.push((achada = { id: crypto.randomUUID(), name: name.trim(), kind }));
+    return achada;
+  };
+  const categoria = (type: TransactionType, name: string) => {
+    let achada = categorias.find((c) => c.type === type && mesmoNome(c.name, name));
+    if (!achada) categorias.push((achada = { id: crypto.randomUUID(), type, name: name.trim() }));
+    return achada;
+  };
+  const montar = (id: string, dados: Omit<TransactionInput, 'accountId' | 'categoryId'>, c: Account, k: Category): Transaction => {
+    const agora = new Date().toISOString();
+    return {
+      id, type: dados.type, status: dados.status, amountCents: dados.amountCents, date: dados.date, paymentMethod: dados.paymentMethod,
+      description: dados.description ?? null, account: { id: c.id, name: c.name }, category: { id: k.id, name: k.name }, createdAt: agora, updatedAt: agora,
+    };
+  };
+  const montarPorId = (id: string, dados: TransactionInput) => {
+    const c = contas.find((x) => x.id === dados.accountId);
+    const k = categorias.find((x) => x.id === dados.categoryId);
+    if (!c || !k) throw new ApiError(400, 'Banco ou categoria não encontrados');
+    return montar(id, dados, c, k);
+  };
+  const ordenados = () => [...lancamentos].sort((a, b) => b.date.localeCompare(a.date) || compararIdsDesc(a.id, b.id));
+  const trocarLista = (itens: ItemTroca[]) => {
+    const novos = itens.map((i) => montar(i.id, i, conta(i.accountName, i.accountKind), categoria(i.type, i.categoryName)));
+    const ficam = new Set(itens.map((i) => i.id));
+    lancamentos.filter((l) => !ficam.has(l.id)).forEach((l) => apagados.set(l.id, l));
+    lancamentos = novos;
+    const emUso = new Set(novos.flatMap((l) => [l.account.id, l.category.id]));
+    contas = contas.filter((c) => emUso.has(c.id));
+    categorias = categorias.filter((c) => emUso.has(c.id));
+    return { total: novos.length };
+  };
+
+  const visaoGeral = (date: DataISO): Overview => {
+    const inicio = startOfMonth(date);
+    const balance = balanceAt(lancamentos, date);
+    return {
+      date,
+      hasTransactions: lancamentos.length > 0,
+      balance,
+      monthChange: balance - balanceAt(lancamentos, addDays(inicio, -1)),
+      month: periodTotals(lancamentos, inicio, date),
+      balanceSeries: balanceSeries(lancamentos, date, 30),
+      pending: pendingByUrgency(lancamentos, date),
+      recent: ordenados().filter((l) => l.date <= date).slice(0, 4),
+      meiLimit: meiLimit(lancamentos, date),
+    };
+  };
+
+  trocarLista(exemplos(hoje));
+
+  const rotear = (path: string, { method = 'GET', body, query = {} }: RequestOptions): unknown => {
+    const [, recurso, id, acao] = path.split('/');
+    const rota = `${method} /${recurso}`;
+    if (rota === 'GET /dashboard') return visaoGeral(String(query.date ?? hoje));
+    if (rota === 'GET /accounts') return contas;
+    if (rota === 'GET /categories') return categorias;
+    if (rota === 'POST /accounts') {
+      const { name, kind } = body as { name: string; kind?: AccountKind };
+      return conta(name, kind);
+    }
+    if (rota === 'POST /categories') {
+      const { type, name } = body as { type: TransactionType; name: string };
+      return categoria(type, name);
+    }
+    if (recurso === 'transactions') {
+      if (method === 'GET' && !id) {
+        const page = Number(query.page ?? 1);
+        const pageSize = Number(query.pageSize ?? 100);
+        return { items: ordenados().slice((page - 1) * pageSize, page * pageSize), total: lancamentos.length, page, pageSize } satisfies TransactionPage;
+      }
+      if (method === 'PUT') return trocarLista((body as { items: ItemTroca[] }).items);
+      if (method === 'POST' && acao === 'restore') {
+        const volta = apagados.get(id);
+        if (!volta) throw naoExiste();
+        apagados.delete(id);
+        lancamentos.push(volta);
+        return volta;
+      }
+      if (method === 'POST') {
+        const dados = body as TransactionInput & { id: string };
+        const novo = montarPorId(dados.id, dados);
+        lancamentos.push(novo);
+        return novo;
+      }
+      const atual = lancamentos.find((l) => l.id === id);
+      if (!atual) throw naoExiste();
+      if (method === 'PATCH') {
+        const novo = { ...montarPorId(id, body as TransactionInput), createdAt: atual.createdAt };
+        lancamentos = lancamentos.map((l) => (l.id === id ? novo : l));
+        return novo;
+      }
+      if (method === 'DELETE') {
+        apagados.set(id, atual);
+        lancamentos = lancamentos.filter((l) => l.id !== id);
+        return undefined;
+      }
+    }
+    throw new ApiError(404, 'Isso não faz parte da demonstração');
+  };
+
+  // Cópia na saída: a tela nunca mexe nos dados daqui por engano
+  return <T>(path: string, options: RequestOptions = {}): T => structuredClone(rotear(path, options)) as T;
+}
+
+// ---------- dados de exemplo ----------
+
+// Seis meses de um MEI inventado, sempre até hoje. Semente fixa: todo mundo vê os mesmos valores.
+function exemplos(hoje: DataISO): ItemTroca[] {
+  let s = 42;
+  const sorteio = () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const entre = (min: number, max: number) => Math.floor(min + sorteio() * (max - min + 1));
+  const um = <T,>(lista: readonly T[]) => lista[Math.floor(sorteio() * lista.length)];
+
+  const itens: ItemTroca[] = [];
+  const base = Date.now() - 1_000_000;
+  const por = (type: TransactionType, date: DataISO, reais: number, categoryName: string, extra: Partial<ItemTroca> = {}) =>
+    itens.push({
+      id: novoIdLancamento(base + itens.length), type, date, amountCents: Math.round(reais * 100), categoryName,
+      status: date <= hoje ? 'COMPLETED' : 'PENDING', paymentMethod: 'PIX', accountName: um(['Nubank PJ', 'Itaú']), accountKind: 'BANK', ...extra,
+    });
+
+  const [ano, mes] = hoje.split('-').map(Number);
+  for (let atras = 5; atras >= 0; atras--) {
+    const inicio = new Date(Date.UTC(ano, mes - 1 - atras, 1)).toISOString().slice(0, 10);
+    const dias = new Date(Date.UTC(ano, mes - atras, 0)).getUTCDate();
+    const dia = (n: number) => addDays(inicio, Math.min(n, dias) - 1);
+
+    for (let i = 0, n = entre(10, 14); i < n; i++) {
+      por('INCOME', dia(entre(1, dias)), entre(180, 1500), um(['Vendas', 'Serviços', 'Pix de clientes']), { paymentMethod: um(['PIX', 'PIX', 'CREDIT', 'DEBIT'] as const) });
+    }
+    por('EXPENSE', dia(5), 950, 'Aluguel');
+    por('EXPENSE', dia(10), 119.9, 'Internet');
+    por('EXPENSE', dia(20), 75.9, 'DAS');
+    for (let i = 0, n = entre(3, 6); i < n; i++) {
+      por('EXPENSE', dia(entre(1, dias)), entre(40, 600), um(['Fornecedor', 'Material', 'Transporte']), { paymentMethod: um(['PIX', 'DEBIT'] as const) });
+    }
+    por('INVESTMENT', dia(15), 200, 'Reserva', { accountName: 'Nubank PJ' });
+  }
+
+  // Para a Fila Inteligente ter o que mostrar em qualquer dia do mês
+  por('EXPENSE', addDays(hoje, -3), 286.5, 'Fornecedor', { status: 'PENDING' });
+  por('EXPENSE', hoje, 120, 'Material', { status: 'PENDING' });
+  por('INCOME', addDays(hoje, 3), 980, 'Serviços');
+  return itens;
+}

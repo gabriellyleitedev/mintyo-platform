@@ -1,0 +1,45 @@
+import { CONTATO } from '@/site/textos';
+
+// Termos de uso e Política de privacidade. Descrevem o que o sistema faz hoje: mudou o sistema, muda aqui.
+
+interface Documento {
+  titulo: string;
+  atualizado: string;
+  resumo: string;
+  secoes: { titulo: string; paragrafos?: string[]; itens?: string[] }[];
+}
+
+export type DocumentoId = 'termos' | 'privacidade';
+
+const ATUALIZADO = '23 de novembro de 2026';
+
+export const DOCUMENTOS: Record<DocumentoId, Documento> = {
+  termos: {
+    titulo: 'Termos de uso',
+    atualizado: ATUALIZADO,
+    resumo: 'A Treeyo ajuda o MEI a organizar entradas, saídas e o limite do ano. Estes são os combinados para usar.',
+    secoes: [
+      { titulo: 'O que a Treeyo faz', paragrafos: ['Você anota os seus lançamentos e a Treeyo organiza e faz as contas. Ela não acessa o seu banco, não faz pagamentos e não emite o DAS.', 'Os números ajudam no dia a dia, mas não substituem um contador. Confira valores e prazos nos canais oficiais antes de decidir.'] },
+      { titulo: 'Sua conta', itens: ['Use um e-mail seu e dados verdadeiros.', 'Guarde a sua senha e não passe códigos de verificação para ninguém. A Treeyo nunca pede a sua senha.', 'A conta é pessoal. Avise a gente se notar um acesso estranho.', 'É preciso ter 18 anos ou mais.'] },
+      { titulo: 'Planos e preço', paragrafos: ['A Treeyo está em fase de testes e nada é cobrado agora. O plano escolhido no cadastro fica só registrado. Se um dia houver cobrança, você será avisado antes e decide se quer continuar.'] },
+      { titulo: 'O que não vale', itens: ['Tentar entrar na conta de outra pessoa ou burlar a segurança.', 'Usar a Treeyo para atividade ilegal.', 'Sobrecarregar o serviço com acessos automáticos.'], paragrafos: ['Contas que fizerem isso podem ser bloqueadas.'] },
+      { titulo: 'Disponibilidade', paragrafos: ['Por estar em testes, a Treeyo pode ficar fora do ar, mudar ou ser encerrada. Baixe uma cópia dos seus dados de vez em quando, em Configurações. Se o serviço for encerrado, avisaremos por e-mail para você baixar os dados antes.', 'Nada aqui tira os direitos que a lei garante a você.'] },
+      { titulo: 'Sair', paragrafos: ['Você pode excluir a sua conta quando quiser, em Configurações > Apagar dados.'] },
+      { titulo: 'Mudanças e contato', paragrafos: ['Se estes termos mudarem de forma importante, avisaremos por e-mail. Vale a lei brasileira.', `Dúvidas: ${CONTATO.email}`] },
+    ],
+  },
+  privacidade: {
+    titulo: 'Política de privacidade',
+    atualizado: ATUALIZADO,
+    resumo: 'Guardamos só o necessário para a Treeyo funcionar, não vendemos dados e você pode apagar tudo. Seguimos a Lei Geral de Proteção de Dados (LGPD).',
+    secoes: [
+      { titulo: 'O que guardamos', itens: ['Cadastro: nome, sobrenome, e-mail, plano escolhido e a data em que você aceitou os termos.', 'Senha: só uma versão embaralhada (hash), que não dá para desfazer.', 'O que você anota: lançamentos, bancos (só o nome) e categorias.', 'Segurança: códigos de e-mail, sessões e tentativas de login, guardados embaralhados.', 'No seu aparelho: lembretes, avisos, preferências e foto. Isso não vai para o nosso servidor.'], paragrafos: ['Não pedimos CPF, celular, senha do banco nem número de conta ou cartão.'] },
+      { titulo: 'Para que usamos', itens: ['Fazer a Treeyo funcionar para você (execução do contrato).', 'Proteger a conta contra invasão e abuso (legítimo interesse).', 'Contar visitas ao site de forma agregada, sem cookies de propaganda (legítimo interesse).'] },
+      { titulo: 'Quem pode ver', paragrafos: ['Nenhum outro usuário vê os seus dados. Quem cuida do sistema tem acesso técnico ao banco de dados e só o usa para manutenção, segurança ou quando você pede ajuda.', 'Não vendemos nem alugamos dados. Só entregamos a autoridades quando a lei obriga.'] },
+      { titulo: 'Empresas que nos ajudam', itens: ['Vercel: hospeda o site e conta as visitas.', 'Render: roda o servidor.', 'Neon: guarda o banco de dados.', 'Google: envia os e-mails com código.'], paragrafos: ['Os dados ficam em servidores nos Estados Unidos, com conexão criptografada.'] },
+      { titulo: 'Por quanto tempo', itens: ['Conta e lançamentos: enquanto a conta existir.', 'Um lançamento excluído sai das telas na hora e do banco em cerca de 7 dias.', '"Apagar lançamentos", "Apagar tudo" e "Excluir minha conta" apagam do banco na hora.', 'Tentativas de login e códigos vencidos: cerca de 1 dia. Sessões: até 30 dias.'], paragrafos: ['Cópias de segurança automáticas dos provedores podem guardar dados apagados por um período curto, até serem substituídas.'] },
+      { titulo: 'Cookies', paragrafos: ['Usamos um único cookie, necessário para manter você conectado. O navegador não deixa o código da página ler esse cookie.'] },
+      { titulo: 'Seus direitos', paragrafos: ['Em Configurações você vê, corrige, baixa e apaga os seus dados sem pedir para ninguém. Para qualquer outro direito da LGPD, escreva para a gente. Você também pode procurar a ANPD (Autoridade Nacional de Proteção de Dados).', `Contato sobre privacidade: ${CONTATO.email}`] },
+    ],
+  },
+};
