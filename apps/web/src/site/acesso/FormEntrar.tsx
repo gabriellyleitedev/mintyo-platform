@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { destravarLogin, reenviarCodigo } from '@/api/auth';
+import { destravarLogin, reenviarCodigo, reenviarDestrave } from '@/api/auth';
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/context/AuthContext';
 import { BotaoPrincipal, CampoSenha, Campo, LinhaErro } from '@/site/acesso/Campos';
@@ -35,11 +35,12 @@ export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
       aoEntrar();
     } catch (falha) {
       setEnviando(false);
-      setSenha('');
+      // A confirmação do e-mail ainda usa a senha digitada; nos outros erros ela é apagada
       if (falha instanceof ApiError && falha.status === 403) {
         void reenviarCodigo(normalizarEmail(email)).catch(() => undefined);
         return setEtapa('confirmar');
       }
+      setSenha('');
       if (falha instanceof ApiError && falha.status === 423) return setEtapa('destravar');
       setErro(falha instanceof ApiError ? falha.message : 'Algo deu errado. Tente de novo.');
     }
@@ -47,6 +48,7 @@ export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
 
   const voltarParaSenha = (mensagem = '') => {
     setEtapa('senha');
+    setSenha('');
     setErro('');
     setAviso(mensagem);
   };
@@ -57,7 +59,7 @@ export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
         email={email}
         {...T.confirmar}
         aoConfirmar={async (codigo) => {
-          await confirmarEmail(normalizarEmail(email), codigo);
+          await confirmarEmail(normalizarEmail(email), codigo, senha);
           aoEntrar();
         }}
         aoReenviar={() => reenviarCodigo(normalizarEmail(email))}
@@ -75,6 +77,7 @@ export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
           await destravarLogin(normalizarEmail(email), codigo);
           voltarParaSenha(T.destravado);
         }}
+        aoReenviar={() => reenviarDestrave(normalizarEmail(email))}
         aoVoltar={() => voltarParaSenha()}
       />
     );
@@ -87,7 +90,6 @@ export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
         aoVoltar={() => voltarParaSenha()}
         aoTrocar={(comEmail) => {
           setEmail(comEmail);
-          setSenha('');
           voltarParaSenha(ACESSO.esqueci.trocada);
         }}
       />

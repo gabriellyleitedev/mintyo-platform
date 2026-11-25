@@ -331,7 +331,7 @@ export const ACESSO = {
     rotulo: 'Código de verificação',
     reenviar: 'Reenviar código',
     reenviarEm: (s: number) => `Reenviar em ${s}s`,
-    reenviado: 'Código reenviado',
+    reenviado: 'Pedido feito. Veja também o spam.',
     erro: 'Digite os 6 números do código',
   },
 
@@ -385,7 +385,7 @@ export const ACESSO = {
 
     codigo: {
       titulo: 'Confirme seu e-mail',
-      subtitulo: 'Enviamos um código de 6 números para',
+      subtitulo: 'Se já tem conta confirmada, volte e use Entrar. Se for nova, enviamos um código de 6 números para',
       botao: 'Criar minha conta',
     },
   },

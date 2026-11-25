@@ -38,6 +38,13 @@ export class EmailCodeDto extends EmailDto {
   code!: string;
 }
 
+export class VerifyEmailDto extends EmailCodeDto {
+  @ApiProperty({ description: 'A senha que fica valendo na conta', maxLength: 128 })
+  @IsString()
+  @MaxLength(128)
+  password!: string;
+}
+
 export class LoginDto extends EmailDto {
   @ApiProperty({ example: 'treeyo-dev-123' })
   @IsString()
@@ -106,8 +113,8 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'E-mail confirmado: já entra, como no login' })
   @ApiBadRequestResponse({ description: 'Código inválido, vencido ou com tentativas esgotadas' })
-  async verifyEmail(@Body() dto: EmailCodeDto, @Res({ passthrough: true }) response: Response) {
-    return this.respond(response, await this.auth.verifyEmail(dto.email, dto.code));
+  async verifyEmail(@Body() dto: VerifyEmailDto, @Res({ passthrough: true }) response: Response) {
+    return this.respond(response, await this.auth.verifyEmail(dto.email, dto.code, dto.password));
   }
 
   @Post('unlock')
@@ -124,6 +131,14 @@ export class AuthController {
   @ApiOkResponse({ description: 'Sempre a mesma resposta; um código novo no máximo a cada 60 segundos' })
   async resendCode(@Body() dto: EmailDto) {
     await this.auth.resendCode(dto.email);
+    return { message: CODE_SENT };
+  }
+
+  @Post('resend-unlock')
+  @HttpCode(HttpStatus.OK)
+  @ApiOkResponse({ description: 'Sempre a mesma resposta; só envia se o login estiver bloqueado' })
+  async resendUnlock(@Body() dto: EmailDto) {
+    await this.auth.resendUnlock(dto.email);
     return { message: CODE_SENT };
   }
 

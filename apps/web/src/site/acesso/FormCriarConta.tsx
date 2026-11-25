@@ -25,6 +25,8 @@ export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {
   const [plano, setPlano] = useState<Plano | null>(() => planoDoLink(search));
   const [passo, setPasso] = useState<Passo>(plano ? 1 : 0);
   const [dados, setDados] = useState<Dados>({ nome: '', sobrenome: '', email: '' });
+  // Só na memória, até confirmar: é a senha que fica valendo na conta
+  const [senha, setSenha] = useState('');
 
   return (
     <>
@@ -39,17 +41,17 @@ export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {
         >
           {passo === 0 && <PassoPlano inicial={plano} aoContinuar={(p) => { setPlano(p); setPasso(1); }} />}
           {passo === 1 && plano && <PassoDados plano={plano} inicial={dados} aoVoltar={() => setPasso(0)} aoContinuar={(d) => { setDados(d); setPasso(2); }} />}
-          {passo === 2 && plano && <PassoSenha plano={plano} dados={dados} aoVoltar={() => setPasso(1)} aoContinuar={() => setPasso(3)} />}
+          {passo === 2 && plano && <PassoSenha plano={plano} dados={dados} aoVoltar={() => setPasso(1)} aoContinuar={(s) => { setSenha(s); setPasso(3); }} />}
           {passo === 3 && (
             <PassoCodigo
               email={dados.email}
               {...T.codigo}
               aoConfirmar={async (codigo) => {
-                await confirmarEmail(dados.email, codigo);
+                await confirmarEmail(dados.email, codigo, senha);
                 aoCriar();
               }}
               aoReenviar={() => reenviarCodigo(dados.email)}
-              aoVoltar={() => setPasso(1)}
+              aoVoltar={() => { setSenha(''); setPasso(1); }}
             />
           )}
         </motion.div>
@@ -187,7 +189,7 @@ function PassoDados({ plano, inicial, aoVoltar, aoContinuar }: { plano: Plano; i
 
 // ---------- 3. Sua senha ----------
 
-function PassoSenha({ plano, dados, aoVoltar, aoContinuar }: { plano: Plano; dados: Dados; aoVoltar: () => void; aoContinuar: () => void }) {
+function PassoSenha({ plano, dados, aoVoltar, aoContinuar }: { plano: Plano; dados: Dados; aoVoltar: () => void; aoContinuar: (senha: string) => void }) {
   const S = T.senha;
   const [senha, setSenha] = useState('');
   const [confirmar, setConfirmar] = useState('');
@@ -204,7 +206,7 @@ function PassoSenha({ plano, dados, aoVoltar, aoContinuar }: { plano: Plano; dad
     setEnviando(true);
     try {
       await cadastrar({ firstName: dados.nome, lastName: dados.sobrenome, email: dados.email, password: senha, plan: plano.id, acceptTerms: termos });
-      aoContinuar();
+      aoContinuar(senha);
     } catch (falha) {
       setEnviando(false);
       setErro(falha instanceof ApiError ? falha.message : 'Algo deu errado. Tente de novo.');

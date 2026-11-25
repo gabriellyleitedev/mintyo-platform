@@ -87,6 +87,7 @@ export default function PassoCodigo({ email, titulo, subtitulo, botao, aoConfirm
   const reenviar = async () => {
     if (!aoReenviar) return;
     setEspera(ESPERA_REENVIO);
+    setReenviado(false);
     setErro('');
     recomecar();
     try {

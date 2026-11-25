@@ -33,7 +33,7 @@ const destravar = (code: string, comEmail = email) => http.post('/api/v1/auth/un
 const cookieDe = (resposta: request.Response) => ([] as string[]).concat(resposta.headers['set-cookie'] ?? []).find((c) => c.startsWith('treeyo_refresh='));
 const renovar = (cookie: string) => http.post('/api/v1/auth/refresh').set('Cookie', cookie.split(';')[0]);
 const comToken = (token: string) => http.get('/api/v1/users/me').set('Authorization', `Bearer ${token}`);
-const confirmar = (code: string, comEmail = email) => http.post('/api/v1/auth/verify-email').send({ email: comEmail, code });
+const confirmar = (code: string, comEmail = email, password = SENHA) => http.post('/api/v1/auth/verify-email').send({ email: comEmail, code, password });
 const reenviar = (comEmail = email) => http.post('/api/v1/auth/resend-code').send({ email: comEmail });
 const ultimoCodigo = (para = email) => enviados.findLast((m) => m.to === para)?.subject.match(/\d{6}/)?.[0];
 const codigoErrado = (certo: string) => String((Number(certo) + 1) % 1_000_000).padStart(6, '0');
@@ -86,7 +86,7 @@ describe('cadastro', () => {
   });
 
   it('e-mail repetido (com outra caixa) recebe a mesma resposta e não duplica', async () => {
-    const resposta = await cadastrar({ email: email.toUpperCase(), firstName: 'Outra' }).expect(201);
+    const resposta = await cadastrar({ email: email.toUpperCase() }).expect(201);
     expect(resposta.body).toEqual({ message: 'Se o e-mail puder ser usado, enviamos um código para ele.' });
     expect(await prisma.user.count({ where: { email } })).toBe(1);
   });
@@ -162,6 +162,44 @@ describe('confirmação do e-mail', () => {
     for (let i = 0; i < 3; i++) await confirmar(codigoErrado(certo), outro).expect(400);
     await confirmar(certo, outro).expect(400);
     expect((await usuarioDe(outro)).emailVerifiedAt).toBeNull();
+  });
+
+  it('refazer o cadastro sem confirmar: vale a senha nova e o nome novo', async () => {
+    const conta = `refeito-${sufixo}@teste.dev`;
+    const nova = 'Segunda boa 456!';
+    await cadastrar({ email: conta }).expect(201);
+    await cadastrar({ email: conta, password: nova, firstName: 'Bia' }).expect(201);
+    await entrar(nova, conta).expect(403);
+    const resposta = await confirmar(ultimoCodigo(conta)!, conta, nova).expect(200);
+    expect(resposta.body).toMatchObject({ user: { firstName: 'Bia' } });
+    await entrar(SENHA, conta).expect(401);
+    await entrar(nova, conta).expect(200);
+  }, 20_000);
+
+  it.each(['antes', 'depois'])('quem cadastrou o e-mail de outra pessoa %s dela não fica com acesso', async (ordem) => {
+    const conta = `dona-${ordem}-${sufixo}@teste.dev`;
+    const invasora = 'Invasora 789!';
+    const senhas = ordem === 'antes' ? [invasora, SENHA] : [SENHA, invasora];
+    for (const password of senhas) await cadastrar({ email: conta, password }).expect(201);
+    await confirmar(ultimoCodigo(conta)!, conta, SENHA).expect(200);
+    await entrar(invasora, conta).expect(401);
+    await entrar(SENHA, conta).expect(200);
+  });
+
+  it('cadastrar de novo não muda uma conta já confirmada', async () => {
+    const conta = await novaConta('intocada');
+    const antes = await usuarioDe(conta);
+    await cadastrar({ email: conta, password: 'Invasora 789!', firstName: 'Bia' }).expect(201);
+    expect(await usuarioDe(conta)).toEqual(antes);
+  });
+
+  it('sem senha ou com senha fraca não confirma nem gasta o código', async () => {
+    const conta = `vazia-${sufixo}@teste.dev`;
+    await cadastrar({ email: conta }).expect(201);
+    const codigo = ultimoCodigo(conta)!;
+    await http.post('/api/v1/auth/verify-email').send({ email: conta, code: codigo }).expect(400);
+    await confirmar(codigo, conta, 'fraca').expect(400);
+    await confirmar(codigo, conta).expect(200);
   });
 
   it('o código de uma conta não confirma outra', async () => {
@@ -269,6 +307,23 @@ describe('bloqueio depois de 3 senhas erradas', () => {
     await entrar('errada', conta).expect(401);
     await entrar(SENHA, conta).expect(200);
   });
+
+  it('reenvia o código de destravar só com o login bloqueado e depois de 60 segundos', async () => {
+    const reenviarDestrave = (conta: string) => http.post('/api/v1/auth/resend-unlock').send({ email: conta }).expect(200);
+    const livre = await novaConta('livre');
+    const conta = await novaConta('reenvio');
+    for (let i = 0; i < 3; i++) await entrar('errada', conta);
+    const antes = enviados.length;
+    const resposta = await reenviarDestrave(livre);
+    expect((await reenviarDestrave(`ninguem-${sufixo}@teste.dev`)).body).toEqual(resposta.body);
+    expect((await reenviarDestrave(conta)).body).toEqual(resposta.body);
+    expect(enviados.length).toBe(antes);
+    await prisma.emailCode.updateMany({ where: { user: { email: conta }, purpose: 'UNLOCK_LOGIN' }, data: { createdAt: new Date(Date.now() - 61_000) } });
+    await reenviarDestrave(conta);
+    expect(enviados.length).toBe(antes + 1);
+    await destravar(enviados.at(-1)!.text.match(/\d{6}/)![0], conta).expect(200);
+    await entrar(SENHA, conta).expect(200);
+  }, 20_000);
 
   it('e-mail sem conta bloqueia igual, sem enviar nada', async () => {
     const ninguem = `fantasma-${sufixo}@teste.dev`;

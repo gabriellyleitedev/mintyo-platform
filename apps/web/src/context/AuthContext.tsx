@@ -14,7 +14,7 @@ interface AuthContextValue {
   /** Recupera a sessão pelo cookie, uma vez por carregamento da página; depois de um erro, tenta de novo */
   verificar: () => void;
   entrar: (email: string, senha: string) => Promise<void>;
-  confirmarEmail: (email: string, codigo: string) => Promise<void>;
+  confirmarEmail: (email: string, codigo: string, senha: string) => Promise<void>;
   sair: () => Promise<void>;
   /** Painel com dados de exemplo, sem conta e sem API */
   demo: boolean;
@@ -74,8 +74,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     assumirSessao(await auth.entrar(email, senha));
   }, [assumirSessao]);
 
-  const confirmarEmail = useCallback(async (email: string, codigo: string) => {
-    assumirSessao(await auth.confirmarEmail(email, codigo));
+  const confirmarEmail = useCallback(async (email: string, codigo: string, senha: string) => {
+    assumirSessao(await auth.confirmarEmail(email, codigo, senha));
   }, [assumirSessao]);
 
   const sair = useCallback(async () => {

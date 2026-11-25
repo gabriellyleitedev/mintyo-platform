@@ -50,7 +50,9 @@ export class AuthService {
     const passwordHash = await hashPassword(password);
     const existing = await this.prisma.user.findUnique({ where: { email: data.email } });
     if (existing) {
-      if (!existing.emailVerifiedAt) await this.emailCodes.send(existing, EmailCodePurpose.VERIFY_EMAIL);
+      if (await this.updatePending(existing.id, { ...data, passwordHash })) {
+        await this.emailCodes.send({ ...existing, firstName: data.firstName }, EmailCodePurpose.VERIFY_EMAIL);
+      }
       return;
     }
     const user = await this.prisma.user.create({
@@ -59,17 +61,33 @@ export class AuthService {
     await this.emailCodes.send(user, EmailCodePurpose.VERIFY_EMAIL);
   }
 
+  // Só mexe em conta não confirmada; o filtro no banco vale mesmo se ela for confirmada neste instante.
+  private async updatePending(userId: string, data: Omit<RegisterInput, 'password'> & { passwordHash: string }): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.user.updateMany({ where: { id: userId, emailVerifiedAt: null }, data: { ...data, termsAcceptedAt: new Date() } });
+      if (count > 0) await tx.userSettings.updateMany({ where: { userId }, data: { nickname: data.firstName } });
+      return count > 0;
+    });
+  }
+
   async resendCode(email: string): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (user && !user.emailVerifiedAt) await this.emailCodes.send(user, EmailCodePurpose.VERIFY_EMAIL);
   }
 
-  async verifyEmail(email: string, code: string): Promise<Session> {
+  // Vale a senha de quem digitou o código: quem cadastrou este e-mail antes, com outra senha, perde o acesso.
+  async verifyEmail(email: string, code: string, password: string): Promise<Session> {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user || user.emailVerifiedAt) throw invalidCode();
-    await this.emailCodes.consume(user.id, EmailCodePurpose.VERIFY_EMAIL, code);
-    await this.prisma.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } });
-    return this.createSession(user, randomUUID());
+    await this.emailCodes.consume(user.id, EmailCodePurpose.VERIFY_EMAIL, code, () => {
+      const problem = passwordProblem(password, [user.firstName, user.lastName, email]);
+      if (problem) throw new BadRequestException(problem);
+    });
+    const passwordHash = await hashPassword(password);
+    // Se um "Esqueci a senha" confirmou a conta no meio do caminho, a senha de lá não é trocada
+    const { count } = await this.prisma.user.updateMany({ where: { id: user.id, emailVerifiedAt: null }, data: { passwordHash, emailVerifiedAt: new Date() } });
+    if (count === 0) throw invalidCode();
+    return this.createSession(await this.prisma.user.findUniqueOrThrow({ where: { id: user.id } }), randomUUID());
   }
 
   // 3 senhas erradas seguidas travam o e-mail por 15 min, exista a conta ou não; a dona recebe um código para destravar.
@@ -98,6 +116,11 @@ export class AuthService {
     if (!user) throw invalidCode();
     await this.emailCodes.consume(user.id, EmailCodePurpose.UNLOCK_LOGIN, code);
     await this.loginLock.clear(email);
+  }
+
+  async resendUnlock(email: string): Promise<void> {
+    const [user, blocked] = await Promise.all([this.prisma.user.findUnique({ where: { email } }), this.loginLock.isLocked(email)]);
+    if (user && blocked) await this.emailCodes.send(user, EmailCodePurpose.UNLOCK_LOGIN);
   }
 
   async forgotPassword(email: string): Promise<void> {

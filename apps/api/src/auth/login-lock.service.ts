@@ -33,6 +33,10 @@ export class LoginLockService {
     await this.prisma.loginAttempt.update({ where: { emailHash: emailHash(email) }, data: { lockedUntil: new Date(Date.now() + LOCK_MS) } });
   }
 
+  async isLocked(email: string): Promise<boolean> {
+    return (await this.prisma.loginAttempt.count({ where: { emailHash: emailHash(email), lockedUntil: { gt: new Date() } } })) > 0;
+  }
+
   async clear(email: string): Promise<void> {
     await this.prisma.loginAttempt.deleteMany({ where: { emailHash: emailHash(email) } });
   }
