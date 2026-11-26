@@ -72,6 +72,35 @@ export interface Overview {
   meiLimit: { revenue: number; limit: number; percent: number; remaining: number };
 }
 
+/** GET /dashboard/result: resultado do mês (DRE simples) */
+export interface MonthResult {
+  month: string;
+  income: ResultSection;
+  expenses: ResultSection;
+  investments: number;
+  result: number;
+  marginPercent: number | null;
+  previous: { month: string; income: number; expenses: number; result: number };
+  change: { income: number | null; expenses: number | null };
+  /** Entradas pagas por dia da semana: weekday 0 = domingo */
+  byWeekday: { weekday: number; income: number; count: number }[];
+  /** Entradas pagas por forma de pagamento × semana do mês (dias 1–7, 8–14, 15–21, 22–28, 29+) */
+  paymentHeatmap: { method: PaymentMethod; weeks: number[]; total: number }[];
+  insights: {
+    tone: 'good' | 'bad' | 'neutral';
+    kind: 'change' | 'biggest-expense' | 'best-day' | 'break-even';
+    title: string;
+    detail: string;
+  }[];
+  currentMonth: string;
+  firstMonth: string | null;
+}
+
+export interface ResultSection {
+  total: number;
+  byCategory: { category: string; amount: number }[];
+}
+
 export interface UsuarioSessao {
   id: string;
   email: string;

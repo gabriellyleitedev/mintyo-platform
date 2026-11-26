@@ -19,6 +19,11 @@ interface SidebarProps {
     onOpenSearch: () => void;
     /** Tablet: aberta, passa por cima do conteúdo (que fica desfocado) em vez de empurrá-lo */
     flutuante?: boolean;
+    /**
+     * Modo foco: a sidebar sai do fluxo na hora (o conteúdo ganha a largura de uma vez) e desliza
+     * para fora com transform. Animar a largura refazia o layout da tela inteira a cada quadro e travava.
+     */
+    oculta?: boolean;
 }
 
 const GERAL = NAV_ITEMS.filter((item) => item.section === 'Geral');
@@ -28,7 +33,7 @@ const SISTEMA = NAV_ITEMS.filter((item) => item.section === 'Sistema');
 const compacto = (centavos: number) =>
     (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1 });
 
-const Sidebar = ({ isCollapsed, setIsCollapsed, onOpenSearch, flutuante = false }: SidebarProps) => {
+const Sidebar = ({ isCollapsed, setIsCollapsed, onOpenSearch, flutuante = false, oculta = false }: SidebarProps) => {
     const { pathname } = useLocation();
     const { lancamentos } = useLancamentos();
     const { preferencias } = usePreferencias();
@@ -37,7 +42,9 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, onOpenSearch, flutuante = false 
 
     return (
         <aside
-            className={`${flutuante ? 'absolute inset-y-0 left-0 z-[70]' : 'relative z-50'} ${flutuante && !isCollapsed ? 'shadow-[24px_0_60px_-12px_rgba(0,0,0,0.6)]' : ''} h-screen hidden md:flex shrink-0 flex-col bg-canvas text-neutral-200 transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isCollapsed ? 'w-[76px]' : 'w-64 2xl:w-72'}`}
+            className={`${flutuante || oculta ? 'absolute inset-y-0 left-0 z-[70]' : 'relative z-50'} ${flutuante && !isCollapsed && !oculta ? 'shadow-[24px_0_60px_-12px_rgba(0,0,0,0.6)]' : ''} h-screen hidden md:flex shrink-0 flex-col bg-canvas text-neutral-200 transition-[width,opacity,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isCollapsed ? 'w-[76px]' : 'w-64 2xl:w-72'} ${oculta ? '-translate-x-full opacity-0 pointer-events-none' : 'translate-x-0'}`}
+            aria-hidden={oculta || undefined}
+            inert={oculta || undefined}
         >
             {/* TOPO: logo + recolher */}
             <div className={`h-[72px] flex items-center px-4 ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
@@ -170,6 +177,7 @@ function ItemMenu({ name, href, icon: Icone, ativo, recolhido, brilho }: ItemMen
         <li>
             <Link
                 to={href}
+                data-nav-href={href}
                 title={recolhido ? name : undefined}
                 aria-current={ativo ? 'page' : undefined}
                 className={`group relative h-10 rounded-xl flex items-center gap-3 text-sm transition-colors ${recolhido ? 'justify-center' : 'px-3'} ${

@@ -6,7 +6,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { todayIn } from '../src/domain/dates.js';
 import { PrismaClient, type Prisma } from '../src/generated/prisma/client.js';
-import type { Overview } from '../src/modules/dashboard/dashboard.service.js';
+import type { Overview, ResultResponse } from '../src/modules/dashboard/dashboard.service.js';
 import { ORIGEM_LIBERADA, carregarApp } from './support/app.js';
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
@@ -134,5 +134,35 @@ describe('GET /dashboard/overview', () => {
 
   it.each(['2026-02-30', '17/11/2026', 'hoje'])('recusa data "%s" com 400', async (date) => {
     await request(app.getHttpServer()).get(URL).query({ date }).expect(400);
+  });
+});
+
+describe('GET /dashboard/result', () => {
+  const RESULT = '/api/v1/dashboard/result';
+  const pedir = (query: Record<string, string> = {}) => request(app.getHttpServer()).get(RESULT).query(query);
+
+  it('só o pago do mês, por categoria, sem apagados, pendentes nem dados de outro usuário', async () => {
+    const r = (await pedir({ month: '2026-11' }).expect(200)).body as ResultResponse;
+    expect(r).toMatchObject({
+      month: '2026-11',
+      income: { total: 50050, byCategory: [{ category: 'INCOME', amount: 50050 }] },
+      expenses: { total: 20025, byCategory: [{ category: 'EXPENSE', amount: 20025 }] },
+      investments: 30000,
+      result: 30025,
+      previous: { month: '2026-10', income: 100000, expenses: 0, result: 100000 },
+      change: { income: -49.95, expenses: null },
+      firstMonth: '2026-10',
+    });
+    expect(r.marginPercent).toBeCloseTo(59.99, 2);
+  });
+
+  it('sem mês usa o mês de hoje no fuso do usuário', async () => {
+    const r = (await pedir().expect(200)).body as ResultResponse;
+    expect(r.month).toBe(todayIn('America/Sao_Paulo').slice(0, 7));
+    expect(r.currentMonth).toBe(r.month);
+  });
+
+  it.each(['2026-13', '2026-1', '11/2026', 'hoje'])('recusa mês "%s" com 400', async (month) => {
+    await pedir({ month }).expect(400);
   });
 });

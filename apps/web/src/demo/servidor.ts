@@ -1,9 +1,10 @@
 // Servidor de mentira da demonstração: responde às rotas da API na memória da aba, sem rede e sem gravar nada.
 // As contas são as da própria API (mesmo arquivo), para a demonstração nunca mostrar um número diferente.
 import { addDays, startOfMonth } from '../../../api/src/domain/dates';
+import { monthOf, monthResult } from '../../../api/src/domain/result';
 import { balanceAt, balanceSeries, meiLimit, pendingByUrgency, periodTotals } from '../../../api/src/domain/overview';
 import { ApiError, type RequestOptions } from '@/api/client';
-import type { Account, AccountKind, Category, Overview, Transaction, TransactionInput, TransactionPage, TransactionType } from '@/api/types';
+import type { Account, AccountKind, Category, MonthResult, Overview, Transaction, TransactionInput, TransactionPage, TransactionType } from '@/api/types';
 import { dataLocalISO, type DataISO } from '@/domain/datas';
 import { compararIdsDesc, novoIdLancamento } from '@/utils/id';
 
@@ -74,11 +75,18 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
     };
   };
 
+  const resultado = (mes: string): MonthResult => {
+    const comCategoria = lancamentos.map((l) => ({ ...l, category: l.category.name }));
+    const primeiro = lancamentos.reduce<string | null>((menor, l) => (menor === null || l.date < menor ? l.date : menor), null);
+    return { ...monthResult(comCategoria, mes), currentMonth: monthOf(hoje), firstMonth: primeiro && monthOf(primeiro) };
+  };
+
   trocarLista(exemplos(hoje));
 
   const rotear = (path: string, { method = 'GET', body, query = {} }: RequestOptions): unknown => {
     const [, recurso, id, acao] = path.split('/');
     const rota = `${method} /${recurso}`;
+    if (rota === 'GET /dashboard' && id === 'result') return resultado(String(query.month ?? monthOf(hoje)));
     if (rota === 'GET /dashboard') return visaoGeral(String(query.date ?? hoje));
     if (rota === 'GET /accounts') return contas;
     if (rota === 'GET /categories') return categorias;

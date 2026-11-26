@@ -7,6 +7,8 @@ import NotificationBell from "@/components/ui/NotificationBell";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { ROUTES } from "@/constants/navigation";
 import type { ModuloNotificacao } from "@/types/notificacao";
+import NavTopo from "./NavTopo";
+import { useLayoutOpcional } from "./contextoLayout";
 
 // Props comuns aos cabeçalhos mobile e desktop
 interface PageHeaderProps {
@@ -220,6 +222,7 @@ function MenuDaPagina({ posicao, onFechar }: { posicao: { top: number; left: num
 // seletor de tema e notificações.
 export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, modulo, variants, fixo = false }: PageHeaderDesktopProps) {
     // Fixo: um "sentinela" de 1px antes do cabeçalho diz se a página saiu do topo
+    const layout = useLayoutOpcional();
     const sentinelaRef = useRef<HTMLDivElement>(null);
     const [rolou, setRolou] = useState(false);
     useEffect(() => {
@@ -231,15 +234,19 @@ export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, m
     }, [fixo]);
 
     const classeFixo = fixo
-        ? `md:sticky md:top-0 z-40 md:-mx-8 md:px-8 xl:-mx-10 xl:px-10 border-b transition-[background-color,border-color] duration-300 ${rolou ? "bg-surface/75 backdrop-blur-xl backdrop-saturate-150 border-line" : "border-transparent"}`
+        ? `md:sticky md:top-0 z-40 md:!w-auto md:-mx-8 md:px-8 xl:-mx-10 xl:px-10 border-b transition-[background-color,border-color] duration-300 ${rolou ? "bg-surface/75 backdrop-blur-xl backdrop-saturate-150 border-line" : "border-transparent"}`
         : "";
 
     return (
         <>
         {fixo && <div ref={sentinelaRef} aria-hidden="true" className="hidden md:block h-px -mb-px" />}
-        <motion.header className={`hidden md:flex items-center justify-between w-full h-14 gap-4 shrink-0 mt-2 ${classeFixo} ${fixo ? "md:mt-0 md:h-[72px]" : ""}`} variants={variants}>
+        <motion.header className={`relative hidden md:flex items-center justify-between w-full h-14 gap-4 shrink-0 mt-2 ${classeFixo} ${fixo ? "md:mt-0 md:h-[72px]" : ""}`} variants={variants}>
+            {/* Modo foco: o menu sobe para o centro do cabeçalho */}
+            <AnimatePresence>
+                {layout?.modoFoco && <NavTopo aoBuscar={layout.abrirBusca} aoMostrarMenu={() => layout.setModoFoco(false)} esperarBolinhas={layout.bolinhasVoando} />}
+            </AnimatePresence>
             {/* Título fino à esquerda (altura de linha folgada para não cortar g, j, ç) */}
-            <h1 className="text-fg font-light text-[28px] tracking-[-0.02em] leading-[1.2] pb-1 -mt-1 truncate">{titulo}</h1>
+            <h1 className={`text-fg font-light text-[28px] tracking-[-0.02em] leading-[1.2] pb-1 -mt-1 truncate ${layout?.modoFoco ? "hidden xl:block" : ""}`}>{titulo}</h1>
 
             {/* À direita: busca em pílula, sol, lua e sino */}
             <div className="flex items-center gap-3 shrink-0">

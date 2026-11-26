@@ -14,6 +14,7 @@ import {
   type PendingByUrgency,
   type PeriodTotals,
 } from '../../domain/overview.js';
+import { firstDayOf, lastDayOf, monthOf, monthResult, shiftMonth, type IsoMonth, type MonthResult } from '../../domain/result.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import {
   toDbDate,
@@ -40,9 +41,51 @@ export interface Overview {
   meiLimit: MeiLimit;
 }
 
+export interface ResultResponse extends MonthResult {
+  /** Mês de hoje no fuso do usuário (a tela não avança além dele) */
+  currentMonth: IsoMonth;
+  /** Mês do lançamento mais antigo; null quando não há nenhum */
+  firstMonth: IsoMonth | null;
+}
+
 @Injectable()
 export class DashboardService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async result(userId: string, requestedMonth?: IsoMonth): Promise<ResultResponse> {
+    const settings = await this.prisma.userSettings.findUnique({ where: { userId }, select: { timezone: true } });
+    const currentMonth = monthOf(todayIn(settings?.timezone ?? DEFAULT_TIMEZONE));
+    const month = requestedMonth ?? currentMonth;
+    const active = { userId, deletedAt: null };
+
+    // O mês pedido e o anterior, só o que já foi pago/recebido
+    const [rows, first] = await this.prisma.$transaction([
+      this.prisma.transaction.findMany({
+        where: {
+          ...active,
+          status: 'COMPLETED',
+          date: { gte: toDbDate(firstDayOf(shiftMonth(month, -1))), lte: toDbDate(lastDayOf(month)) },
+        },
+        select: { type: true, status: true, amountCents: true, date: true, paymentMethod: true, category: { select: { name: true } } },
+      }),
+      this.prisma.transaction.findFirst({ where: active, select: { date: true }, orderBy: { date: 'asc' } }),
+    ]);
+
+    const entries = rows.map((r) => ({
+      type: r.type,
+      status: r.status,
+      amountCents: centsFromBigInt(r.amountCents),
+      date: r.date.toISOString().slice(0, 10),
+      category: r.category.name,
+      paymentMethod: r.paymentMethod,
+    }));
+
+    return {
+      ...monthResult(entries, month),
+      currentMonth,
+      firstMonth: first ? monthOf(first.date.toISOString().slice(0, 10)) : null,
+    };
+  }
 
   async overview(userId: string, requestedDate?: IsoDate): Promise<Overview> {
     const settings = await this.prisma.userSettings.findUnique({

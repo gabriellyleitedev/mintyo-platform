@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import Sidebar from './Sidebar';
@@ -9,6 +9,8 @@ import AvisoDemo from '@/demo/AvisoDemo';
 import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
 import type { ContextoLayout } from './contextoLayout';
 import { useMidia } from '@/utils/useCelular';
+import Revoada from './Revoada';
+import { origensDoMenuLateral, type OrigemBolinha } from './contasRevoada';
 
 // Tablet: iPad em pé (768–1023px) ou qualquer tela de toque com sidebar.
 // Ali a sidebar fica recolhida e, ao abrir, flutua por cima com o resto desfocado.
@@ -29,6 +31,20 @@ const Layout = () => {
     return () => media.removeEventListener('change', aoMudar);
   }, []);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  // Modo foco: a página pede para a sidebar sair e o menu subir para o cabeçalho
+  const [modoFoco, setModoFoco] = useState(false);
+  const modoFocoRef = useRef(false);
+  // Ao entrar no modo foco, os ícones do menu viram bolinhas e voam até a pílula do cabeçalho
+  const [revoada, setRevoada] = useState<OrigemBolinha[] | null>(null);
+  const mudarModoFoco = useCallback((ativo: boolean) => {
+    if (ativo && !modoFocoRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const origens = origensDoMenuLateral();
+      if (origens.length > 0) setRevoada(origens);
+    }
+    modoFocoRef.current = ativo;
+    setModoFoco(ativo);
+  }, []);
+  const encerrarRevoada = useCallback(() => setRevoada(null), []);
   const navigate = useNavigate();
   const tablet = useMidia(MEDIA_TABLET);
   const sidebarSobreposta = tablet && !isCollapsed;
@@ -61,24 +77,28 @@ const Layout = () => {
     return () => window.removeEventListener('keydown', handleK);
   }, []);
 
-  const contextoLayout = useMemo((): ContextoLayout => ({ abrirBusca: () => setIsSearchOpen(true) }), []);
+  const contextoLayout = useMemo(
+    (): ContextoLayout => ({ abrirBusca: () => setIsSearchOpen(true), modoFoco, setModoFoco: mudarModoFoco, bolinhasVoando: revoada !== null }),
+    [modoFoco, mudarModoFoco, revoada],
+  );
 
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-canvas">
       {/* SIDEBAR COM GATILHO DE BUSCA */}
       {/* Tablet: a sidebar flutua; este espaço guarda a largura dela recolhida */}
-      {tablet && <div aria-hidden="true" className="hidden md:block w-[76px] shrink-0" />}
+      {tablet && !modoFoco && <div aria-hidden="true" className="hidden md:block w-[76px] shrink-0" />}
       <Sidebar 
         isCollapsed={isCollapsed} 
         setIsCollapsed={setIsCollapsed} 
         onOpenSearch={() => setIsSearchOpen(true)}
         flutuante={tablet}
+        oculta={modoFoco}
       />
 
       {/* Tablet com a sidebar aberta: o resto desfoca para dar foco ao menu; tocar fora fecha */}
       <AnimatePresence>
-        {sidebarSobreposta && (
+        {sidebarSobreposta && !modoFoco && (
           <motion.div
             aria-hidden="true"
             onClick={() => setIsCollapsed(true)}
@@ -118,6 +138,8 @@ const Layout = () => {
         {/* DOCK PARA MOBILE */}
         <MobileDock onOpenSearch={() => setIsSearchOpen(true)}/>
       </main>
+
+      {revoada && <Revoada origens={revoada} aoTerminar={encerrarRevoada} />}
 
       {/* MODAL DE BUSCA */}
       <BuscaInteligente 

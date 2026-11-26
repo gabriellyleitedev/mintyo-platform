@@ -355,6 +355,53 @@
   box-shadow: inset 0 1px 0 var(--vidro-brilho), 0 20px 44px var(--tema-sombra);
 }
 
+/* Vidro com luz verde vindo do canto (painel do dia no Calendário, como um cartão em destaque). */
+@utility vidro-luz {
+  background:
+    radial-gradient(120% 90% at 100% 100%, rgb(31 186 17 / 0.30), transparent 62%),
+    radial-gradient(80% 60% at 0% 0%, rgb(255 255 255 / 0.05), transparent 60%),
+    linear-gradient(180deg, var(--vidro-fundo-topo), var(--vidro-fundo-base));
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--vidro-borda);
+  box-shadow: inset 0 1px 0 var(--vidro-brilho), 0 24px 60px var(--tema-sombra), 0 0 0 1px rgb(31 186 17 / 0.08);
+}
+
+/* Pílula "de vidro" (valores dentro dos dias do Calendário). Sem backdrop-filter de propósito:
+   são dezenas na tela e cada desfoque é recalculado a cada quadro (travava a rolagem). */
+@utility vidro-pilula {
+  background: var(--vidro-camada);
+  border: 1px solid var(--vidro-borda);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--vidro-brilho) 40%, transparent);
+}
+
+/* Listras diagonais finas: dias fora do mês, como o "tempo livre" de uma agenda */
+@utility listrado {
+  background-image: repeating-linear-gradient(135deg, var(--vidro-camada) 0 6px, transparent 6px 12px);
+}
+
+/* Cartão invertido em cor pura: branco 100% no tema escuro, preto 100% no tema claro */
+@utility cartao-invertido {
+  --inv-fundo: #ffffff;
+  --inv-texto: #000000;
+  background-color: var(--inv-fundo);
+  color: var(--inv-texto);
+}
+[data-theme='light'] .cartao-invertido {
+  --inv-fundo: #000000;
+  --inv-texto: #ffffff;
+}
+
+/* Listras mais marcadas para barras e quadrinhos "apagados" dos gráficos */
+@utility listrado-grafico {
+  background-color: color-mix(in srgb, var(--tema-fg) 4%, transparent);
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tema-fg) 13%, transparent) 0 1.5px,
+    transparent 1.5px 6px
+  );
+}
+
 /* Cobrinha de luz do site: um trecho de luz verde que corre pelo contorno do celular */
 @property --cobra-angulo {
   syntax: '<angle>';

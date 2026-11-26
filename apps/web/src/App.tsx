@@ -7,6 +7,7 @@ import VisaoGeral from '@/pages/VisaoGeral'
 import Lancamento from '@/pages/Lancamento'
 import EvolucaoSaldo from '@/pages/EvolucaoSaldo'
 import EmBreve from '@/pages/EmBreve'
+import Resultado from '@/pages/Resultado'
 import Configuracoes from '@/pages/Configuracoes'
 import AbrirDemo from '@/demo/AbrirDemo';
 import RotaProtegida from '@/components/layout/RotaProtegida';
@@ -76,8 +77,9 @@ function Rotas() {
             <Route path={ROUTES.lancamento} element={<Lancamento />} />
             <Route path={ROUTES.evolucaoSaldo} element={<EvolucaoSaldo />} />
 
+            <Route path={ROUTES.resultado} element={<Resultado />} />
+
             {/* Telas ainda não construídas */}
-            <Route path={ROUTES.resultado} element={<EmBreve titulo="Resultado" />} />
             <Route path={ROUTES.fluxoProjetado} element={<EmBreve titulo="Fluxo de Caixa Projetado" />} />
             <Route path={ROUTES.configuracoes} element={<Configuracoes />} />
 
