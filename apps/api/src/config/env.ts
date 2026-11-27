@@ -25,6 +25,24 @@ export const envSchema = z
     RESEND_API_KEY: z.string().startsWith('re_').optional(),
     MAIL_SCRIPT_URL: z.url({ protocol: /^https$/, hostname: /^script\.google\.com$/, error: 'use a URL https://script.google.com/... do script' }).optional(),
     MAIL_SCRIPT_SECRET: z.string().min(32, 'precisa de ao menos 32 caracteres').optional(),
+    // Assistente: none = desligado (a rota responde 503)
+    AI_PROVIDER: z.enum(['none', 'gemini']).default('none'),
+    GEMINI_API_KEY: z.string().min(20).optional(),
+    // O leve é o principal: ~0,6 s por rodada (o 3.8 "pensa" e leva ~6 s, lento demais para conversa por voz)
+    GEMINI_MODEL: z.string().regex(/^[a-z0-9.-]+$/, 'nome de modelo inválido').default('gemini-3.5-flash-lite'),
+    // Usado quando o principal está lotado ou sem cota
+    GEMINI_FALLBACK_MODEL: z.string().regex(/^[a-z0-9.-]+$/, 'nome de modelo inválido').default('gemini-3.8-flash'),
+    // Voz do Assistente: Gemini (voz Aoede, escolhida por ela; dois modelos = duas cotas) → ElevenLabs (se houver chave) → voz do navegador
+    ELEVENLABS_API_KEY: z.string().min(20).optional(),
+    // Só entra na fila com uma voz BRASILEIRA escolhida (as padrão são estrangeiras e soam falsas em português)
+    ELEVENLABS_VOICE_ID: z.string().regex(/^[A-Za-z0-9]{10,40}$/, 'id de voz inválido').optional(),
+    ELEVENLABS_MODEL: z.string().regex(/^[a-z0-9_.-]+$/, 'nome de modelo inválido').default('eleven_multilingual_v2'),
+    // O completo soa mais amigável (escolha dela); o leve é a reserva quando a cota do principal acaba
+    GEMINI_TTS_MODEL: z.string().regex(/^[a-z0-9.-]+$/, 'nome de modelo inválido').default('gemini-3.8-flash-tts'),
+    GEMINI_TTS_FALLBACK_MODEL: z.string().regex(/^[a-z0-9.-]+$/, 'nome de modelo inválido').default('gemini-3.8-flash-lite-tts'),
+    GEMINI_TTS_VOICE: z.string().regex(/^[A-Za-z]{2,30}$/, 'nome de voz inválido').default('Aoede'),
+    // Pedidos por minuto por IP no Assistente (perguntas e falas; cada pergunta pode virar vários pedidos à IA)
+    ASSISTANT_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
   })
   .refine((env) => !(env.NODE_ENV === 'production' && env.AUTH_MODE === 'dev'), {
     path: ['AUTH_MODE'],
@@ -57,6 +75,10 @@ export const envSchema = z
   .refine((env) => env.MAIL_PROVIDER !== 'resend' || env.RESEND_API_KEY, {
     path: ['RESEND_API_KEY'],
     message: 'obrigatório com MAIL_PROVIDER=resend',
+  })
+  .refine((env) => env.AI_PROVIDER !== 'gemini' || env.GEMINI_API_KEY, {
+    path: ['GEMINI_API_KEY'],
+    message: 'obrigatório com AI_PROVIDER=gemini',
   });
 
 export type Env = z.infer<typeof envSchema>;

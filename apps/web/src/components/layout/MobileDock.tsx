@@ -134,30 +134,28 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
                     <div ref={barraRef} className="relative pb-[env(safe-area-inset-bottom)]">
                         {largura > 0 && (
                             <>
-                                {/* Sombra para cima: a barra "flutua" sobre o conteúdo que passa atrás.
-                                    Usa o mesmo contorno (drop-shadow segue a forma, inclusive o entalhe) */}
-                                <svg aria-hidden="true" className="absolute inset-0 overflow-visible pointer-events-none" width={largura} height={altura}>
-                                    <motion.path d={caminho} fill="var(--tema-card)" style={{ filter: 'drop-shadow(0 -10px 24px var(--tema-sombra)) drop-shadow(0 -1px 2px var(--tema-sombra))' }} />
-                                </svg>
-                                {/* Vidro recortado no formato da barra, com o entalhe. Um degradê
-                                    claro no topo dá volume (luz vindo de cima) */}
+                                {/* Sombra suave acima: a barra "flutua" sobre o conteúdo (sem fundo opaco, que vazaria pelo vidro) */}
+                                <div aria-hidden="true" className="absolute inset-x-0 -top-8 h-8 bg-gradient-to-t from-black/25 to-transparent pointer-events-none" />
+                                {/* Vidro (estilo Apple) recortado no formato da barra, com o entalhe.
+                                    Brilho no topo dá a espessura: a luz batendo de cima */}
                                 <motion.div
                                     aria-hidden="true"
-                                    className="absolute inset-0 bg-card"
+                                    className="vidro-dock absolute inset-0"
                                     style={{ clipPath: recorte, WebkitClipPath: recorte }}
                                 >
-                                    <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-fg/[0.06] to-transparent" />
+                                    <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-white/[0.14] to-transparent" />
+                                    <div className="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-white/[0.05] to-transparent" />
                                 </motion.div>
                                 {/* Contorno fino, claro no topo e sumindo para baixo: o acabamento */}
                                 <svg aria-hidden="true" className="absolute inset-0 overflow-visible pointer-events-none" width={largura} height={altura}>
                                     <defs>
                                         <linearGradient id="dock-borda" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stopColor="var(--tema-fg)" stopOpacity="0.18" />
-                                            <stop offset="60%" stopColor="var(--tema-fg)" stopOpacity="0.06" />
+                                            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.6" />
+                                            <stop offset="60%" stopColor="#ffffff" stopOpacity="0.08" />
                                             <stop offset="100%" stopColor="var(--tema-fg)" stopOpacity="0" />
                                         </linearGradient>
                                     </defs>
-                                    <motion.path d={caminho} fill="none" stroke="url(#dock-borda)" strokeWidth={1} />
+                                    <motion.path d={caminho} fill="none" stroke="url(#dock-borda)" strokeWidth={1.25} />
                                 </svg>
 
                                 {/* Bolha ativa: encaixada no arco do entalhe, só desliza com ele.

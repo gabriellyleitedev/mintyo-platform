@@ -1,0 +1,85 @@
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, ServiceUnavailableException, StreamableFile } from '@nestjs/common';
+import { ApiOkResponse, ApiProperty, ApiPropertyOptional, ApiServiceUnavailableResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import { Type } from 'class-transformer';
+import { ArrayMaxSize, ArrayMinSize, IsIn, IsOptional, IsString, Length, ValidateNested, ValidateBy } from 'class-validator';
+import type { AuthUser } from '../../auth/auth-strategy.js';
+import { CurrentUser } from '../../auth/decorators.js';
+import { AssistantService } from './assistant.service.js';
+import { PAGES, type Page } from './assistant.tools.js';
+import { FRASES_DE_ESPERA, SpeechChain } from './speech.js';
+
+export class ChatMessageDto {
+  @ApiProperty({ enum: ['user', 'assistant'] })
+  @IsIn(['user', 'assistant'])
+  role!: 'user' | 'assistant';
+
+  @ApiProperty({ maxLength: 2000, example: 'Quanto entrou este mês?' })
+  @IsString()
+  @Length(1, 2000, { message: 'Cada mensagem tem de 1 a 2000 letras' })
+  text!: string;
+}
+
+export class ChatDto {
+  @ApiProperty({ type: [ChatMessageDto], description: 'A conversa até agora (a última é a pergunta). No máximo 20' })
+  @ArrayMinSize(1)
+  @ArrayMaxSize(20, { message: 'Conversa longa demais: comece uma nova' })
+  @ValidateNested({ each: true })
+  @Type(() => ChatMessageDto)
+  @ValidateBy({
+    name: 'endsWithUser',
+    validator: { validate: (v: unknown) => Array.isArray(v) && (v.at(-1) as ChatMessageDto | undefined)?.role === 'user' },
+  }, { message: 'A última mensagem precisa ser da pessoa' })
+  messages!: ChatMessageDto[];
+
+  @ApiPropertyOptional({ enum: PAGES, description: 'Tela em que a pessoa está' })
+  @IsOptional()
+  @IsIn(PAGES)
+  page?: Page;
+}
+
+export class SpeechDto {
+  @ApiProperty({ maxLength: 600, example: 'Oi, Gabi. Como posso te ajudar?' })
+  @IsString()
+  @Length(1, 600, { message: 'A fala tem de 1 a 600 letras' })
+  text!: string;
+}
+
+@ApiTags('assistant')
+@ApiUnauthorizedResponse({ description: 'Sem usuário no pedido' })
+@Controller('assistant')
+export class AssistantController {
+  constructor(
+    private readonly assistant: AssistantService,
+    private readonly speech: SpeechChain,
+  ) {}
+
+  @Get('status')
+  @ApiOkResponse({ schema: { example: { enabled: true, voice: true, fillers: ['Hum, deixa eu ver.'] } } })
+  status() {
+    return { enabled: this.assistant.enabled, voice: this.speech.enabled, fillers: this.assistant.enabled ? FRASES_DE_ESPERA : [] };
+  }
+
+  // Só fala com o Assistente ligado: a voz serve às respostas dele, não a qualquer texto.
+  @Post('speech')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: () => Number(process.env.ASSISTANT_RATE_LIMIT_PER_MINUTE ?? 10) * 3, ttl: 60_000 } })
+  @ApiOkResponse({ description: 'Áudio da fala (audio/mpeg ou audio/wav)' })
+  @ApiServiceUnavailableResponse({ description: 'Sem voz disponível agora: a tela usa a do navegador' })
+  async speak(@Body() { text }: SpeechDto) {
+    if (!this.assistant.enabled) throw new ServiceUnavailableException('O Assistente ainda não foi ligado');
+    const audio = await this.speech.synthesize(text);
+    if (!audio) throw new ServiceUnavailableException('Voz indisponível agora');
+    return new StreamableFile(audio.data, { type: audio.contentType, length: audio.data.length });
+  }
+
+  // Cada pergunta pode virar vários pedidos à IA (que tem cota): limite menor que o do resto da API.
+  @Post('chat')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: () => Number(process.env.ASSISTANT_RATE_LIMIT_PER_MINUTE ?? 10), ttl: 60_000 } })
+  @ApiOkResponse({ description: 'Resposta curta (para ler em voz alta) e o que a tela deve fazer: abrir uma tela ou pedir para confirmar um lançamento' })
+  @ApiServiceUnavailableResponse({ description: 'Assistente desligado ou IA sem cota' })
+  chat(@CurrentUser() user: AuthUser, @Body() dto: ChatDto) {
+    return this.assistant.chat(user.id, dto.messages, dto.page);
+  }
+}

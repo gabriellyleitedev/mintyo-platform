@@ -10,6 +10,7 @@ import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
 import type { ContextoLayout } from './contextoLayout';
 import { useMidia } from '@/utils/useCelular';
 import Revoada from './Revoada';
+import { useAssistente } from '@/features/assistente/AssistenteContext';
 import { origensDoMenuLateral, type OrigemBolinha } from './contasRevoada';
 
 // Tablet: iPad em pé (768–1023px) ou qualquer tela de toque com sidebar.
@@ -20,6 +21,8 @@ const MEDIA_SIDEBAR_RECOLHIDA = `(min-width: 768px) and (max-width: 1279px), ${M
 
 const Layout = () => {
   const { lancamentos, carregando, erro, recarregar } = useLancamentos();
+  // Assistente ligado: linha verde em volta do card do painel
+  const assistenteLigado = useAssistente().modo !== 'parado';
   // No tablet e em notebooks pequenos a sidebar começa recolhida para
   // sobrar espaço ao conteúdo; o usuário ainda pode expandi-la.
   const [isCollapsed, setIsCollapsed] = useState(() => window.matchMedia(MEDIA_SIDEBAR_RECOLHIDA).matches);
@@ -113,13 +116,14 @@ const Layout = () => {
 
       <main className="flex-1 min-w-0 transition-all duration-500 flex flex-col h-screen p-0 relative">
         {/* O PAINEL COM A BORDA QUE VOCÊ QUERIA */}
-        <div className="
+        <div className={`
           flex-1 bg-surface bg-painel 
           rounded-none border-none
           md:m-3 md:rounded-[2.5rem] md:border md:border-line md:shadow-2xl
           overflow-y-auto overflow-x-hidden
-          relative
-        ">
+          relative transition-[border-color,box-shadow] duration-500
+          ${assistenteLigado ? 'md:!border-[#1fba11]/70 md:shadow-[0_0_0_1px_rgba(31,186,17,0.35),0_0_40px_rgba(31,186,17,0.25)]' : ''}
+        `}>
           {/* Espaçamento interno do conteúdo (pb maior no mobile para não ficar atrás da dock) */}
           {/* overflow-x-clip: animações que deslizam de lado não podem criar
               rolagem horizontal (a página "entortava" uns pixels para a esquerda) */}

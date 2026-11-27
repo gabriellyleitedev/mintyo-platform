@@ -16,6 +16,9 @@ import { PreferenciasProvider } from '@/context/PreferenciasContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { LancamentosProvider } from '@/context/LancamentosContext';
 import { NotificationProvider } from '@/context/NotificationContext';
+import { AssistenteProvider } from '@/features/assistente/AssistenteContext';
+import ChatAssistente from '@/features/assistente/ChatAssistente';
+import Presenca from '@/features/assistente/Presenca';
 import { ROUTES } from '@/constants/navigation';
 import { ROTAS_SITE } from '@/site/rotas';
 
@@ -72,7 +75,7 @@ function Rotas() {
           <Route path={ROTAS_SITE.demo} element={<AbrirDemo />} />
 
           {/* Painel: só abre com sessão */}
-          <Route element={<RotaProtegida><LancamentosProvider><Layout /></LancamentosProvider></RotaProtegida>}>
+          <Route element={<RotaProtegida><LancamentosProvider><AssistenteProvider><Layout /><Presenca /><ChatAssistente /></AssistenteProvider></LancamentosProvider></RotaProtegida>}>
             <Route path={ROUTES.visaoGeral} element={<VisaoGeral />} />
             <Route path={ROUTES.lancamento} element={<Lancamento />} />
             <Route path={ROUTES.evolucaoSaldo} element={<EvolucaoSaldo />} />

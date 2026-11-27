@@ -1,0 +1,317 @@
+import { Injectable } from '@nestjs/common';
+import { cleanName, normalizeName } from '../../common/text/normalize-name.js';
+import { isIsoDate, todayIn } from '../../domain/dates.js';
+import { HORIZONS, type Horizon } from '../../domain/forecast.js';
+import { MAX_AMOUNT_CENTS, type Cents } from '../../domain/money.js';
+import { isIsoMonth } from '../../domain/result.js';
+import type { Prisma } from '../../generated/prisma/client.js';
+import { PaymentMethod, TransactionStatus, TransactionType } from '../../generated/prisma/enums.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import { DashboardService } from '../dashboard/dashboard.service.js';
+import { toDbDate, toTransactionResponse, transactionInclude, type TransactionResponse } from '../transactions/transaction.mapper.js';
+import type { AiTool, AiToolCall } from './ai-provider.js';
+
+export const PAGES = ['overview', 'new_transaction', 'balance', 'result', 'forecast', 'settings'] as const;
+export type Page = (typeof PAGES)[number];
+
+/** Pontos da tela que o Assistente pode tocar ou mostrar, na ordem pedida (a tela marca com data-assistente) */
+export const TARGETS = [
+  'forecast.horizon-30', 'forecast.horizon-60', 'forecast.horizon-90', 'forecast.horizon-180',
+  'forecast.mode-balance', 'forecast.mode-movement', 'forecast.chart', 'forecast.alerts', 'forecast.upcoming',
+  'overview.balance', 'overview.queue', 'overview.chart', 'overview.reminders',
+] as const;
+export type Target = (typeof TARGETS)[number];
+
+export interface TransactionDraft {
+  type: TransactionType;
+  status: TransactionStatus;
+  amountCents: Cents;
+  date: string;
+  paymentMethod: PaymentMethod;
+  account: string;
+  category: string;
+  description: string;
+}
+
+/** O que a tela faz depois da resposta. Lançar sempre passa pela confirmação da pessoa. */
+export type AssistantAction = { type: 'navigate'; page: Page; steps: Target[] } | { type: 'confirm_transaction'; draft: TransactionDraft };
+
+const LIST_LIMIT = 30;
+const DEFAULT_TIMEZONE = 'America/Sao_Paulo';
+
+// Valores vão para a IA em reais (número com centavos): ela erra menos do que com centavos.
+const reais = (cents: Cents) => cents / 100;
+
+const brief = (t: TransactionResponse) => ({
+  date: t.date,
+  type: t.type,
+  status: t.status,
+  amount: reais(t.amountCents),
+  category: t.category.name,
+  account: t.account.name,
+  paymentMethod: t.paymentMethod,
+  description: t.description ?? undefined,
+});
+
+export const TOOLS: readonly AiTool[] = [
+  {
+    name: 'get_overview',
+    description: 'Saldo de hoje, entradas e saídas do mês, contas atrasadas / que vencem hoje / nos próximos 7 dias, últimos lançamentos e o limite anual do MEI.',
+    parameters: { type: 'object', properties: {} },
+  },
+  {
+    name: 'list_transactions',
+    description: `Busca lançamentos (no máximo ${LIST_LIMIT}, do mais novo para o mais antigo). Use para perguntas sobre gastos ou recebimentos específicos.`,
+    parameters: {
+      type: 'object',
+      properties: {
+        from: { type: 'string', description: 'Data inicial AAAA-MM-DD' },
+        to: { type: 'string', description: 'Data final AAAA-MM-DD' },
+        type: { type: 'string', enum: Object.values(TransactionType) },
+        status: { type: 'string', enum: Object.values(TransactionStatus), description: 'COMPLETED = pago/recebido, PENDING = a pagar/receber' },
+        search: { type: 'string', description: 'Parte do nome da categoria, do banco ou da descrição' },
+      },
+    },
+  },
+  {
+    name: 'get_month_result',
+    description: 'Resultado (DRE) de um mês: receitas e despesas pagas por categoria, lucro, margem, comparação com o mês anterior e frases de análise.',
+    parameters: { type: 'object', properties: { month: { type: 'string', description: 'AAAA-MM. Padrão: mês atual' } } },
+  },
+  {
+    name: 'get_forecast',
+    description: 'Fluxo de caixa projetado: saldo previsto, o dia de menor saldo, contas previstas e avisos (vai faltar dinheiro, contas atrasadas, limite do MEI).',
+    parameters: { type: 'object', properties: { days: { type: 'integer', description: `Dias para a frente: ${HORIZONS.join(', ')}. Padrão: 30` } } },
+  },
+  {
+    name: 'get_balance_history',
+    description: 'Evolução do saldo mês a mês, reserva (quantos meses de custo o saldo cobre), metas alcançadas, contas que se repetem e melhor/pior mês.',
+    parameters: { type: 'object', properties: {} },
+  },
+  {
+    name: 'list_accounts_and_categories',
+    description: 'Bancos e categorias que a pessoa já usa. Consulte antes de propor um lançamento para usar os nomes certos.',
+    parameters: { type: 'object', properties: {} },
+  },
+  {
+    name: 'propose_transaction',
+    description: 'Prepara um lançamento para a pessoa CONFIRMAR na tela (nada é gravado antes disso). Diga na resposta que é só tocar em Confirmar.',
+    parameters: {
+      type: 'object',
+      properties: {
+        type: { type: 'string', enum: Object.values(TransactionType), description: 'INCOME = entrada, EXPENSE = saída, INVESTMENT = investimento' },
+        status: { type: 'string', enum: Object.values(TransactionStatus), description: 'COMPLETED se já foi pago/recebido, PENDING se é para o futuro' },
+        amount: { type: 'number', description: 'Valor em reais, maior que zero (ex.: 120.5)' },
+        date: { type: 'string', description: 'AAAA-MM-DD. Padrão: hoje' },
+        category: { type: 'string', description: 'Categoria. Use uma que já existe só se for exatamente do mesmo tipo de gasto/receita; se não houver, crie um nome curto e claro (ex.: conta de luz = Energia)' },
+        account: { type: 'string', description: 'Nome do banco. Padrão: o banco principal da pessoa' },
+        paymentMethod: { type: 'string', enum: Object.values(PaymentMethod) },
+        description: { type: 'string', description: 'Texto curto opcional' },
+      },
+      required: ['type', 'amount', 'category'],
+    },
+  },
+  {
+    name: 'open_page',
+    description:
+      'Abre uma tela do sistema na frente da pessoa: overview (Visão Geral), new_transaction (lançar), balance (Evolução do Saldo), result (Resultado/DRE), forecast (Fluxo Projetado), settings (Configurações). ' +
+      'Use sempre que a pessoa pedir para ir, ver ou mostrar algo. Em steps, diga o que tocar e mostrar na tela, na ordem (ex.: forecast.horizon-60 e depois forecast.upcoming). Os dados você pega com as outras ferramentas.',
+    parameters: {
+      type: 'object',
+      properties: {
+        page: { type: 'string', enum: [...PAGES] },
+        steps: { type: 'array', items: { type: 'string', enum: [...TARGETS] }, description: 'Opcional, até 4' },
+      },
+      required: ['page'],
+    },
+  },
+];
+
+export interface ToolOutcome {
+  value: unknown;
+  action?: AssistantAction;
+}
+
+const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+const oneOf = <T extends string>(v: unknown, values: readonly T[]) => (values.includes(v as T) ? (v as T) : undefined);
+
+// O usuário vem sempre do login, nunca da IA: ela só escolhe a ferramenta e os filtros.
+@Injectable()
+export class AssistantTools {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly dashboard: DashboardService,
+  ) {}
+
+  async run(userId: string, call: AiToolCall): Promise<ToolOutcome> {
+    const a = call.args;
+    switch (call.name) {
+      case 'get_overview':
+        return { value: await this.overview(userId) };
+      case 'list_transactions':
+        return { value: await this.list(userId, a) };
+      case 'get_month_result':
+        return { value: await this.result(userId, a.month) };
+      case 'get_forecast':
+        return { value: await this.forecast(userId, a.days) };
+      case 'get_balance_history':
+        return { value: await this.history(userId) };
+      case 'list_accounts_and_categories':
+        return { value: await this.catalog(userId) };
+      case 'propose_transaction':
+        return this.propose(userId, a);
+      case 'open_page': {
+        const page = oneOf(a.page, PAGES);
+        if (!page) return { value: { error: 'Tela desconhecida' } };
+        // Só os pontos da própria tela (forecast.* no Fluxo), sem repetir, no máximo 4
+        const steps = [...new Set(Array.isArray(a.steps) ? a.steps : [])]
+          .map((t) => oneOf(t, TARGETS))
+          .filter((t): t is Target => !!t && t.startsWith(`${page}.`))
+          .slice(0, 4);
+        return { value: { opened: page, showing: steps }, action: { type: 'navigate', page, steps } };
+      }
+      default:
+        return { value: { error: `Ferramenta desconhecida: ${call.name}` } };
+    }
+  }
+
+  private async overview(userId: string) {
+    const o = await this.dashboard.overview(userId);
+    const group = (g: { items: TransactionResponse[]; total: Cents }) => ({ total: reais(g.total), items: g.items.slice(0, 10).map(brief) });
+    return {
+      today: o.date,
+      hasTransactions: o.hasTransactions,
+      balance: reais(o.balance),
+      changeSinceLastMonth: reais(o.monthChange),
+      thisMonth: { income: reais(o.month.income), expenses: reais(o.month.expenses), investments: reais(o.month.investments), result: reais(o.month.result) },
+      pending: { overdue: group(o.pending.overdue), dueToday: group(o.pending.dueToday), next7Days: group(o.pending.next7Days) },
+      recent: o.recent.map(brief),
+      meiLimit: { revenueThisYear: reais(o.meiLimit.revenue), limit: reais(o.meiLimit.limit), percent: o.meiLimit.percent, remaining: reais(o.meiLimit.remaining) },
+    };
+  }
+
+  private async list(userId: string, a: Record<string, unknown>) {
+    const from = str(a.from), to = str(a.to), search = str(a.search)?.slice(0, 60);
+    const where: Prisma.TransactionWhereInput = {
+      userId,
+      deletedAt: null,
+      type: oneOf(a.type, Object.values(TransactionType)),
+      status: oneOf(a.status, Object.values(TransactionStatus)),
+      date: { gte: from && isIsoDate(from) ? toDbDate(from) : undefined, lte: to && isIsoDate(to) ? toDbDate(to) : undefined },
+      OR: search
+        ? [
+            { description: { contains: search, mode: 'insensitive' } },
+            { category: { normalizedName: { contains: normalizeName(search) } } },
+            { account: { normalizedName: { contains: normalizeName(search) } } },
+          ]
+        : undefined,
+    };
+    const [rows, count, sums] = await this.prisma.$transaction([
+      this.prisma.transaction.findMany({ where, include: transactionInclude, orderBy: [{ date: 'desc' }, { id: 'desc' }], take: LIST_LIMIT }),
+      this.prisma.transaction.count({ where }),
+      this.prisma.transaction.groupBy({ by: ['type'], where, _sum: { amountCents: true }, orderBy: { type: 'asc' } }),
+    ]);
+    const totals = Object.fromEntries(sums.map((s) => [s.type, reais(Number(s._sum?.amountCents ?? 0))]));
+    return { count, shown: rows.length, totalsByType: totals, items: rows.map((r) => brief(toTransactionResponse(r))) };
+  }
+
+  private async result(userId: string, month: unknown) {
+    const m = typeof month === 'string' && isIsoMonth(month) ? month : undefined;
+    const r = await this.dashboard.result(userId, m);
+    const lines = (s: { total: Cents; byCategory: { category: string; amount: Cents }[] }) => ({
+      total: reais(s.total),
+      byCategory: s.byCategory.map((l) => ({ category: l.category, amount: reais(l.amount) })),
+    });
+    return {
+      month: r.month,
+      income: lines(r.income),
+      expenses: lines(r.expenses),
+      investments: reais(r.investments),
+      profit: reais(r.result),
+      marginPercent: r.marginPercent,
+      previousMonth: { month: r.previous.month, income: reais(r.previous.income), expenses: reais(r.previous.expenses), profit: reais(r.previous.result) },
+      insights: r.insights.map((i) => `${i.title}. ${i.detail}`),
+    };
+  }
+
+  private async forecast(userId: string, days: unknown) {
+    const pedido = Number(days);
+    const horizon: Horizon = HORIZONS.includes(pedido as Horizon) ? (pedido as Horizon) : 30;
+    const f = await this.dashboard.forecast(userId, horizon);
+    return {
+      today: f.today,
+      until: f.until,
+      balanceToday: reais(f.balance),
+      balanceAtEnd: reais(f.endBalance),
+      lowest: { date: f.lowest.date, balance: reais(f.lowest.balance) },
+      expectedIncome: reais(f.income.total),
+      expectedExpenses: reais(f.expenses.total),
+      confidencePercent: f.confidence,
+      alerts: f.alerts.map((al) => `${al.title}. ${al.detail}`),
+      upcoming: f.items.slice(0, 20).map((i) => ({
+        date: i.date, type: i.type, category: i.category, amount: reais(i.amount), certainty: i.certainty, overdue: i.overdue,
+      })),
+    };
+  }
+
+  private async history(userId: string) {
+    const { journey: j } = await this.dashboard.journey(userId);
+    if (!j) return { hasTransactions: false };
+    return {
+      since: j.start,
+      balance: reais(j.balance),
+      growth: reais(j.growth),
+      growthPercent: j.growthPercent,
+      lastMonths: j.months.slice(-12).map((m) => ({ month: m.month, income: reais(m.income), expenses: reais(m.expenses), result: reais(m.result), endBalance: reais(m.endBalance) })),
+      reserve: { monthlyCost: reais(j.reserve.monthlyCost), monthsCovered: j.reserve.monthsCovered },
+      milestonesReached: j.milestones.filter((m) => m.reached).map((m) => m.kind),
+      recurring: j.recurring.map((r) => ({ category: r.category, amount: reais(r.amount), nextDate: r.date })),
+      bestMonth: j.achievements.bestMonth && { month: j.achievements.bestMonth.month, result: reais(j.achievements.bestMonth.result) },
+      worstMonth: j.achievements.worstMonth && { month: j.achievements.worstMonth.month, result: reais(j.achievements.worstMonth.result) },
+    };
+  }
+
+  private async catalog(userId: string) {
+    const [accounts, categories] = await this.prisma.$transaction([
+      this.prisma.account.findMany({ where: { userId }, select: { name: true }, orderBy: { name: 'asc' } }),
+      this.prisma.category.findMany({ where: { userId }, select: { name: true, type: true }, orderBy: { name: 'asc' } }),
+    ]);
+    return { accounts: accounts.map((x) => x.name), categories: categories.map((c) => ({ name: c.name, type: c.type })) };
+  }
+
+  // Só monta o rascunho e confere os valores; quem grava é a tela, depois do "Confirmar".
+  private async propose(userId: string, a: Record<string, unknown>): Promise<ToolOutcome> {
+    const type = oneOf(a.type, Object.values(TransactionType));
+    const amountCents = typeof a.amount === 'number' ? Math.round(a.amount * 100) : NaN;
+    const category = cleanName(str(a.category) ?? '');
+    if (!type) return { value: { error: 'Tipo inválido' } };
+    if (!Number.isSafeInteger(amountCents) || amountCents < 1 || amountCents > MAX_AMOUNT_CENTS) return { value: { error: 'Valor inválido' } };
+    if (!category || category.length > 60) return { value: { error: 'Categoria inválida' } };
+
+    const settings = await this.prisma.userSettings.findUnique({
+      where: { userId },
+      select: { timezone: true, defaultPaymentMethod: true, defaultAccount: { select: { name: true } } },
+    });
+    const today = todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
+    const date = str(a.date);
+    if (date && !isIsoDate(date)) return { value: { error: 'Data inválida, use AAAA-MM-DD' } };
+
+    let account = cleanName(str(a.account) ?? '');
+    if (!account) {
+      account = settings?.defaultAccount?.name ?? (await this.prisma.account.findFirst({ where: { userId }, select: { name: true }, orderBy: { createdAt: 'asc' } }))?.name ?? '';
+    }
+    if (!account || account.length > 60) return { value: { error: 'Diga em qual banco' } };
+
+    const draft: TransactionDraft = {
+      type,
+      status: oneOf(a.status, Object.values(TransactionStatus)) ?? (date && date > today ? 'PENDING' : 'COMPLETED'),
+      amountCents,
+      date: date ?? today,
+      paymentMethod: oneOf(a.paymentMethod, Object.values(PaymentMethod)) ?? settings?.defaultPaymentMethod ?? 'PIX',
+      account,
+      category,
+      description: (str(a.description) ?? '').slice(0, 200),
+    };
+    return { value: { prepared: true, waitingConfirmation: true, ...draft, amount: reais(amountCents), amountCents: undefined }, action: { type: 'confirm_transaction', draft } };
+  }
+}

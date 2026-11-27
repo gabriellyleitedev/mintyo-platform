@@ -55,77 +55,30 @@ export const SOLUCOES = {
 } as const;
 
 export const PRODUTO = {
-  etiqueta: 'Produto',
-  titulo: 'Seu MEI inteiro',
-  tituloDestaque: 'numa tela só',
-  subtitulo: 'Entradas, saídas, contas a pagar e o limite do ano, organizados para você decidir rápido.',
-  // notificações que saem do painel pela esquerda: o que ACONTECE no dia a dia
-  avisos: [
-    { tipo: 'entrada', titulo: 'Chegou uma entrada', texto: '+R$ 350,00 no Pix · Ana Souza', quando: 'agora' },
-    { tipo: 'das', titulo: 'DAS de novembro pago', texto: 'R$ 75,90 · tudo certo com o MEI', quando: '2 min' },
-    { tipo: 'limite', titulo: 'Limite sob controle', texto: 'Ainda cabem R$ 21,1 mil no MEI este ano', quando: 'hoje' },
+  etiqueta: 'Assistente',
+  titulo: 'Você pede.',
+  tituloDestaque: 'A Treeyo faz.',
+  subtitulo: 'Fale com a assistente da Treeyo como fala com uma pessoa. Ela abre as telas, toca nos botões e responde com os seus números.',
+  destaques: [
+    { titulo: 'Conversa com você', texto: 'Por voz ou por texto, em português de gente.' },
+    { titulo: 'Usa o sistema sozinha', texto: 'Abre o Fluxo, escolhe o período e mostra o que importa.' },
+    { titulo: 'Lança com um toque seu', texto: 'Ela prepara o lançamento; você só confirma.' },
   ],
 } as const;
 
-// Visão Geral "viva" da seção Produto (dados de exemplo).
-// Dados de exemplo, os mesmos do modo demonstração do painel.
-export const TELA_PAINEL = {
-  usuario: 'Ana Souza',
-  saudacao: 'Olá, Ana. Acompanhe seu caixa e suas pendências.',
-  data: '20 Novembro 2026',
-  menu: ['Visão Geral', 'Lançamentos', 'Evolução do Saldo', 'Resultado (DRE)', 'Fluxo Projetado'],
-  saldo: 13931.7,
-  noMes: 1952.8,
-  limiteUsado: 59900,
-  variacao: 3.57,
-  pendencias: 7,
-  periodo: '07.11.2026 – 20.11.2026',
-  dias: ['07/11', '10/11', '13/11', '16/11', '20/11'],
-  // saldo dia a dia (o gráfico mostra 14 pontos e vai andando pela lista)
-  serie: [13180, 12920, 13150, 13120, 13360, 13210, 13240, 13450, 13230, 13480, 13600, 13880, 13640, 13700,
-    13820, 13760, 13980, 14120, 13900, 13650, 13420, 13300],
-  // barras do cartão de saldo (verde = entrou mais do que saiu)
-  barras: [
-    { altura: 0.62, verde: true }, { altura: 0.82, verde: false }, { altura: 0.7, verde: true }, { altura: 0.28, verde: false },
-    { altura: 0.62, verde: true }, { altura: 0.55, verde: false }, { altura: 0.32, verde: true }, { altura: 0.62, verde: true },
-    { altura: 0.7, verde: false }, { altura: 0.66, verde: true }, { altura: 0.42, verde: true }, { altura: 0.7, verde: true },
-    { altura: 0.66, verde: false }, { altura: 0.35, verde: true }, { altura: 0.8, verde: true }, { altura: 0.5, verde: false },
-    { altura: 0.9, verde: true }, { altura: 0.45, verde: true },
-  ],
-  // entradas que vão "chegando" enquanto a seção está na tela
-  entradas: [
-    { valor: 350, origem: 'Pix · Ana Souza' },
-    { valor: 1200, origem: 'Pix · Cliente Silva' },
-    { valor: 89.9, origem: 'Cartão · Loja online' },
-    { valor: 640, origem: 'Boleto · Mercado Bom Preço' },
-  ],
-  // lista "Últimos lançamentos" antes de chegar qualquer entrada nova
-  ultimos: [
-    { descricao: 'Pix · Cliente Silva', quando: 'Hoje · 09:12', valor: 1350, entrada: true },
-    { descricao: 'Fornecedor · Embalagens', quando: 'Ontem · 16:40', valor: 286.5, entrada: false },
-    { descricao: 'Cartão · Loja online', quando: 'Ontem · 11:05', valor: 189.9, entrada: true },
-  ],
-  // cartões da Fila Inteligente que vão passando
-  fila: [
-    { cor: 'vermelho', titulo: 'Atenção hoje', resumo: '2 atrasadas · 2 vencem hoje · R$ 2.270,40', linhas: ['Contador · R$ 450,00 · 16/11', 'Cliente Silva · R$ 1.350,00 · 18/11'], acao: 'Resolver agora' },
-    { cor: 'verde', titulo: 'A receber esta semana', resumo: '3 entradas previstas · R$ 3.180,00', linhas: ['Mercado Bom Preço · R$ 1.640,00 · 22/11', 'Ana Souza · R$ 980,00 · 24/11'], acao: 'Ver entradas' },
-    { cor: 'verde', titulo: 'DAS de novembro', resumo: 'Vence dia 20 · R$ 75,90', linhas: ['Simples Nacional · MEI', 'Pague em um toque pelo Pix'], acao: 'Pagar agora' },
-  ],
-  lembretes: [
-    { titulo: 'Renovar domínio', quando: '17/11 · 10:00', urgente: true },
-    { titulo: 'Enviar notas ao contador', quando: 'Hoje · 14:00', urgente: false },
-    { titulo: 'Pagar DAS', quando: '23/11 · 09:00 · Simples Nacional', urgente: false },
-    { titulo: 'Reunião com fornecedor', quando: '26/11 · 16:30', urgente: false },
-  ],
-  // perguntas que aparecem sendo digitadas no campo da IA
-  perguntasIA: [
-    'Quanto posso gastar este mês?',
-    'Quais contas vencem esta semana?',
-    'Quanto falta para o limite do MEI?',
+// Cena da seção Produto: a assistente em estilo HUD (dados de exemplo).
+export const CENA_ASSISTENTE = {
+  oi: 'Oi, Gabi. Como posso te ajudar?',
+  pedido: 'Vai no fluxo e me mostra os próximos 60 dias',
+  resposta: 'Olha, nos próximos 60 dias o caixa fica tranquilo. O dia mais apertado é 10 de dezembro, viu?',
+  // Números que surgem em volta do reator, como num HUD
+  numeros: [
+    { rotulo: 'Em 25 de janeiro', valor: 'R$ 44.818,80' },
+    { rotulo: 'Dia mais apertado', valor: '10 de dezembro' },
+    { rotulo: 'Próxima conta', valor: 'Aluguel · R$ 950' },
   ],
 } as const;
 
-// Seção Controle: três pilares, cada um com um cartão vivo
 export const RECURSOS = {
   etiqueta: 'Controle',
   titulo: 'Clareza e controle em',

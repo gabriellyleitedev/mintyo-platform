@@ -1,0 +1,103 @@
+import { ServiceUnavailableException } from '@nestjs/common';
+import { describe, expect, it } from 'vitest';
+import type { PrismaService } from '../../prisma/prisma.service.js';
+import { AiProvider, AiUnavailableError, DisabledAiProvider, type AiReply, type AiRequest } from './ai-provider.js';
+import { AssistantService } from './assistant.service.js';
+import type { AssistantTools, ToolOutcome } from './assistant.tools.js';
+
+class RoteiroIa extends AiProvider {
+  readonly enabled = true;
+  readonly pedidos: AiRequest[] = [];
+  constructor(private readonly respostas: (AiReply | Error)[]) {
+    super();
+  }
+  generate(request: AiRequest) {
+    this.pedidos.push(structuredClone(request));
+    const proxima = this.respostas.shift() ?? { text: 'fim', calls: [] };
+    return proxima instanceof Error ? Promise.reject(proxima) : Promise.resolve(proxima);
+  }
+}
+
+const prisma = {
+  user: { findUnique: () => Promise.resolve({ firstName: 'Ana', settings: { nickname: 'Aninha', timezone: 'America/Sao_Paulo' } }) },
+} as unknown as PrismaService;
+
+function ferramentas(saidas: Record<string, ToolOutcome> = {}) {
+  const chamadas: { userId: string; name: string }[] = [];
+  const tools = {
+    run: (userId: string, call: { name: string }) => {
+      chamadas.push({ userId, name: call.name });
+      return call.name === 'quebra' ? Promise.reject(new Error('banco caiu')) : Promise.resolve(saidas[call.name] ?? { value: { ok: true } });
+    },
+  } as unknown as AssistantTools;
+  return { tools, chamadas };
+}
+
+const pergunta = [{ role: 'user' as const, text: 'Quanto tenho?' }];
+
+describe('AssistantService', () => {
+  it('responde direto quando a IA não pede ferramenta', async () => {
+    const ia = new RoteiroIa([{ text: 'Oi, Aninha.', calls: [] }]);
+    const servico = new AssistantService(ia, ferramentas().tools, prisma);
+    await expect(servico.chat('u1', pergunta)).resolves.toEqual({ reply: 'Oi, Aninha.', actions: [] });
+    expect(ia.pedidos[0].system).toContain('Aninha');
+  });
+
+  it('roda a ferramenta com o usuário do login e devolve o resultado para a IA', async () => {
+    const ia = new RoteiroIa([
+      { text: '', calls: [{ id: 'c1', name: 'get_overview', args: { userId: 'outra-pessoa' } }], raw: { assinatura: 'x' } },
+      { text: 'Seu saldo é R$ 10,00.', calls: [] },
+    ]);
+    const { tools, chamadas } = ferramentas({ get_overview: { value: { balance: 10 } } });
+    const resposta = await new AssistantService(ia, tools, prisma).chat('u1', pergunta);
+
+    expect(resposta.reply).toBe('Seu saldo é R$ 10,00.');
+    expect(chamadas).toEqual([{ userId: 'u1', name: 'get_overview' }]);
+    expect(ia.pedidos[1].turns.at(-2)).toMatchObject({ role: 'model', raw: { assinatura: 'x' } });
+    expect(ia.pedidos[1].turns.at(-1)).toEqual({ role: 'tool', results: [{ id: 'c1', name: 'get_overview', value: { balance: 10 } }] });
+  });
+
+  it('junta as ações: a última tela pedida e os lançamentos para confirmar', async () => {
+    const draft = { type: 'EXPENSE', status: 'COMPLETED', amountCents: 100, date: '2026-11-26', paymentMethod: 'PIX', account: 'Nubank', category: 'Luz', description: '' };
+    const ia = new RoteiroIa([
+      { text: '', calls: [{ name: 'open_page', args: {} }, { name: 'propose_transaction', args: {} }, { name: 'open_page', args: {} }] },
+      { text: 'Pronto, é só confirmar.', calls: [] },
+    ]);
+    let n = 0;
+    const tools = {
+      run: (_u: string, call: { name: string }) =>
+        Promise.resolve(
+          call.name === 'open_page'
+            ? { value: {}, action: { type: 'navigate', page: n++ === 0 ? 'result' : 'forecast', steps: [] } }
+            : { value: {}, action: { type: 'confirm_transaction', draft } },
+        ),
+    } as unknown as AssistantTools;
+    const { actions } = await new AssistantService(ia, tools, prisma).chat('u1', pergunta);
+    expect(actions).toEqual([{ type: 'confirm_transaction', draft }, { type: 'navigate', page: 'forecast', steps: [] }]);
+  });
+
+  it('ferramenta com erro vira aviso para a IA, sem derrubar a conversa', async () => {
+    const ia = new RoteiroIa([{ text: '', calls: [{ name: 'quebra', args: {} }] }, { text: 'Não consegui ver agora.', calls: [] }]);
+    const resposta = await new AssistantService(ia, ferramentas().tools, prisma).chat('u1', pergunta);
+    expect(resposta.reply).toBe('Não consegui ver agora.');
+    expect(ia.pedidos[1].turns.at(-1)).toMatchObject({ results: [{ value: { error: 'Não deu para consultar agora' } }] });
+  });
+
+  it('para depois de 5 rodadas de ferramenta', async () => {
+    const ia = new RoteiroIa(Array.from({ length: 10 }, () => ({ text: '', calls: [{ name: 'get_overview', args: {} }] })));
+    const resposta = await new AssistantService(ia, ferramentas().tools, prisma).chat('u1', pergunta);
+    expect(ia.pedidos).toHaveLength(5);
+    expect(resposta.reply).toMatch(/por partes/);
+  });
+
+  it('IA sem cota vira 503 com mensagem amigável', async () => {
+    const ia = new RoteiroIa([new AiUnavailableError('HTTP 429')]);
+    await expect(new AssistantService(ia, ferramentas().tools, prisma).chat('u1', pergunta)).rejects.toThrow(ServiceUnavailableException);
+  });
+
+  it('desligado responde 503 sem chamar nada', async () => {
+    const servico = new AssistantService(new DisabledAiProvider(), ferramentas().tools, prisma);
+    expect(servico.enabled).toBe(false);
+    await expect(servico.chat('u1', pergunta)).rejects.toThrow('ainda não foi ligado');
+  });
+});

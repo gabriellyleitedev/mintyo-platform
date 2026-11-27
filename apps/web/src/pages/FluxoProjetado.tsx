@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { CalendarClock, Plus } from 'lucide-react';
@@ -9,13 +9,11 @@ import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
 import { PageHeaderDesktop, PageHeaderMobile } from '@/components/layout/PageHeader';
 import { useLayout } from '@/components/layout/contextoLayout';
 import { ROUTES } from '@/constants/navigation';
-import { formatarCentavos } from '@/domain/dinheiro';
 import { Avisos, OQueVem } from '@/features/fluxo/Agenda';
-import { dataComDia, dataCurta } from '@/features/fluxo/formato';
 import Grafico, { type Modo } from '@/features/fluxo/Grafico';
 import { CartoesLado, FaixaTopo } from '@/features/fluxo/Resumo';
 import { useFluxo } from '@/features/fluxo/useFluxo';
-import { BotaoTreeyo, PainelTreeyo, type Sugestao } from '@/features/treeyo/FaleComTreeyo';
+import { BotaoTreeyo } from '@/features/treeyo/FaleComTreeyo';
 import { containerVariants, itemVariants, revelarAoRolar } from '@/utils/animations';
 
 const HORIZONTES: { id: Horizon; rotulo: string }[] = [
@@ -29,7 +27,8 @@ const MODOS: { id: Modo; rotulo: string }[] = [
   { id: 'movimento', rotulo: 'Entradas e saídas' },
 ];
 
-function Pilulas<T extends string | number>({ opcoes, valor, aoTrocar, rotulo }: { opcoes: { id: T; rotulo: string }[]; valor: T; aoTrocar: (v: T) => void; rotulo: string }) {
+// `alvo`: nome do botão para o Assistente tocar nele (data-assistente)
+function Pilulas<T extends string | number>({ opcoes, valor, aoTrocar, rotulo, alvo }: { opcoes: { id: T; rotulo: string }[]; valor: T; aoTrocar: (v: T) => void; rotulo: string; alvo: (id: T) => string }) {
   return (
     <div role="group" aria-label={rotulo} className="inline-flex p-1 rounded-full bg-fg/[0.05] border border-line">
       {opcoes.map((o) => (
@@ -37,6 +36,7 @@ function Pilulas<T extends string | number>({ opcoes, valor, aoTrocar, rotulo }:
           key={o.id}
           type="button"
           aria-pressed={valor === o.id}
+          data-assistente={alvo(o.id)}
           onClick={() => aoTrocar(o.id)}
           className={`h-8 px-3.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${valor === o.id ? 'bg-fg text-surface' : 'text-fg-muted hover:text-fg'}`}
         >
@@ -45,38 +45,6 @@ function Pilulas<T extends string | number>({ opcoes, valor, aoTrocar, rotulo }:
       ))}
     </div>
   );
-}
-
-/** Perguntas prontas para o "Fale com a Treeyo", respondidas com os números da previsão */
-function sugestoesDe(f: Forecast): Sugestao[] {
-  const fim = f.days[f.days.length - 1];
-  const gasto = 100000;
-  const sobra = f.lowest.balance - gasto;
-  const maiorSaida = [...f.items].filter((i) => i.type !== 'INCOME').sort((a, b) => b.amount - a.amount)[0];
-  return [
-    {
-      pergunta: 'Qual vai ser o dia mais apertado?',
-      resposta: f.lowest.balance < f.balance
-        ? `É ${dataComDia(f.lowest.date)}: o saldo fica em ${formatarCentavos(f.lowest.balance)}.${f.lowest.balance < 0 ? ' Ele fica negativo, então vale mudar a data de alguma saída ou antecipar um recebimento.' : ''}`
-        : `Nenhum: até ${dataCurta(f.until)} o saldo não fica abaixo do de hoje (${formatarCentavos(f.balance)}).`,
-    },
-    {
-      pergunta: `Quanto vou ter em ${dataCurta(f.until)}?`,
-      resposta: `Por volta de ${formatarCentavos(f.endBalance)}${fim && fim.high !== fim.low ? `, podendo ficar entre ${formatarCentavos(fim.low)} e ${formatarCentavos(fim.high)}` : ''}. ${f.confidence}% do que se move até lá já está lançado ou se repete todo mês.`,
-    },
-    {
-      pergunta: 'Posso gastar R$ 1.000 agora?',
-      resposta: sobra >= 0
-        ? `Pode. Mesmo no dia mais apertado (${dataCurta(f.lowest.date)}) ainda sobrariam ${formatarCentavos(sobra)}.`
-        : `Melhor esperar: em ${dataCurta(f.lowest.date)} o saldo ficaria em ${formatarCentavos(sobra)}.`,
-    },
-    {
-      pergunta: 'Qual a maior conta que vem por aí?',
-      resposta: maiorSaida
-        ? `${maiorSaida.category}: ${formatarCentavos(maiorSaida.amount)} em ${dataComDia(maiorSaida.date)}${maiorSaida.certainty === 'probable' ? ' (ainda não lançada; a Treeyo pode lançar para você em "O que vem por aí")' : ''}.`
-        : `Não há nenhuma conta lançada ou que se repete até ${dataCurta(f.until)}.`,
-    },
-  ];
 }
 
 function SemLancamentos() {
@@ -98,8 +66,6 @@ function SemLancamentos() {
 
 function Fluxo({ f, horizonte, aoTrocarHorizonte, carregandoOutro }: { f: Forecast; horizonte: Horizon; aoTrocarHorizonte: (h: Horizon) => void; carregandoOutro: boolean }) {
   const [modo, setModo] = useState<Modo>('saldo');
-  const [conversa, setConversa] = useState(false);
-  const sugestoes = useMemo(() => sugestoesDe(f), [f]);
 
   return (
     <div className={`flex flex-col gap-6 pt-2 transition-opacity ${carregandoOutro ? 'opacity-60' : ''}`}>
@@ -123,11 +89,11 @@ function Fluxo({ f, horizonte, aoTrocarHorizonte, carregandoOutro }: { f: Foreca
           <CartoesLado f={f} />
         </div>
 
-        <motion.section {...revelarAoRolar(0)} aria-label="Gráfico do fluxo" className="lg:col-span-9 min-w-0 order-1 lg:order-2 rounded-[28px] bg-card border border-line p-4 md:p-6">
+        <motion.section {...revelarAoRolar(0)} aria-label="Gráfico do fluxo" data-assistente="forecast.chart" className="lg:col-span-9 min-w-0 order-1 lg:order-2 rounded-[28px] bg-card border border-line p-4 md:p-6">
           <div className="flex flex-wrap items-center gap-2 md:gap-3">
-            <Pilulas opcoes={MODOS} valor={modo} aoTrocar={setModo} rotulo="O que mostrar" />
-            <Pilulas opcoes={HORIZONTES} valor={horizonte} aoTrocar={aoTrocarHorizonte} rotulo="Até quando" />
-            <BotaoTreeyo aoAbrir={() => setConversa(true)} className="ml-auto" />
+            <Pilulas opcoes={MODOS} valor={modo} aoTrocar={setModo} rotulo="O que mostrar" alvo={(id) => `forecast.mode-${id === 'saldo' ? 'balance' : 'movement'}`} />
+            <Pilulas opcoes={HORIZONTES} valor={horizonte} aoTrocar={aoTrocarHorizonte} rotulo="Até quando" alvo={(id) => `forecast.horizon-${id}`} />
+            <BotaoTreeyo className="ml-auto" />
           </div>
           <div className="mt-6">
             <Grafico key={`${modo}-${f.horizon}`} f={f} modo={modo} />
@@ -143,11 +109,9 @@ function Fluxo({ f, horizonte, aoTrocarHorizonte, carregandoOutro }: { f: Foreca
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-6">
-        <Avisos f={f} />
-        <OQueVem f={f} />
+        <div data-assistente="forecast.alerts" className="min-w-0"><Avisos f={f} /></div>
+        <div data-assistente="forecast.upcoming" className="min-w-0"><OQueVem f={f} /></div>
       </div>
-
-      <PainelTreeyo aberto={conversa} aoFechar={() => setConversa(false)} assunto="o seu fluxo projetado" sugestoes={sugestoes} />
     </div>
   );
 }

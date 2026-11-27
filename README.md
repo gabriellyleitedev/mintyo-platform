@@ -2,7 +2,9 @@
 
 Controle financeiro simples para o Microempreendedor Individual (MEI): entradas, saídas, contas a pagar e o limite de faturamento do ano, num só lugar.
 
-> **Em construção.** O painel usa a API própria (NestJS + PostgreSQL), com login de verdade: cadastro, código por e-mail, sessão e bloqueio por senha errada.
+> **Em construção.** O painel usa a API própria (NestJS + PostgreSQL), com login de verdade: cadastro, código por e-mail, sessão, recuperação de senha, exclusão da conta e bloqueio por senha errada.
+>
+> **No ar:** https://treeyo.vercel.app (demonstração sem cadastro em [/demo](https://treeyo.vercel.app/demo)). Telas: Visão Geral, Lançamentos, Evolução do Saldo, Resultado (DRE), Fluxo Projetado e o Assistente por voz.
 
 ## Stack
 
@@ -80,6 +82,9 @@ apps/
 - **Ids gerados no app** (UUID v7, que segue a ordem de cadastro): a tela usa o lançamento antes da resposta da API; a API recusa id repetido.
 - **Login:** senha com scrypt; token de acesso JWT de 15 min; refresh token em cookie `httpOnly`, guardado só como hash e trocado a cada uso (reusar um token antigo derruba a sessão inteira). A conta só entra depois de confirmar o e-mail com um código de 6 números (15 min, 3 tentativas, guardado como hash). 3 senhas erradas seguidas bloqueiam o login daquele e-mail por 15 min (a tentativa é contada antes de conferir a senha, então chutes em paralelo não passam de 3); a dona recebe um aviso com código para destravar. O bloqueio vale igual para e-mail sem conta. Cadastro, login e reenvio do código respondem igual exista ou não a conta, e o limite de tentativas nessas rotas é menor. Em desenvolvimento o e-mail aparece no terminal da API; em produção a API não sobe sem um provedor de e-mail.
 - **Front só mostra a tela.** Regras, validação de verdade e decisões ficam na API. O token de acesso fica só na memória da página (nunca no `localStorage`); o refresh token, num cookie que o JavaScript não lê. Renovar a sessão é serializado entre abas (Web Locks), senão a troca do refresh token pareceria roubo. Ao sair, ou se outra pessoa entra no mesmo navegador, os dados da anterior são apagados da tela e do navegador.
+- **Esqueci a senha:** código por e-mail (no máximo 10 por dia de cada tipo); trocar a senha derruba as sessões abertas. Excluir a conta pede a senha, com o mesmo limite do login.
+- **Assistente por voz** (`apps/api/src/modules/assistant`, `apps/web/src/features/assistente`): a IA (Gemini) usa a própria API como ferramentas, sempre com o usuário do login (nunca o que a IA mandar). Ela consulta, abre telas e prepara lançamentos, mas nada é gravado sem a pessoa tocar em Confirmar. O provedor de IA e o de voz são trocáveis por variável de ambiente; sem chave, a rota responde 503. A chave fica só na API.
+- **Demonstração** (`apps/web/src/demo`): dados de exemplo na memória da aba, sem chamar a API e sem tocar no que está salvo no navegador. Os cálculos da Visão Geral são os mesmos arquivos da API.
 - **Senha:** 8 a 128 caracteres, com maiúscula, minúscula, número e símbolo, sem o próprio nome ou e-mail e fora da lista de senhas comuns. Quem decide é a API; o medidor do cadastro só orienta. O aceite dos Termos fica registrado na conta.
 - **Usuário de teste protegido:** `AUTH_MODE=dev` é recusado em produção, o código dele só é carregado nesse modo e a API não sobe se o usuário não existir no banco.
 - **Erros num formato só**, sem detalhes internos; Helmet, CORS só para as origens configuradas e limite de pedidos por minuto.

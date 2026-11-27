@@ -72,10 +72,19 @@ export default function Planos() {
             animate={aberto ? (celular ? { opacity: 1, y: 0 } : { clipPath: 'inset(0% 0% 0% 0% round 24px)' }) : undefined}
             transition={{ duration: 1.1, delay: DEPOIS, ease: SUAVE }}
           />
-          {/* coluna da Treeyo: cartão claro que passa por cima */}
+          {/* luz atrás da coluna da Treeyo (o vidro precisa de algo atrás para aparecer) */}
           <motion.div
             aria-hidden
-            className="z-10 mx-1 rounded-[20px] bg-[#0d120e] md:mx-2 md:rounded-[22px] shadow-[0_30px_60px_-20px_rgb(16_21_18/0.5),0_0_60px_-20px_rgb(31_186_17/0.45)]"
+            className="pointer-events-none z-[5] -mx-10 -my-6 rounded-full bg-[radial-gradient(closest-side,rgb(31_186_17/0.85),rgb(182_255_58/0.35)_60%,transparent)]"
+            style={{ gridColumn: '2', gridRow: `1 / ${linhas + 3}` }}
+            initial={parado ? false : { opacity: 0 }}
+            animate={aberto ? { opacity: 1 } : undefined}
+            transition={{ duration: 0.8, ease: SUAVE }}
+          />
+          {/* coluna da Treeyo: cartão de vidro que passa por cima */}
+          <motion.div
+            aria-hidden
+            className="vidro-plano z-10 mx-1 rounded-[20px] border border-white/15 md:mx-2 md:rounded-[22px]"
             style={{ gridColumn: '2', gridRow: `1 / ${linhas + 3}` }}
             initial={parado ? false : { opacity: 0, y: 40 }}
             animate={aberto ? { opacity: 1, y: 0 } : undefined}
@@ -142,8 +151,14 @@ export default function Planos() {
       </div>
       )}
 
-      {/* os 3 planos */}
-      <div className="mx-auto mt-14 grid max-w-4xl gap-4 lg:grid-cols-3">
+      {/* os 3 planos, em vidro fumê sobre manchas de luz (sem nada atrás, o vidro não aparece) */}
+      <div className="relative mx-auto mt-14 max-w-4xl">
+      <div aria-hidden className="pointer-events-none absolute -inset-x-16 -inset-y-10 -z-10">
+        <div className="absolute left-[2%] top-[8%] h-[70%] w-[40%] rounded-full bg-[radial-gradient(closest-side,rgb(31_186_17/0.9),transparent)]" />
+        <div className="absolute left-[34%] top-[30%] h-[75%] w-[38%] rounded-full bg-[radial-gradient(closest-side,rgb(182_255_58/0.85),transparent)]" />
+        <div className="absolute right-[0%] top-[0%] h-[70%] w-[38%] rounded-full bg-[radial-gradient(closest-side,rgb(31_186_17/0.8),transparent)]" />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
         {P.itens.map((plano, i) => (
           <motion.div
             key={plano.id}
@@ -153,21 +168,21 @@ export default function Planos() {
             transition={{ duration: 0.9, delay: i * 0.1, ease: SUAVE }}
             data-cabecalho-escuro
             className={cn(
-              'flex flex-col rounded-[28px] border bg-[#0d120e] p-7 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_40px_80px_-30px_rgb(16_21_18/0.6)]',
-              plano.destaque ? 'border-[#1fba11]/70' : 'border-transparent'
+              'vidro-plano flex flex-col rounded-[28px] border p-7',
+              plano.destaque ? 'border-[#1fba11]/80' : 'border-white/15'
             )}
           >
             <div className="flex min-h-7 items-center justify-between gap-2">
               <p className="flex items-center gap-2 text-[18px] font-semibold text-white">
-                <MarcaTreeyo className="h-5 w-5 text-[#1fba11]" /> {plano.nome}
+                <MarcaTreeyo className="h-5 w-5 text-[#2ad81a]" /> {plano.nome}
               </p>
               {plano.destaque && <span className="rounded-full bg-[#1fba11] px-3 py-1 text-[12px] font-semibold text-[#041a02]">{P.destaque}</span>}
             </div>
             <p className="mt-3 text-[15px] text-white/80">{plano.resumo}</p>
-            <p className="mt-1 text-[14px] text-[#2ad81a]">{P.preco}</p>
+            <p className="mt-1 text-[14px] text-[#b6ff3a]">{P.preco}</p>
             <ul className="mb-7 mt-6 grid gap-2 text-[14px] text-white/80">
               {plano.recursos.map((item) => (
-                <li key={item} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-[#1fba11]" strokeWidth={2.4} />{item}</li>
+                <li key={item} className="flex items-center gap-2"><Check className="h-4 w-4 shrink-0 text-[#b6ff3a]" strokeWidth={2.4} />{item}</li>
               ))}
             </ul>
             <Link
@@ -181,6 +196,7 @@ export default function Planos() {
             </Link>
           </motion.div>
         ))}
+      </div>
       </div>
     </section>
   );
@@ -237,12 +253,13 @@ function ComparacaoVertical({ parado }: { parado: boolean }) {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.8, delay: i * 0.1, ease: SUAVE }}
           className={cn(
-            'rounded-[24px] p-5',
-            destaque
-              ? 'bg-[#0d120e] text-white shadow-[0_30px_60px_-20px_rgb(16_21_18/0.5),0_0_60px_-20px_rgb(31_186_17/0.45)]'
-              : 'border border-black/[0.06] bg-[#f3f5f3] text-[#101512]'
+            'relative rounded-[24px] p-5',
+            destaque ? 'vidro-plano border border-white/15 text-white' : 'border border-black/[0.06] bg-[#f3f5f3] text-[#101512]'
           )}
         >
+          {destaque && (
+            <div aria-hidden className="pointer-events-none absolute -inset-8 -z-20 rounded-full bg-[radial-gradient(closest-side,rgb(31_186_17/0.8),rgb(182_255_58/0.3)_60%,transparent)]" />
+          )}
           <div className="flex items-center justify-between gap-3">
             <p className="flex items-center gap-2 text-[16px] font-semibold">
               {destaque && <MarcaTreeyo className="h-5 w-5 text-[#1fba11]" />}

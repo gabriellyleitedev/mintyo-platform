@@ -1,0 +1,71 @@
+import { Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { Env } from '../../config/env.js';
+import { DashboardModule } from '../dashboard/dashboard.module.js';
+import { AiProvider, DisabledAiProvider } from './ai-provider.js';
+import { AssistantController } from './assistant.controller.js';
+import { AssistantService } from './assistant.service.js';
+import { AssistantTools } from './assistant.tools.js';
+import { GeminiProvider } from './gemini.provider.js';
+import { ElevenLabsSpeech, GeminiSpeech, SpeechChain, type SpeechProvider } from './speech.js';
+
+export function createAiProvider(env: Pick<Env, 'AI_PROVIDER' | 'GEMINI_API_KEY' | 'GEMINI_MODEL' | 'GEMINI_FALLBACK_MODEL'>): AiProvider {
+  return env.AI_PROVIDER === 'gemini' ? new GeminiProvider(env.GEMINI_API_KEY!, env.GEMINI_MODEL, env.GEMINI_FALLBACK_MODEL) : new DisabledAiProvider();
+}
+
+type SpeechEnv = Pick<
+  Env,
+  'AI_PROVIDER' | 'GEMINI_API_KEY' | 'ELEVENLABS_API_KEY' | 'ELEVENLABS_VOICE_ID' | 'ELEVENLABS_MODEL' | 'GEMINI_TTS_MODEL' | 'GEMINI_TTS_FALLBACK_MODEL' | 'GEMINI_TTS_VOICE'
+>;
+
+// A voz escolhida (Gemini) nos dois modelos, cada um com sua cota; a ElevenLabs só como último recurso.
+export function createSpeech(env: SpeechEnv): SpeechChain {
+  const providers: SpeechProvider[] = [];
+  if (env.AI_PROVIDER === 'gemini' && env.GEMINI_API_KEY) {
+    providers.push(new GeminiSpeech(env.GEMINI_API_KEY, env.GEMINI_TTS_MODEL, env.GEMINI_TTS_VOICE));
+    if (env.GEMINI_TTS_FALLBACK_MODEL !== env.GEMINI_TTS_MODEL) {
+      providers.push(new GeminiSpeech(env.GEMINI_API_KEY, env.GEMINI_TTS_FALLBACK_MODEL, env.GEMINI_TTS_VOICE));
+    }
+  }
+  // A voz da Treeyo é brasileira: a ElevenLabs só entra com uma voz escolhida (as padrão são estrangeiras)
+  if (env.ELEVENLABS_API_KEY && env.ELEVENLABS_VOICE_ID) {
+    providers.push(new ElevenLabsSpeech(env.ELEVENLABS_API_KEY, env.ELEVENLABS_VOICE_ID, env.ELEVENLABS_MODEL));
+  }
+  return new SpeechChain(providers);
+}
+
+@Module({
+  imports: [DashboardModule],
+  controllers: [AssistantController],
+  providers: [
+    AssistantService,
+    AssistantTools,
+    {
+      provide: SpeechChain,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) =>
+        createSpeech({
+          AI_PROVIDER: config.get('AI_PROVIDER', { infer: true }),
+          GEMINI_API_KEY: config.get('GEMINI_API_KEY', { infer: true }),
+          ELEVENLABS_API_KEY: config.get('ELEVENLABS_API_KEY', { infer: true }),
+          ELEVENLABS_VOICE_ID: config.get('ELEVENLABS_VOICE_ID', { infer: true }),
+          ELEVENLABS_MODEL: config.get('ELEVENLABS_MODEL', { infer: true }),
+          GEMINI_TTS_MODEL: config.get('GEMINI_TTS_MODEL', { infer: true }),
+          GEMINI_TTS_FALLBACK_MODEL: config.get('GEMINI_TTS_FALLBACK_MODEL', { infer: true }),
+          GEMINI_TTS_VOICE: config.get('GEMINI_TTS_VOICE', { infer: true }),
+        }),
+    },
+    {
+      provide: AiProvider,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) =>
+        createAiProvider({
+          AI_PROVIDER: config.get('AI_PROVIDER', { infer: true }),
+          GEMINI_API_KEY: config.get('GEMINI_API_KEY', { infer: true }),
+          GEMINI_MODEL: config.get('GEMINI_MODEL', { infer: true }),
+          GEMINI_FALLBACK_MODEL: config.get('GEMINI_FALLBACK_MODEL', { infer: true }),
+        }),
+    },
+  ],
+})
+export class AssistantModule {}

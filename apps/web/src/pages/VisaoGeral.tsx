@@ -117,12 +117,12 @@ function PainelVisaoGeral({ resumo, dataRef, setDataRef }: PainelProps) {
                 <div className="hidden md:block order-1 largo:order-none min-w-0 largo:col-span-4">
                     <div className="hidden md:flex flex-col gap-4">
                         <TituloSecao as="h1" chip="14 dias">Visão Geral</TituloSecao>
-                        <SaldoCard resumo={resumo} />
+                        <div data-assistente="overview.balance"><SaldoCard resumo={resumo} /></div>
                     </div>
                 </div>
 
                 {/* Fila Inteligente */}
-                <div ref={filaRef} className="order-2 largo:order-none min-w-0 largo:col-span-4 entra-lateral">
+                <div ref={filaRef} data-assistente="overview.queue" className="order-2 largo:order-none min-w-0 largo:col-span-4 entra-lateral">
                     <div className="fila-sai-de-lado">
                         <CardsStack resumo={resumo} previsto7={previsto7} />
                     </div>
@@ -139,7 +139,7 @@ function PainelVisaoGeral({ resumo, dataRef, setDataRef }: PainelProps) {
                 {/* COLUNA DIREITA: lembretes + assistente (ocupa as 2 linhas no desktop).
                     Os lembretes ficam com a altura que sobra e rolam por dentro. */}
                 <div className="order-6 largo:order-none min-w-0 min-h-0 flex flex-col gap-9 md:gap-6 md:col-span-2 largo:col-span-4 largo:row-span-2 md:grid md:grid-cols-2 largo:flex">
-                    <RemindersPanel className="largo:flex-1 surge-do-fundo" />
+                    <div data-assistente="overview.reminders" className="largo:flex-1 min-h-0 flex flex-col"><RemindersPanel className="largo:flex-1 surge-do-fundo" /></div>
                     {/* Altura do próprio conteúdo (antes era fixa e cortava em cima e embaixo).
                         Não estica: celular até 300px, maiores até 340px. Celular/tablet: centralizado; desktop: à direita */}
                     <div className="shrink-0 surge-do-fundo w-full max-w-[300px] sm:max-w-[340px] mx-auto largo:mx-0 largo:self-end">
@@ -148,7 +148,7 @@ function PainelVisaoGeral({ resumo, dataRef, setDataRef }: PainelProps) {
                 </div>
 
                 {/* GRÁFICO: preenche a altura que sobra */}
-                <div className="order-5 largo:order-none min-w-0 min-h-0 surge-do-fundo md:col-span-2 largo:col-span-8 largo:row-start-2 largo:col-start-1">
+                <div data-assistente="overview.chart" className="order-5 largo:order-none min-w-0 min-h-0 surge-do-fundo md:col-span-2 largo:col-span-8 largo:row-start-2 largo:col-start-1">
                     <MainChart series={{ 7: resumo.serie7, 14: resumo.serie14, 30: resumo.serie30 }} className="md:portrait:h-[clamp(400px,40vh,540px)] painel-fixo:h-full" />
                 </div>
             </section>

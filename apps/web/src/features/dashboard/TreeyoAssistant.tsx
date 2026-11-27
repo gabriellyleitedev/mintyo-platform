@@ -1,6 +1,19 @@
-import { Sparkles, Mic, MessageSquare } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { Sparkles, MessageSquare } from 'lucide-react';
+import { BotaoTreeyo } from '@/features/treeyo/FaleComTreeyo';
+import { useAssistente } from '@/features/assistente/AssistenteContext';
 
 const TreeyoAssistant = () => {
+    const { abrirChat } = useAssistente();
+    const [texto, setTexto] = useState('');
+
+    // Digitar abre a conversa por texto já com a pergunta
+    const enviar = (e: FormEvent) => {
+        e.preventDefault();
+        abrirChat(texto);
+        setTexto('');
+    };
+
     return (
         <div className="w-full min-w-0 h-full">
 
@@ -42,26 +55,10 @@ const TreeyoAssistant = () => {
 
                     {/* ÁREA DA AÇÃO */}
                     <div className='flex flex-col items-start gap-4 p-5'>
-                        <div className="flex items-center group">
-                            <button className="
-                                bg-gradient-to-r from-[#1fba11] to-[#158f0d]
-                                rounded-l-2xl w-36 h-12 text-white text-sm font-medium
-                                shadow-[0_0_25px_rgba(31,186,17,0.4)]
-                                transition-all duration-300
-                                group-hover:shadow-[0_0_40px_rgba(31,186,17,0.7)]
-                                shrink-0 
-                            ">
-                                Fale com a Treeyo
-                            </button>
-
-                            {/* MICROFONE */}
-                            <div className='w-12 h-12 rounded-r-2xl bg-[#0f1f12] flex items-center justify-center border-l border-line shadow-[0_0_20px_rgba(31,186,17,0.8)] animate-pulse cursor-pointer shrink-0'>
-                                <Mic className='text-marca w-5 h-5' />
-                            </div>
-                        </div>
+                        <BotaoTreeyo />
 
                         {/* INPUT - DIGITAR */}
-                        <div className='
+                        <form onSubmit={enviar} className='
                             flex items-center gap-4 h-12 rounded-xl bg-fg/[0.04] border border-line px-3 text-sm text-fg focus-within:border-[#1fba11] overflow-hidden
                             w-full
                         '>
@@ -70,6 +67,10 @@ const TreeyoAssistant = () => {
 
                             <input
                                 type='text'
+                                value={texto}
+                                maxLength={2000}
+                                onChange={(e) => setTexto(e.target.value)}
+                                aria-label='Escreva para a Treeyo'
                                 placeholder='Digite para falar com a Treeyo'
                                 className='
                                   flex-1
@@ -79,7 +80,7 @@ const TreeyoAssistant = () => {
                                   min-w-0
                                   overflow-hidden
                                 '/>
-                        </div>
+                        </form>
                     </div>
                 </div>
             </div>

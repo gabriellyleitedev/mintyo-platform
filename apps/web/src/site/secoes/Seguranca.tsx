@@ -38,12 +38,17 @@ export default function Seguranca() {
         </motion.div>
 
         <motion.div
-          className="order-first lg:order-none"
+          className="relative order-first lg:order-none"
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 1, ease: SUAVE }}
         >
+          {/* luz atrás do vidro (sem nada atrás, o vidro não aparece) */}
+          <div aria-hidden className="pointer-events-none absolute -inset-10 -z-10">
+            <div className="absolute left-[-6%] top-[4%] h-[62%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgb(31_186_17/0.85),transparent)]" />
+            <div className="absolute bottom-[0%] right-[-6%] h-[62%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgb(182_255_58/0.8),transparent)]" />
+          </div>
           <CartaoQuemVe />
         </motion.div>
       </div>
@@ -61,13 +66,13 @@ function CartaoQuemVe() {
   const mostra = visto || parado;
 
   return (
-    <div ref={ref} data-cabecalho-escuro className="relative overflow-hidden rounded-[28px] bg-[#0d110e] p-4 text-white shadow-[0_40px_80px_-30px_rgb(16_21_18/0.55)] sm:p-6 md:p-8">
+    <div ref={ref} data-cabecalho-escuro className="vidro-plano relative overflow-hidden rounded-[28px] border border-white/15 p-4 text-white sm:p-6 md:p-8">
       {/* luz verde bem suave no canto */}
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgb(31_186_17/0.18),transparent_70%)]" />
 
       <div className="relative">
         <p className="flex items-center gap-2 text-[15px] font-medium">
-          <ShieldCheck className="h-5 w-5 text-[#1fba11]" />
+          <ShieldCheck className="h-5 w-5 text-[#b6ff3a]" />
           {S.cartao.titulo}
         </p>
 
@@ -88,7 +93,7 @@ function CartaoQuemVe() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[14px] font-medium leading-tight sm:text-[15px]">{linha.quem}</span>
-                <span className="mt-0.5 block text-[11.5px] leading-tight text-white/45 sm:text-[12px]">{linha.detalhe}</span>
+                <span className="mt-0.5 block text-[11.5px] leading-tight text-white/60 sm:text-[12px]">{linha.detalhe}</span>
               </span>
               <span
                 className={cn(
@@ -103,8 +108,8 @@ function CartaoQuemVe() {
           ))}
         </ul>
 
-        <p className="mt-6 flex items-start gap-2 text-[13px] leading-relaxed text-white/55">
-          <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-[#1fba11]" />
+        <p className="mt-6 flex items-start gap-2 text-[13px] leading-relaxed text-white/70">
+          <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-[#b6ff3a]" />
           {S.cartao.rodape}
         </p>
       </div>

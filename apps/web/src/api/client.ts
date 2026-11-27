@@ -109,3 +109,13 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
+
+/** Igual ao api(), mas devolve o corpo como arquivo (ex.: o áudio da voz do Assistente). */
+export async function apiArquivo(path: string, options: RequestOptions = {}): Promise<Blob> {
+  let response = await enviar(path, options);
+  if (response.status === 401 && tokenDeAcesso && !path.startsWith('/auth/')) {
+    if (await renovarSessao()) response = await enviar(path, options);
+  }
+  if (!response.ok) throw await errorFrom(response);
+  return response.blob();
+}
