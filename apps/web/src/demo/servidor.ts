@@ -1,10 +1,12 @@
 // Servidor de mentira da demonstração: responde às rotas da API na memória da aba, sem rede e sem gravar nada.
 // As contas são as da própria API (mesmo arquivo), para a demonstração nunca mostrar um número diferente.
 import { addDays, startOfMonth } from '../../../api/src/domain/dates';
+import { forecast, type Horizon } from '../../../api/src/domain/forecast';
+import { journey } from '../../../api/src/domain/journey';
 import { monthOf, monthResult } from '../../../api/src/domain/result';
 import { balanceAt, balanceSeries, meiLimit, pendingByUrgency, periodTotals } from '../../../api/src/domain/overview';
 import { ApiError, type RequestOptions } from '@/api/client';
-import type { Account, AccountKind, Category, MonthResult, Overview, Transaction, TransactionInput, TransactionPage, TransactionType } from '@/api/types';
+import type { Account, AccountKind, Category, Forecast, JourneyResponse, MonthResult, Overview, Transaction, TransactionInput, TransactionPage, TransactionType } from '@/api/types';
 import { dataLocalISO, type DataISO } from '@/domain/datas';
 import { compararIdsDesc, novoIdLancamento } from '@/utils/id';
 
@@ -81,11 +83,17 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
     return { ...monthResult(comCategoria, mes), currentMonth: monthOf(hoje), firstMonth: primeiro && monthOf(primeiro) };
   };
 
+  const comNomes = () => lancamentos.map((l) => ({ ...l, category: l.category.name, account: l.account.name }));
+  const jornada = (): JourneyResponse => ({ journey: journey(comNomes(), hoje) });
+  const previsao = (dias: number): Forecast => forecast(comNomes(), hoje, ([30, 60, 90, 180].includes(dias) ? dias : 90) as Horizon, { meiLimit: 8_100_000 });
+
   trocarLista(exemplos(hoje));
 
   const rotear = (path: string, { method = 'GET', body, query = {} }: RequestOptions): unknown => {
     const [, recurso, id, acao] = path.split('/');
     const rota = `${method} /${recurso}`;
+    if (rota === 'GET /dashboard' && id === 'journey') return jornada();
+    if (rota === 'GET /dashboard' && id === 'forecast') return previsao(Number(query.days ?? 90));
     if (rota === 'GET /dashboard' && id === 'result') return resultado(String(query.month ?? monthOf(hoje)));
     if (rota === 'GET /dashboard') return visaoGeral(String(query.date ?? hoje));
     if (rota === 'GET /accounts') return contas;

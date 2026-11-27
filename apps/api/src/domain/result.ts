@@ -109,7 +109,7 @@ const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', '
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 /** R$ 1.500,00 com espaço comum (o Intl usa um espaço especial) */
-const money = (cents: Cents) => brl.format(cents / 100).replace(/\s/g, ' ');
+export const money = (cents: Cents) => brl.format(cents / 100).replace(/\s/g, ' ');
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const monthName = (month: IsoMonth) => MONTHS[Number(month.slice(5, 7)) - 1];
 const weekdayOf = (date: IsoDate) => new Date(`${date}T00:00:00Z`).getUTCDay();

@@ -1,6 +1,8 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiOkResponse, ApiPropertyOptional, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
-import { IsOptional, ValidateBy } from 'class-validator';
+import { IsIn, IsOptional, ValidateBy } from 'class-validator';
+import { Type } from 'class-transformer';
+import { HORIZONS, type Horizon } from '../../domain/forecast.js';
 import { isIsoMonth } from '../../domain/result.js';
 import type { AuthUser } from '../../auth/auth-strategy.js';
 import { CurrentUser } from '../../auth/decorators.js';
@@ -24,6 +26,14 @@ export class ResultQuery {
   month?: string;
 }
 
+export class ForecastQuery {
+  @ApiPropertyOptional({ enum: HORIZONS, example: 90, description: 'Quantos dias para a frente. Padrão: 90' })
+  @IsOptional()
+  @Type(() => Number)
+  @IsIn(HORIZONS, { message: 'days precisa ser 30, 60, 90 ou 180' })
+  days?: Horizon;
+}
+
 @ApiTags('dashboard')
 @ApiUnauthorizedResponse({ description: 'Sem usuário no pedido' })
 @Controller('dashboard')
@@ -35,6 +45,19 @@ export class DashboardController {
   @ApiBadRequestResponse({ description: 'Data inválida' })
   overview(@CurrentUser() user: AuthUser, @Query() query: OverviewQuery) {
     return this.dashboard.overview(user.id, query.date);
+  }
+
+  @Get('forecast')
+  @ApiOkResponse({ description: 'Fluxo de caixa projetado: saldo dia a dia, confirmado/provável/estimado, avisos e placar de acerto' })
+  @ApiBadRequestResponse({ description: 'Horizonte inválido' })
+  forecast(@CurrentUser() user: AuthUser, @Query() query: ForecastQuery) {
+    return this.dashboard.forecast(user.id, query.days ?? 90);
+  }
+
+  @Get('journey')
+  @ApiOkResponse({ description: 'Evolução do saldo desde o primeiro lançamento: meses, o que mexeu, marcos, reserva, projeção e contas que se repetem. null sem lançamentos' })
+  journey(@CurrentUser() user: AuthUser) {
+    return this.dashboard.journey(user.id);
   }
 
   @Get('result')

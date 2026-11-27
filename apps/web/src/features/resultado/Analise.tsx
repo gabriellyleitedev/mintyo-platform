@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, CalendarDays, Lightbulb, Receipt, Target, TrendingDown, TrendingUp, Zap } from 'lucide-react';
 import type { MonthResult, PaymentMethod, ResultSection } from '@/api/types';
 import { formatarCentavos } from '@/domain/dinheiro';
-import { mesExtenso } from '@/features/saldo/formato';
+import { mesExtenso, partesDoValor } from '@/features/saldo/formato';
 import { revelarAoRolar } from '@/utils/animations';
 import { useFolhaSobreposta } from './useFolhaSobreposta';
 
@@ -80,13 +80,6 @@ function Cartoes({ r }: { r: MonthResult }) {
       </motion.section>
     </div>
   );
-}
-
-/** "R$ 10.584,00" -> ["R$ 10.584", ",00"]: a parte inteira forte e os centavos apagados */
-function partesDoValor(centavos: number): [string, string] {
-  const texto = formatarCentavos(centavos);
-  const virgula = texto.lastIndexOf(',');
-  return virgula < 0 ? [texto, ''] : [texto.slice(0, virgula), texto.slice(virgula)];
 }
 
 /** Listras largas da barra escolhida (como no modelo) */

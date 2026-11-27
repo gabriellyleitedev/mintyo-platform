@@ -96,6 +96,95 @@ export interface MonthResult {
   firstMonth: string | null;
 }
 
+/** GET /dashboard/forecast: fluxo de caixa projetado (saldo dia a dia até 30, 60, 90 ou 180 dias) */
+export type Horizon = 30 | 60 | 90 | 180;
+export type Certainty = 'confirmed' | 'probable';
+
+export interface ForecastItem {
+  date: string;
+  type: TransactionType;
+  category: string;
+  account: string;
+  paymentMethod: PaymentMethod;
+  amount: number;
+  certainty: Certainty;
+  /** Pendência com data que já passou (no saldo, entra amanhã) */
+  overdue: boolean;
+}
+
+export interface CertaintyTotals {
+  confirmed: number;
+  probable: number;
+  estimated: number;
+  total: number;
+}
+
+export interface Forecast {
+  today: string;
+  horizon: Horizon;
+  until: string;
+  balance: number;
+  endBalance: number;
+  income: CertaintyTotals;
+  expenses: CertaintyTotals;
+  lowest: { date: string; balance: number };
+  /** Quanto do que se move é confirmado ou provável (0 a 100) */
+  confidence: number;
+  estimate: { incomePerDay: number; expensesPerDay: number; basedOnDays: number } | null;
+  history: { date: string; balance: number }[];
+  days: { date: string; income: number; expenses: number; balance: number; low: number; high: number }[];
+  items: ForecastItem[];
+  alerts: { kind: 'negative' | 'low' | 'overdue' | 'mei'; tone: 'bad' | 'warn'; date: string | null; title: string; detail: string }[];
+  accuracy: { month: string; predicted: number; actual: number; percent: number } | null;
+}
+
+/** GET /dashboard/journey: evolução do saldo desde o primeiro lançamento (null sem lançamentos) */
+export interface JourneyResponse {
+  journey: Journey | null;
+}
+
+export interface JourneyMonth {
+  month: string;
+  income: number;
+  expenses: number;
+  investments: number;
+  result: number;
+  /** Saldo no fim do mês (no mês atual, o de hoje) */
+  endBalance: number;
+  closed: boolean;
+  count: number;
+  /** Até 3 categorias que mais mexeram no resultado contra o mês anterior; effect > 0 ajudou */
+  drivers: { category: string; kind: 'income' | 'expense'; effect: number; now: number; before: number }[];
+}
+
+export type MilestoneKind = 'start' | 'first-positive' | 'reserve-1' | 'reserve-3' | 'reserve-6';
+
+export interface Journey {
+  today: string;
+  start: string;
+  days: number;
+  startBalance: number;
+  balance: number;
+  growth: number;
+  growthPercent: number | null;
+  months: JourneyMonth[];
+  milestones: { kind: MilestoneKind; reached: string | null; target: number | null }[];
+  reserve: { monthlyCost: number; monthsCovered: number | null; next: { months: number; missing: number } | null };
+  projection: { monthlyResult: number; points: { month: string; balance: number }[] } | null;
+  /** Saídas que se repetem todo mês; date = a próxima */
+  recurring: { category: string; account: string; paymentMethod: PaymentMethod; amount: number; date: string; months: number }[];
+  achievements: {
+    closedMonths: number;
+    bestMonth: { month: string; result: number } | null;
+    worstMonth: { month: string; result: number } | null;
+    averageResult: number | null;
+    streak: number;
+    recordStreak: number;
+    weeksWithEntries: number;
+    totalWeeks: number;
+  };
+}
+
 export interface ResultSection {
   total: number;
   byCategory: { category: string; amount: number }[];

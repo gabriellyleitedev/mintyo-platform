@@ -14,6 +14,8 @@ import {
   type PendingByUrgency,
   type PeriodTotals,
 } from '../../domain/overview.js';
+import { forecast, type Forecast, type Horizon } from '../../domain/forecast.js';
+import { journey, type Journey, type JourneyEntry } from '../../domain/journey.js';
 import { firstDayOf, lastDayOf, monthOf, monthResult, shiftMonth, type IsoMonth, type MonthResult } from '../../domain/result.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import {
@@ -48,9 +50,54 @@ export interface ResultResponse extends MonthResult {
   firstMonth: IsoMonth | null;
 }
 
+/** Embrulhado para o "sem lançamentos" chegar como JSON (null puro sairia sem corpo) */
+export interface JourneyResponse {
+  journey: Journey | null;
+}
+
 @Injectable()
 export class DashboardService {
   constructor(private readonly prisma: PrismaService) {}
+
+  /** Lançamentos ativos com categoria, banco e forma de pagamento (jornada e previsão). */
+  private async categorizedEntries(userId: string): Promise<JourneyEntry[]> {
+    const rows = await this.prisma.transaction.findMany({
+      where: { userId, deletedAt: null },
+      select: {
+        type: true, status: true, amountCents: true, date: true, paymentMethod: true,
+        category: { select: { name: true } }, account: { select: { name: true } },
+      },
+    });
+    return rows.map((r) => ({
+      type: r.type,
+      status: r.status,
+      amountCents: centsFromBigInt(r.amountCents),
+      date: r.date.toISOString().slice(0, 10),
+      category: r.category.name,
+      account: r.account.name,
+      paymentMethod: r.paymentMethod,
+    }));
+  }
+
+  /** Fluxo de caixa projetado: saldo dia a dia até `horizon` dias, com o grau de certeza de cada parte. */
+  async forecast(userId: string, horizon: Horizon): Promise<Forecast> {
+    const settings = await this.prisma.userSettings.findUnique({
+      where: { userId },
+      select: { timezone: true, isMei: true, annualLimitCents: true },
+    });
+    const today = todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
+    const isMei = settings?.isMei ?? true;
+    const limit = settings ? centsFromBigInt(settings.annualLimitCents) : MEI_ANNUAL_LIMIT_CENTS;
+    return forecast(await this.categorizedEntries(userId), today, horizon, isMei ? { meiLimit: limit } : {});
+  }
+
+  /** Jornada desde o primeiro lançamento até hoje; null quando ainda não há lançamentos. */
+  async journey(userId: string): Promise<JourneyResponse> {
+    const settings = await this.prisma.userSettings.findUnique({ where: { userId }, select: { timezone: true } });
+    const today = todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
+    const entries = await this.categorizedEntries(userId);
+    return { journey: journey(entries, today) };
+  }
 
   async result(userId: string, requestedMonth?: IsoMonth): Promise<ResultResponse> {
     const settings = await this.prisma.userSettings.findUnique({ where: { userId }, select: { timezone: true } });

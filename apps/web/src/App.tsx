@@ -6,7 +6,7 @@ import Layout from '@/components/layout/Layout'
 import VisaoGeral from '@/pages/VisaoGeral'
 import Lancamento from '@/pages/Lancamento'
 import EvolucaoSaldo from '@/pages/EvolucaoSaldo'
-import EmBreve from '@/pages/EmBreve'
+import FluxoProjetado from '@/pages/FluxoProjetado'
 import Resultado from '@/pages/Resultado'
 import Configuracoes from '@/pages/Configuracoes'
 import AbrirDemo from '@/demo/AbrirDemo';
@@ -79,8 +79,7 @@ function Rotas() {
 
             <Route path={ROUTES.resultado} element={<Resultado />} />
 
-            {/* Telas ainda não construídas */}
-            <Route path={ROUTES.fluxoProjetado} element={<EmBreve titulo="Fluxo de Caixa Projetado" />} />
+            <Route path={ROUTES.fluxoProjetado} element={<FluxoProjetado />} />
             <Route path={ROUTES.configuracoes} element={<Configuracoes />} />
 
             {/* Qualquer URL desconhecida volta para a Visão Geral */}

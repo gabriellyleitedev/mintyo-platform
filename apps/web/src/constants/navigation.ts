@@ -37,6 +37,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { name: 'Lançamentos', shortLabel: 'Lançar', href: ROUTES.lancamento, icon: ArrowLeftRight, section: 'Geral', sugestao: true, descricao: 'Tudo o que entrou e saiu' },
   { name: 'Evolução do Saldo', shortLabel: 'Saldo', href: ROUTES.evolucaoSaldo, icon: TrendingUp, section: 'Geral', descricao: 'Sua jornada mês a mês' },
   { name: 'Resultado (DRE)', shortLabel: 'DRE', href: ROUTES.resultado, icon: PieChart, section: 'Geral', descricao: 'Quanto sobrou de lucro' },
-  { name: 'Fluxo Projetado', shortLabel: 'Fluxo', href: ROUTES.fluxoProjetado, icon: CalendarClock, section: 'Geral', descricao: 'O que vem pela frente', emBreve: true },
+  { name: 'Fluxo Projetado', shortLabel: 'Fluxo', href: ROUTES.fluxoProjetado, icon: CalendarClock, section: 'Geral', descricao: 'O que vem pela frente' },
   { name: 'Configurações', shortLabel: 'Config', href: ROUTES.configuracoes, icon: Settings, section: 'Sistema', sugestao: true, descricao: 'Perfil, bancos e seus dados' },
 ];

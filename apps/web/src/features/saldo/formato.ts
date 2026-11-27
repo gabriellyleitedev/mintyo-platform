@@ -1,5 +1,6 @@
 import { formatarCentavos, type Centavos } from '@/domain/dinheiro';
-import type { MesISO } from '@/domain/jornada';
+/** Mês "AAAA-MM" */
+type MesISO = string;
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const MESES_EXTENSO = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -29,3 +30,10 @@ const compacto = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: '
 export const moedaCompacta = (c: Centavos) => compacto.format(c / 100);
 
 export const plural = (n: number, singular: string, varios: string) => `${n} ${n === 1 ? singular : varios}`;
+
+/** "R$ 10.584,00" -> ["R$ 10.584", ",00"]: a parte inteira forte e os centavos apagados */
+export function partesDoValor(centavos: Centavos): [string, string] {
+  const texto = formatarCentavos(centavos);
+  const virgula = texto.lastIndexOf(',');
+  return virgula < 0 ? [texto, ''] : [texto.slice(0, virgula), texto.slice(virgula)];
+}

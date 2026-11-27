@@ -3,8 +3,12 @@
 import { reaisParaCentavos, type Centavos } from './dinheiro';
 import { diferencaEmDias, type DataISO } from './datas';
 import { isRealizado, somarDias } from './resumo';
-import { mesDe, type MesISO } from './jornada';
 import type { Lancamento } from '@/types/lancamento';
+
+/** Mês no formato "AAAA-MM" */
+export type MesISO = string;
+
+export const mesDe = (data: DataISO): MesISO => data.slice(0, 7);
 
 export interface Dia {
   data: DataISO;

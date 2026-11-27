@@ -6,7 +6,8 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { todayIn } from '../src/domain/dates.js';
 import { PrismaClient, type Prisma } from '../src/generated/prisma/client.js';
-import type { Overview, ResultResponse } from '../src/modules/dashboard/dashboard.service.js';
+import type { Forecast } from '../src/domain/forecast.js';
+import type { JourneyResponse, Overview, ResultResponse } from '../src/modules/dashboard/dashboard.service.js';
 import { ORIGEM_LIBERADA, carregarApp } from './support/app.js';
 
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
@@ -164,5 +165,41 @@ describe('GET /dashboard/result', () => {
 
   it.each(['2026-13', '2026-1', '11/2026', 'hoje'])('recusa mês "%s" com 400', async (month) => {
     await pedir({ month }).expect(400);
+  });
+});
+
+describe('GET /dashboard/journey', () => {
+  it('jornada da A até hoje, sem apagados nem dados do B', async () => {
+    const { journey } = (await request(app.getHttpServer()).get('/api/v1/dashboard/journey').expect(200)).body as JourneyResponse;
+    // Saldo: 100000 + 50050 − 20025 − 30000 (pendentes e apagado não contam)
+    expect(journey).toMatchObject({ start: '2026-10-30', startBalance: 100000, balance: 100025, growth: 25 });
+    expect(journey?.months.slice(0, 2).map((m) => [m.month, m.result, m.endBalance])).toEqual([
+      ['2026-10', 100000, 100000],
+      ['2026-11', 30025, 100025],
+    ]);
+    expect(journey?.milestones[0]).toEqual({ kind: 'start', reached: '2026-10', target: null });
+  });
+});
+
+describe('GET /dashboard/forecast', () => {
+  const pedir = (query: Record<string, string> = {}) => request(app.getHttpServer()).get('/api/v1/dashboard/forecast').query(query);
+
+  it('saldo dia a dia da A, com as pendências atrasadas entrando amanhã', async () => {
+    const f = (await pedir({ days: '30' }).expect(200)).body as Forecast;
+    expect(f).toMatchObject({ horizon: 30, balance: 100025 });
+    expect(f.days).toHaveLength(30);
+    expect(f.items.map((i) => [i.amount, i.certainty, i.overdue])).toEqual([
+      [99900, 'confirmed', true],
+      [5000, 'confirmed', true],
+    ]);
+    expect(f.alerts[0]).toMatchObject({ kind: 'overdue', title: '2 pendências atrasadas' });
+  });
+
+  it('sem days usa 90', async () => {
+    expect(((await pedir().expect(200)).body as Forecast).horizon).toBe(90);
+  });
+
+  it.each(['45', '0', 'muito'])('recusa days "%s" com 400', async (days) => {
+    await pedir({ days }).expect(400);
   });
 });

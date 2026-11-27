@@ -1,10 +1,12 @@
-import { useMemo } from 'react';
-import { useLancamentos } from '@/context/LancamentosContext';
-import { calcularJornada } from '@/domain/jornada';
-import type { DataISO } from '@/domain/datas';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/api/client';
+import { dashboardKey } from '@/api/keys';
+import type { JourneyResponse } from '@/api/types';
 
-// Liga os lançamentos do contexto ao cálculo da jornada (regras em @/domain/jornada).
-export function useJornada(hoje: DataISO) {
-  const { lancamentos } = useLancamentos();
-  return useMemo(() => calcularJornada(lancamentos, hoje), [lancamentos, hoje]);
+// Jornada pronta da API (GET /dashboard/journey): a tela só desenha.
+export function useJornada() {
+  return useQuery({
+    queryKey: [...dashboardKey, 'journey'],
+    queryFn: ({ signal }) => api<JourneyResponse>('/dashboard/journey', { signal }),
+  });
 }

@@ -28,6 +28,10 @@ interface PageHeaderDesktopProps extends PageHeaderProps {
     variants?: Variants;
     /** Trava no topo ao rolar, com fundo de vidro (telas longas, como Configurações) */
     fixo?: boolean;
+    /** Linha curta embaixo do título; no cabeçalho fixo, trava junto com ele */
+    subtitulo?: string;
+    /** A tela mostra o título no corpo (como o Fluxo): o cabeçalho não repete, com ou sem modo foco */
+    tituloNoCorpo?: boolean;
 }
 
 const MOLA = { type: "spring", stiffness: 400, damping: 36 } as const;
@@ -220,7 +224,7 @@ function MenuDaPagina({ posicao, onFechar }: { posicao: { top: number; left: num
 
 // Cabeçalho das páginas internas no desktop: "Dashboard / Título", busca,
 // seletor de tema e notificações.
-export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, modulo, variants, fixo = false }: PageHeaderDesktopProps) {
+export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, modulo, variants, fixo = false, subtitulo, tituloNoCorpo = false }: PageHeaderDesktopProps) {
     // Fixo: um "sentinela" de 1px antes do cabeçalho diz se a página saiu do topo
     const layout = useLayoutOpcional();
     const sentinelaRef = useRef<HTMLDivElement>(null);
@@ -240,13 +244,16 @@ export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, m
     return (
         <>
         {fixo && <div ref={sentinelaRef} aria-hidden="true" className="hidden md:block h-px -mb-px" />}
-        <motion.header className={`relative hidden md:flex items-center justify-between w-full h-14 gap-4 shrink-0 mt-2 ${classeFixo} ${fixo ? "md:mt-0 md:h-[72px]" : ""}`} variants={variants}>
+        <motion.header className={`relative hidden md:flex items-center justify-between w-full h-14 gap-4 shrink-0 mt-2 ${classeFixo} ${fixo ? `md:mt-0 ${subtitulo ? "md:h-[88px]" : "md:h-[72px]"}` : ""}`} variants={variants}>
             {/* Modo foco: o menu sobe para o centro do cabeçalho */}
             <AnimatePresence>
                 {layout?.modoFoco && <NavTopo aoBuscar={layout.abrirBusca} aoMostrarMenu={() => layout.setModoFoco(false)} esperarBolinhas={layout.bolinhasVoando} />}
             </AnimatePresence>
             {/* Título fino à esquerda (altura de linha folgada para não cortar g, j, ç) */}
-            <h1 className={`text-fg font-light text-[28px] tracking-[-0.02em] leading-[1.2] pb-1 -mt-1 truncate ${layout?.modoFoco ? "hidden xl:block" : ""}`}>{titulo}</h1>
+            <div className={`min-w-0 ${tituloNoCorpo ? "invisible" : layout?.modoFoco ? "hidden xl:block" : ""}`}>
+                <h1 className={`text-fg font-light text-[28px] tracking-[-0.02em] leading-[1.2] truncate ${subtitulo ? "" : "pb-1 -mt-1"}`}>{titulo}</h1>
+                {subtitulo && <p className="mt-0.5 text-sm text-fg-muted truncate">{subtitulo}</p>}
+            </div>
 
             {/* À direita: busca em pílula, sol, lua e sino */}
             <div className="flex items-center gap-3 shrink-0">
