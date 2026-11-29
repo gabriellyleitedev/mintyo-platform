@@ -1,5 +1,5 @@
 // E-mail de código com a cara da Mintyo
-const LOGO = 'https://treeyo.vercel.app/site/logo-email.png';
+const LOGO = 'https://mintyo.vercel.app/site/logo-email.png';
 const FONT = "font-family:Inter,'Segoe UI',Arial,sans-serif;";
 
 export interface CodeEmail {

@@ -16,4 +16,4 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Chamar /api/v1/health
-        run: curl --fail --silent --show-error --max-time 90 --retry 2 https://treeyo.vercel.app/api/v1/health
+        run: curl --fail --silent --show-error --max-time 90 --retry 2 https://mintyo.vercel.app/api/v1/health

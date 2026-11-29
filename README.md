@@ -4,7 +4,7 @@ O financeiro de microempresas e pequenas empresas (ME e EPP), cuidado por IA: a 
 
 > **Em construção.** Site, painel e API próprios, com login de verdade (cadastro, código por e-mail, sessão, recuperação de senha, exclusão da conta e bloqueio por senha errada) e um assistente de IA por voz que usa a própria API como ferramenta.
 >
-> Telas: Visão Geral, Lançamentos, Evolução do Saldo, Resultado (DRE), Fluxo Projetado e o Assistente. Há uma demonstração sem cadastro em `/demo`.
+> **No ar:** https://mintyo.vercel.app (demonstração sem cadastro em [/demo](https://mintyo.vercel.app/demo)). Telas: Visão Geral, Lançamentos, Evolução do Saldo, Resultado (DRE), Fluxo Projetado e o Assistente.
 
 ## O que este projeto mostra
 
