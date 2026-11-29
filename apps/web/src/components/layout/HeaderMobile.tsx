@@ -47,8 +47,7 @@ export default function HeaderMobile({ data, onDataChange }: HeaderMobileProps) 
       <div ref={sentinelaRef} aria-hidden="true" className="md:hidden h-px -mb-px" />
 
       <div className="md:hidden sticky top-0 z-50 -mx-4 px-2.5 pt-2">
-        {/* Ao rolar: faixa de vidro colada no topo da tela, atrás da cápsula.
-            Desfoca o conteúdo que passa por baixo e some aos poucos para baixo. */}
+        {/* Ao rolar: faixa de vidro colada no topo da tela, atrás da cápsula */}
         <motion.span
           aria-hidden="true"
           initial={false}
@@ -153,8 +152,7 @@ interface MenuPerfilProps {
   onFechar: () => void;
 }
 
-// Menu do perfil: painel de vidro sobre a tela desfocada (mesmo padrão das
-// notificações e do calendário).
+// Menu do perfil: painel de vidro sobre a tela desfocada (mesmo padrão das notificações e do calendário)
 function MenuPerfil({ posicao, onFechar }: MenuPerfilProps) {
   const { sair } = useAuth();
   const { preferencias } = usePreferencias();

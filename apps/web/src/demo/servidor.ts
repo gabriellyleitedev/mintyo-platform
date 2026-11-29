@@ -1,10 +1,9 @@
-// Servidor de mentira da demonstração: responde às rotas da API na memória da aba, sem rede e sem gravar nada.
-// As contas são as da própria API (mesmo arquivo), para a demonstração nunca mostrar um número diferente.
+// Servidor de mentira da demonstração: responde às rotas da API na memória da aba, sem rede e sem gravar nada
 import { addDays, startOfMonth } from '../../../api/src/domain/dates';
 import { forecast, type Horizon } from '../../../api/src/domain/forecast';
 import { journey } from '../../../api/src/domain/journey';
 import { monthOf, monthResult } from '../../../api/src/domain/result';
-import { balanceAt, balanceSeries, meiLimit, pendingByUrgency, periodTotals } from '../../../api/src/domain/overview';
+import { balanceAt, balanceSeries, pendingByUrgency, periodTotals } from '../../../api/src/domain/overview';
 import { ApiError, type RequestOptions } from '@/api/client';
 import type { Account, AccountKind, Category, Forecast, JourneyResponse, MonthResult, Overview, Transaction, TransactionInput, TransactionPage, TransactionType } from '@/api/types';
 import { dataLocalISO, type DataISO } from '@/domain/datas';
@@ -73,7 +72,6 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
       balanceSeries: balanceSeries(lancamentos, date, 30),
       pending: pendingByUrgency(lancamentos, date),
       recent: ordenados().filter((l) => l.date <= date).slice(0, 4),
-      meiLimit: meiLimit(lancamentos, date),
     };
   };
 
@@ -85,7 +83,7 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
 
   const comNomes = () => lancamentos.map((l) => ({ ...l, category: l.category.name, account: l.account.name }));
   const jornada = (): JourneyResponse => ({ journey: journey(comNomes(), hoje) });
-  const previsao = (dias: number): Forecast => forecast(comNomes(), hoje, ([30, 60, 90, 180].includes(dias) ? dias : 90) as Horizon, { meiLimit: 8_100_000 });
+  const previsao = (dias: number): Forecast => forecast(comNomes(), hoje, ([30, 60, 90, 180].includes(dias) ? dias : 90) as Horizon);
 
   trocarLista(exemplos(hoje));
 

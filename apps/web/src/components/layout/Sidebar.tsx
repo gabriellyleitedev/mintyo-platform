@@ -7,16 +7,11 @@ import { useAuth } from '@/context/AuthContext';
 import ConteudoAvatar from '@/components/ui/Avatar';
 import MarcaMintyo from '@/site/componentes/MarcaMintyo';
 
-// Menu do desktop: uma pílula de vidro flutuando à esquerda (vidro da Apple: blur pesado, brilho na
-// borda de cima e sombra funda). Só ícones; o nome de cada tela aparece numa ficha ao lado, no
-// hover ou no foco do teclado. A tela ativa é a bolinha clara, sem cor: monocromático e limpo.
+// Menu do desktop
 
 interface SidebarProps {
     onOpenSearch: () => void;
-    /**
-     * Modo foco: a pílula sai do fluxo na hora (o conteúdo ganha a largura de uma vez) e desliza
-     * para fora com transform.
-     */
+    /** Modo foco: a pílula sai do fluxo na hora */
     oculta?: boolean;
 }
 

@@ -2,15 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { addDays, startOfMonth, todayIn, type IsoDate } from '../../domain/dates.js';
 import { centsFromBigInt, type Cents } from '../../domain/money.js';
 import {
-  MEI_ANNUAL_LIMIT_CENTS,
   balanceAt,
   balanceSeries,
-  meiLimit,
   pendingByUrgency,
   periodTotals,
   type BalancePoint,
   type LedgerEntry,
-  type MeiLimit,
   type PendingByUrgency,
   type PeriodTotals,
 } from '../../domain/overview.js';
@@ -40,7 +37,6 @@ export interface Overview {
   balanceSeries: BalancePoint[];
   pending: PendingByUrgency<TransactionResponse>;
   recent: TransactionResponse[];
-  meiLimit: MeiLimit;
 }
 
 export interface ResultResponse extends MonthResult {
@@ -83,12 +79,10 @@ export class DashboardService {
   async forecast(userId: string, horizon: Horizon): Promise<Forecast> {
     const settings = await this.prisma.userSettings.findUnique({
       where: { userId },
-      select: { timezone: true, isMei: true, annualLimitCents: true },
+      select: { timezone: true },
     });
     const today = todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
-    const isMei = settings?.isMei ?? true;
-    const limit = settings ? centsFromBigInt(settings.annualLimitCents) : MEI_ANNUAL_LIMIT_CENTS;
-    return forecast(await this.categorizedEntries(userId), today, horizon, isMei ? { meiLimit: limit } : {});
+    return forecast(await this.categorizedEntries(userId), today, horizon);
   }
 
   /** Jornada desde o primeiro lançamento até hoje; null quando ainda não há lançamentos. */
@@ -137,7 +131,7 @@ export class DashboardService {
   async overview(userId: string, requestedDate?: IsoDate): Promise<Overview> {
     const settings = await this.prisma.userSettings.findUnique({
       where: { userId },
-      select: { timezone: true, annualLimitCents: true },
+      select: { timezone: true },
     });
     const date = requestedDate ?? todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
     const active = { userId, deletedAt: null };
@@ -165,7 +159,6 @@ export class DashboardService {
     }));
     const monthStart = startOfMonth(date);
     const balance = balanceAt(entries, date);
-    const limit = settings ? centsFromBigInt(settings.annualLimitCents) : MEI_ANNUAL_LIMIT_CENTS;
 
     return {
       date,
@@ -176,7 +169,6 @@ export class DashboardService {
       balanceSeries: balanceSeries(entries, date, SERIES_DAYS),
       pending: pendingByUrgency(pendingRows.map(toTransactionResponse), date),
       recent: recentRows.map(toTransactionResponse),
-      meiLimit: meiLimit(entries, date, limit),
     };
   }
 }

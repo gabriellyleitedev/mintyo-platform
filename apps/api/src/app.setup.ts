@@ -24,7 +24,7 @@ export function configureApp<T extends INestApplication>(app: T): T {
   app.enableShutdownHooks();
 
   if (config.get('NODE_ENV', { infer: true }) !== 'production') {
-    const documento = new DocumentBuilder().setTitle('Treeyo API').setVersion('1').build();
+    const documento = new DocumentBuilder().setTitle('Mintyo API').setVersion('1').build();
     SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, documento));
   }
 

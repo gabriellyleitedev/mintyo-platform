@@ -1,5 +1,5 @@
 {
-  "name": "treeyo",
+  "name": "mintyo",
   "private": true,
   "engines": {
     "node": ">=26"
@@ -8,8 +8,8 @@
     "apps/*"
   ],
   "scripts": {
-    "dev:web": "npm run dev -w @treeyo/web",
-    "dev:api": "npm run dev -w @treeyo/api",
+    "dev:web": "npm run dev -w @mintyo/web",
+    "dev:api": "npm run dev -w @mintyo/api",
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"

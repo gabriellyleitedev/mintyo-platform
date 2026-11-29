@@ -49,7 +49,7 @@ export function SecaoDados() {
     const [restaurando, setRestaurando] = useState<Record<string, unknown> | null>(null);
 
     const hoje = dataLocalISO();
-    const nomeArquivo = (preferencias.nomeNegocio || "treeyo").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "treeyo";
+    const nomeArquivo = (preferencias.nomeNegocio || "mintyo").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "mintyo";
 
     const baixarCopia = () => {
         // Lançamentos (da API) + o que fica no navegador (lembretes, avisos, preferências)
@@ -73,8 +73,7 @@ export function SecaoDados() {
         pedir("restaurar");
     };
 
-    // Lançamentos vão para a API primeiro: se ela recusar, nada no navegador é apagado.
-    // Os outros contextos leem o storage ao abrir o app, por isso recarrega no fim.
+    // Lançamentos vão para a API primeiro: se ela recusar, nada no navegador é apagado
     const trocarERecarregar = async (lista: Parameters<typeof substituirLancamentos>[0], depois: () => void) => {
         const aviso = toast.loading("Salvando...");
         const ok = await substituirLancamentos(lista);

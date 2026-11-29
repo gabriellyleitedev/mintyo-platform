@@ -34,8 +34,7 @@ const Lancamento = () => {
     const fecharModal = useCallback(() => setModal(null), []);
     const { ref: refTopo, top: topoTop } = useTopoTravado<HTMLDivElement>();
 
-    // Os atalhos (Visão Geral, menu do celular) abrem esta tela com
-    // ?tipo=Entrada|Saída|Investimento: o teclado de novo lançamento já abre
+    // Os atalhos (Visão Geral, menu do celular) abrem esta tela com ?tipo=Entrada|Saída|Investimento
     const [searchParams] = useSearchParams();
     const location = useLocation();
     const tipoDaUrl = TIPOS_LANCAMENTO.find((t) => t === searchParams.get("tipo")) ?? null;
@@ -58,8 +57,7 @@ const Lancamento = () => {
     const { lancamentos: lista, adicionarLancamento, atualizarLancamento, removerLancamento, restaurarLancamento } = useLancamentos();
     const { adicionarNotificacao } = useNotifications();
 
-    // Busca com o mesmo índice da busca global: sem acento, por palavra,
-    // e entende "novembro", "1.350", "atrasado", "pendente"...
+    // Busca com o mesmo índice da busca global
     const listaGeral = useMemo(
         // Ordem de chegada: o último cadastrado aparece primeiro
         () => filtrarExtrato(lista, { periodo: "tudo", tipo: "todos", situacao: "todas", termo: busca }, hoje).sort(ordenarPorCadastro),
@@ -98,8 +96,7 @@ const Lancamento = () => {
         setSucesso({ lancamento: novo, origem });
     };
 
-    // Ao fechar o sucesso: rola até o item novo na lista, destaca e oferece desfazer
-    // Os efeitos ficam fora do setState: o React pode repetir a função de atualização (o aviso saía duplicado).
+    // Ao fechar o sucesso
     const fecharSucesso = useCallback(() => {
         const novo = sucesso?.lancamento;
         setSucesso(null);

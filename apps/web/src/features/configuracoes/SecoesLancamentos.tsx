@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Landmark, Pencil, Plus, Tags, X } from "lucide-react";
 import toast from "react-hot-toast";
-import SelectTreeyo from "@/components/ui/SelectTreeyo";
+import SelectMintyo from "@/components/ui/SelectMintyo";
 import { useLancamentos } from "@/context/LancamentosContext";
 import { usePreferencias } from "@/context/PreferenciasContext";
 import { categoriasComContagem, renomearCategoria } from "@/domain/dados";
@@ -44,7 +44,7 @@ export function SecaoPadroes() {
         >
             <Linha rotulo="Forma de pagamento mais comum" ajuda="Vem marcada quando a categoria é nova.">
                 <div className="w-full sm:w-56">
-                    <SelectTreeyo
+                    <SelectMintyo
                         value={p.metodoPadrao}
                         onChange={(metodoPadrao) => atualizarPreferencias({ metodoPadrao })}
                         options={METODOS_PAGAMENTO}
@@ -56,7 +56,7 @@ export function SecaoPadroes() {
 
             <Linha rotulo="Banco principal" ajuda="O banco que vem marcado num lançamento novo.">
                 <div className="w-full sm:w-56">
-                    <SelectTreeyo
+                    <SelectMintyo
                         value={p.bancoPadrao}
                         onChange={(bancoPadrao) => atualizarPreferencias({ bancoPadrao })}
                         options={p.bancos}

@@ -5,8 +5,7 @@ import type { Lancamento } from "@/types/lancamento";
 import { ROUTES } from "@/constants/navigation";
 import type { ResumoFinanceiro } from "./useResumoFinanceiro";
 
-// Conteúdo e aparência da Fila Inteligente, compartilhados pelo leque do
-// desktop (CardsStack) e pela fila lateral do celular (FilaLateral).
+// Conteúdo e aparência da Fila Inteligente, compartilhados pelo leque do desktop
 
 export interface CardFila {
   id: string;
@@ -106,8 +105,7 @@ export function montarCards(resumo: ResumoFinanceiro, previsto7: number): CardFi
   return [atencao, proximos, previsao];
 }
 
-// Cartões coloridos da tela da Fila (celular), como cartões de banco: cada um na cor do assunto, com
-// a tinta (texto/ícones) que contrasta com ela.
+// Cartões coloridos da tela da Fila (celular), como cartões de banco
 export interface PeleViva {
   fundo: string;
   /** Cor do texto e dos ícones */
@@ -125,8 +123,7 @@ const PELES_VIVAS: Record<string, PeleViva> = {
 
 export const peleViva = (cor: string): PeleViva => PELES_VIVAS[cor] ?? PELES_VIVAS["#a3e635"];
 
-// Aparência por POSIÇÃO no leque (igual à referência): a frente é sempre grafite, o do meio grafite com
-// um fio Lima e o do fundo escuro.
+// Aparência por POSIÇÃO no leque (igual à referência)
 /** Versão sóbria (celular): só grafites, a cor fica no ícone de cada cartão */
 export const PELES_SOBRIAS = [
   {

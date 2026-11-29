@@ -15,8 +15,7 @@ const JANELA = 240;
 const MARGEM = 28;
 const ZOOM_MAX = 4;
 
-// Editor da foto de perfil: arrasta para posicionar dentro do círculo e aproxima com o controle (ou a
-// rodinha do mouse).
+// Editor da foto de perfil
 export default function EditorFoto({ img, aoSalvar, aoCancelar }: EditorFotoProps) {
     const [zoom, setZoom] = useState(1);
     const [pos, setPos] = useState({ x: 0, y: 0 });

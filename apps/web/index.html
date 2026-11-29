@@ -8,7 +8,7 @@
          A chave é a mesma de STORAGE_KEYS.tema em src/utils/storage.ts -->
     <script>
         try {
-            if (JSON.parse(localStorage.getItem('@treeyo:tema')) === 'light') {
+            if (JSON.parse(localStorage.getItem('@mintyo:tema') ?? localStorage.getItem('@treeyo:tema')) === 'light') {
                 document.documentElement.dataset.theme = 'light';
             }
         } catch (e) { /* storage bloqueado: fica no tema escuro */ }

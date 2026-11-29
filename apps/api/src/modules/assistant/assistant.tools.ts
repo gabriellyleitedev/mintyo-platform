@@ -186,7 +186,6 @@ export class AssistantTools {
       thisMonth: { income: reais(o.month.income), expenses: reais(o.month.expenses), investments: reais(o.month.investments), result: reais(o.month.result) },
       pending: { overdue: group(o.pending.overdue), dueToday: group(o.pending.dueToday), next7Days: group(o.pending.next7Days) },
       recent: o.recent.map(brief),
-      meiLimit: { revenueThisYear: reais(o.meiLimit.revenue), limit: reais(o.meiLimit.limit), percent: o.meiLimit.percent, remaining: reais(o.meiLimit.remaining) },
     };
   }
 

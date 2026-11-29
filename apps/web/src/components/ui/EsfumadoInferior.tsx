@@ -1,11 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { areaDeRolagem } from '@/features/resultado/rolagem';
 
-/**
- * Esfumado no pé da área que rola: o conteúdo cortado pela borda some aos poucos, em vez de parecer
- * cortado sem querer. Some quando a página chega ao fim. Só um degradê (sem desfoque, que trava).
- * Vai como último filho da página; não ocupa espaço.
- */
+/** Esfumado no pé da área que rola */
 export default function EsfumadoInferior() {
   const ref = useRef<HTMLDivElement>(null);
   const [visivel, setVisivel] = useState(false);

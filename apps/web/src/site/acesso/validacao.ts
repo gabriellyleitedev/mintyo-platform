@@ -34,7 +34,7 @@ export interface RegraSenha {
 }
 
 // Senhas que aparecem no topo de todo vazamento: recusadas mesmo cumprindo as regras
-const SENHAS_COMUNS = ['12345678', '123456789', 'password', 'senha123', 'qwerty', 'abc12345', 'treeyo', 'mudar123', '11111111', 'iloveyou'];
+const SENHAS_COMUNS = ['12345678', '123456789', 'password', 'senha123', 'qwerty', 'abc12345', 'mintyo', 'treeyo', 'mudar123', '11111111', 'iloveyou'];
 
 // Regras da senha.
 export function regrasSenha(senha: string, pessoais: string[] = []): RegraSenha[] {

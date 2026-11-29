@@ -1,5 +1,4 @@
-// Foto de perfil: abre o arquivo, a pessoa posiciona no editor e o recorte é reduzido e comprimido em
-// JPEG.
+// Foto de perfil: abre o arquivo, a pessoa posiciona no editor e o recorte é reduzido e comprimido em JPEG
 
 /** Lado da foto salva, em pixels */
 export const LADO_FOTO = 256;

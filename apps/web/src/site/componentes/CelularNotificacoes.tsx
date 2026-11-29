@@ -57,8 +57,7 @@ export default function CelularNotificacoes() {
   return (
     <div ref={ref} className="relative mx-auto h-[400px] w-[320px] md:h-[460px] md:w-[380px]">
       {/* contornos de neon (site antigo): um nítido e um mais espalhado */}
-      {/* as duas linhas ficam mais apagadas e uma "cobrinha" de luz corre por
-          cada uma, sem parar (a de fora mais devagar e defasada) */}
+      {/* as duas linhas ficam mais apagadas e uma "cobrinha" de luz corre por cada uma, sem parar */}
       <div aria-hidden className="absolute -inset-x-[14px] -top-[14px] bottom-0 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
         <div className="absolute inset-0 rounded-t-[70px] border-x-[3px] border-t-[3px] border-[#8ccf1d]/45 blur-[1px]" />
         <div className="cobrinha absolute inset-0 rounded-t-[70px] border-x-[3px] border-t-[3px] border-b-0 blur-[1px] [--cobra-tempo:6s]" />

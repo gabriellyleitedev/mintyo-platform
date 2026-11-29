@@ -4,8 +4,7 @@ import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { peleViva, type CardFila } from "./fila";
 
-// Cartão da tela da Fila no celular, no estilo dos cartões de banco: cor do assunto, círculos de luz
-// ao fundo.
+// Cartão da tela da Fila no celular, no estilo dos cartões de banco: cor do assunto, círculos de luz ao fundo
 
 export interface AcaoCartao {
     rotulo: string;

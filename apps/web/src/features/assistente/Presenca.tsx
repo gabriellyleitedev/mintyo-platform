@@ -21,7 +21,7 @@ const TIPO = { INCOME: 'entrada', EXPENSE: 'saída', INVESTMENT: 'investimento' 
 export function CartaoRascunho({ r, aoConfirmar, aoDescartar }: { r: Rascunho; aoConfirmar: () => void; aoDescartar: () => void }) {
   const d = r.draft;
   return (
-    <div className="vidro rounded-[22px] p-3.5 flex items-center gap-3">
+    <div className="vidro-apple rounded-[22px] p-3.5 flex items-center gap-3">
       <div className="min-w-0 flex-1">
         <p className="text-[13px] text-fg font-medium truncate">
           Lançar {TIPO[d.type]} de {formatarCentavos(d.amountCents)}
@@ -154,7 +154,7 @@ export default function Presenca() {
               key="ilha"
               role="status"
               aria-live="polite"
-              className="vidro vidro-claro pointer-events-auto rounded-full pl-2 pr-2 py-2 flex items-center gap-3"
+              className="vidro-apple vidro-claro pointer-events-auto rounded-full pl-2 pr-2 py-2 flex items-center gap-3"
               // Nasce pequena, como se a luz que subiu se juntasse nela
               initial={{ opacity: 0, scale: 0.4, y: -10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}

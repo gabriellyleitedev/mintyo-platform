@@ -13,7 +13,6 @@ const overview: Overview = {
   balanceSeries: serie,
   pending: { overdue: { items: [], total: 0 }, dueToday: { items: [], total: 0 }, next7Days: { items: [], total: 0 } },
   recent: [],
-  meiLimit: { revenue: 0, limit: 8_100_000, percent: 0, remaining: 8_100_000 },
 };
 
 describe('paraResumo', () => {

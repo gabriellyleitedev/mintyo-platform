@@ -5,7 +5,7 @@ const base = {
   NODE_ENV: 'development',
   CORS_ORIGINS: 'http://localhost:5173',
   AUTH_MODE: 'dev',
-  DATABASE_URL: 'postgresql://treeyo:treeyo@localhost:5433/treeyo',
+  DATABASE_URL: 'postgresql://mintyo:mintyo@localhost:5433/mintyo',
   DEV_USER_ID: '0193a5b0-0000-7000-8000-000000000001',
   JWT_SECRET: 'x'.repeat(32),
 };
@@ -19,8 +19,8 @@ describe('validateEnv', () => {
   });
 
   it('separa várias origens do CORS', () => {
-    const env = validateEnv({ ...base, CORS_ORIGINS: 'http://localhost:5173, https://treeyo.vercel.app' });
-    expect(env.CORS_ORIGINS).toEqual(['http://localhost:5173', 'https://treeyo.vercel.app']);
+    const env = validateEnv({ ...base, CORS_ORIGINS: 'http://localhost:5173, https://mintyo.vercel.app' });
+    expect(env.CORS_ORIGINS).toEqual(['http://localhost:5173', 'https://mintyo.vercel.app']);
   });
 
   it('exige NODE_ENV (sem valor padrão)', () => {
@@ -50,7 +50,7 @@ describe('validateEnv', () => {
   });
 
   it('aceita produção com AUTH_MODE=jwt', () => {
-    const resend = { MAIL_PROVIDER: 'resend', MAIL_FROM: 'Treeyo <oi@treeyo.com.br>', RESEND_API_KEY: 're_teste' };
+    const resend = { MAIL_PROVIDER: 'resend', MAIL_FROM: 'Mintyo <oi@mintyo.com.br>', RESEND_API_KEY: 're_teste' };
     expect(validateEnv({ ...base, NODE_ENV: 'production', AUTH_MODE: 'jwt', ...resend }).NODE_ENV).toBe('production');
   });
 
@@ -61,14 +61,14 @@ describe('validateEnv', () => {
     ['limite de pedidos zero', { RATE_LIMIT_PER_MINUTE: '0' }],
     ['DEV_USER_ID que não é UUID', { DEV_USER_ID: '123' }],
     ['DATABASE_URL ausente', { DATABASE_URL: undefined }],
-    ['DATABASE_URL de outro banco', { DATABASE_URL: 'mysql://treeyo:treeyo@localhost:3306/treeyo' }],
+    ['DATABASE_URL de outro banco', { DATABASE_URL: 'mysql://mintyo:mintyo@localhost:3306/mintyo' }],
   ])('recusa %s', (_caso, alteracao) => {
     expect(() => validateEnv({ ...base, ...alteracao })).toThrow(/Configuração inválida/);
   });
 
   describe('e-mail', () => {
     const producao = { ...base, NODE_ENV: 'production', AUTH_MODE: 'jwt', DEV_USER_ID: undefined };
-    const gmail = { MAIL_PROVIDER: 'gmail', MAIL_FROM: 'Treeyo <treeyo.app@gmail.com>', GMAIL_USER: 'treeyo.app@gmail.com', GMAIL_APP_PASSWORD: 'abcd efgh ijkl mnop' };
+    const gmail = { MAIL_PROVIDER: 'gmail', MAIL_FROM: 'Mintyo <mintyo.app@gmail.com>', GMAIL_USER: 'mintyo.app@gmail.com', GMAIL_APP_PASSWORD: 'abcd efgh ijkl mnop' };
 
     it('em produção recusa o e-mail só no terminal', () => {
       expect(() => validateEnv(producao)).toThrow(/MAIL_PROVIDER: em produção use google-script, gmail ou resend/);
@@ -91,7 +91,7 @@ describe('validateEnv', () => {
     });
 
     it('Resend exige a chave', () => {
-      expect(() => validateEnv({ ...producao, MAIL_PROVIDER: 'resend', MAIL_FROM: 'Treeyo <oi@treeyo.com.br>' })).toThrow(/RESEND_API_KEY/);
+      expect(() => validateEnv({ ...producao, MAIL_PROVIDER: 'resend', MAIL_FROM: 'Mintyo <oi@mintyo.com.br>' })).toThrow(/RESEND_API_KEY/);
     });
   });
 });

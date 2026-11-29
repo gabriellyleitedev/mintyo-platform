@@ -3,8 +3,7 @@ import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { cn } from '@/site/componentes/cn';
 import { ACESSO } from '@/site/textos';
 
-// Peças das telas de acesso. Altura 48px (44px em telas baixas) para todos os
-// campos e botões: tudo alinha e o dedo acerta no celular.
+// Peças das telas de acesso
 const ALTURA = 'h-12 baixa:h-11';
 
 interface CampoProps extends InputHTMLAttributes<HTMLInputElement> {

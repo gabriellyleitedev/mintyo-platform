@@ -22,7 +22,7 @@ export class UsersController {
   ) {}
 
   @Get('me')
-  @ApiOkResponse({ schema: { example: { id: 'uuid', email: 'teste@treeyo.dev', firstName: 'Ana', lastName: 'Souza' } } })
+  @ApiOkResponse({ schema: { example: { id: 'uuid', email: 'teste@mintyo.dev', firstName: 'Ana', lastName: 'Souza' } } })
   @ApiUnauthorizedResponse({ description: 'Sem usuário no pedido' })
   async me(@CurrentUser() user: AuthUser) {
     const perfil = await this.prisma.user.findUnique({

@@ -1,7 +1,7 @@
 import { useMemo, useState, type ChangeEvent, type ReactNode } from "react";
 import { CalendarDays, Check } from "lucide-react";
 import { motion } from "framer-motion";
-import SelectTreeyo from '@/components/ui/SelectTreeyo';
+import SelectMintyo from '@/components/ui/SelectMintyo';
 import toast from "react-hot-toast";
 import { brParaDataISO, dataISOParaBR, dataLocalISO } from "@/domain/datas";
 import { MENSAGENS_ERRO_VALOR, centavosParaTexto, reaisParaCentavos, validarValor } from "@/domain/dinheiro";
@@ -150,8 +150,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
         const val = mascaraData(e.target.value);
         const iso = brParaDataISO(val);
 
-        // Data incompleta ou inexistente (ex.: 31/02) fica vazia e é barrada na validação, em vez de manter
-        // silenciosamente a data anterior.
+        // Data incompleta ou inexistente
         setFormData(prev => ({
             ...prev,
             dataDisplay: val,
@@ -200,8 +199,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
         if (!metodo) novosErros.push("metodo");
         if (!bancoFinal.trim()) novosErros.push("conta");
 
-        // status/metodo/valor já estão em novosErros; repetidos aqui para o
-        // TypeScript saber que, daqui para baixo, eles têm valor
+        // status/metodo/valor já estão em novosErros
         if (novosErros.length > 0 || !status || !metodo || !valor.ok) {
 
             setErros(novosErros);
@@ -253,8 +251,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
 
     };
 
-    // Campos preenchidos (fundo sutil, sem borda forte). Mobile: mais altos
-    // (alvo de toque) e fonte 16px — abaixo disso o Safari do iPhone dá zoom.
+    // Campos preenchidos (fundo sutil, sem borda forte)
     const estiloCampo = (campo?: CampoFormulario) =>
         `w-full h-11 md:h-10 rounded-lg bg-fg/[0.05] border px-3 text-base md:text-[13px] text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-fg/25 ${campo && erros.includes(campo) ? "border-red-400/70" : "border-fg/[0.07]"}`;
 
@@ -341,7 +338,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
                 </Campo>
 
                 <Campo rotulo="Já aconteceu?" obrigatorio>
-                    <SelectTreeyo
+                    <SelectMintyo
                         value={statusAtual}
                         onChange={(v) => handleChange("status", v)}
                         placeholder="Escolha"
@@ -353,7 +350,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
                 </Campo>
 
                 <Campo rotulo={PERGUNTA_METODO[tipoSelecionado]} obrigatorio>
-                    <SelectTreeyo
+                    <SelectMintyo
                         value={formData.metodo}
                         onChange={(v) => handleChange("metodo", v)}
                         placeholder="Pix, cartão..."
@@ -373,7 +370,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
                             onChange={(e) => handleChange("outroBanco", e.target.value)}
                         />
                     ) : (
-                        <SelectTreeyo
+                        <SelectMintyo
                             value={formData.conta}
                             onChange={(v) => handleChange("conta", v)}
                             placeholder="Banco"

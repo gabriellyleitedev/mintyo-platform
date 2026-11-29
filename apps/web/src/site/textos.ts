@@ -1,10 +1,7 @@
-// Todos os textos do site num lugar só. Para trocar uma frase, mude aqui.
-// Público: microempresas e, principalmente, pequenas empresas (ME e EPP) de serviços.
-// Proposta: o cliente não aprende sistema nenhum. A IA da Mintyo explica os porquês, sugere, executa
-// e não deixa a empresa perder dinheiro (e recupera o que escapou).
+// Todos os textos do site num lugar só
 
 export const MENU = [
-  { rotulo: 'Mintyo', ancora: '#treeyo' },
+  { rotulo: 'Mintyo', ancora: '#inicio' },
   { rotulo: 'Segurança', ancora: '#seguranca' },
   { rotulo: 'Planos', ancora: '#planos' },
   { rotulo: 'Ajuda', ancora: '#ajuda' },
@@ -12,7 +9,7 @@ export const MENU = [
 
 export const BOTOES = {
   entrar: 'Entrar',
-  sejaTreeyo: 'Seja Mintyo',
+  sejaMintyo: 'Seja Mintyo',
   comeceAgora: 'Comece agora',
   verDemo: 'Ver demonstração',
   saibaMais: 'Saiba mais',
@@ -165,7 +162,7 @@ export const PLANOS = {
   colunas: ['Planilha', 'Sistema por assinatura', 'Mintyo'],
   // no celular a tabela é estreita: nomes curtos
   colunasCurtas: ['Planilha', 'Sistema', 'Mintyo'],
-  // [planilha, assinatura, treeyo]: true = tem, false = não tem
+  // [planilha, assinatura, mintyo]: true = tem, false = não tem
   linhas: [
     { nome: 'Entradas e saídas organizadas', valores: [true, true, true] },
     { nome: 'Lucro do mês (DRE)', valores: [false, true, true] },

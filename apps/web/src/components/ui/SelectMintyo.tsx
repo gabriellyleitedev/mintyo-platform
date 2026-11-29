@@ -2,7 +2,7 @@ import { Listbox } from "@headlessui/react";
 import { Check, ChevronDown } from "lucide-react";
 
 // T inclui "" quando o campo pode estar vazio (ex.: StatusLancamento | "").
-interface SelectTreeyoProps<T extends string> {
+interface SelectMintyoProps<T extends string> {
     /** Opção selecionada; "" mostra o placeholder */
     value: T;
     onChange: (valor: T) => void;
@@ -12,7 +12,7 @@ interface SelectTreeyoProps<T extends string> {
     rotulos?: Partial<Record<T, string>>;
 }
 
-export default function SelectTreeyo<T extends string>({ value, onChange, options, placeholder, rotulos }: SelectTreeyoProps<T>) {
+export default function SelectMintyo<T extends string>({ value, onChange, options, placeholder, rotulos }: SelectMintyoProps<T>) {
     const rotulo = (op: T) => rotulos?.[op] ?? op;
     return (
 

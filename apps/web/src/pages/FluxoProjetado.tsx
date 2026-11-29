@@ -13,7 +13,7 @@ import { Avisos, OQueVem } from '@/features/fluxo/Agenda';
 import Grafico, { type Modo } from '@/features/fluxo/Grafico';
 import { CartoesLado, FaixaTopo } from '@/features/fluxo/Resumo';
 import { useFluxo } from '@/features/fluxo/useFluxo';
-import { BotaoTreeyo } from '@/features/treeyo/FaleComTreeyo';
+import { BotaoFaleComMintyo } from '@/features/assistente/FaleComMintyo';
 import { containerVariants, itemVariants, revelarAoRolar } from '@/utils/animations';
 
 const HORIZONTES: { id: Horizon; rotulo: string }[] = [
@@ -93,7 +93,7 @@ function Fluxo({ f, horizonte, aoTrocarHorizonte, carregandoOutro }: { f: Foreca
           <div className="flex flex-wrap items-center gap-2 md:gap-3">
             <Pilulas opcoes={MODOS} valor={modo} aoTrocar={setModo} rotulo="O que mostrar" alvo={(id) => `forecast.mode-${id === 'saldo' ? 'balance' : 'movement'}`} />
             <Pilulas opcoes={HORIZONTES} valor={horizonte} aoTrocar={aoTrocarHorizonte} rotulo="Até quando" alvo={(id) => `forecast.horizon-${id}`} />
-            <BotaoTreeyo className="ml-auto" />
+            <BotaoFaleComMintyo className="ml-auto" />
           </div>
           <div className="mt-6">
             <Grafico key={`${modo}-${f.horizon}`} f={f} modo={modo} />
@@ -116,8 +116,7 @@ function Fluxo({ f, horizonte, aoTrocarHorizonte, carregandoOutro }: { f: Foreca
   );
 }
 
-// Fluxo de Caixa Projetado: o saldo dia a dia daqui até 6 meses, pronto da API.
-// Abre em modo foco: a sidebar vira bolinhas que formam a pílula do menu no topo (como o Calendário da DRE).
+// Fluxo de Caixa Projetado: o saldo dia a dia daqui até 6 meses, pronto da API
 const FluxoProjetado = () => {
   const [horizonte, setHorizonte] = useState<Horizon>(90);
   const consulta = useFluxo(horizonte);

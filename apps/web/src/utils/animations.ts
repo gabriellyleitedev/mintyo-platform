@@ -15,11 +15,7 @@ export const itemVariants: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
 };
 
-/**
- * Bloco que surge ao entrar na tela durante a rolagem (sobe e cresce um pouco; sem desfoque, que trava)
- * e volta a sumir quando sai, para a página "se montar" de novo ao rolar para cima.
- * `ordem` atrasa os blocos de uma mesma linha, para aparecerem um por vez.
- */
+/** Bloco que surge ao entrar na tela durante a rolagem */
 export function revelarAoRolar(ordem = 0) {
   return {
     initial: { opacity: 0, y: 48, scale: 0.97 },

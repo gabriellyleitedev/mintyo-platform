@@ -72,8 +72,6 @@ model UserSettings {
   nickname             String?
   greeting             Greeting      @default(NEUTRAL)
   businessName         String?
-  isMei                Boolean       @default(true)
-  annualLimitCents     BigInt        @default(8100000)
   defaultPaymentMethod PaymentMethod @default(PIX)
   defaultAccountId     String?       @db.Uuid
   timezone             String        @default("America/Sao_Paulo")

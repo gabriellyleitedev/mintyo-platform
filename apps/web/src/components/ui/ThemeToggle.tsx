@@ -7,8 +7,7 @@ const OPCOES: { tema: Tema; icon: typeof Sun; label: string }[] = [
   { tema: 'dark', icon: Moon, label: 'Tema escuro' },
 ];
 
-// Controle segmentado claro/escuro em vidro: a cápsula é um trilho afundado
-// (sombra interna) e o ativo é um botão 3D em relevo que desliza entre as opções
+// Controle segmentado claro/escuro em vidro
 export default function ThemeToggle() {
   const { tema, setTema } = useTheme();
 

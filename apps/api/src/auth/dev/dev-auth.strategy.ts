@@ -15,7 +15,7 @@ export class DevAuthStrategy extends AuthStrategy {
     if (!userId) throw new Error('DEV_USER_ID não configurado.');
 
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
-    if (!user) throw new Error(`DEV_USER_ID ${userId} não existe no banco. Rode: npm run db:seed -w @treeyo/api`);
+    if (!user) throw new Error(`DEV_USER_ID ${userId} não existe no banco. Rode: npm run db:seed -w @mintyo/api`);
 
     return new DevAuthStrategy(user);
   }

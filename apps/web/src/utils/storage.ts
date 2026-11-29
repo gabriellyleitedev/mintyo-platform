@@ -1,17 +1,38 @@
-// Leitura/escrita segura no localStorage (não quebra com JSON inválido
-// ou quando o navegador bloqueia o storage).
+// Leitura/escrita segura no localStorage
 
 export const STORAGE_KEYS = {
-  lancamentos: '@treeyo:lancamentos',
-  notificacoes: '@treeyo:notificacoes',
-  perfil: '@treeyo:perfil',
-  historicoBusca: 'treeyo-history',
-  lembretes: '@treeyo:lembretes',
+  lancamentos: '@mintyo:lancamentos',
+  notificacoes: '@mintyo:notificacoes',
+  perfil: '@mintyo:perfil',
+  historicoBusca: 'mintyo-history',
+  lembretes: '@mintyo:lembretes',
   /** Lido também pelo script inline do index.html (manter o mesmo nome) */
-  tema: '@treeyo:tema',
+  tema: '@mintyo:tema',
   /** Id de quem gravou os dados acima */
-  dono: '@treeyo:dono',
+  dono: '@mintyo:dono',
 } as const;
+
+// Chaves da época da Treeyo: copiadas uma vez para as novas, para ninguém perder o que já tinha salvo
+const CHAVES_ANTIGAS: Record<string, string> = {
+  '@treeyo:lancamentos': STORAGE_KEYS.lancamentos,
+  '@treeyo:notificacoes': STORAGE_KEYS.notificacoes,
+  '@treeyo:perfil': STORAGE_KEYS.perfil,
+  'treeyo-history': STORAGE_KEYS.historicoBusca,
+  '@treeyo:lembretes': STORAGE_KEYS.lembretes,
+  '@treeyo:tema': STORAGE_KEYS.tema,
+  '@treeyo:dono': STORAGE_KEYS.dono,
+};
+
+/** Nome novo de uma chave antiga (cópias de segurança antigas usam as chaves da Treeyo) */
+export const chaveAtual = (chave: string): string => CHAVES_ANTIGAS[chave] ?? chave;
+
+try {
+  for (const [antiga, nova] of Object.entries(CHAVES_ANTIGAS)) {
+    const valor = localStorage.getItem(antiga);
+    if (valor !== null && localStorage.getItem(nova) === null) localStorage.setItem(nova, valor);
+    localStorage.removeItem(antiga);
+  }
+} catch { /* navegador sem localStorage: nada a migrar */ }
 
 export type ChaveStorage = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
 

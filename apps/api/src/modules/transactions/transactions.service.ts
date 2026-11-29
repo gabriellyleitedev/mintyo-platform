@@ -112,8 +112,7 @@ export class TransactionsService {
     return this.findOne(userId, id);
   }
 
-  // Troca a lista inteira de uma vez (renomear categoria, apagar todos, restaurar cópia, desfazer).
-  // Quem sai da lista é apagado de forma lógica; quem volta com o mesmo id é restaurado.
+  // Troca a lista inteira de uma vez (renomear categoria, apagar todos, restaurar cópia, desfazer)
   async replaceAll(userId: string, items: ReplaceTransactionItemDto[]): Promise<{ total: number }> {
     const ids = items.map((item) => item.id);
     if (new Set(ids).size !== ids.length) throw new BadRequestException('A lista tem lançamentos repetidos');

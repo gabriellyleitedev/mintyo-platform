@@ -25,21 +25,21 @@ interface Recipient {
 
 const MESSAGES: Record<EmailCodePurpose, { subject: (code: string) => string; title: string; intro: string; notes: string[] }> = {
   VERIFY_EMAIL: {
-    subject: (code) => `${code} é o seu código da Treeyo`,
+    subject: (code) => `${code} é o seu código da Mintyo`,
     title: 'Confirme seu e-mail',
-    intro: 'Digite este código na Treeyo para confirmar a criação da sua conta.',
+    intro: 'Digite este código na Mintyo para confirmar a criação da sua conta.',
     notes: ['O código vale por 15 minutos.', 'Se não foi você que criou a conta, é só ignorar este e-mail.'],
   },
   UNLOCK_LOGIN: {
-    subject: () => 'Login bloqueado na Treeyo',
+    subject: () => 'Login bloqueado na Mintyo',
     title: 'Login bloqueado',
     intro: 'Alguém errou a senha da sua conta 3 vezes seguidas, então bloqueamos o login por 15 minutos. Se foi você, use este código para destravar agora.',
     notes: ['O código vale por 15 minutos.', 'Se não foi você, ninguém entrou: a sua conta continua protegida.'],
   },
   RESET_PASSWORD: {
-    subject: () => 'Nova senha na Treeyo',
+    subject: () => 'Nova senha na Mintyo',
     title: 'Crie uma nova senha',
-    intro: 'Digite este código na Treeyo para trocar a senha da sua conta.',
+    intro: 'Digite este código na Mintyo para trocar a senha da sua conta.',
     notes: ['O código vale por 15 minutos.', 'Se não foi você que pediu, é só ignorar: a sua senha continua a mesma. Nunca passe este código para ninguém.'],
   },
 };

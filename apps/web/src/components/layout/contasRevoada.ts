@@ -1,5 +1,4 @@
-// Contas da Revoada (bolinhas do menu voando até a pílula do cabeçalho), fora do componente
-// para o Fast Refresh do Vite.
+// Contas da Revoada
 
 /** Centro de um ícone do menu lateral, de onde sai uma bolinha */
 export interface OrigemBolinha {

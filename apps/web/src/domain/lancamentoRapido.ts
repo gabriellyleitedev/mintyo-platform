@@ -260,7 +260,6 @@ export function interpretarFrase(frase: string, hoje: DataISO, historico: readon
   const anterior = categoria ? ultimoDaCategoria(historico, categoria) : null;
 
   // Tipo: frase > histórico da categoria > verbo de recebimento > Saída
-  // (no dia a dia de uma empresa pequena, a maior parte do que se lança à mão é despesa)
   const tipo: TipoLancamento = tipoDaFrase ?? anterior?.tipo ?? (/^cliente\b/.test(normalizar(categoria)) ? 'Entrada' : 'Saída');
   const origemTipo: Origem = tipoDaFrase ? 'frase' : anterior ? 'historico' : 'padrao';
 

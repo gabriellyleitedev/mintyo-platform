@@ -83,7 +83,7 @@ export default function Cabecalho() {
             {BOTOES.entrar}
           </Link>
           <div className="hidden sm:block">
-            <BotaoBrilho para={ROTAS_SITE.criarConta} className="px-14 py-[9px] text-[15px] leading-5">{BOTOES.sejaTreeyo}</BotaoBrilho>
+            <BotaoBrilho para={ROTAS_SITE.criarConta} className="px-14 py-[9px] text-[15px] leading-5">{BOTOES.sejaMintyo}</BotaoBrilho>
           </div>
 
           <button
@@ -108,8 +108,7 @@ export default function Cabecalho() {
   );
 }
 
-// Menu do meio (computador): pílula de vidro; ao passar o mouse, um contorno
-// desliza até o item.
+// Menu do meio (computador): pílula de vidro; ao passar o mouse, um contorno desliza até o item
 function MenuComputador({ claro }: { claro: boolean }) {
   const [emFoco, setEmFoco] = useState<string | null>(null);
 
@@ -244,7 +243,7 @@ function MenuCelular({ aoFechar, claro }: { aoFechar: () => void; claro: boolean
               claro ? 'bg-[#101512] text-white' : 'bg-white text-[#1c2a08]'
             )}
           >
-            {BOTOES.sejaTreeyo}
+            {BOTOES.sejaMintyo}
           </Link>
         </motion.div>
       </motion.div>

@@ -24,7 +24,7 @@ import { Public } from './decorators.js';
 const toEmail = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().toLowerCase() : value);
 
 export class EmailDto {
-  @ApiProperty({ example: 'teste@treeyo.dev' })
+  @ApiProperty({ example: 'teste@mintyo.dev' })
   @Transform(toEmail)
   @IsEmail({}, { message: 'E-mail inválido' })
   @MaxLength(254)
@@ -46,7 +46,7 @@ export class VerifyEmailDto extends EmailCodeDto {
 }
 
 export class LoginDto extends EmailDto {
-  @ApiProperty({ example: 'treeyo-dev-123' })
+  @ApiProperty({ example: 'mintyo-dev-123' })
   @IsString()
   @MaxLength(128)
   password!: string;
@@ -81,7 +81,7 @@ export class ResetPasswordDto extends EmailCodeDto {
 }
 
 // O refresh token fica num cookie que o JavaScript da página não lê (httpOnly) e só vai para /auth.
-const COOKIE = 'treeyo_refresh';
+const COOKIE = 'mintyo_refresh';
 const COOKIE_PATH = '/api/v1/auth';
 const CODE_SENT = 'Se o e-mail puder ser usado, enviamos um código para ele.';
 

@@ -50,7 +50,7 @@ export class ElevenLabsSpeech extends SpeechProvider {
   }
 }
 
-/** A voz da Treeyo: Gemini com a voz escolhida, natural e acolhedora (mesma chave da IA). */
+/** A voz da Mintyo: Gemini com a voz escolhida, natural e acolhedora (mesma chave da IA). */
 export class GeminiSpeech extends SpeechProvider {
   get name() {
     return `Gemini (${this.model})`;

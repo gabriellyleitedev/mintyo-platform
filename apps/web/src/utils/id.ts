@@ -1,5 +1,4 @@
-// Ids no formato UUID v7: começam pelo instante da criação, então comparar como texto segue a ordem de cadastro.
-// O id local é provisório: a API devolve o definitivo, que segue a mesma ordem.
+// Ids no formato UUID v7: começam pelo instante da criação, então comparar como texto segue a ordem de cadastro
 export function novoIdLancamento(agora: number = Date.now()): string {
   const tempo = agora.toString(16).padStart(12, '0');
   const aleatorio = Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => b.toString(16).padStart(2, '0')).join('');

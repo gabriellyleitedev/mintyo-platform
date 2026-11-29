@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 
-// Links internos do site (#ajuda, #seguranca, "Fale conosco"...) deslizam até a seção em vez de
-// pular: acelera devagar, desacelera no fim.
+// Links internos do site (#ajuda, #seguranca, "Fale conosco"...) deslizam até a seção em vez de pular
 export function useRolagemSuave(folga = 88) {
   useEffect(() => {
     const parado = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

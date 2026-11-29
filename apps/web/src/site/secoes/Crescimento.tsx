@@ -21,11 +21,9 @@ const desce: Variants = {
   visivel: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } },
 };
 
-// Seção "Crescimento": a frase principal da empresa sobre o horizonte do planeta
-// verde, que é desenhado ao vivo (ver Globo) e "nasce" conforme a rolagem.
+// Seção "Crescimento"
 export default function Crescimento() {
-  // no celular o texto ocupa mais altura: o horizonte desce para não ficar
-  // atrás das frases e dos botões
+  // no celular o texto ocupa mais altura: o horizonte desce para não ficar atrás das frases e dos botões
   const celular = useCelular();
   return (
     <section id="crescimento" className="relative isolate overflow-hidden">

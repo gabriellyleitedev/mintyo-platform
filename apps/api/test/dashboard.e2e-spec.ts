@@ -20,11 +20,10 @@ const B = { id: randomUUID(), email: `b-${sufixo}@teste.dev` };
 
 type Lancamento = Pick<Prisma.TransactionCreateManyInput, 'type' | 'status' | 'amountCents' | 'date' | 'deletedAt'>;
 
-async function criarUsuario({ id, email }: typeof A, lancamentos: Lancamento[], limiteMei?: bigint) {
+async function criarUsuario({ id, email }: typeof A, lancamentos: Lancamento[]) {
   await prisma.user.create({
     data: {
       id, email, passwordHash: '!', firstName: 'Teste', lastName: 'Painel',
-      settings: limiteMei ? { create: { annualLimitCents: limiteMei } } : undefined,
     },
   });
   const conta = await prisma.account.create({ data: { userId: id, name: 'Banco', normalizedName: 'banco' } });
@@ -66,7 +65,6 @@ beforeAll(async () => {
       l('INVESTMENT', 5000, '2026-11-20', { status: 'PENDING' }),
       l('INCOME', 777700, '2026-11-16', { deletedAt: new Date() }), // apagado: não conta
     ],
-    1_000_000n,
   );
   // O B tem valores enormes nos mesmos dias: não pode aparecer nos números da A.
   await criarUsuario(B, [
@@ -120,12 +118,6 @@ describe('GET /dashboard/overview', () => {
       ['2026-11-10', 20025],
       ['2026-11-05', 50050],
     ]);
-  });
-
-  it('limite do MEI usa o limite configurado pelo usuário', () => {
-    const { percent, ...centavos } = overview.meiLimit;
-    expect(centavos).toEqual({ revenue: 150050, limit: 1_000_000, remaining: 849950 });
-    expect(percent).toBeCloseTo(15.005, 6); // só desenha a barra; o dinheiro acima é exato
   });
 
   it('sem data usa hoje no fuso do usuário', async () => {

@@ -18,9 +18,7 @@ const T = ACESSO.criarConta;
 type Passo = 0 | 1 | 2 | 3;
 interface Dados { nome: string; sobrenome: string; email: string }
 
-// Cadastro em 4 passos: plano (pulado se já veio no link ou se só existe um), dados, senha (a conta é criada aqui) e código de
-// confirmação do e-mail.
-// Com um plano só, não há o que escolher: o cadastro começa direto nos dados
+// Cadastro em 4 passos
 const PLANO_UNICO = PLANOS.itens.length === 1;
 
 export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {

@@ -1,10 +1,5 @@
-// Fluxo de Caixa Projetado: o saldo dia a dia daqui até 6 meses.
-// Três graus de certeza, sempre separados:
-//   confirmado = pendências já lançadas (inclusive as atrasadas, que entram amanhã);
-//   provável   = contas que se repetem todo mês (entradas e saídas) e ainda não foram lançadas;
-//   estimado   = o resto do dia a dia, pela média dos últimos 90 dias, com uma faixa de "pode variar".
-// Também avisa o que vai dar problema (com a saída) e diz o quanto a previsão acertou no mês passado.
-import { addDays, diffInDays, startOfYear, type IsoDate } from './dates.js';
+// Fluxo de Caixa Projetado: o saldo dia a dia daqui até 6 meses
+import { addDays, diffInDays, type IsoDate } from './dates.js';
 import type { Cents } from './money.js';
 import { balanceAt, periodTotals } from './overview.js';
 import { detectRecurring, normalize, sameDayIn, type CategorizedEntry, type RecurringPattern } from './recurring.js';
@@ -46,7 +41,7 @@ export interface CertaintyTotals {
 }
 
 export interface ForecastAlert {
-  kind: 'negative' | 'low' | 'overdue' | 'mei';
+  kind: 'negative' | 'low' | 'overdue';
   tone: 'bad' | 'warn';
   /** Dia em que acontece (null para as atrasadas) */
   date: IsoDate | null;
@@ -90,9 +85,7 @@ const WINDOW_DAYS = 90;
 const MIN_HISTORY_DAYS = 14;
 const HISTORY_DAYS = 30;
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
-const MONTHS_LONG = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const shortDate = (d: IsoDate) => `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]}`;
-const monthName = (m: IsoMonth) => MONTHS_LONG[Number(m.slice(5, 7)) - 1];
 const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
 const keyOf = (type: string, category: string) => `${type}:${normalize(category)}`;
 
@@ -170,12 +163,7 @@ function accuracyOf(entries: readonly CategorizedEntry[], today: IsoDate): Accur
   return { month, predicted, actual, percent: Math.round(Math.max(0, 100 - (Math.abs(predicted - actual) / scale) * 100)) };
 }
 
-export interface ForecastOptions {
-  /** Teto anual do MEI; sem ele, não avisa sobre o limite */
-  meiLimit?: Cents;
-}
-
-export function forecast(entries: readonly CategorizedEntry[], today: IsoDate, horizon: Horizon, options: ForecastOptions = {}): Forecast {
+export function forecast(entries: readonly CategorizedEntry[], today: IsoDate, horizon: Horizon): Forecast {
   const until = addDays(today, horizon);
   const tomorrow = addDays(today, 1);
   const balance = balanceAt(entries, today);
@@ -243,7 +231,7 @@ export function forecast(entries: readonly CategorizedEntry[], today: IsoDate, h
     }),
     days,
     items,
-    alerts: alertsOf({ entries, today, balance, days, items, expensesPerDay: estimate?.expensesPerDay ?? 0, patterns, meiLimit: options.meiLimit }),
+    alerts: alertsOf({ entries, today, balance, days, items, expensesPerDay: estimate?.expensesPerDay ?? 0, patterns }),
     accuracy: accuracyOf(entries, today),
   };
 }
@@ -256,11 +244,10 @@ interface AlertInput {
   items: readonly ForecastItem[];
   expensesPerDay: Cents;
   patterns: readonly RecurringPattern[];
-  meiLimit?: Cents;
 }
 
 /** Avisos, do mais grave para o menos, cada um já dizendo o que fazer */
-function alertsOf({ entries, today, days, items, expensesPerDay, patterns, meiLimit }: AlertInput): ForecastAlert[] {
+function alertsOf({ days, items, expensesPerDay, patterns }: AlertInput): ForecastAlert[] {
   const alerts: ForecastAlert[] = [];
 
   const late = items.filter((i) => i.overdue);
@@ -304,35 +291,6 @@ function alertsOf({ entries, today, days, items, expensesPerDay, patterns, meiLi
         title: `Saldo mais baixo: ${money(lowest.balance)} em ${shortDate(lowest.date)}`,
         detail: `Fica abaixo de um mês de custos (${money(monthlyCost)}). Vale segurar gastos que dão para esperar.`,
       });
-    }
-  }
-
-  if (meiLimit) {
-    // Faturamento do ano até hoje + o que a previsão diz que ainda entra no ano
-    let revenue = periodTotals(entries, startOfYear(today), today).income;
-    if (revenue > meiLimit) {
-      alerts.push({
-        kind: 'mei',
-        tone: 'bad',
-        date: null,
-        title: 'Limite do MEI já passou',
-        detail: `O faturamento do ano já está em ${money(revenue)}, acima de ${money(meiLimit)}. Fale com seu contador sobre o desenquadramento.`,
-      });
-      return alerts;
-    }
-    for (const d of days) {
-      if (d.date.slice(0, 4) !== today.slice(0, 4)) break;
-      revenue += d.income;
-      if (revenue > meiLimit) {
-        alerts.push({
-          kind: 'mei',
-          tone: 'warn',
-          date: d.date,
-          title: `Limite do MEI estoura em ${monthName(monthOf(d.date))}`,
-          detail: `Neste ritmo, o faturamento do ano passa de ${money(meiLimit)} por volta de ${shortDate(d.date)}. Converse com seu contador antes.`,
-        });
-        break;
-      }
     }
   }
 

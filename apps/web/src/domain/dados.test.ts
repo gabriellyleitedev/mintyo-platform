@@ -28,7 +28,7 @@ function lanc(parcial: Partial<Lancamento> & Pick<Lancamento, 'tipo' | 'valor' |
 
 describe('cópia de segurança', () => {
   it('volta igual depois de salva', () => {
-    const backup = montarBackup({ '@treeyo:lancamentos': [{ id: 1 }] }, new Date('2026-11-19T10:00:00Z'));
+    const backup = montarBackup({ '@mintyo:lancamentos': [{ id: 1 }] }, new Date('2026-11-19T10:00:00Z'));
     expect(lerBackup(JSON.stringify(backup))).toEqual(backup);
   });
 

@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  MEI_ANNUAL_LIMIT_CENTS,
   balanceAt,
   balanceSeries,
-  meiLimit,
   pendingByUrgency,
   periodTotals,
   projectedBalance,
@@ -85,33 +83,5 @@ describe('pendingByUrgency', () => {
     expect(p.dueToday.total).toBe(5000);
     expect(p.next7Days.items).toHaveLength(1);
     expect(p.next7Days.total).toBe(7000);
-  });
-});
-
-describe('meiLimit', () => {
-  it('soma só as entradas realizadas do ano corrente', () => {
-    const list = [
-      entry({ type: 'INCOME', amountCents: 999900, date: '2025-12-31' }),
-      entry({ type: 'INCOME', amountCents: 4050000, date: '2026-03-10' }),
-      entry({ type: 'EXPENSE', amountCents: 500000, date: '2026-04-01' }),
-      entry({ type: 'INCOME', amountCents: 70000, date: '2026-11-20', status: 'PENDING' }),
-    ];
-    expect(meiLimit(list, TODAY)).toEqual({
-      revenue: 4_050_000,
-      limit: MEI_ANNUAL_LIMIT_CENTS,
-      percent: 50,
-      remaining: 4_050_000,
-    });
-  });
-
-  it('não deixa o restante negativo quando o teto estoura', () => {
-    const r = meiLimit([entry({ type: 'INCOME', amountCents: 9_000_000, date: '2026-06-01' })], TODAY);
-    expect(r.remaining).toBe(0);
-    expect(r.percent).toBeGreaterThan(100);
-  });
-
-  it('usa o limite configurado pelo usuário', () => {
-    const r = meiLimit([entry({ type: 'INCOME', amountCents: 1_000_000, date: '2026-06-01' })], TODAY, 2_000_000);
-    expect(r).toMatchObject({ percent: 50, remaining: 1_000_000 });
   });
 });

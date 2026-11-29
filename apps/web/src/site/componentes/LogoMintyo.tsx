@@ -3,11 +3,7 @@ import MarcaMintyo from './MarcaMintyo';
 // Verde da marca conforme o fundo: Lima no escuro; Lima mais fechado no claro, para não sumir no branco.
 const VERDE = { tema: 'text-marca', escuro: 'text-[#8ccf1d]', claro: 'text-[#5f9e0f]' } as const;
 
-/**
- * Logo completa do Mintyo: o símbolo + o nome, com a folhinha no pingo do "i" e o "o" na cor da marca.
- * O tamanho vem do font-size (ex.: `text-[26px]`) e as letras seguem a cor do texto, então no app ela
- * acompanha o tema sozinha. `fundo` fixa o verde quando o fundo não muda com o tema (site, rodapé).
- */
+/** Logo completa do Mintyo: o símbolo + o nome, com a folhinha no pingo do "i" e o "o" na cor da marca */
 export default function LogoMintyo({
   className = '',
   fundo = 'tema',

@@ -14,8 +14,7 @@ import Planos from '@/site/secoes/Planos';
 import Ajuda from '@/site/secoes/Ajuda';
 import Rodape from '@/site/secoes/Rodape';
 
-// Página inicial do site (rota "/"). Sempre escura, independente do tema do painel.
-// Fundo quase preto esverdeado (mesma família do fundo do painel).
+// Página inicial do site (rota "/")
 export default function Inicio() {
   // links do menu e do rodapé deslizam até a seção (sem pular de uma vez)
   useRolagemSuave();
@@ -24,8 +23,7 @@ export default function Inicio() {
     document.documentElement.classList.add('rolagem-visivel');
     return () => document.documentElement.classList.remove('rolagem-visivel');
   }, []);
-  // reducedMotion="user": quem pede "reduzir movimento" no sistema não vê os
-  // deslocamentos das animações de entrada
+  // reducedMotion="user"
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-svh bg-[#0b0e0c] text-white">
@@ -43,8 +41,7 @@ export default function Inicio() {
           <Ajuda />
           <Rodape />
         </Cortina>
-        {/* Próximas seções: a definir (as versões de Segurança, Benefícios,
-            Planos, Ajuda e Rodapé foram descartadas) */}
+        {/* Próximas seções: a definir (as versões de Segurança, Benefícios, Planos, Ajuda e Rodapé foram descartadas) */}
       </main>
     </div>
     </MotionConfig>

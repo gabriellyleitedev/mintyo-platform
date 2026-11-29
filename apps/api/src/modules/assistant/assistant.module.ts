@@ -27,7 +27,7 @@ export function createSpeech(env: SpeechEnv): SpeechChain {
       providers.push(new GeminiSpeech(env.GEMINI_API_KEY, env.GEMINI_TTS_FALLBACK_MODEL, env.GEMINI_TTS_VOICE));
     }
   }
-  // A voz da Treeyo é brasileira: a ElevenLabs só entra com uma voz escolhida (as padrão são estrangeiras)
+  // A voz da Mintyo é brasileira: a ElevenLabs só entra com uma voz escolhida (as padrão são estrangeiras)
   if (env.ELEVENLABS_API_KEY && env.ELEVENLABS_VOICE_ID) {
     providers.push(new ElevenLabsSpeech(env.ELEVENLABS_API_KEY, env.ELEVENLABS_VOICE_ID, env.ELEVENLABS_MODEL));
   }

@@ -156,8 +156,7 @@ function MiniCalendario({ grade, hoje, mes, periodo, aoTocar }: {
   );
 }
 
-// Aba Calendário (modo foco): à esquerda o mini calendário com o período, o resumo, os atalhos
-// e as contas que faltam; à direita a grade do mês, com o dia aberto num cartão flutuante.
+// Aba Calendário (modo foco)
 export default function Calendario({ mes, hoje }: { mes: string; hoje: DataISO }) {
   const { lancamentos, atualizarLancamento } = useLancamentos();
   const [diaAberto, setDiaAberto] = useState<DataISO | null>(null);

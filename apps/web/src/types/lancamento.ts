@@ -1,5 +1,4 @@
-// Modelo dos lançamentos financeiros. É o formato gravado no localStorage
-// hoje e o contrato que a futura API deve respeitar.
+// Modelo dos lançamentos financeiros
 
 export const TIPOS_LANCAMENTO = ['Entrada', 'Saída', 'Investimento'] as const;
 export type TipoLancamento = (typeof TIPOS_LANCAMENTO)[number];

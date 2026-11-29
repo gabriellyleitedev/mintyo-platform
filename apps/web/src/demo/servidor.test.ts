@@ -14,7 +14,6 @@ describe('servidor da demonstração', () => {
     expect(o.balanceSeries).toHaveLength(30);
     expect(o.pending.overdue.items.length).toBeGreaterThan(0);
     expect(o.pending.dueToday.items.length).toBeGreaterThan(0);
-    // (o limite do MEI saiu do app: a demo agora é uma pequena empresa, que fatura acima do teto do MEI)
   });
 
   it('cria, edita, apaga e desfaz', () => {

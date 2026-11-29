@@ -30,7 +30,7 @@ const entrar = (senha = SENHA, comEmail = email) => {
   return http.post('/api/v1/auth/login').send({ email: comEmail, password: senha });
 };
 const destravar = (code: string, comEmail = email) => http.post('/api/v1/auth/unlock').send({ email: comEmail, code });
-const cookieDe = (resposta: request.Response) => ([] as string[]).concat(resposta.headers['set-cookie'] ?? []).find((c) => c.startsWith('treeyo_refresh='));
+const cookieDe = (resposta: request.Response) => ([] as string[]).concat(resposta.headers['set-cookie'] ?? []).find((c) => c.startsWith('mintyo_refresh='));
 const renovar = (cookie: string) => http.post('/api/v1/auth/refresh').set('Cookie', cookie.split(';')[0]);
 const comToken = (token: string) => http.get('/api/v1/users/me').set('Authorization', `Bearer ${token}`);
 const confirmar = (code: string, comEmail = email, password = SENHA) => http.post('/api/v1/auth/verify-email').send({ email: comEmail, code, password });
@@ -243,15 +243,15 @@ describe('rotas protegidas com o token de acesso', () => {
     const { accessToken } = (await entrar().expect(200)).body as { accessToken: string };
     await http.get('/api/v1/users/me').expect(401);
     await comToken(`${accessToken.slice(0, -2)}xx`).expect(401);
-    const falso = await new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).setSubject(randomUUID()).setIssuer('treeyo')
-      .setAudience('treeyo-api').setExpirationTime('15m').sign(new TextEncoder().encode('outra-chave-qualquer-com-32-caracteres!!'));
+    const falso = await new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).setSubject(randomUUID()).setIssuer('mintyo')
+      .setAudience('mintyo-api').setExpirationTime('15m').sign(new TextEncoder().encode('outra-chave-qualquer-com-32-caracteres!!'));
     await comToken(falso).expect(401);
   });
 
   it('token vencido: 401', async () => {
     const usuario = await prisma.user.findUniqueOrThrow({ where: { email } });
-    const vencido = await new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).setSubject(usuario.id).setIssuer('treeyo')
-      .setAudience('treeyo-api').setIssuedAt(Math.floor(Date.now() / 1000) - 3600).setExpirationTime(Math.floor(Date.now() / 1000) - 60)
+    const vencido = await new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).setSubject(usuario.id).setIssuer('mintyo')
+      .setAudience('mintyo-api').setIssuedAt(Math.floor(Date.now() / 1000) - 3600).setExpirationTime(Math.floor(Date.now() / 1000) - 60)
       .sign(new TextEncoder().encode(SEGREDO));
     await comToken(vencido).expect(401);
   });
@@ -275,7 +275,7 @@ describe('refresh e sair', () => {
 
   it('sem cookie ou com cookie inventado: 401', async () => {
     await http.post('/api/v1/auth/refresh').expect(401);
-    await renovar('treeyo_refresh=inventado').expect(401);
+    await renovar('mintyo_refresh=inventado').expect(401);
   });
 
   it('sair invalida o refresh token', async () => {
@@ -294,7 +294,7 @@ describe('bloqueio depois de 3 senhas erradas', () => {
     await entrar('errada', conta).expect(401);
     const terceira = await entrar('errada', conta).expect(423);
     expect((terceira.body as ErrorResponse).message).toBe(MENSAGEM);
-    expect(enviados.at(-1)).toMatchObject({ to: conta, subject: 'Login bloqueado na Treeyo' });
+    expect(enviados.at(-1)).toMatchObject({ to: conta, subject: 'Login bloqueado na Mintyo' });
     await entrar(SENHA, conta).expect(423);
   });
 
@@ -363,7 +363,7 @@ describe('esqueci a senha', () => {
   const NOVA = 'Outra boa 456!';
   const esqueci = (conta: string) => http.post('/api/v1/auth/forgot-password').send({ email: conta });
   const redefinir = (conta: string, code: string, password = NOVA) => http.post('/api/v1/auth/reset-password').send({ email: conta, code, password });
-  const codigoDe = (conta: string) => enviados.findLast((m) => m.to === conta && m.subject === 'Nova senha na Treeyo')!.text.match(/\d{6}/)![0];
+  const codigoDe = (conta: string) => enviados.findLast((m) => m.to === conta && m.subject === 'Nova senha na Mintyo')!.text.match(/\d{6}/)![0];
 
   it('troca a senha, derruba as sessões abertas e a senha antiga deixa de valer', async () => {
     const conta = await novaConta('esqueci');
@@ -417,7 +417,7 @@ describe('esqueci a senha', () => {
 
   it('no máximo 10 códigos por dia', async () => {
     const conta = await novaConta('esqueci-limite');
-    const total = () => enviados.filter((m) => m.to === conta && m.subject === 'Nova senha na Treeyo').length;
+    const total = () => enviados.filter((m) => m.to === conta && m.subject === 'Nova senha na Mintyo').length;
     const { id } = await usuarioDe(conta);
     const onde = { userId_purpose: { userId: id, purpose: 'RESET_PASSWORD' as const } };
     for (let i = 0; i < 12; i++) {

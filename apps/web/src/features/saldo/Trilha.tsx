@@ -11,10 +11,7 @@ const ROTULO: Record<MilestoneKind, string> = {
   'reserve-6': 'Reserva de 6 meses',
 };
 
-/**
- * Trilha da jornada (como o "roadmap" do modelo): etapas ligadas por uma linha.
- * Cumpridas ganham o ponto verde; a próxima tem um anel; as de depois ficam tracejadas.
- */
+/** Trilha da jornada (como o "roadmap" do modelo): etapas ligadas por uma linha */
 export default function Trilha({ j }: { j: Journey }) {
   const proxima = j.milestones.findIndex((m) => m.reached === null);
   const atual = proxima === -1 ? null : j.milestones[proxima];

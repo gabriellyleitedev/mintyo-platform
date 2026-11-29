@@ -9,16 +9,7 @@ const LIMITE_PARA_SUBIR = 0.35;
 /** Cobriu mais que isso: o conteúdo de trás desfoca (uma vez, não a cada quadro) */
 const LIMITE_PARA_DESFOCAR = 0.3;
 
-/**
- * Folha que sobe por cima do conteúdo (como a lista da tela de Lançamentos):
- * o conteúdo de cima trava quando o fim dele chega ao pé da tela, a folha passa por cima,
- * e o de trás some atrás de um véu e desfoca. Soltou no meio, a folha se ajeita:
- * sobe até ficar logo abaixo da barra fixa ou desce de volta.
- *
- * Desempenho (medido no build de produção): encolher/esmaecer o bloco de trás a cada quadro
- * levava a ~27 ms por quadro; com o bloco parado, véu de uma cor só e desfoque ligado uma vez,
- * fica em ~17 ms (60 fps).
- */
+/** Folha que sobe por cima do conteúdo (como a lista da tela de Lançamentos) */
 export function useFolhaSobreposta() {
   const topoRef = useRef<HTMLDivElement>(null);
   const folhaRef = useRef<HTMLElement>(null);
@@ -56,8 +47,7 @@ export function useFolhaSobreposta() {
       altura = area.clientHeight;
       // Posição da folha dentro do conteúdo rolável (não muda com a rolagem)
       folhaNoConteudo = folha.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
-      // Conteúdo maior que a tela: trava quando o pé dele chega ao pé da tela (topo negativo).
-      // Conteúdo que cabe (tela alta, ex. iPad Pro em pé): trava logo abaixo da barra, sem descer.
+      // Conteúdo maior que a tela: trava quando o pé dele chega ao pé da tela (topo negativo)
       const topoTravado = Math.min(altura - topo.offsetHeight - FOLGA, alvo);
       peDoTopo = topoTravado + topo.offsetHeight;
       setTopoFixo(topoTravado);

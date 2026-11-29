@@ -18,13 +18,12 @@ const DEPOIS = 0.55;
 export default function Planos() {
   const semMovimento = useReducedMotion();
   const celular = useCelular();
-  const [planilha, assinatura, treeyo] = celular ? P.colunasCurtas : P.colunas;
+  const [planilha, assinatura, mintyo] = celular ? P.colunasCurtas : P.colunas;
   // ordem na tabela: Mintyo primeiro (destacada), depois as outras
   const ordem = [2, 1, 0] as const;
-  const nomes = [treeyo, assinatura, planilha];
+  const nomes = [mintyo, assinatura, planilha];
   const linhas = P.linhas.length;
-  // a tabela abre em dois tempos: primeiro a aba da Mintyo, depois o resto
-  // sai de trás dela
+  // a tabela abre em dois tempos: primeiro a aba da Mintyo, depois o resto sai de trás dela
   const tabelaRef = useRef<HTMLDivElement>(null);
   const abriu = useInView(tabelaRef, { once: true, amount: 0.4 });
   const parado = !!semMovimento;
@@ -203,8 +202,7 @@ export default function Planos() {
 }
 
 interface SaiProps {
-  /** onde fica a aba em relação à célula: 1 = à direita (a célula sai para a
-   *  esquerda); -1/-2 = à esquerda (sai para a direita); 0 = é a própria aba */
+  /** onde fica a aba em relação à célula */
   de: number;
   aberto: boolean;
   parado: boolean;

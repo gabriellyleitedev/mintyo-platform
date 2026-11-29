@@ -15,8 +15,7 @@ const SUAVE = [0.16, 1, 0.3, 1] as const;
 const GRAO =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E\")";
 
-// Fundos dos cartões: manchas de luz como uma foto fora de foco
-// (água/céu, folhas e terra), em tons apagados como foto: a cor fica nos detalhes
+// Fundos dos cartões
 const FUNDOS = [
   'radial-gradient(60% 50% at 20% 15%, #7d97a3 0%, transparent 70%), radial-gradient(50% 45% at 85% 35%, #3f5a66 0%, transparent 70%), radial-gradient(70% 60% at 50% 100%, #1d2a30 0%, transparent 75%), radial-gradient(30% 25% at 70% 70%, #a9bcc4 0%, transparent 70%), #151d21',
   'radial-gradient(45% 40% at 25% 25%, #7f8f6a 0%, transparent 70%), radial-gradient(55% 50% at 80% 20%, #4d5e3f 0%, transparent 70%), radial-gradient(60% 55% at 40% 85%, #222b1d 0%, transparent 72%), radial-gradient(30% 30% at 85% 75%, #67784f 0%, transparent 70%), #171d14',

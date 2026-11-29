@@ -3,11 +3,7 @@ import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { ATRASO_INICIAL_S, INTERVALO_S, VOO_S, type OrigemBolinha } from './contasRevoada';
 
-/**
- * Modo foco: cada ícone do menu lateral vira uma bolinha verde, voa em curva até o seu lugar
- * na pílula do cabeçalho (marcado com data-nav-topo-href) e estoura, dando lugar ao ícone.
- * Só movimento, escala e opacidade: a placa de vídeo faz sem pesar.
- */
+/** Modo foco: cada ícone do menu lateral vira uma bolinha verde */
 export default function Revoada({ origens, aoTerminar }: { origens: OrigemBolinha[]; aoTerminar: () => void }) {
   const [alvos, setAlvos] = useState<Record<string, { x: number; y: number }> | null>(null);
 

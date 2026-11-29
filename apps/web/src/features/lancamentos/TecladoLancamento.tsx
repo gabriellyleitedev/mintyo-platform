@@ -311,8 +311,7 @@ export default function TecladoLancamento({ tipoInicial, historico, aoFechar, ao
     );
 }
 
-// Valor grande: "R$" pequeno e cada caractere entra subindo e desfocado,
-// começando apagado e ganhando cor (o último dígito "acende").
+// Valor grande: "R$" pequeno e cada caractere entra subindo e desfocado, começando apagado e ganhando cor
 function Valor({ expr, estatico = false }: { expr: readonly string[]; estatico?: boolean }) {
     const vazio = expr.length === 0;
     return (

@@ -1,8 +1,7 @@
-// Operações sobre os dados do usuário usadas em Configurações: cópia de segurança, planilha,
-// categorias e saldo inicial.
+// Operações sobre os dados do usuário usadas em Configurações
 
 import { normalizar } from './busca';
-import { isOneOf, isRecord, textoOuVazio as texto } from '@/utils/storage';
+import { isOneOf, isRecord, textoOuVazio as texto, chaveAtual } from '@/utils/storage';
 import { converterValorDigitado } from '@/utils/formatters';
 import { METODOS_PAGAMENTO, STATUS_INVESTIMENTO, STATUS_PAGAMENTO, TIPOS_LANCAMENTO, type Lancamento, type TipoLancamento } from '@/types/lancamento';
 import { isDataISO } from './datas';
@@ -10,7 +9,8 @@ import { compararIdsDesc, novoIdLancamento } from '@/utils/id';
 
 // ---------- Cópia de segurança ----------
 
-const MARCA_BACKUP = 'treeyo-backup';
+const MARCA_BACKUP = 'mintyo-backup';
+const MARCA_BACKUP_ANTIGA = 'treeyo-backup';
 
 export interface Backup {
   tipo: typeof MARCA_BACKUP;
@@ -28,8 +28,8 @@ export function montarBackup(dados: Record<string, unknown>, agora = new Date())
 export function lerBackup(texto: string): Backup | null {
   try {
     const obj: unknown = JSON.parse(texto);
-    if (!isRecord(obj) || obj.tipo !== MARCA_BACKUP || !isRecord(obj.dados)) return null;
-    return { tipo: MARCA_BACKUP, versao: 1, criadoEm: typeof obj.criadoEm === 'string' ? obj.criadoEm : '', dados: obj.dados };
+    if (!isRecord(obj) || (obj.tipo !== MARCA_BACKUP && obj.tipo !== MARCA_BACKUP_ANTIGA) || !isRecord(obj.dados)) return null;
+    return { tipo: MARCA_BACKUP, versao: 1, criadoEm: typeof obj.criadoEm === 'string' ? obj.criadoEm : '', dados: Object.fromEntries(Object.entries(obj.dados).map(([k, v]) => [chaveAtual(k), v])) };
   } catch {
     return null;
   }
@@ -41,8 +41,7 @@ const STATUS_VALIDOS = [...STATUS_PAGAMENTO, ...STATUS_INVESTIMENTO];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const nomeLimpo = (valor: unknown, padrao: string) => texto(valor).replace(/\s+/g, ' ').trim().slice(0, 60) || padrao;
 
-// Cópias antigas (antes da API) têm id numérico (o instante do cadastro) e valor em reais. O id antigo vira
-// um UUID v7 do mesmo instante, para a ordem de cadastro continuar igual.
+// Cópias antigas (antes da API) têm id numérico (o instante do cadastro) e valor em reais
 function lancamentoDaCopia(item: unknown): Lancamento | null {
   if (!isRecord(item)) return null;
   const { id, tipo, status, metodo, valor } = item;
@@ -88,8 +87,7 @@ const STATUS_PLANILHA: Record<string, string> = { Pago: 'Pago/Recebido', Pendent
 
 const celula = (valor: string) => (/[";\n\r]/.test(valor) ? `"${valor.replace(/"/g, '""')}"` : valor);
 
-// Planilha CSV no padrão brasileiro do Excel: separador ";", vírgula decimal e BOM no início (para os
-// acentos abrirem certo).
+// Planilha CSV no padrão brasileiro do Excel
 export function lancamentosParaCsv(lancamentos: readonly Lancamento[]): string {
   const cabecalho = ['Data', 'Tipo', 'Descrição', 'Valor (R$)', 'Situação', 'Forma de pagamento', 'Banco'];
   const linhas = [...lancamentos]

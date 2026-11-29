@@ -5,7 +5,7 @@ import { createMailer } from './mail.module.js';
 import { ConsoleMailer } from './mailer.js';
 import { ResendMailer } from './resend.mailer.js';
 
-const FROM = 'Treeyo <oi@treeyo.com.br>';
+const FROM = 'Mintyo <oi@mintyo.com.br>';
 const SCRIPT = 'https://script.google.com/macros/s/abc/exec';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -13,7 +13,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('createMailer', () => {
   it('escolhe o envio pelo MAIL_PROVIDER', () => {
     expect(createMailer({ MAIL_PROVIDER: 'console' })).toBeInstanceOf(ConsoleMailer);
-    expect(createMailer({ MAIL_PROVIDER: 'gmail', MAIL_FROM: FROM, GMAIL_USER: 'treeyo.app@gmail.com', GMAIL_APP_PASSWORD: 'abcdefghijklmnop' })).toBeInstanceOf(GmailMailer);
+    expect(createMailer({ MAIL_PROVIDER: 'gmail', MAIL_FROM: FROM, GMAIL_USER: 'mintyo.app@gmail.com', GMAIL_APP_PASSWORD: 'abcdefghijklmnop' })).toBeInstanceOf(GmailMailer);
     expect(createMailer({ MAIL_PROVIDER: 'resend', MAIL_FROM: FROM, RESEND_API_KEY: 're_teste' })).toBeInstanceOf(ResendMailer);
     expect(createMailer({ MAIL_PROVIDER: 'google-script', MAIL_SCRIPT_URL: SCRIPT, MAIL_SCRIPT_SECRET: 's'.repeat(32) })).toBeInstanceOf(GoogleScriptMailer);
   });

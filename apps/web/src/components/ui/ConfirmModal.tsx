@@ -14,8 +14,7 @@ interface ConfirmModalProps {
     onCancel: () => void;
 }
 
-// Confirmação de ação destrutiva. O foco começa em "Cancelar" (a opção segura)
-// e Esc cancela; o fundo desfoca para concentrar a atenção na decisão.
+// Confirmação de ação destrutiva
 export default function ConfirmModal({ isOpen, title, message, confirmLabel = "Excluir", children, onConfirm, onCancel }: ConfirmModalProps) {
     useEffect(() => {
         if (!isOpen) return;

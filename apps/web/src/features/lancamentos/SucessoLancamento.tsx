@@ -15,8 +15,7 @@ const FUNDO: Record<TipoLancamento, string> = { Entrada: "#8ccf1d", Saída: "#ef
 const FRASE: Record<TipoLancamento, string> = { Entrada: "Pronto! Entrada salva", Saída: "Pronto! Gasto salvo", Investimento: "Pronto! Investimento salvo" };
 const DURACAO_MS = 2400;
 
-// Tela cheia de confirmação: a cor do tipo se expande a partir do botão, o ✓
-// é desenhado, o valor conta até o total e some sozinha (ou com um toque).
+// Tela cheia de confirmação
 export default function SucessoLancamento({ lancamento, origem, aoFechar }: SucessoLancamentoProps) {
     const reduzir = useReducedMotion();
     const [valor, setValor] = useState(reduzir ? lancamento.valor : 0);

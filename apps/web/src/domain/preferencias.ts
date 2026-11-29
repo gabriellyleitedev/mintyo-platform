@@ -1,10 +1,7 @@
-// Preferências do usuário, editadas em Configurações e lidas pelo app todo.
-// Ficam no localStorage (chave "perfil", que já guardava o nome).
+// Preferências do usuário, editadas em Configurações e lidas pelo app todo
 
 import { isOneOf, isRecord } from '@/utils/storage';
 import { BANCOS_SUGERIDOS, METODOS_PAGAMENTO, type MetodoPagamento } from '@/types/lancamento';
-import type { Centavos } from './dinheiro';
-import { LIMITE_MEI_ANUAL } from './resumo';
 
 export const SAUDACOES = ['a', 'o', 'neutro'] as const;
 /** Como o app se dirige à pessoa: "Bem-vinda", "Bem-vindo" ou "Boas-vindas" */
@@ -18,10 +15,6 @@ export interface Preferencias {
   /** Foto de perfil como data URL (JPEG pequeno); vazio = mostra as iniciais */
   foto: string;
   nomeNegocio: string;
-  /** Mostra o acompanhamento do limite de faturamento do MEI */
-  ehMei: boolean;
-  /** Limite anual de faturamento, em centavos */
-  limiteMei: Centavos;
   /** Usados quando o Mintyo não sabe (categoria nova, primeiro lançamento) */
   metodoPadrao: MetodoPagamento;
   bancoPadrao: string;
@@ -35,8 +28,6 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
   saudacao: 'a',
   foto: '',
   nomeNegocio: '',
-  ehMei: true,
-  limiteMei: LIMITE_MEI_ANUAL,
   metodoPadrao: 'Pix',
   bancoPadrao: BANCOS_SUGERIDOS[0],
   bancos: [...BANCOS_SUGERIDOS],
@@ -72,8 +63,6 @@ export function interpretarPreferencias(dados: unknown): Preferencias {
     // Só aceita imagem embutida (nunca um link externo)
     foto: typeof dados.foto === 'string' && dados.foto.startsWith('data:image/') ? dados.foto : '',
     nomeNegocio: texto(dados.nomeNegocio, p.nomeNegocio),
-    ehMei: typeof dados.ehMei === 'boolean' ? dados.ehMei : p.ehMei,
-    limiteMei: typeof dados.limiteMei === 'number' && dados.limiteMei > 0 ? Math.round(dados.limiteMei) : p.limiteMei,
     metodoPadrao: isOneOf(METODOS_PAGAMENTO, dados.metodoPadrao) ? dados.metodoPadrao : p.metodoPadrao,
     bancoPadrao: bancos.includes(bancoPadrao) ? bancoPadrao : bancos[0],
     bancos,

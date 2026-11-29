@@ -14,7 +14,7 @@ interface PreferenciasContextValue {
 
 const PreferenciasContext = createContext<PreferenciasContextValue | null>(null);
 
-// Fonte única das preferências (nome, MEI, padrões dos formulários...).
+// Fonte única das preferências (nome, empresa, padrões dos formulários...).
 export function PreferenciasProvider({ children }: { children: ReactNode }) {
   const { usuario } = useAuth();
   const [salvas, setPreferencias] = useState<Preferencias>(

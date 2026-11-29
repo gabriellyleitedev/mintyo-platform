@@ -4,9 +4,7 @@ import { Mic } from 'lucide-react';
 import MarcaMintyo from '@/site/componentes/MarcaMintyo';
 import { CENA_ASSISTENTE as C } from '@/site/textos';
 
-// Cena da seção Produto: a assistente da Mintyo em estilo HUD, sem tela de sistema.
-// O reator no centro reage à voz, a conversa aparece em legendas e os números surgem em volta, em ciclo.
-// Desenhada em 1200 x 640 (larga) ou 600 x 820 (compacta: celular e iPad em pé); a seção escala para caber.
+// Cena da seção Produto: a assistente da Mintyo em estilo HUD, sem tela de sistema
 
 type Passo = 'parado' | 'acordando' | 'oi' | 'ouvindo' | 'pensando' | 'mostrando' | 'respondendo' | 'fim';
 
@@ -116,7 +114,7 @@ export default function CenaAssistente({ ativo, parado, compacta = false }: { at
   const vivo = passo === 'oi' || passo === 'ouvindo' || passo === 'respondendo';
   const numeros = (depois(passo, 'mostrando') && passo !== 'fim') || parado;
   const voce = passo === 'ouvindo' || passo === 'pensando' || passo === 'mostrando';
-  const treeyo = passo === 'oi' ? C.oi : passo === 'respondendo' ? C.resposta : null;
+  const falaMintyo = passo === 'oi' ? C.oi : passo === 'respondendo' ? C.resposta : null;
 
   return (
     <div className="relative h-full w-full font-sans text-white">
@@ -177,13 +175,13 @@ export default function CenaAssistente({ ativo, parado, compacta = false }: { at
               {passo === 'ouvindo' ? <Digitando texto={C.pedido} ms={2200} /> : C.pedido}
             </motion.p>
           )}
-          {treeyo && (
+          {falaMintyo && (
             <motion.p
-              key={treeyo}
+              key={falaMintyo}
               className={`${L.fala} text-center font-light leading-snug text-white`}
               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
             >
-              {treeyo}
+              {falaMintyo}
             </motion.p>
           )}
         </AnimatePresence>

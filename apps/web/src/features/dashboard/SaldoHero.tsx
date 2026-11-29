@@ -10,8 +10,7 @@ interface Atalho {
   href: string;
 }
 
-// Atalhos para as ações mais frequentes. Os de lançamento já abrem o
-// formulário com o tipo escolhido (?tipo=...), poupando um toque.
+// Atalhos para as ações mais frequentes
 const ATALHOS: Atalho[] = [
   { label: 'Entrada', icon: ArrowDownLeft, href: `${ROUTES.lancamento}?tipo=Entrada` },
   { label: 'Saída', icon: ArrowUpRight, href: `${ROUTES.lancamento}?tipo=Saída` },
@@ -23,8 +22,7 @@ interface SaldoHeroProps {
   resumo: ResumoFinanceiro;
 }
 
-// Saldo do celular: sem card, só o número sobre a luz verde do topo,
-// uma pílula de vidro com a variação do mês e os atalhos circulares.
+// Saldo do celular
 export default function SaldoHero({ resumo }: SaldoHeroProps) {
   const { saldo, variacaoMes, temLancamentos } = resumo;
   const subiu = variacaoMes >= 0;

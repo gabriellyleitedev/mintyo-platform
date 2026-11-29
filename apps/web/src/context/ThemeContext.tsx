@@ -12,8 +12,7 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-// O index.html já aplicou o tema salvo no <html> antes do React carregar
-// (evita a tela piscar escura). Aqui o estado só parte desse valor.
+// O index.html já aplicou o tema salvo no <html> antes do React carregar (evita a tela piscar escura)
 function temaInicial(): Tema {
   return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 }

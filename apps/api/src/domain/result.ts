@@ -1,6 +1,4 @@
-// Resultado do mês (DRE simples): receitas − despesas, separadas por categoria.
-// Conta só o que já foi pago/recebido. Investimento não é despesa: aparece à parte.
-// Também explica o mês: melhor dia da semana, mapa de calor por forma de pagamento e frases prontas.
+// Resultado do mês (DRE simples): receitas − despesas, separadas por categoria
 import { isValidDate, type IsoDate } from './dates.js';
 import type { Cents } from './money.js';
 import type { LedgerEntry } from './overview.js';

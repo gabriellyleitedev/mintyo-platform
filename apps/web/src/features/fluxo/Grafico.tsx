@@ -46,10 +46,7 @@ interface Props {
   modo: Modo;
 }
 
-/**
- * Gráfico do fluxo (como o "Cash Management" do modelo). O cartão verde-claro mostra o dia escolhido;
- * ao abrir, é o dia do menor saldo, o que mais importa numa previsão.
- */
+/** Gráfico do fluxo (como o "Cash Management" do modelo) */
 export default function Grafico({ f, modo }: Props) {
   const pontos = useMemo(() => montar(f, modo), [f, modo]);
   const inicioPrevisto = pontos.findIndex((p) => p.previsto);

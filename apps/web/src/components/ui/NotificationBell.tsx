@@ -44,8 +44,7 @@ const NotificationBell = ({ modulo = "geral", discreto = false }: NotificationBe
     setPosicao({ top: r.bottom + 10, right: Math.max(12, window.innerWidth - r.right) });
   };
 
-  // Marca como lidas ao FECHAR: o destaque de "nova" continua visível
-  // enquanto o usuário está lendo
+  // Marca como lidas ao FECHAR: o destaque de "nova" continua visível enquanto o usuário está lendo
   const fechar = () => {
     setPosicao(null);
     if (naoLidas > 0) marcarTodasComoLidas(modulo);

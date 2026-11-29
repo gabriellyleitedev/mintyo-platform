@@ -13,12 +13,12 @@ try {
 }
 
 export const SEED_USERS = {
-  dev: { id: '0193a5b0-0000-7000-8000-000000000001', email: 'teste@treeyo.dev', firstName: 'Ana', lastName: 'Souza' },
-  other: { id: '0193a5b0-0000-7000-8000-000000000002', email: 'outro@treeyo.dev', firstName: 'Bruno', lastName: 'Lima' },
+  dev: { id: '0193a5b0-0000-7000-8000-000000000001', email: 'teste@mintyo.dev', firstName: 'Ana', lastName: 'Souza' },
+  other: { id: '0193a5b0-0000-7000-8000-000000000002', email: 'outro@mintyo.dev', firstName: 'Bruno', lastName: 'Lima' },
 } as const;
 
 // Senha só de desenvolvimento (o seed recusa produção); está no README.
-export const SENHA_DEV = 'treeyo-dev-123';
+export const SENHA_DEV = 'mintyo-dev-123';
 
 // Gerador com semente fixa: o mesmo seed sempre gera os mesmos dados.
 function gerador(semente: number) {
@@ -58,7 +58,7 @@ const PERFIS: Record<keyof typeof SEED_USERS, Perfil> = {
     contas: ['Nubank PJ', 'Itaú'],
     entradas: ['Vendas', 'Serviços', 'Pix de clientes'],
     saidasFixas: [
-      { nome: 'DAS', valor: 75.9, dia: 20 },
+      { nome: 'Simples Nacional', valor: 75.9, dia: 20 },
       { nome: 'Aluguel', valor: 950, dia: 5 },
       { nome: 'Internet', valor: 119.9, dia: 10 },
     ],
@@ -69,7 +69,7 @@ const PERFIS: Record<keyof typeof SEED_USERS, Perfil> = {
     semente: 7,
     contas: ['Bradesco'],
     entradas: ['Consultoria'],
-    saidasFixas: [{ nome: 'DAS', valor: 75.9, dia: 20 }],
+    saidasFixas: [{ nome: 'Simples Nacional', valor: 75.9, dia: 20 }],
     saidasVariaveis: ['Software'],
     faixaEntrada: [2000, 6000],
   },

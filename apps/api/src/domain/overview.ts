@@ -1,5 +1,5 @@
 // Cálculos da Visão Geral. Mesmas regras de apps/web/src/domain/resumo.ts.
-import { addDays, diffInDays, startOfYear, type IsoDate } from './dates.js';
+import { addDays, diffInDays, type IsoDate } from './dates.js';
 import type { Cents } from './money.js';
 
 export interface LedgerEntry {
@@ -99,22 +99,4 @@ export function pendingByUrgency<T extends LedgerEntry>(entries: readonly T[], t
     dueToday: group((days) => days === 0),
     next7Days: group((days) => days > 0 && days <= 7),
   };
-}
-
-// Teto de faturamento anual do MEI (LC 123/2006, art. 18-A): R$ 81.000,00.
-export const MEI_ANNUAL_LIMIT_CENTS: Cents = 8_100_000;
-
-export interface MeiLimit {
-  /** Entradas realizadas de 1º de janeiro até hoje */
-  revenue: Cents;
-  limit: Cents;
-  /** 0 a 100+ (passa de 100 quando o teto estoura) */
-  percent: number;
-  /** Quanto ainda cabe no ano (zero se estourou) */
-  remaining: Cents;
-}
-
-export function meiLimit(entries: readonly LedgerEntry[], today: IsoDate, limit: Cents = MEI_ANNUAL_LIMIT_CENTS): MeiLimit {
-  const revenue = periodTotals(entries, startOfYear(today), today).income;
-  return { revenue, limit, percent: (revenue / limit) * 100, remaining: Math.max(limit - revenue, 0) };
 }

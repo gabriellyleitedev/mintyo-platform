@@ -6,8 +6,8 @@ services:
     plan: free
     region: ohio
     branch: main
-    buildCommand: npm ci --include=dev && npm run build -w @treeyo/api
-    startCommand: npm run db:deploy -w @treeyo/api && npm run start -w @treeyo/api
+    buildCommand: npm ci --include=dev && npm run build -w @mintyo/api
+    startCommand: npm run db:deploy -w @mintyo/api && npm run start -w @mintyo/api
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_VERSION

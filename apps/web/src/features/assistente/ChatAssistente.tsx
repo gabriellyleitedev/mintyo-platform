@@ -45,7 +45,7 @@ export default function ChatAssistente() {
           {/* Fundo escurecido, sem desfoque (desfoque animado travava) */}
           <motion.div className="absolute inset-0 bg-black/10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={fecharChat} />
           <motion.div
-            className="vidro relative w-full md:w-[min(720px,calc(100vw-48px))] h-[86dvh] md:h-[min(760px,calc(100dvh-64px))] rounded-t-[32px] md:rounded-[32px] flex flex-col overflow-hidden"
+            className="vidro-apple relative w-full md:w-[min(720px,calc(100vw-48px))] h-[86dvh] md:h-[min(760px,calc(100dvh-64px))] rounded-t-[32px] md:rounded-[32px] flex flex-col overflow-hidden"
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 30 }}

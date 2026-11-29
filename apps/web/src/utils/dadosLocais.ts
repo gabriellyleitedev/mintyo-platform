@@ -1,9 +1,7 @@
 import { demoAtiva } from '@/demo/demo';
 import { STORAGE_KEYS, armazenamento } from './storage';
 
-// O que o Mintyo guarda neste navegador (lembretes, avisos, preferências), para a cópia de segurança e
-// para "apagar tudo". O tema fica de fora: é do aparelho, não dos dados. Os lançamentos ficam na API;
-// a chave antiga deles só entra no "apagar tudo".
+// O que o Mintyo guarda neste navegador
 
 const CHAVES_DE_DADOS = Object.values(STORAGE_KEYS).filter((c) => c !== STORAGE_KEYS.tema && c !== STORAGE_KEYS.lancamentos && c !== STORAGE_KEYS.dono);
 

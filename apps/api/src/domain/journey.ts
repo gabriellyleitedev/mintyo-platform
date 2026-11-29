@@ -1,6 +1,4 @@
-// Evolução do Saldo: a jornada desde o primeiro lançamento até hoje.
-// Mês a mês, o que mexeu no saldo, marcos, reserva, projeção e as contas que se repetem
-// (que a Treeyo pode lançar sozinha, com a permissão da pessoa).
+// Evolução do Saldo: a jornada desde o primeiro lançamento até hoje
 import { diffInDays, type IsoDate } from './dates.js';
 import type { Cents } from './money.js';
 import { cashEffect } from './overview.js';
@@ -62,7 +60,7 @@ export interface Projection {
   points: { month: IsoMonth; balance: Cents }[];
 }
 
-/** Saída que se repete todo mês: a Treeyo pode lançar a próxima como pendente */
+/** Saída que se repete todo mês: a Mintyo pode lançar a próxima como pendente */
 export interface Recurring {
   category: string;
   account: string;

@@ -10,8 +10,7 @@ interface ModalProps {
     children: ReactNode;
 }
 
-// Modal com o fundo desfocado. Celular: sobe da parte de baixo da tela.
-// md+: centralizado. Esc e clique fora fecham. O conteúdo traz o próprio card.
+// Modal com o fundo desfocado
 export default function Modal({ aberto, aoFechar, rotulo, children }: ModalProps) {
     useEffect(() => {
         if (!aberto) return;

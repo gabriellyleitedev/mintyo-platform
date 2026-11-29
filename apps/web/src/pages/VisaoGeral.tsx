@@ -4,7 +4,7 @@ import FilaLateral from '@/features/dashboard/FilaLateral';
 import { MovimentacoesRecentes, ResumoDoMes } from '@/features/dashboard/ResumoCelular';
 import MainChart from '@/features/dashboard/MainChart';
 import RemindersPanel from '@/features/dashboard/RemindersPanel';
-import TreeyoAssistant from '@/features/dashboard/TreeyoAssistant';
+import CartaoAssistente from '@/features/dashboard/CartaoAssistente';
 import SaldoCard from '@/features/dashboard/SaldoCard';
 import SaldoHero from '@/features/dashboard/SaldoHero';
 import { useResumoFinanceiro, type ResumoFinanceiro } from '@/features/dashboard/useResumoFinanceiro';
@@ -62,7 +62,7 @@ function PainelVisaoGeral({ resumo, dataRef, setDataRef }: PainelProps) {
     useEffect(() => {
         if (hasChecked.current) return;
 
-        if (!sessionStorage.getItem('@treeyo:welcome_notified')) {
+        if (!sessionStorage.getItem('@mintyo:welcome_notified')) {
             adicionarNotificacao({
                 id: `welcome-${Date.now()}`,
                 modulo: 'geral',
@@ -71,10 +71,10 @@ function PainelVisaoGeral({ resumo, dataRef, setDataRef }: PainelProps) {
                 tipo: 'info',
                 data: new Date().toISOString()
             });
-            sessionStorage.setItem('@treeyo:welcome_notified', 'true');
+            sessionStorage.setItem('@mintyo:welcome_notified', 'true');
         }
 
-        if (lancamentos.length === 0 && !sessionStorage.getItem('@treeyo:empty_alert_notified')) {
+        if (lancamentos.length === 0 && !sessionStorage.getItem('@mintyo:empty_alert_notified')) {
             adicionarNotificacao({
                 id: 'no-data-alert',
                 modulo: 'lancamentos',
@@ -83,15 +83,14 @@ function PainelVisaoGeral({ resumo, dataRef, setDataRef }: PainelProps) {
                 tipo: 'aviso',
                 data: new Date().toISOString()
             });
-            sessionStorage.setItem('@treeyo:empty_alert_notified', 'true');
+            sessionStorage.setItem('@mintyo:empty_alert_notified', 'true');
         }
 
         hasChecked.current = true;
     }, [adicionarNotificacao, lancamentos.length, preferencias.saudacao, preferencias.apelido, preferencias.nomeCompleto]);
 
     return (
-        // painel-fixo (≥1024px de largura e ≥660px de altura): a página ocupa exatamente a altura disponível
-        // e não rola; os cards se ajustam.
+        // painel-fixo (≥1024px de largura e ≥660px de altura)
         <div className="relative w-full flex flex-col painel-fixo:h-[calc(100dvh-4.25rem)]">
             {/* Celular: luz verde vinda do topo, atrás do cabeçalho de vidro e do saldo */}
             <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[460px]" style={{ background: "radial-gradient(90% 70% at 50% 0%, rgba(140,207,29,0.42) 0%, rgba(140,207,29,0.12) 45%, transparent 75%)" }} />
@@ -100,8 +99,7 @@ function PainelVisaoGeral({ resumo, dataRef, setDataRef }: PainelProps) {
             <GlowTopo />
             <FilaLateral resumo={resumo} previsto7={previsto7} visivel={filaFora} />
 
-            {/* Celular: saldo preso no fundo; a folha (section abaixo) sobe por
-                cima dele ao rolar, e ele recua (.saldo-recua no index.css) */}
+            {/* Celular: saldo preso no fundo; a folha */}
             <div className="md:hidden sticky top-[4.5rem] z-0 saldo-recua">
                 <SaldoHero resumo={resumo} />
             </div>
@@ -136,14 +134,12 @@ function PainelVisaoGeral({ resumo, dataRef, setDataRef }: PainelProps) {
                     <MovimentacoesRecentes itens={resumo.ultimos} />
                 </div>
 
-                {/* COLUNA DIREITA: lembretes + assistente (ocupa as 2 linhas no desktop).
-                    Os lembretes ficam com a altura que sobra e rolam por dentro. */}
+                {/* COLUNA DIREITA: lembretes + assistente (ocupa as 2 linhas no desktop) */}
                 <div className="order-6 largo:order-none min-w-0 min-h-0 flex flex-col gap-9 md:gap-6 md:col-span-2 largo:col-span-4 largo:row-span-2 md:grid md:grid-cols-2 largo:flex">
                     <div data-assistente="overview.reminders" className="largo:flex-1 min-h-0 flex flex-col"><RemindersPanel className="largo:flex-1 surge-do-fundo" /></div>
-                    {/* Altura do próprio conteúdo (antes era fixa e cortava em cima e embaixo).
-                        Não estica: celular até 300px, maiores até 340px. Celular/tablet: centralizado; desktop: à direita */}
+                    {/* Altura do próprio conteúdo (antes era fixa e cortava em cima e embaixo) */}
                     <div className="shrink-0 surge-do-fundo w-full max-w-[300px] sm:max-w-[340px] mx-auto largo:mx-0 largo:self-end">
-                        <TreeyoAssistant />
+                        <CartaoAssistente />
                     </div>
                 </div>
 

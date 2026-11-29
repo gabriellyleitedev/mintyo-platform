@@ -69,7 +69,6 @@ export interface Overview {
   balanceSeries: BalancePoint[];
   pending: { overdue: PendingGroup; dueToday: PendingGroup; next7Days: PendingGroup };
   recent: Transaction[];
-  meiLimit: { revenue: number; limit: number; percent: number; remaining: number };
 }
 
 /** GET /dashboard/result: resultado do mês (DRE simples) */
@@ -134,7 +133,7 @@ export interface Forecast {
   history: { date: string; balance: number }[];
   days: { date: string; income: number; expenses: number; balance: number; low: number; high: number }[];
   items: ForecastItem[];
-  alerts: { kind: 'negative' | 'low' | 'overdue' | 'mei'; tone: 'bad' | 'warn'; date: string | null; title: string; detail: string }[];
+  alerts: { kind: 'negative' | 'low' | 'overdue'; tone: 'bad' | 'warn'; date: string | null; title: string; detail: string }[];
   accuracy: { month: string; predicted: number; actual: number; percent: number } | null;
 }
 

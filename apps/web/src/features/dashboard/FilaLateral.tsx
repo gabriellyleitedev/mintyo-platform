@@ -14,8 +14,7 @@ import { montarCards, peleViva, plural, type CardFila } from "./fila";
 
 // Fila Inteligente no celular, depois que ela sai da tela ao rolar.
 
-// Fatias, do fundo para a frente: deslocamento horizontal e altura relativa.
-// A da frente fica por cima e mostra mais; as de trás aparecem como faixas.
+// Fatias, do fundo para a frente: deslocamento horizontal e altura relativa
 const FATIAS = [
   { esquerda: 0, escala: 0.84 },
   { esquerda: 7, escala: 0.92 },
@@ -64,8 +63,7 @@ export default function FilaLateral({ resumo, previsto7, visivel }: FilaLateralP
         animate={{ x: visivel ? 0 : 110 }}
         transition={reduzir ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 28 }}
       >
-        {/* Fatias. Cada uma tem o mesmo layoutId do cartão na tela da Fila: ao
-            abrir, a fatia SE TRANSFORMA no cartão grande (e volta ao fechar) */}
+        {/* Fatias */}
         {!aberta && ordem.map((card, i) => {
           const sobra = ((1 - FATIAS[i].escala) / 2) * 100;
           // Mesma cor do cartão na tela da Fila: a fatia vira o cartão ao abrir

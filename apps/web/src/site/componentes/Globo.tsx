@@ -37,8 +37,7 @@ void main() {
   vec3 verde = vec3(0.55, 0.81, 0.11);
   vec3 verdeClaro = vec3(0.77, 0.95, 0.42);
   vec3 branco = vec3(1.0, 1.0, 0.94);
-  // respiração: inspira e expira devagar (0 = vazio, 1 = cheio), com a
-  // subida um pouco mais lenta que a descida, como um fôlego de verdade
+  // respiração: inspira e expira devagar
   float fase = fract(uTime / 6.2);
   float resp = fase < 0.55 ? smoothstep(0.0, 0.55, fase) : 1.0 - smoothstep(0.55, 1.0, fase);
   float luz = (0.45 + 0.55 * uSol) * (0.84 + 0.2 * resp);
@@ -60,8 +59,7 @@ void main() {
   float reflexo = exp(-dr * dr) * exp(-abs(d) / 2.2);
   cor += branco * reflexo * 0.9 * uSol;
 
-  // pulso de "sinal": a cada ~7 s, sai do sol e corre pela borda para os
-  // dois lados, sumindo aos poucos
+  // pulso de "sinal": a cada ~7 s, sai do sol e corre pela borda para os dois lados, sumindo aos poucos
   float tp = fract(uTime / 7.0) * 7.0;          // segundos desde o último pulso
   float frente = tp * W * 0.16;                  // distância já percorrida
   float dp = (abs(px.x - W * 0.5) - frente) / 38.0;
@@ -145,8 +143,7 @@ export default function Globo({ className, horizonte = 0.66 }: GloboProps) {
     };
 
     const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // limite de resolução: acima de 1.5x a diferença não aparece e pesa.
-    // No celular/tablet (toque), 1x: o brilho é difuso e a GPU agradece
+    // limite de resolução: acima de 1.5x a diferença não aparece e pesa
     const toque = window.matchMedia('(pointer: coarse)').matches;
     const dpr = toque ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     let largura = 0;
@@ -190,8 +187,7 @@ export default function Globo({ className, horizonte = 0.66 }: GloboProps) {
     });
     observadorTamanho.observe(canvas);
 
-    // libera os recursos, mas sem descartar o contexto: o React (modo de
-    // desenvolvimento) monta de novo no mesmo canvas logo em seguida
+    // libera os recursos, mas sem descartar o contexto
     const liberar = () => {
       observadorTamanho.disconnect();
       gl.deleteBuffer(buffer);

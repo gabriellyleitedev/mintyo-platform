@@ -29,8 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<UsuarioSessao | null>(null);
   const verificado = useRef(false);
 
-  // Sem sessão, ou com outra pessoa, nada do usuário anterior fica na tela nem no navegador.
-  // Antes dos efeitos das telas: a demonstração avisa a sessão na hora, sem esperar a rede
+  // Sem sessão, ou com outra pessoa, nada do usuário anterior fica na tela nem no navegador
   useLayoutEffect(() => {
     observarSessao((sessao) => {
       if (!sessao || assumirDono(sessao.user.id)) {

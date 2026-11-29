@@ -13,12 +13,10 @@ const COM_SOM = 3;
 const INTERVALO = 3600;
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 
-// Primeira dobra: o dono do negócio no escritório (o lado humano, com as plantas da marca), com a
-// foto puxada para o escuro do resto do site. A foto está espelhada para ele ficar à esquerda e a frase
-// à direita.
+// Primeira dobra
 export default function Abertura() {
   return (
-    <section id="treeyo" className="pb-10 pt-20 md:pt-[88px] lg:pb-0">
+    <section id="inicio" className="pb-10 pt-20 md:pt-[88px] lg:pb-0">
       <div className="relative isolate h-[78svh] w-full overflow-hidden rounded-[28px] [mask-image:linear-gradient(to_bottom,black_78%,transparent)] md:h-[72svh] md:rounded-[48px] lg:h-auto lg:aspect-[2/1] lg:rounded-[64px]">
         <picture className="absolute inset-0 -z-30">
           <source type="image/webp" srcSet="/site/abertura-1080.webp 1080w, /site/abertura-1920.webp 1920w" sizes="100vw" />
@@ -30,8 +28,7 @@ export default function Abertura() {
           />
         </picture>
 
-        {/* tratamento de cor: puxa a foto para o escuro da marca, sem perder o tom de pele
-            (a cor entra por "multiply", só nas sombras) */}
+        {/* tratamento de cor */}
         <div aria-hidden className="absolute inset-0 -z-20 bg-[#1c2a08] opacity-50 mix-blend-multiply" />
         <div aria-hidden className="absolute inset-0 -z-20 bg-[radial-gradient(75%_80%_at_50%_50%,transparent_40%,rgb(4_10_6/0.55)_100%)]" />
         {/* sombra para ler a frase: embaixo no celular/iPad, à direita no computador */}
@@ -64,8 +61,7 @@ export default function Abertura() {
   );
 }
 
-// Notificação da Mintyo ao lado do rapaz: uma de cada vez, a nova entra por cima e a anterior sai por
-// baixo.
+// Notificação da Mintyo ao lado do rapaz: uma de cada vez, a nova entra por cima e a anterior sai por baixo
 function Notificacoes() {
   const semMovimento = useReducedMotion();
   const total = ABERTURA.notificacoes.length;

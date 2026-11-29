@@ -88,8 +88,7 @@ export default function ReminderForm({ isOpen, onClose, onSave }: ReminderFormPr
     onClose();
   };
 
-  // Portal no body: um ancestral com transform (animações da Visão Geral)
-  // prenderia o "fixed" dentro dele e o modal sairia cortado
+  // Portal no body
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 overflow-hidden">
       <motion.div

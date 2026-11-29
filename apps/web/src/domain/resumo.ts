@@ -77,8 +77,7 @@ export function serieDeSaldo(lancamentos: readonly Lancamento[], hoje: DataISO, 
   });
 }
 
-// Saldo previsto daqui a `dias` dias: saldo atual + pendências até lá (incluindo as atrasadas, que
-// ainda vão acontecer).
+// Saldo previsto daqui a `dias` dias
 export function saldoPrevisto(lancamentos: readonly Lancamento[], hoje: DataISO, dias: number): Centavos {
   const limite = somarDias(hoje, dias);
   const pendente = lancamentos
@@ -112,29 +111,5 @@ export function pendencias(lancamentos: readonly Lancamento[], hoje: DataISO): P
     atrasadas: grupo((dias) => dias < 0),
     vencemHoje: grupo((dias) => dias === 0),
     proximos7Dias: grupo((dias) => dias > 0 && dias <= 7),
-  };
-}
-
-// Teto de faturamento anual do MEI (LC 123/2006, art. 18-A): R$ 81.000,00.
-export const LIMITE_MEI_ANUAL: Centavos = 8_100_000;
-
-export interface LimiteMei {
-  /** Entradas realizadas de 1º de janeiro até hoje */
-  faturado: Centavos;
-  limite: Centavos;
-  /** 0 a 100+ (passa de 100 quando o teto foi estourado) */
-  percentual: number;
-  /** Quanto ainda cabe no ano (zero se estourou) */
-  restante: Centavos;
-}
-
-/** Faturamento do ano-calendário comparado ao teto anual (ajustável em Configurações). */
-export function limiteMei(lancamentos: readonly Lancamento[], hoje: DataISO, limite: Centavos = LIMITE_MEI_ANUAL): LimiteMei {
-  const faturado = totaisDoPeriodo(lancamentos, `${hoje.slice(0, 4)}-01-01`, hoje).entradas;
-  return {
-    faturado,
-    limite,
-    percentual: (faturado / limite) * 100,
-    restante: Math.max(limite - faturado, 0),
   };
 }

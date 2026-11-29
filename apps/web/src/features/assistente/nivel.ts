@@ -1,5 +1,4 @@
-// O que a luz da borda "ouve": a voz de quem fala no microfone e a voz da Mintyo tocando.
-// Fica fora do React: a luz lê a cada quadro sem re-renderizar.
+// O que a luz da borda "ouve": a voz de quem fala no microfone e a voz da Mintyo tocando
 
 interface Ouvido {
   analisador: AnalyserNode;
@@ -55,10 +54,7 @@ function volumeDe(o: Ouvido): number {
   return Math.min(1, Math.sqrt(soma / o.tempo.length) * 6);
 }
 
-/**
- * Força de cada faixa (0 a 1), do grave ao agudo: do microfone enquanto ouve; da voz da Mintyo enquanto fala.
- * Com a voz do navegador, que não deixa ler o som, as ondas soltas a cada palavra.
- */
+/** Força de cada faixa (0 a 1), do grave ao agudo: do microfone enquanto ouve; da voz da Mintyo enquanto fala */
 export function lerFaixas(quantas: number, deMicrofone: boolean): number[] {
   const fonte = deMicrofone ? microfone : vozIa;
   if (fonte) return faixasDe(fonte, quantas);

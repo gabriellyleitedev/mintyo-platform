@@ -9,8 +9,7 @@ const SUAVE = [0.16, 1, 0.3, 1] as const;
 export default function Rodape() {
   const semMovimento = useReducedMotion();
   const ano = new Date().getFullYear();
-  // as letras ficam escondidas abaixo da borda (cortadas), então quem dispara
-  // a entrada delas é a folha aparecendo na tela
+  // as letras ficam escondidas abaixo da borda
   const folhaRef = useRef<HTMLDivElement>(null);
   const folhaNaTela = useInView(folhaRef, { once: true, amount: 0.45 });
 
@@ -54,8 +53,7 @@ export default function Rodape() {
           </div>
         </motion.div>
 
-        {/* letreiro gigante no pé da folha, cortado pelo chão da página. As letras sobem e, por último,
-            a folhinha da logo cai e pousa no pingo do "i". */}
+        {/* letreiro gigante no pé da folha, cortado pelo chão da página */}
         <div aria-hidden className="pointer-events-none -mt-6 flex select-none justify-center text-[27vw] font-extrabold leading-[0.9] tracking-[-0.06em] md:-mt-16 md:text-[22vw]" style={{ fontFamily: "'Sora', 'Inter', sans-serif" }}>
           {R.letreiro.split('').map((letra, i) => (
             <motion.span

@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Sparkles, MessageSquare } from 'lucide-react';
-import { BotaoTreeyo } from '@/features/treeyo/FaleComTreeyo';
+import { BotaoFaleComMintyo } from '@/features/assistente/FaleComMintyo';
 import { useAssistente } from '@/features/assistente/AssistenteContext';
 
-const TreeyoAssistant = () => {
+const CartaoAssistente = () => {
     const { abrirChat } = useAssistente();
     const [texto, setTexto] = useState('');
 
@@ -53,7 +53,7 @@ const TreeyoAssistant = () => {
 
                     {/* ÁREA DA AÇÃO */}
                     <div className='flex flex-col items-start gap-4 p-5'>
-                        <BotaoTreeyo />
+                        <BotaoFaleComMintyo />
 
                         {/* INPUT - DIGITAR */}
                         <form onSubmit={enviar} className='
@@ -86,4 +86,4 @@ const TreeyoAssistant = () => {
     );
 };
 
-export default TreeyoAssistant;
+export default CartaoAssistente;

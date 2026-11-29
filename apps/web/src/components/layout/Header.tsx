@@ -12,8 +12,7 @@ interface HeaderProps {
   onDataChange: (dataISO: string) => void;
 }
 
-// Cabeçalho da Visão Geral. Celular: HeaderMobile (perfil, calendário, busca, sino).
-// md+: título, seletor de data, tema e notificações.
+// Cabeçalho da Visão Geral
 const Header = ({ data, onDataChange }: HeaderProps) => {
   const { preferencias } = usePreferencias();
   const ehHoje = data === dataLocalISO();

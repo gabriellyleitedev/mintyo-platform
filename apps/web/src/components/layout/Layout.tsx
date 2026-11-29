@@ -67,10 +67,8 @@ const Layout = () => {
           ${assistenteLigado ? 'md:!border-[#8ccf1d]/70 md:shadow-[0_0_0_1px_rgba(140,207,29,0.35),0_0_40px_rgba(140,207,29,0.25)]' : ''}
         `}>
           {/* Espaçamento interno do conteúdo (pb maior no mobile para não ficar atrás da dock) */}
-          {/* overflow-x-clip: animações que deslizam de lado não podem criar
-              rolagem horizontal (a página "entortava" uns pixels para a esquerda) */}
-          {/* O corte (overflow-x-clip) fica na borda do painel; o limite de largura fica dentro. Assim as
-              luzes desfocadas das páginas esfumam até a borda em vez de serem cortadas numa linha reta */}
+          {/* overflow-x-clip */}
+          {/* O corte (overflow-x-clip) fica na borda do painel; o limite de largura fica dentro */}
           <div className="px-4 md:px-8 xl:px-10 pt-2 pb-28 md:pb-8 overflow-x-clip">
           <div className="mx-auto w-full max-w-[1260px]">
             <AvisoDemo />

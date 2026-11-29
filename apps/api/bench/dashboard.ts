@@ -1,5 +1,5 @@
 // Mede GET /dashboard/overview na API compilada (dist), como roda em produção.
-// Uso: npm run bench:dashboard -w @treeyo/api  (precisa do banco do Docker ligado)
+// Uso: npm run bench:dashboard -w @mintyo/api  (precisa do banco do Docker ligado)
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
@@ -12,7 +12,7 @@ try {
   // variáveis já vêm do ambiente
 }
 if (process.env.NODE_ENV === 'production') throw new Error('O benchmark não roda em produção.');
-if (!existsSync('dist/main.js')) throw new Error('Rode o build antes: npm run build -w @treeyo/api');
+if (!existsSync('dist/main.js')) throw new Error('Rode o build antes: npm run build -w @mintyo/api');
 
 const LANCAMENTOS_POR_USUARIO = 5000;
 const AQUECIMENTO = 20;
@@ -44,7 +44,7 @@ async function apagarUsuarios() {
 async function semear(userId: string, semente: number) {
   const aleatorio = gerador(semente);
   await prisma.user.create({
-    data: { id: userId, email: `bench-${semente}@treeyo.dev`, passwordHash: '!', firstName: 'Bench', lastName: String(semente), settings: { create: {} } },
+    data: { id: userId, email: `bench-${semente}@mintyo.dev`, passwordHash: '!', firstName: 'Bench', lastName: String(semente), settings: { create: {} } },
   });
   const contas = await Promise.all(
     ['Nubank PJ', 'Itaú'].map((name) => prisma.account.create({ data: { userId, name, normalizedName: name.toLowerCase() } })),

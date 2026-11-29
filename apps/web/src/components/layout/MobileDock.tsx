@@ -6,8 +6,7 @@ import ConteudoAvatar from '@/components/ui/Avatar';
 import { usePreferencias } from '@/context/PreferenciasContext';
 import { NAV_ITEMS, ROUTES, type Rota } from '@/constants/navigation';
 
-// Dock presa ao rodapé, com entalhe "líquido": a barra de vidro ocupa a largura toda, tem um recorte
-// curvo que desliza (mola) até a aba ativa.
+// Dock presa ao rodapé, com entalhe "líquido"
 interface AtalhoDock {
     href: Rota;
     icon: LucideIcon;
@@ -37,8 +36,7 @@ const OMBRO = 18;            // largura da curva que leva a borda para dentro do
 const RESPIRO = 22;          // margem lateral mínima das abas: o entalhe não invade o canto
 const LARGURA_ABAS = 480;    // no iPad a barra vai de ponta a ponta, mas as abas ficam no centro
 
-// Contorno da barra (altura `h`, cantos arredondados só em cima, base reta colada no rodapé) com o
-// entalhe centrado em `cx`.
+// Contorno da barra
 function contorno(largura: number, h: number, cx: number): string {
     const w = largura;
     const r = RAIO;
@@ -82,8 +80,7 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
         setDestino(null);
     }
 
-    // Montar a tela nova congela a página por alguns instantes; se isso cair no meio da mola, a bolha
-    // "trava".
+    // Montar a tela nova congela a página por alguns instantes; se isso cair no meio da mola, a bolha "trava"
     const irPara = (e: MouseEvent<HTMLAnchorElement>, i: number, href: string) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // nova aba etc.
         e.preventDefault();
@@ -136,8 +133,7 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
                             <>
                                 {/* Sombra suave acima: a barra "flutua" sobre o conteúdo (sem fundo opaco, que vazaria pelo vidro) */}
                                 <div aria-hidden="true" className="absolute inset-x-0 -top-8 h-8 bg-gradient-to-t from-black/25 to-transparent pointer-events-none" />
-                                {/* Vidro (estilo Apple) recortado no formato da barra, com o entalhe.
-                                    Brilho no topo dá a espessura: a luz batendo de cima */}
+                                {/* Vidro (estilo Apple) recortado no formato da barra, com o entalhe */}
                                 <motion.div
                                     aria-hidden="true"
                                     className="vidro-dock absolute inset-0"
@@ -158,8 +154,7 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
                                     <motion.path d={caminho} fill="none" stroke="url(#dock-borda)" strokeWidth={1.25} />
                                 </svg>
 
-                                {/* Bolha ativa: encaixada no arco do entalhe, só desliza com ele.
-                                    Neutra e nítida (clara no escuro, escura no claro), sem verde */}
+                                {/* Bolha ativa: encaixada no arco do entalhe, só desliza com ele */}
                                 <motion.div
                                     aria-hidden="true"
                                     className="absolute top-0 left-0 pointer-events-none"

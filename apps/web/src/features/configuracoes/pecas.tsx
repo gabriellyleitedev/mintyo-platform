@@ -3,8 +3,7 @@ import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { itemVariants } from "@/utils/animations";
 
-// Peças da tela de Configurações: seção (cartão com ícone e título),
-// linha (rótulo + explicação + controle), interruptor e campo de texto.
+// Peças da tela de Configurações
 
 interface SecaoProps {
     id: string;

@@ -9,8 +9,7 @@ function e(partial: Partial<CategorizedEntry> & Pick<CategorizedEntry, 'type' | 
 
 const HOJE = '2026-11-26';
 
-// Agosto a novembro: aluguel todo dia 5, um cliente fixo todo dia 10, vendas de R$ 90 por dia
-// nos últimos 90 dias e material em valores soltos (não é conta fixa).
+// Agosto a novembro
 const base: CategorizedEntry[] = [
   ...['08', '09', '10', '11'].flatMap((m) => [
     e({ type: 'EXPENSE', amountCents: 100000, date: `2026-${m}-05`, category: 'Aluguel' }),
@@ -82,11 +81,6 @@ describe('forecast', () => {
     expect(negativo.detail).toContain('Máquina');
   });
 
-  it('limite do MEI: avisa o dia em que estoura no ano', () => {
-    const mei = forecast(base, HOJE, 90, { meiLimit: 1_200_000 }).alerts.find((a) => a.kind === 'mei')!;
-    expect(mei).toMatchObject({ date: '2026-12-12', title: 'Limite do MEI estoura em dezembro' });
-    expect(forecast(base, HOJE, 30, { meiLimit: 900_000 }).alerts.find((a) => a.kind === 'mei')?.title).toBe('Limite do MEI já passou');
-  });
 
   it('placar: o que a previsão teria dito no começo de outubro contra o que aconteceu', () => {
     expect(f.accuracy).toEqual({ month: '2026-10', predicted: 96255, actual: 189000, percent: 72 });

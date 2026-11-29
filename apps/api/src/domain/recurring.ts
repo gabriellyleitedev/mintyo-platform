@@ -1,5 +1,4 @@
-// Contas que se repetem todo mês (aluguel, internet, DAS, o cliente que paga todo dia 10).
-// Usada pela Evolução do Saldo (lançar a próxima) e pelo Fluxo Projetado (prever as próximas).
+// Contas que se repetem todo mês (aluguel, folha, Simples, o cliente que paga todo dia 10)
 import type { IsoDate } from './dates.js';
 import type { Cents } from './money.js';
 import type { LedgerEntry } from './overview.js';

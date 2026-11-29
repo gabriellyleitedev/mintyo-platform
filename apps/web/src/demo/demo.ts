@@ -3,7 +3,7 @@ import type { Sessao } from '@/api/types';
 import { usarMemoria } from '@/utils/storage';
 
 // Demonstração: painel com dados de exemplo, sem conta e sem API. A marca vale só para esta aba (recarregar continua nela).
-const MARCA = 'treeyo:demo';
+const MARCA = 'mintyo:demo';
 
 export const SESSAO_DEMO: Sessao = {
   accessToken: '',

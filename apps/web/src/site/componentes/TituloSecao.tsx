@@ -3,8 +3,7 @@ import { motion } from 'framer-motion';
 import { cascata, sobe } from '@/site/componentes/animacoes';
 import { cn } from '@/site/componentes/cn';
 
-/** Pílula verde com o nome da seção (CRESCIMENTO, SOLUÇÕES...).
- *  `claro`: para as seções de fundo branco (verde mais escuro, sem brilho) */
+/** Pílula verde com o nome da seção (CRESCIMENTO, SOLUÇÕES...) */
 export function Etiqueta({ children, claro }: { children: ReactNode; claro?: boolean }) {
   return (
     <span

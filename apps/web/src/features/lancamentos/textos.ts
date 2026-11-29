@@ -1,5 +1,4 @@
-// Textos dos formulários de lançamento em linguagem do dia a dia, para quem nunca usou um sistema
-// financeiro.
+// Textos dos formulários de lançamento em linguagem do dia a dia, para quem nunca usou um sistema financeiro
 
 import type { StatusLancamento, TipoLancamento } from "@/types/lancamento";
 

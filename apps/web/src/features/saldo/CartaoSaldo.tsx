@@ -27,11 +27,7 @@ interface Props {
   className?: string;
 }
 
-/**
- * Cartão em destaque do mosaico (preto no tema claro, branco no escuro), como o "Cash" do modelo:
- * quanto o saldo cresceu no período e, embaixo, o saldo de cada mês em degraus. O mês escolhido
- * enche de listras de baixo para cima e o valor dele aparece no canto.
- */
+/** Cartão em destaque do mosaico (preto no tema claro, branco no escuro), como o "Cash" do modelo */
 export default function CartaoSaldo({ meses, saldoAntes, escolhido, aoEscolher, className = '' }: Props) {
   const maximo = Math.max(0, ...meses.map((m) => m.endBalance));
   const ultimo = meses[meses.length - 1];

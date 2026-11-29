@@ -56,8 +56,7 @@ export default function BotaoBrilho({ para, children, className, bloco }: BotaoB
         bloco ? 'flex' : 'inline-flex'
       )}
     >
-      {/* Por fora (como no Huly): uma linha de luz nítida colada na borda, do
-          lado do mouse, e um brilho curto em volta dela. */}
+      {/* Por fora (como no Huly) */}
       {(['direita', 'esquerda'] as const).map((lado) => (
         <span key={lado} aria-hidden className="pointer-events-none absolute inset-0 -z-10">
           <span

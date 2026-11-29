@@ -1,5 +1,4 @@
-// Aba Calendário do Resultado: o que entrou, saiu e vence em cada dia, a semana e as contas
-// que costumam se repetir e ainda não foram lançadas no mês.
+// Aba Calendário do Resultado
 import { reaisParaCentavos, type Centavos } from './dinheiro';
 import { diferencaEmDias, type DataISO } from './datas';
 import { isRealizado, somarDias } from './resumo';
@@ -100,10 +99,7 @@ export interface ContaRecorrente {
   data: DataISO;
 }
 
-/**
- * Saídas que apareceram nos dois meses anteriores e ainda não estão lançadas neste mês
- * (nem pagas, nem pendentes). Só faz sentido para o mês de hoje.
- */
+/** Saídas que apareceram nos dois meses anteriores e ainda não estão lançadas neste mês */
 export function contasEsquecidas(lancamentos: readonly Lancamento[], mes: MesISO, hoje: DataISO): ContaRecorrente[] {
   if (mes !== mesDe(hoje)) return [];
   const passado = mesDe(somarDias(`${mes}-01`, -1));

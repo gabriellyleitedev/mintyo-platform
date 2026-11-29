@@ -80,10 +80,9 @@ async function enviar(path: string, { method = 'GET', body, query, signal }: Req
 }
 
 const comTrava = <T>(tarefa: () => Promise<T>): Promise<T> =>
-  'locks' in navigator ? navigator.locks.request('treeyo-sessao', tarefa) : tarefa();
+  'locks' in navigator ? navigator.locks.request('mintyo-sessao', tarefa) : tarefa();
 
-// Só o 401 encerra a sessão: servidor dormindo, sem internet ou limite de pedidos lançam erro e dá para tentar de novo.
-// Uma renovação por vez, também entre abas: o refresh token é trocado a cada uso e reusar um antigo derruba a sessão.
+// Só o 401 encerra a sessão
 export function renovarSessao(): Promise<Sessao | null> {
   renovando ??= comTrava(async () => {
     const response = await enviar('/auth/refresh', { method: 'POST' });

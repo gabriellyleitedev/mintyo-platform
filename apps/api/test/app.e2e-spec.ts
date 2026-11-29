@@ -31,7 +31,7 @@ describe('API (e2e)', () => {
 
   it('GET /api/v1/users/me devolve o usuário de teste', async () => {
     const resposta = await request(app.getHttpServer()).get('/api/v1/users/me').expect(200);
-    expect(resposta.body).toEqual({ id: ANA_ID, email: 'teste@treeyo.dev', firstName: 'Ana', lastName: 'Souza' });
+    expect(resposta.body).toEqual({ id: ANA_ID, email: 'teste@mintyo.dev', firstName: 'Ana', lastName: 'Souza' });
   });
 
   it('conecta ao banco na subida', async () => {

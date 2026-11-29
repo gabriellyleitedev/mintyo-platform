@@ -83,10 +83,7 @@ function Projecao({ j }: { j: Journey }) {
 type Conta = Journey['recurring'][number];
 const chave = (c: Conta) => `${c.category}|${c.date}`;
 
-/**
- * A Mintyo faz por você: contas que se repetem todo mês. Com um toque ela lança a próxima
- * como pendente (e dá para desfazer). Por enquanto pergunta antes; lançar sozinha vem depois.
- */
+/** A Mintyo faz por você: contas que se repetem todo mês */
 function FazPorVoce({ j }: { j: Journey }) {
   const { adicionarLancamento, removerLancamento } = useLancamentos();
   // Feitas nesta visita: somem da lista da API depois de lançadas, mas o cartão fica com o "Desfazer"
@@ -197,8 +194,7 @@ function FazPorVoce({ j }: { j: Journey }) {
   );
 }
 
-/** Coluna da direita (como no modelo): projeção em cima e as ações da Mintyo embaixo.
- *  No computador fica presa ao lado enquanto a página rola, logo abaixo da trilha. */
+/** Coluna da direita (como no modelo): projeção em cima e as ações da Mintyo embaixo */
 export default function PainelLateral({ j }: { j: Journey }) {
   return (
     <motion.aside

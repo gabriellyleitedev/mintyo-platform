@@ -175,8 +175,7 @@ export function PageHeaderMobile({
     );
 }
 
-// Menu do título: aparência (sol/lua) e configurações.
-// Painel de vidro sobre a tela desfocada, como o menu do perfil.
+// Menu do título: aparência (sol/lua) e configurações
 function MenuDaPagina({ posicao, onFechar }: { posicao: { top: number; left: number }; onFechar: () => void }) {
 
     useEffect(() => {
@@ -222,8 +221,7 @@ function MenuDaPagina({ posicao, onFechar }: { posicao: { top: number; left: num
 }
 
 
-// Cabeçalho das páginas internas no desktop: "Dashboard / Título", busca,
-// seletor de tema e notificações.
+// Cabeçalho das páginas internas no desktop: "Dashboard / Título", busca, seletor de tema e notificações
 export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, modulo, variants, fixo = false, subtitulo, tituloNoCorpo = false }: PageHeaderDesktopProps) {
     // Fixo: um "sentinela" de 1px antes do cabeçalho diz se a página saiu do topo
     const layout = useLayoutOpcional();

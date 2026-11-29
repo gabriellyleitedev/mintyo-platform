@@ -3,9 +3,7 @@ import { motion } from 'framer-motion';
 import type { ModoVoz } from './AssistenteContext';
 import { lerFaixas, lerNivel } from './nivel';
 
-// Neon vivo do Assistente. Ao ligar, um clarão acende a tela inteira e sobe até o topo; ali a luz fica,
-// girando em verde → limão, com ondas que seguem o tom da voz (grave no meio, agudo indo para os cantos).
-// Só giro, escala e transparência animam (desfoque animado travava).
+// Neon vivo do Assistente
 const TOPO =
   'linear-gradient(to bottom, #000, transparent var(--aura)),' +
   'radial-gradient(45px 190px at 0 0, #000, transparent), radial-gradient(45px 190px at 100% 0, #000, transparent)';

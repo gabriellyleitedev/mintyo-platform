@@ -1,19 +1,19 @@
 services:
   postgres:
     image: postgres:18-alpine
-    container_name: treeyo-postgres
+    container_name: mintyo-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: treeyo
-      POSTGRES_PASSWORD: treeyo
-      POSTGRES_DB: treeyo
+      POSTGRES_USER: mintyo
+      POSTGRES_PASSWORD: mintyo
+      POSTGRES_DB: mintyo
     ports:
       - '5433:5432'
     volumes:
       # A partir da 18 a imagem guarda os dados em /var/lib/postgresql/18
       - postgres18-data:/var/lib/postgresql
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U treeyo -d treeyo']
+      test: ['CMD-SHELL', 'pg_isready -U mintyo -d mintyo']
       interval: 5s
       timeout: 3s
       retries: 10

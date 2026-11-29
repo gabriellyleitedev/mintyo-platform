@@ -1,5 +1,5 @@
 // Senhas que aparecem no topo de todo vazamento: recusadas mesmo cumprindo as outras regras.
-const COMMON = ['12345678', '123456789', 'password', 'senha123', 'qwerty', 'abc12345', 'treeyo', 'mudar123', '11111111', 'iloveyou'];
+const COMMON = ['12345678', '123456789', 'password', 'senha123', 'qwerty', 'abc12345', 'mintyo', 'treeyo', 'mudar123', '11111111', 'iloveyou'];
 
 const plain = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 

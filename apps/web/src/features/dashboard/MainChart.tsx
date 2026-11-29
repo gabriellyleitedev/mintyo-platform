@@ -44,8 +44,7 @@ interface MainChartProps {
   className?: string;
 }
 
-// Evolução do saldo: linha fina de ponta a ponta sobre linhas-guia tracejadas, seletor de período e
-// tooltip com o dia sob o cursor.
+// Evolução do saldo
 export default function MainChart({ series, className = "" }: MainChartProps) {
   const [periodo, setPeriodo] = useState<Periodo>(14);
   const celular = useCelular();
@@ -59,8 +58,7 @@ export default function MainChart({ series, className = "" }: MainChartProps) {
   const percentual = inicio > 0 ? (variacao / inicio) * 100 : null;
   const subiu = variacao >= 0;
 
-  // A escala acompanha só os valores do período, para a variação ficar visível;
-  // os passos redondos só posicionam as linhas-guia (não há rótulos)
+  // A escala acompanha só os valores do período, para a variação ficar visível
   const valores = serie.length > 0 ? serie.map((p) => p.saldo) : [0];
   const { baixo, alto, ticks } = escalaRedonda(Math.min(...valores), Math.max(...valores));
   const faixa = alto - baixo;
@@ -68,8 +66,7 @@ export default function MainChart({ series, className = "" }: MainChartProps) {
   const semMovimento = serie.every((p) => p.movimento === 0);
   const ultimo = serie.length - 1;
 
-  // Pontos marcados: o mais alto e o mais baixo (o último em caso de empate,
-  // que é o mais recente). Saldo parado no período: nenhuma etiqueta.
+  // Pontos marcados: o mais alto e o mais baixo (o último em caso de empate, que é o mais recente)
   const iMax = valores.lastIndexOf(Math.max(...valores));
   const iMin = valores.lastIndexOf(Math.min(...valores));
   const marcados = iMax === iMin ? new Map<number, "máx" | "mín">() : new Map([[iMax, "máx" as const], [iMin, "mín" as const]]);
@@ -163,8 +160,7 @@ export default function MainChart({ series, className = "" }: MainChartProps) {
             {/* Linhas-guia tracejadas: dão noção de escala sem poluir com rótulos */}
             <CartesianGrid vertical={false} stroke="var(--tema-line)" strokeDasharray="3 5" />
 
-            {/* Posição a cargo do Recharts: com allowEscapeViewBox desligado ele
-                vira o tooltip para o outro lado perto das bordas, sem cortar */}
+            {/* Posição a cargo do Recharts */}
             <Tooltip
               cursor={{ stroke: "var(--tema-fg-subtle)", strokeWidth: 1, strokeDasharray: "3 4" }}
               offset={14}

@@ -109,10 +109,10 @@
 
     // Tema: mesmo localStorage do app (mesma origem), depois recarrega o iframe
     const botaoTema = document.getElementById('tema');
-    const temaAtual = () => { try { return JSON.parse(localStorage.getItem('@treeyo:tema')) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } };
+    const temaAtual = () => { try { return JSON.parse(localStorage.getItem('@mintyo:tema')) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } };
     const rotuloTema = () => { botaoTema.textContent = `Tema: ${temaAtual() === 'light' ? 'claro' : 'escuro'}`; };
     botaoTema.onclick = () => {
-      localStorage.setItem('@treeyo:tema', JSON.stringify(temaAtual() === 'light' ? 'dark' : 'light'));
+      localStorage.setItem('@mintyo:tema', JSON.stringify(temaAtual() === 'light' ? 'dark' : 'light'));
       rotuloTema(); app.contentWindow.location.reload();
     };
 

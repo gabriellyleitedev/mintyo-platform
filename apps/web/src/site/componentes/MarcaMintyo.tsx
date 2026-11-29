@@ -1,7 +1,6 @@
 import { useId } from 'react';
 
-// Símbolo do Mintyo: a moeda com a folha de galhos vazada no meio (a folha é transparente de verdade,
-// então funciona em qualquer fundo). A cor vem de `currentColor`.
+// Símbolo do Mintyo
 export default function MarcaMintyo({ className }: { className?: string }) {
   const mascara = `mintyo-folha-${useId().replace(/:/g, '')}`;
   return (

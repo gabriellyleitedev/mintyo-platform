@@ -66,8 +66,7 @@ function Jornada({ j }: { j: Journey }) {
           <div className="flex flex-wrap items-center justify-between gap-3 -mb-1">
             <h2 className="text-lg md:text-xl font-medium text-fg flex items-baseline gap-[0.3em] whitespace-nowrap">
               Sua evolução com
-              {/* A logo no lugar da palavra, na altura das letras da frase. O PNG tem ~12% de sobra
-                  transparente nas laterais (208 e 223 px de 1678): as margens negativas tiram essa sobra */}
+              {/* A logo no lugar da palavra, na altura das letras da frase */}
               <LogoMintyo className="self-center text-[1em] font-extrabold" />
             </h2>
             <div role="group" aria-label="Período" className="inline-flex p-1 rounded-full bg-card border border-line">

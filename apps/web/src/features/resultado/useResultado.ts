@@ -3,8 +3,7 @@ import { api } from '@/api/client';
 import { dashboardKey } from '@/api/keys';
 import type { MonthResult } from '@/api/types';
 
-// Resultado do mês pronto da API (GET /dashboard/result). Sem mês, a API usa o mês de hoje.
-// Ao trocar de mês, mostra o anterior até chegar o novo.
+// Resultado do mês pronto da API (GET /dashboard/result)
 export function useResultado(mes: string | null) {
   return useQuery({
     queryKey: [...dashboardKey, 'result', mes],

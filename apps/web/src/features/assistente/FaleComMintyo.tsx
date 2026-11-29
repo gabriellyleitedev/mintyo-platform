@@ -1,11 +1,8 @@
 import { Mic } from 'lucide-react';
 import { useAssistente } from '@/features/assistente/AssistenteContext';
 
-/**
- * Botão "Fale com a Mintyo" (verde com o microfone ao lado): liga o Assistente por voz.
- * Tocar de novo desliga. A conversa por texto fica só no campo da Smart IA, na Visão Geral.
- */
-export function BotaoTreeyo({ className = '' }: { className?: string }) {
+/** Botão "Fale com a Mintyo" (verde com o microfone ao lado): liga o Assistente por voz */
+export function BotaoFaleComMintyo({ className = '' }: { className?: string }) {
   const { modo, ativarVoz } = useAssistente();
   const ativo = modo !== 'parado';
   return (

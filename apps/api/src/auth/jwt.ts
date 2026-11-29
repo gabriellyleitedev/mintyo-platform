@@ -1,8 +1,8 @@
 import { SignJWT, jwtVerify } from 'jose';
 
 export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
-const ISSUER = 'treeyo';
-const AUDIENCE = 'treeyo-api';
+const ISSUER = 'mintyo';
+const AUDIENCE = 'mintyo-api';
 
 const keyOf = (secret: string) => new TextEncoder().encode(secret);
 

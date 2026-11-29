@@ -13,8 +13,7 @@ const linkContato = CONTATO.whatsapp
   ? `https://wa.me/${CONTATO.whatsapp.replace(/\D/g, '')}`
   : CONTATO.email ? `mailto:${CONTATO.email}` : '';
 
-// Seção "Ajuda" (parte clara, entre Planos e rodapé): perguntas frequentes que abrem e fecham, uma de
-// cada vez, separadas só por linhas finas.
+// Seção "Ajuda" (parte clara, entre Planos e rodapé)
 export default function Ajuda() {
   const [aberta, setAberta] = useState<number | null>(0);
 

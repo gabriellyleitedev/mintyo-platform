@@ -88,10 +88,7 @@ const LISTRAS_FORTES = {
   backgroundImage: 'repeating-linear-gradient(135deg, color-mix(in srgb, var(--tema-fg) 20%, transparent) 0 6px, transparent 6px 13px)',
 };
 
-/**
- * Seus dias de venda: barras cinza com um ponto branco no topo; a escolhida (o melhor dia,
- * ou a que a pessoa tocar) enche de listras de baixo para cima e ganha o valor numa pílula verde.
- */
+/** Seus dias de venda */
 function DiasDaSemana({ r }: { r: MonthResult }) {
   const dias = ORDEM_DIAS.map((w) => r.byWeekday.find((d) => d.weekday === w) ?? { weekday: w, income: 0, count: 0 });
   const maximo = Math.max(...dias.map((d) => d.income));
@@ -237,8 +234,7 @@ function Secao({ titulo, secao, corBarra }: { titulo: string; secao: ResultSecti
         <p className="mt-2 text-xs text-fg-subtle">Nada neste mês.</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-2.5">
-          {/* Como a lista de Lançamentos: cada linha entra deslizando, uma depois da outra,
-              e a barrinha enche da esquerda para a direita */}
+          {/* Como a lista de Lançamentos */}
           {secao.byCategory.map((linha, i) => {
             const fatia = (linha.amount / secao.total) * 100;
             return (
@@ -362,8 +358,7 @@ function RaioX({ r }: { r: MonthResult }) {
   );
 }
 
-// Aba Análise: cartões no topo, o raio-x logo abaixo, dias de venda e mapa de calor lado a lado
-// e o demonstrativo inteiro no fim.
+// Aba Análise: cartões no topo, o raio-x logo abaixo
 export default function Analise({ r }: { r: MonthResult }) {
   const { topoRef, folhaRef, estiloTopo, veu, desfocado, alturaFolha } = useFolhaSobreposta();
   return (

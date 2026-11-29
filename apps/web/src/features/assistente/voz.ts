@@ -80,11 +80,7 @@ export function vozesProntas(): Promise<void> {
 
 export const falarDisponivel = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
-/**
- * Fala o texto e espera terminar. Com `audio` (a voz realista do servidor, já pedida), toca esse áudio;
- * se ele não vier, usa a voz NATURAL do navegador (Edge), frase por frase (falas longas são cortadas no meio).
- * Sem voz natural (Chrome), não fala com voz robótica: a resposta fica escrita na tela pelo tempo de leitura.
- */
+/** Fala o texto e espera terminar */
 export async function falar(texto: string, sinal: AbortSignal, audio?: Promise<Blob | null>): Promise<void> {
   if (!texto.trim() || sinal.aborted) return;
   const arquivo = audio ? await audio.catch(() => null) : null;
@@ -120,10 +116,7 @@ export async function falar(texto: string, sinal: AbortSignal, audio?: Promise<B
   }
 }
 
-/**
- * Resposta longa: separa a primeira frase do resto, que fica pronta antes e a Mintyo já começa a falar.
- * Curta fica inteira: cada parte gasta uma fala da cota (3 por minuto no grátis).
- */
+/** Resposta longa: separa a primeira frase do resto, que fica pronta antes e a Mintyo já começa a falar */
 export function dividirFala(texto: string): string[] {
   if (texto.length < 180) return [texto];
   const corte = /[.!?](\s|$)/.exec(texto);

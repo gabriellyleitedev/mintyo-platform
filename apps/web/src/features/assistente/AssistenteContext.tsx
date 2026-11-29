@@ -214,8 +214,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     }
   }, [adicionar, executar]);
 
-  // UMA voz por conversa, escolhida ao ligar (depois de as vozes do navegador carregarem), para nunca misturar:
-  // voz natural do navegador (Edge: instantânea e sem cota) ou, sem ela, a do servidor (Aoede).
+  // UMA voz por conversa, escolhida ao ligar (depois de as vozes do navegador carregarem), para nunca misturar
   const vozDaConversa = useRef<'natural' | 'servidor'>('servidor');
   const vozDoServidor = status.data?.voice === true;
 
@@ -226,8 +225,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     [vozDoServidor],
   );
 
-  // Fala em partes: todas as vozes são pedidas já, e a primeira (curta) fica pronta antes
-  // `antes`: o que precisa terminar de tocar primeiro (a voz é pedida já, mas só toca depois)
+  // Fala em partes
   const falarEmPartes = useCallback(async (texto: string, sinal: AbortSignal, antes: Promise<void> = Promise.resolve()) => {
     const partes = dividirFala(texto);
     const vozes = partes.map((p) => prepararFala(p, sinal));
