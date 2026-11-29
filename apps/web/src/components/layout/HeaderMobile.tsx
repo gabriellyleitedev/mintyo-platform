@@ -193,7 +193,7 @@ function MenuPerfil({ posicao, onFechar }: MenuPerfilProps) {
           </span>
           <div className="min-w-0">
             <p className="text-[15px] font-medium text-fg truncate">{preferencias.nomeCompleto || preferencias.apelido}</p>
-            <p className="text-xs text-fg-subtle">{preferencias.nomeNegocio || (preferencias.ehMei ? 'Conta MEI' : 'Conta pessoal')}</p>
+            <p className="text-xs text-fg-subtle">{preferencias.nomeNegocio || 'Sua empresa'}</p>
           </div>
         </div>
 

@@ -4,14 +4,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast";
 import { usePreferencias } from "@/context/PreferenciasContext";
 import { useTheme, type Tema } from "@/context/ThemeContext";
-import { boasVindas, PREFERENCIAS_PADRAO, type Saudacao } from "@/domain/preferencias";
-import { centavosParaTexto, MENSAGENS_ERRO_VALOR, validarValor } from "@/domain/dinheiro";
+import { boasVindas, type Saudacao } from "@/domain/preferencias";
 import ConteudoAvatar from "@/components/ui/Avatar";
 import { MENSAGENS_ERRO_IMAGEM, abrirFoto, carregarImagem } from "@/utils/imagem";
 import EditorFoto from "./EditorFoto";
-import { Interruptor, Linha, Secao, Segmentado, estiloBotao, estiloCampo } from "./pecas";
+import { Linha, Secao, Segmentado, estiloBotao, estiloCampo } from "./pecas";
 
-// Perfil, negócio (MEI) e aparência.
+// Perfil, empresa e aparência.
 
 const OPCOES_SAUDACAO: { valor: Saudacao; rotulo: string }[] = [
     { valor: "a", rotulo: "Bem-vinda" },
@@ -150,72 +149,19 @@ export function SecaoPerfil() {
 
 export function SecaoNegocio() {
     const { preferencias: p, atualizarPreferencias } = usePreferencias();
-    const [limiteTexto, setLimiteTexto] = useState(() => centavosParaTexto(p.limiteMei));
-
-    const salvarLimite = () => {
-        const v = validarValor(limiteTexto);
-        if (!v.ok) {
-            toast.error(MENSAGENS_ERRO_VALOR[v.erro]);
-            setLimiteTexto(centavosParaTexto(p.limiteMei));
-            return;
-        }
-        if (v.centavos !== p.limiteMei) {
-            atualizarPreferencias({ limiteMei: v.centavos });
-            toast.success("Limite atualizado");
-        }
-        setLimiteTexto(centavosParaTexto(v.centavos));
-    };
-
-    const voltarPadrao = () => {
-        atualizarPreferencias({ limiteMei: PREFERENCIAS_PADRAO.limiteMei });
-        setLimiteTexto(centavosParaTexto(PREFERENCIAS_PADRAO.limiteMei));
-    };
 
     return (
-        <Secao id="negocio" icone={Store} titulo="Seu negócio" descricao="Dados do seu trabalho e do limite do MEI.">
-            <Linha rotulo="Nome do negócio" ajuda="Opcional. Aparece embaixo do seu nome no menu." htmlFor="cfg-negocio" empilhada>
+        <Secao id="negocio" icone={Store} titulo="Sua empresa" descricao="Como a sua empresa aparece no Mintyo.">
+            <Linha rotulo="Nome da empresa" ajuda="Opcional. Aparece embaixo do seu nome no menu." htmlFor="cfg-negocio" empilhada>
                 <input
                     id="cfg-negocio"
                     autoComplete="organization"
                     className={estiloCampo}
-                    placeholder="Ex.: Ateliê da Gabi"
+                    placeholder="Ex.: Studio Vila"
                     value={p.nomeNegocio}
                     onChange={(e) => atualizarPreferencias({ nomeNegocio: e.target.value })}
                 />
             </Linha>
-
-            <Linha rotulo="Sou MEI" ajuda="Mostra no menu quanto você já faturou no ano e quanto ainda cabe no limite.">
-                <Interruptor rotulo="Sou MEI" ligado={p.ehMei} aoMudar={(ehMei) => atualizarPreferencias({ ehMei })} />
-            </Linha>
-
-            {p.ehMei && (
-                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="overflow-hidden">
-                    <Linha
-                        rotulo="Limite de faturamento por ano"
-                        ajuda={<>O padrão é R$ 81.000,00. Mude se abriu o CNPJ este ano (o limite fica proporcional aos meses) ou se a lei mudar.</>}
-                        htmlFor="cfg-limite"
-                        empilhada
-                    >
-                        <div className="flex gap-2">
-                            <div className="relative flex-1">
-                                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-fg-subtle pointer-events-none">R$</span>
-                                <input
-                                    id="cfg-limite"
-                                    inputMode="decimal"
-                                    className={`${estiloCampo} pl-10 tabular-nums`}
-                                    value={limiteTexto}
-                                    onChange={(e) => setLimiteTexto(e.target.value)}
-                                    onBlur={salvarLimite}
-                                    onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-                                />
-                            </div>
-                            {p.limiteMei !== PREFERENCIAS_PADRAO.limiteMei && (
-                                <button type="button" onClick={voltarPadrao} className={estiloBotao}>Voltar ao padrão</button>
-                            )}
-                        </div>
-                    </Linha>
-                </motion.div>
-            )}
         </Secao>
     );
 }

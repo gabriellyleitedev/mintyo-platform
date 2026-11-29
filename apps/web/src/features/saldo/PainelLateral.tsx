@@ -138,7 +138,7 @@ function FazPorVoce({ j }: { j: Journey }) {
       {!atual ? (
         <div className="mt-4 rounded-2xl listrado-grafico p-4">
           <p className="text-sm text-fg-muted">Nada para fazer agora.</p>
-          <p className="mt-1 text-xs text-fg-subtle leading-snug">Quando uma conta se repetir por 3 meses (aluguel, internet, DAS), a Mintyo oferece lançar a próxima para você.</p>
+          <p className="mt-1 text-xs text-fg-subtle leading-snug">Quando uma conta se repetir por 3 meses (aluguel, folha, Simples), a Mintyo oferece lançar a próxima para você.</p>
         </div>
       ) : (
         <div className="mt-4 relative min-h-[172px]">

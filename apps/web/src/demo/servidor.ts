@@ -148,7 +148,7 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
 
 // ---------- dados de exemplo ----------
 
-// Seis meses de um MEI inventado, sempre até hoje. Semente fixa: todo mundo vê os mesmos valores.
+// Seis meses de uma pequena empresa de serviços inventada, sempre até hoje. Semente fixa: todo mundo vê os mesmos valores.
 function exemplos(hoje: DataISO): ItemTroca[] {
   let s = 42;
   const sorteio = () => {
@@ -174,21 +174,23 @@ function exemplos(hoje: DataISO): ItemTroca[] {
     const dias = new Date(Date.UTC(ano, mes - atras, 0)).getUTCDate();
     const dia = (n: number) => addDays(inicio, Math.min(n, dias) - 1);
 
-    for (let i = 0, n = entre(10, 14); i < n; i++) {
-      por('INCOME', dia(entre(1, dias)), entre(180, 1500), um(['Vendas', 'Serviços', 'Pix de clientes']), { paymentMethod: um(['PIX', 'PIX', 'CREDIT', 'DEBIT'] as const) });
+    for (let i = 0, n = entre(9, 12); i < n; i++) {
+      por('INCOME', dia(entre(1, dias)), entre(3000, 18000), um(['Contratos mensais', 'Projetos', 'Consultoria']), { paymentMethod: um(['PIX', 'PIX', 'CREDIT'] as const) });
     }
-    por('EXPENSE', dia(5), 950, 'Aluguel');
-    por('EXPENSE', dia(10), 119.9, 'Internet');
-    por('EXPENSE', dia(20), 75.9, 'DAS');
+    por('EXPENSE', dia(5), 38400, 'Folha de pagamento');
+    por('EXPENSE', dia(5), 15000, 'Pró-labore');
+    por('EXPENSE', dia(5), 6500, 'Aluguel');
+    por('EXPENSE', dia(10), 1890, 'Softwares');
+    por('EXPENSE', dia(20), 6200, 'Simples Nacional');
     for (let i = 0, n = entre(3, 6); i < n; i++) {
-      por('EXPENSE', dia(entre(1, dias)), entre(40, 600), um(['Fornecedor', 'Material', 'Transporte']), { paymentMethod: um(['PIX', 'DEBIT'] as const) });
+      por('EXPENSE', dia(entre(1, dias)), entre(500, 6000), um(['Fornecedores', 'Ferramentas', 'Marketing']), { paymentMethod: um(['PIX', 'DEBIT'] as const) });
     }
-    por('INVESTMENT', dia(15), 200, 'Reserva', { accountName: 'Nubank PJ' });
+    por('INVESTMENT', dia(15), 5000, 'Reserva', { accountName: 'Nubank PJ' });
   }
 
   // Para a Fila Inteligente ter o que mostrar em qualquer dia do mês
-  por('EXPENSE', addDays(hoje, -3), 286.5, 'Fornecedor', { status: 'PENDING' });
-  por('EXPENSE', hoje, 120, 'Material', { status: 'PENDING' });
-  por('INCOME', addDays(hoje, 3), 980, 'Serviços');
+  por('EXPENSE', addDays(hoje, -3), 2865, 'Fornecedores', { status: 'PENDING' });
+  por('EXPENSE', hoje, 1200, 'Ferramentas', { status: 'PENDING' });
+  por('INCOME', addDays(hoje, 3), 12500, 'Projetos');
   return itens;
 }

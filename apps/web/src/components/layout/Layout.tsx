@@ -72,7 +72,7 @@ const Layout = () => {
           {/* O corte (overflow-x-clip) fica na borda do painel; o limite de largura fica dentro. Assim as
               luzes desfocadas das páginas esfumam até a borda em vez de serem cortadas numa linha reta */}
           <div className="px-4 md:px-8 xl:px-10 pt-2 pb-28 md:pb-8 overflow-x-clip">
-          <div className="mx-auto w-full max-w-[1120px]">
+          <div className="mx-auto w-full max-w-[1260px]">
             <AvisoDemo />
             {erro && !lancamentos.length ? (
               <SemConexao mensagem={erro.message} aoTentarDeNovo={recarregar} />

@@ -1,4 +1,4 @@
-// Lançamento rápido: o MEI descreve o lançamento como falaria e o Mintyo preenche o resto.
+// Lançamento rápido: a pessoa descreve o lançamento como falaria e o Mintyo preenche o resto.
 
 import {
   BANCOS_SUGERIDOS,
@@ -260,7 +260,7 @@ export function interpretarFrase(frase: string, hoje: DataISO, historico: readon
   const anterior = categoria ? ultimoDaCategoria(historico, categoria) : null;
 
   // Tipo: frase > histórico da categoria > verbo de recebimento > Saída
-  // (no dia a dia do MEI, a maior parte do que se lança à mão é despesa)
+  // (no dia a dia de uma empresa pequena, a maior parte do que se lança à mão é despesa)
   const tipo: TipoLancamento = tipoDaFrase ?? anterior?.tipo ?? (/^cliente\b/.test(normalizar(categoria)) ? 'Entrada' : 'Saída');
   const origemTipo: Origem = tipoDaFrase ? 'frase' : anterior ? 'historico' : 'padrao';
 
