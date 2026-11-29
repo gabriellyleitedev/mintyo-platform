@@ -61,7 +61,7 @@ export function montarCards(resumo: ResumoFinanceiro, previsto7: number): CardFi
       title: "Tudo em dia",
       status: ["Nenhuma conta atrasada", "Nada vence hoje"],
       action: "Registrar lançamento",
-      color: "#4ade3a",
+      color: "#a3e635",
       destaque: { rotulo: "Hoje", valor: "Tudo em dia" },
       etiqueta: "0 itens",
       destino: ROUTES.lancamento,
@@ -120,13 +120,13 @@ const PELES_VIVAS: Record<string, PeleViva> = {
   "#f87171": { fundo: "linear-gradient(140deg, #ff9b8f 0%, #f4675c 45%, #e0463b 100%)", tinta: "#ffffff", brilho: "#f4675c" },
   "#facc15": { fundo: "linear-gradient(140deg, #ffe66b 0%, #fcd226 45%, #f2b90c 100%)", tinta: "#1d1a08", brilho: "#fcd226" },
   "#60a5fa": { fundo: "linear-gradient(140deg, #8cc8ff 0%, #4f9cf5 45%, #2f74e0 100%)", tinta: "#ffffff", brilho: "#4f9cf5" },
-  "#4ade3a": { fundo: "linear-gradient(140deg, #6ff35f 0%, #3ee52c 45%, #1fba11 100%)", tinta: "#06210a", brilho: "#3ee52c" },
+  "#a3e635": { fundo: "linear-gradient(140deg, #a3e635 0%, #a3e635 45%, #8ccf1d 100%)", tinta: "#06210a", brilho: "#a3e635" },
 };
 
-export const peleViva = (cor: string): PeleViva => PELES_VIVAS[cor] ?? PELES_VIVAS["#4ade3a"];
+export const peleViva = (cor: string): PeleViva => PELES_VIVAS[cor] ?? PELES_VIVAS["#a3e635"];
 
-// Aparência por POSIÇÃO no leque (igual à referência): a frente é sempre grafite, o do meio verde e o
-// do fundo escuro.
+// Aparência por POSIÇÃO no leque (igual à referência): a frente é sempre grafite, o do meio grafite com
+// um fio Lima e o do fundo escuro.
 /** Versão sóbria (celular): só grafites, a cor fica no ícone de cada cartão */
 export const PELES_SOBRIAS = [
   {
@@ -149,8 +149,8 @@ export const PELES = [
     sombra: "inset 0 1px 0 rgba(255,255,255,0.12), 0 18px 40px rgba(0,0,0,0.45)",
   },
   {
-    fundo: "linear-gradient(135deg, #3ee52c 0%, #1fba11 45%, #158f0d 100%)",
-    sombra: "inset 0 1px 0 rgba(255,255,255,0.35), 0 18px 40px rgba(31,186,17,0.3)",
+    fundo: "linear-gradient(135deg, #2f3531 0%, #222724 50%, #171a18 100%)",
+    sombra: "inset 0 1px 0 rgba(255,255,255,0.09), inset 0 0 0 1px rgba(140,207,29,0.22), 0 18px 40px rgba(0,0,0,0.45)",
   },
   {
     fundo: "linear-gradient(135deg, #1e2420 0%, #121613 50%, #0b0e0c 100%)",

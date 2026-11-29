@@ -104,7 +104,7 @@ export default function ReminderForm({ isOpen, onClose, onSave }: ReminderFormPr
         className="bg-card/90 backdrop-blur-xl border border-line rounded-[32px] w-full max-w-sm p-6 shadow-2xl relative z-10"
       >
         {/* --- LUZ VERDE (GLOW) --- */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-[#1fba11]/20 rounded-full blur-[90px] pointer-events-none" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-[#8ccf1d]/20 rounded-full blur-[90px] pointer-events-none" />
         <div className="flex justify-between items-center pb-4">
           <h3 className=" text-fg font-medium md:text-xl">Novo Lembrete</h3>
           <button onClick={onClose} className="text-fg-subtle hover:text-fg transition-colors"><X size={20} /></button>
@@ -117,7 +117,7 @@ export default function ReminderForm({ isOpen, onClose, onSave }: ReminderFormPr
             <input
               placeholder="O que você precisa lembrar?"
               value={formData.title}
-              className={`bg-card border ${errors.title ? 'border-red-500/50' : 'border-line'} rounded-xl px-4 py-3 text-sm text-fg outline-none focus:border-[#1fba11]/50 transition-all`}
+              className={`bg-card border ${errors.title ? 'border-red-500/50' : 'border-line'} rounded-xl px-4 py-3 text-sm text-fg outline-none focus:border-[#8ccf1d]/50 transition-all`}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
             />
             {errors.title && <span className="text-[10px] text-red-500 flex items-center gap-1 mt-1 ml-1"><AlertCircle size={10} /> {errors.title}</span>}
@@ -134,7 +134,7 @@ export default function ReminderForm({ isOpen, onClose, onSave }: ReminderFormPr
                 placeholder="DD/MM/AAAA"
                 value={formData.date}
                 onChange={handleDateChange}
-                className={`bg-card border ${errors.date ? 'border-red-500/50' : 'border-line'} rounded-xl px-2 py-3 text-fg outline-none text-sm focus:border-[#1fba11]/50 transition-all text-center`}
+                className={`bg-card border ${errors.date ? 'border-red-500/50' : 'border-line'} rounded-xl px-2 py-3 text-fg outline-none text-sm focus:border-[#8ccf1d]/50 transition-all text-center`}
               />
               {errors.date && <span className="text-[9px] text-red-500 leading-tight">{errors.date}</span>}
             </div>
@@ -149,7 +149,7 @@ export default function ReminderForm({ isOpen, onClose, onSave }: ReminderFormPr
                 placeholder="00:00"
                 value={formData.time}
                 onChange={handleTimeChange}
-                className={`bg-card border ${errors.time ? 'border-red-500/50' : 'border-line'} rounded-xl px-2 py-3 text-fg outline-none text-sm focus:border-[#1fba11]/50 transition-all text-center`}
+                className={`bg-card border ${errors.time ? 'border-red-500/50' : 'border-line'} rounded-xl px-2 py-3 text-fg outline-none text-sm focus:border-[#8ccf1d]/50 transition-all text-center`}
               />
               {errors.time && <span className="text-[9px] text-red-500 leading-tight">{errors.time}</span>}
             </div>
@@ -157,13 +157,13 @@ export default function ReminderForm({ isOpen, onClose, onSave }: ReminderFormPr
 
           <textarea
             placeholder="Algum detalhe extra? (opcional)"
-            className="bg-card border border-line rounded-xl px-4 py-3 text-sm text-fg outline-none focus:border-[#1fba11]/50 h-24 resize-none transition-all"
+            className="bg-card border border-line rounded-xl px-4 py-3 text-sm text-fg outline-none focus:border-[#8ccf1d]/50 h-24 resize-none transition-all"
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
           />
 
           <button
             type="submit"
-            className="bg-[#1fba11] hover:bg-[#1a9e0e] text-black font-bold py-4 rounded-2xl mt-2 transition-all active:scale-95 cursor-pointer shadow-[0_10px_20px_rgba(31,186,17,0.2)]"
+            className="bg-[#8ccf1d] hover:bg-[#5f9e0f] text-black font-bold py-4 rounded-2xl mt-2 transition-all active:scale-95 cursor-pointer shadow-[0_10px_20px_rgba(140,207,29,0.2)]"
           >
             Criar Lembrete
           </button>

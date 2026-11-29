@@ -37,7 +37,7 @@ export default function SaldoHero({ resumo }: SaldoHeroProps) {
       </p>
 
       {/* Pílula de vidro verde */}
-      <div className="mt-4 h-9 px-4 rounded-full flex items-center gap-2 text-[13px] font-medium text-fg bg-[#1fba11]/20 border border-[#1fba11]/35 backdrop-blur-md shadow-[0_6px_24px_rgba(31,186,17,0.25)]">
+      <div className="mt-4 h-9 px-4 rounded-full flex items-center gap-2 text-[13px] font-medium text-fg bg-[#8ccf1d]/20 border border-[#8ccf1d]/35 backdrop-blur-md shadow-[0_6px_24px_rgba(140,207,29,0.25)]">
         {temLancamentos ? (
           <>
             {subiu ? <TrendingUp size={15} className="text-marca" /> : <TrendingDown size={15} className="text-red-400" />}

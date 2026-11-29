@@ -13,7 +13,7 @@ const LIMITE_COMPACTA = 900;
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 const ICONES = [MessageCircle, MousePointerClick, Hand];
 
-// Seção "Produto": a assistente da Treeyo em estilo HUD, conversando e mostrando os números, em ciclo.
+// Seção "Produto": a assistente da Mintyo em estilo HUD, conversando e mostrando os números, em ciclo.
 export default function Produto() {
   const ref = useRef<HTMLDivElement>(null);
   const parado = !!useReducedMotion();
@@ -55,7 +55,7 @@ export default function Produto() {
         {/* luz verde suave atrás do topo da tela */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70%] -translate-y-[38%] bg-[radial-gradient(50%_55%_at_50%_55%,rgb(31_186_17/0.22),transparent_75%)]"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70%] -translate-y-[38%] bg-[radial-gradient(50%_55%_at_50%_55%,rgb(140_207_29/0.22),transparent_75%)]"
         />
 
         <motion.div
@@ -67,7 +67,7 @@ export default function Produto() {
             <div
               ref={molduraRef}
               role="img"
-              aria-label="A assistente da Treeyo ouve o pedido, responde em voz alta e mostra o saldo previsto, o dia mais apertado e a próxima conta"
+              aria-label="A assistente da Mintyo ouve o pedido, responde em voz alta e mostra o saldo previsto, o dia mais apertado e a próxima conta"
               className="relative"
               style={{ height: tamanho.altura * fator }}
             >
@@ -96,7 +96,7 @@ export default function Produto() {
                 transition={{ duration: 0.7, delay: 0.3 + i * 0.15, ease: SUAVE }}
                 className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4"
               >
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-[#1fba11]/15 text-[#2ad81a]">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-[#8ccf1d]/15 text-[#a3e635]">
                   <Icone className="h-[18px] w-[18px]" />
                 </span>
                 <span>

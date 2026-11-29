@@ -110,7 +110,7 @@ function Pilar({ indice, titulo, texto, progresso, parado }: PilarProps) {
   return (
     <div ref={caixaRef} className="md:grid md:grid-cols-[1fr_1.15fr] md:items-center md:gap-10 lg:block">
       <motion.div style={progresso ? { opacity: textoOpacidade } : undefined}>
-        <p className="font-mono text-sm text-[#138a0a]">[{indice + 1}]</p>
+        <p className="font-mono text-sm text-[#4d7c0f]">[{indice + 1}]</p>
         <h3 className="mt-2 text-xl font-medium text-[#101512]">{titulo}</h3>
         <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-[#59625c]">{texto}</p>
       </motion.div>
@@ -118,7 +118,7 @@ function Pilar({ indice, titulo, texto, progresso, parado }: PilarProps) {
       {/* cartão: fundo fora de foco que entra em foco; o painel sai pela borda de baixo */}
       <motion.div
         data-cabecalho-escuro
-        className="relative mb-12 mt-6 aspect-[4/4.3] md:mt-0 lg:mt-6"
+        className="relative mb-12 mt-6 aspect-[4/5] sm:aspect-[4/4.6] md:mt-0 lg:mt-6"
         style={progresso ? { y, willChange: 'transform' } : undefined}
         initial={progresso || parado ? false : { opacity: 0, y: 80 }}
         whileInView={progresso ? undefined : { opacity: 1, y: 0 }}
@@ -133,7 +133,7 @@ function Pilar({ indice, titulo, texto, progresso, parado }: PilarProps) {
           />
           <div aria-hidden className="absolute inset-0 opacity-[0.18] mix-blend-overlay" style={{ backgroundImage: GRAO }} />
         </div>
-        <div className="absolute inset-x-[8%] top-[26%] -bottom-[10%]">
+        <div className="absolute inset-x-[7%] top-[16%] -bottom-[6%]">
           {indice === 0 && <CartaoMes ativo={ativo} parado={parado} />}
           {indice === 1 && <CartaoLimite ativo={ativo} parado={parado} />}
           {indice === 2 && <CartaoContas ativo={ativo} parado={parado} />}
@@ -175,7 +175,8 @@ function CartaoMes({ ativo, parado }: CartaoProps) {
   const vEntradas = useContagem(entradas, ativo, parado);
   const vSaidas = useContagem(saidas, ativo, parado);
   const vQtd = useContagem(lancamentos, ativo, parado);
-  const inteiro = (v: number) => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+  // valores de empresa em "mil" para caber nas colunas estreitas (R$ 184 mil)
+  const inteiro = (v: number) => (v >= 10000 ? `R$ ${Math.round(v / 1000)} mil` : 'R$ ' + Math.round(v).toLocaleString('pt-BR'));
 
   return (
     <Vidro icone={<Wallet className="h-4 w-4" />} titulo="Visão do mês" ativo={ativo} parado={parado}>
@@ -219,19 +220,19 @@ function CartaoMes({ ativo, parado }: CartaoProps) {
   );
 }
 
-// [2] limite do MEI
+// [2] resultado do mês: margem de lucro
 function CartaoLimite({ ativo, parado }: CartaoProps) {
-  const { usado, faturado, falta, media } = R.limite;
+  const { titulo, margem: usado, legenda, dados } = R.resultado;
   const pct = useContagem(usado, ativo, parado, 2);
 
   return (
-    <Vidro icone={<Gauge className="h-4 w-4" />} titulo="Limite do MEI" ativo={ativo} parado={parado}>
+    <Vidro icone={<Gauge className="h-4 w-4" />} titulo={titulo} ativo={ativo} parado={parado}>
       <p className="mt-6 flex items-start gap-2 text-[56px] font-semibold leading-none tracking-[-0.04em]">
         <Contagem valor={pct} formato={(v) => `${Math.round(v)}%`} />
-        <ArrowUpRight className="mt-2 h-5 w-5 text-[#2ad81a]" />
+        <ArrowUpRight className="mt-2 h-5 w-5 text-[#a3e635]" />
       </p>
-      <p className="mt-2 text-[14px] text-white/70">do limite de 2026 já faturado</p>
-      {/* régua com marcação do limite */}
+      <p className="mt-2 text-[14px] text-white/70">{legenda}</p>
+      {/* régua: quanto do faturamento virou lucro */}
       <div className="relative mt-5 h-2.5 rounded-full bg-white/10">
         <motion.div
           className="h-full origin-left rounded-full bg-white/85"
@@ -242,9 +243,7 @@ function CartaoLimite({ ativo, parado }: CartaoProps) {
         />
       </div>
       <div className="mt-6 grid grid-cols-3 gap-2 border-t border-white/10 pt-4">
-        <Dado rotulo="Faturado">R$ {faturado}</Dado>
-        <Dado rotulo="Ainda cabe">R$ {falta}</Dado>
-        <Dado rotulo="Por mês">R$ {media}</Dado>
+        {dados.map((d) => <Dado key={d.rotulo} rotulo={d.rotulo}>{d.valor}</Dado>)}
       </div>
     </Vidro>
   );
@@ -272,7 +271,7 @@ function CartaoContas({ ativo, parado }: CartaoProps) {
             <motion.span
               key={dia}
               className={cn(
-                'relative grid aspect-square place-items-center rounded-md',
+                'relative grid h-7 place-items-center rounded-md',
                 dia === hoje ? 'bg-white font-semibold text-black' : 'text-white/80',
               )}
               initial={{ opacity: parado ? 1 : 0, scale: parado ? 1 : 0.6 }}
@@ -299,7 +298,7 @@ function Dado({ rotulo, cor, children }: { rotulo: string; cor?: string; childre
   return (
     <div>
       <p className="text-[11px] text-white/55">{rotulo}</p>
-      <p className={cn('mt-0.5 text-[15px] font-semibold', cor)}>{children}</p>
+      <p className={cn('mt-0.5 whitespace-nowrap text-[13px] font-semibold tracking-[-0.01em] min-[400px]:text-[15px]', cor)}>{children}</p>
     </div>
   );
 }

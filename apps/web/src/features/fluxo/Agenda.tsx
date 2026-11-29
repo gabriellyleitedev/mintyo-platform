@@ -21,10 +21,10 @@ export function Avisos({ f }: { f: Forecast }) {
   return (
     <motion.section {...revelarAoRolar(0)} aria-label="Avisos" className={card}>
       <h2 className="text-[15px] font-medium text-fg">Avisos</h2>
-      <p className="text-xs text-fg-subtle mt-0.5">O que a Treeyo viu pela frente</p>
+      <p className="text-xs text-fg-subtle mt-0.5">O que a Mintyo viu pela frente</p>
       {f.alerts.length === 0 ? (
         <div className="mt-4 flex items-center gap-3 rounded-2xl bg-fg/[0.035] px-3 py-3">
-          <span className="shrink-0 w-8 h-8 rounded-full bg-[#1fba11]/12 text-marca flex items-center justify-center"><Check size={15} /></span>
+          <span className="shrink-0 w-8 h-8 rounded-full bg-[#8ccf1d]/12 text-marca flex items-center justify-center"><Check size={15} /></span>
           <p className="text-[13px] text-fg">Nada preocupante até {dataCurta(f.until)}.</p>
         </div>
       ) : (
@@ -89,7 +89,7 @@ export function OQueVem({ f }: { f: Forecast }) {
         <h2 className="text-[15px] font-medium text-fg">O que vem por aí</h2>
         <p className="text-xs text-fg-subtle tabular-nums">{lista.length} até {dataCurta(f.until)}</p>
       </div>
-      <p className="text-xs text-fg-subtle mt-0.5">Contas que se repetem a Treeyo lança para você, com um toque</p>
+      <p className="text-xs text-fg-subtle mt-0.5">Contas que se repetem a Mintyo lança para você, com um toque</p>
 
       {lista.length === 0 ? (
         <p className="mt-4 text-sm text-fg-muted">Nada lançado nem previsto por enquanto.</p>

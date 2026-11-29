@@ -1,8 +1,10 @@
 // Todos os textos do site num lugar só. Para trocar uma frase, mude aqui.
-// As frases vieram do primeiro site da Treeyo (HTML), mantidas como estavam.
+// Público: microempresas e, principalmente, pequenas empresas (ME e EPP) de serviços.
+// Proposta: o cliente não aprende sistema nenhum. A IA da Mintyo explica os porquês, sugere, executa
+// e não deixa a empresa perder dinheiro (e recupera o que escapou).
 
 export const MENU = [
-  { rotulo: 'Treeyo', ancora: '#treeyo' },
+  { rotulo: 'Mintyo', ancora: '#treeyo' },
   { rotulo: 'Segurança', ancora: '#seguranca' },
   { rotulo: 'Planos', ancora: '#planos' },
   { rotulo: 'Ajuda', ancora: '#ajuda' },
@@ -10,7 +12,7 @@ export const MENU = [
 
 export const BOTOES = {
   entrar: 'Entrar',
-  sejaTreeyo: 'Seja Treeyo',
+  sejaTreeyo: 'Seja Mintyo',
   comeceAgora: 'Comece agora',
   verDemo: 'Ver demonstração',
   saibaMais: 'Saiba mais',
@@ -18,51 +20,51 @@ export const BOTOES = {
 
 export const ABERTURA = {
   // uma linha por item (no computador a frase fica em 2 linhas)
-  titulo: ['Somos o solo fértil para o sucesso', 'do microempreendedor.'],
-  tituloCelular: ['Somos o solo fértil', 'para o sucesso do', 'microempreendedor.'],
-  // notificações da Treeyo que chegam ao lado do rapaz (em loop)
+  titulo: ['Somos o solo fértil para a sua', 'empresa crescer.'],
+  tituloCelular: ['Somos o solo fértil', 'para a sua empresa', 'crescer.'],
+  // notificações da Mintyo que chegam ao lado da foto (em loop)
   notificacoes: [
-    { titulo: 'Chegou uma entrada', texto: '+R$ 350,00 no Pix · Ana Souza', quando: 'agora' },
-    { titulo: 'Conta paga', texto: 'Fornecedor · R$ 286,50 marcado como pago', quando: 'agora' },
-    { titulo: 'Você está em dia', texto: 'Nenhuma conta atrasada este mês', quando: 'agora' },
-    { titulo: 'Limite do MEI', texto: '74% usado · ainda cabem R$ 21,1 mil', quando: 'agora' },
-    { titulo: 'DAS pago', texto: 'Novembro · R$ 75,90 · tudo certo com o MEI', quando: 'agora' },
+    { titulo: 'Chegou uma entrada', texto: '+R$ 12.500,00 no Pix · Studio Vila', quando: 'agora' },
+    { titulo: 'A IA lançou 23 movimentações', texto: 'Tudo categorizado. Nada para você fazer.', quando: 'agora' },
+    { titulo: 'A IA recuperou R$ 1.240,00', texto: 'Cobrança em dobro do fornecedor estornada', quando: 'agora' },
+    { titulo: 'Lucro do mês', texto: 'Margem de 34% · R$ 62,7 mil até agora', quando: 'agora' },
+    { titulo: 'Imposto pago', texto: 'Simples de novembro · R$ 8.940,00 · tudo certo', quando: 'agora' },
   ],
 } as const;
 
 export const CRESCIMENTO = {
   etiqueta: 'Crescimento',
   // partes em destaque (verde) marcadas como { destaque }
-  titulo: ['Simplifique a gestão do seu ', { destaque: 'MEI' }, ' com controle total e ', { destaque: 'alertas' }, ' automáticos'],
-  subtitulo: 'Na Treeyo nossa missão é simplificar seu negócio, transformando dados em decisões inteligentes.',
+  titulo: ['A IA não só mostra o ', { destaque: 'número' }, '. Ela explica, sugere e ', { destaque: 'faz' }, '.'],
+  subtitulo: 'Sem sistema para aprender, sem planilha para alimentar. A Mintyo entende por que o dinheiro entrou ou saiu, te diz o que fazer e já deixa feito.',
 } as const;
 
 export const SOLUCOES = {
   etiqueta: 'Soluções',
   // \u00a0 = espaço que não quebra: "do que" nunca se separa (no celular: "Mais do que / notificações:")
-  tituloDestaque: 'Mais do\u00a0que notificações:',
-  titulo: 'inteligência que age por você',
-  subtitulo: 'Ative os alertas e receba notificações automáticas sobre cada movimentação. Simples, seguro e instantâneo.',
+  tituloDestaque: 'Ela não deixa você',
+  titulo: 'perder dinheiro.',
+  subtitulo: 'A IA da Mintyo confere cada Pix, boleto e cartão no minuto em que cai. Cobrança em dobro, juros por atraso, cliente que esqueceu de pagar: ela te avisa, explica o porquê e já corre atrás para recuperar.',
   notificacao: 'Chegou uma entrada.',
   // notificações que vão chegando no celular, uma de cada vez (em loop)
   notificacoes: [
-    { titulo: 'Chegou uma entrada.', texto: '+R$ 350,00 no Pix · Cliente Ana Souza' },
-    { titulo: 'Seu DAS vence dia 20', texto: 'R$ 75,90 · Toque para ver o boleto' },
-    { titulo: 'Você já usou 82% do limite do MEI', texto: 'Faltam R$ 14.580,00 para o teto do ano' },
-    { titulo: 'A conta de luz vence amanhã', texto: 'R$ 189,40 · Marque como paga em um toque' },
-    { titulo: 'Resumo da semana', texto: 'Entraram R$ 2.340,00 e saíram R$ 870,00' },
+    { titulo: 'Chegou uma entrada.', texto: '+R$ 12.500,00 no Pix · Cliente Studio Vila' },
+    { titulo: 'Cobrança em dobro encontrada', texto: 'Fornecedor · R$ 1.240,00 · a IA já pediu o estorno' },
+    { titulo: 'Um cliente atrasou o pagamento', texto: 'Studio Vila · R$ 12.500,00 · cobrança enviada' },
+    { titulo: 'Seu lucro caiu 8% em novembro', texto: 'O frete subiu 22%. Veja 2 sugestões para reverter' },
+    { titulo: 'O Simples vence dia 20', texto: 'R$ 8.940,00 · a guia já está separada para você' },
   ],
 } as const;
 
 export const PRODUTO = {
   etiqueta: 'Assistente',
-  titulo: 'Você pede.',
-  tituloDestaque: 'A Treeyo faz.',
-  subtitulo: 'Fale com a assistente da Treeyo como fala com uma pessoa. Ela abre as telas, toca nos botões e responde com os seus números.',
+  titulo: 'Você pergunta.',
+  tituloDestaque: 'A IA explica e resolve.',
+  subtitulo: '“Por que sobrou menos este mês?” “Onde dá para economizar?” A IA da Mintyo responde com os seus números, explica o porquê e sugere o próximo passo. Você aprova, ela faz.',
   destaques: [
-    { titulo: 'Conversa com você', texto: 'Por voz ou por texto, em português de gente.' },
-    { titulo: 'Usa o sistema sozinha', texto: 'Abre o Fluxo, escolhe o período e mostra o que importa.' },
-    { titulo: 'Lança com um toque seu', texto: 'Ela prepara o lançamento; você só confirma.' },
+    { titulo: 'Explica os porquês', texto: 'Não só quanto entrou e saiu: por que o lucro caiu, de onde veio o gasto, o que mudou.' },
+    { titulo: 'Sugere o que fazer', texto: 'Renegociar, cortar, cobrar, adiar: ela aponta o caminho com os números na mão.' },
+    { titulo: 'E já deixa feito', texto: 'Cobranças, lembretes e lançamentos: você aprova, a IA executa.' },
   ],
 } as const;
 
@@ -73,43 +75,53 @@ export const CENA_ASSISTENTE = {
   resposta: 'Olha, nos próximos 60 dias o caixa fica tranquilo. O dia mais apertado é 10 de dezembro, viu?',
   // Números que surgem em volta do reator, como num HUD
   numeros: [
-    { rotulo: 'Em 25 de janeiro', valor: 'R$ 44.818,80' },
+    { rotulo: 'Em 25 de janeiro', valor: 'R$ 248.300,00' },
     { rotulo: 'Dia mais apertado', valor: '10 de dezembro' },
-    { rotulo: 'Próxima conta', valor: 'Aluguel · R$ 950' },
+    { rotulo: 'Próxima conta', valor: 'Folha · R$ 62.400' },
   ],
 } as const;
 
 export const RECURSOS = {
   etiqueta: 'Controle',
-  titulo: 'Clareza e controle em',
-  tituloDestaque: 'cada parte do seu MEI',
-  subtitulo: 'Uma visão organizada do seu dinheiro: do que entrou hoje ao limite do ano e às contas que vencem amanhã.',
+  titulo: 'Tudo o que um financeiro faz,',
+  tituloDestaque: 'sem você contratar um.',
+  subtitulo: 'Contas a pagar, contas a receber, lucro do mês e impostos: a Mintyo cuida de cada parte, e você só olha o resultado.',
   itens: [
     {
-      titulo: 'Tudo o que entra e sai',
-      texto: 'Cada Pix, cartão e boleto no lugar certo. Veja o mês inteiro do seu negócio sem abrir uma planilha.',
+      titulo: 'Cada real no lugar certo',
+      texto: 'Pix, cartão e boleto lançados e categorizados pela IA. O mês inteiro da empresa, sem abrir uma planilha.',
     },
     {
-      titulo: 'Limite do MEI em tempo real',
-      texto: 'Saiba quanto já faturou no ano e quanto ainda cabe, muito antes de virar problema.',
+      titulo: 'Lucro de verdade, todo dia',
+      texto: 'Quanto entrou, quanto custou, quanto sobrou e por quê, sem esperar o fechamento do contador.',
     },
     {
-      titulo: 'Contas e DAS em dia',
-      texto: 'Vencimentos organizados e alertas antes do prazo. Nada de multa por esquecimento.',
+      titulo: 'Nenhuma conta esquecida',
+      texto: 'Folha, fornecedores e o Simples organizados por vencimento, com aviso antes do prazo. Multa por esquecimento, nunca mais.',
     },
   ],
   // dados dos cartões (exemplo)
   mes: {
-    entradas: 8420, saidas: 3180, lancamentos: 46,
+    entradas: 184200, saidas: 121500, lancamentos: 312,
     formas: [
-      { nome: 'Pix', valor: 5240 },
-      { nome: 'Cartão', valor: 2110 },
-      { nome: 'Boleto', valor: 1070 },
+      { nome: 'Pix', valor: 96400 },
+      { nome: 'Cartão', valor: 51300 },
+      { nome: 'Boleto', valor: 36500 },
     ],
   },
-  limite: { usado: 74, faturado: '59,9 mil', falta: '21,1 mil', media: '5,4 mil' },
+  // cartão do resultado do mês (DRE): margem de lucro e o resumo
+  resultado: {
+    titulo: 'Resultado do mês',
+    margem: 34,
+    legenda: 'de margem de lucro em novembro',
+    dados: [
+      { rotulo: 'Faturado', valor: 'R$ 184 mil' },
+      { rotulo: 'Custos', valor: 'R$ 122 mil' },
+      { rotulo: 'Lucro', valor: 'R$ 63 mil' },
+    ],
+  },
   contas: {
-    aPagar: 2270.4,
+    aPagar: 38760.4,
     // dias de novembro com vencimento (e se já foi pago)
     vencimentos: [
       { dia: 5, pago: true }, { dia: 10, pago: true }, { dia: 16, pago: false }, { dia: 18, pago: false },
@@ -124,50 +136,62 @@ export const SEGURANCA = {
   etiqueta: 'Segurança',
   titulo: 'Seus números,',
   tituloDestaque: 'só seus.',
-  subtitulo: 'O dinheiro do seu MEI é assunto seu. A Treeyo foi feita para guardar cada dado com cuidado.',
+  subtitulo: 'A gente cuida do financeiro da sua empresa, e você sabe exatamente quem vê o quê e o que cada um pode fazer.',
   itens: [
-    { titulo: 'Sua conta é só sua', texto: 'Cada conta é separada da outra. Nenhum outro usuário acessa os seus lançamentos.' },
-    { titulo: 'Nem nós vemos a sua senha', texto: 'Guardamos só uma versão embaralhada dela, que não dá para desfazer.' },
-    { titulo: 'A Treeyo não mexe no seu dinheiro', texto: 'Não pedimos a senha do banco nem fazemos pagamentos. A gente organiza, você decide.' },
+    { titulo: 'Sua empresa no seu canto', texto: 'Cada empresa fica num espaço separado. Nenhum outro cliente vê os seus números.' },
+    { titulo: 'A IA só age com o seu ok', texto: 'Cobranças, contestações e pagamentos agendados só acontecem depois da sua aprovação. Nada de surpresa.' },
+    { titulo: 'A Mintyo não mexe no seu dinheiro', texto: 'Não pedimos a senha do banco nem fazemos pagamentos. A gente organiza e prepara; quem paga é você.' },
     { titulo: 'Seus dados, suas regras', texto: 'Baixe uma cópia ou exclua a sua conta de vez quando quiser, como manda a LGPD.' },
   ],
-  // cartão "Quem vê os seus números" (responde a dúvida real do MEI)
+  // cartão "Quem vê os seus números" (responde a dúvida real de quem tem empresa)
   cartao: {
     titulo: 'Quem vê os seus números',
     linhas: [
-      { quem: 'Você', detalhe: 'Dono da conta', ve: true, estado: 'Vê tudo' },
-      { quem: 'Equipe Treeyo', detalhe: 'Só para manutenção', ve: false, estado: 'Restrito' },
-      { quem: 'Outras contas', detalhe: 'Cada MEI no seu canto', ve: false, estado: 'Não vê' },
+      { quem: 'Você', detalhe: 'Dono da empresa', ve: true, estado: 'Vê tudo' },
+      { quem: 'Equipe Mintyo', detalhe: 'Cuida do seu financeiro, sob sigilo', ve: true, estado: 'Só o necessário' },
+      { quem: 'Outras empresas', detalhe: 'Cada uma no seu canto', ve: false, estado: 'Não vê' },
       { quem: 'Seu banco', detalhe: 'Não pedimos a senha', ve: false, estado: 'Sem acesso' },
     ],
-    rodape: 'Sua senha fica embaralhada. Ninguém consegue ler, nem a Treeyo.',
+    rodape: 'Quem cuida dos seus números acessa só o necessário. E a sua senha fica embaralhada: ninguém consegue ler.',
   },
 } as const;
 
 // Seção Planos: comparação com as alternativas e os 3 planos (valores ainda não definidos)
 export const PLANOS = {
   etiqueta: 'Planos',
-  titulo: 'Feita para o MEI de hoje.',
-  tituloSegundaLinha: 'Escolha como crescer.',
-  subtitulo: 'Comece do tamanho do seu negócio. São três planos, e cada um traz tudo do anterior.',
-  colunas: ['Planilha', 'Apps por assinatura', 'Treeyo Árvore'],
+  titulo: 'Um pacote sob medida.',
+  tituloSegundaLinha: 'Depois, a gente cuida de tudo.',
+  subtitulo: 'Primeiro, a implantação: a gente organiza a casa e monta o financeiro do jeito da sua empresa. Depois, a mensalidade: a IA e a nossa equipe cuidam do dia a dia. Você só acompanha.',
+  colunas: ['Planilha', 'Sistema por assinatura', 'Mintyo'],
   // no celular a tabela é estreita: nomes curtos
-  colunasCurtas: ['Planilha', 'Apps', 'Treeyo'],
+  colunasCurtas: ['Planilha', 'Sistema', 'Mintyo'],
   // [planilha, assinatura, treeyo]: true = tem, false = não tem
   linhas: [
     { nome: 'Entradas e saídas organizadas', valores: [true, true, true] },
-    { nome: 'Limite do MEI em tempo real', valores: [false, true, true] },
-    { nome: 'Alertas automáticos', valores: [false, true, true] },
-    { nome: 'Fila Inteligente', valores: [false, false, true] },
-    { nome: 'Lembrete do DAS', valores: [false, false, true] },
+    { nome: 'Lucro do mês (DRE)', valores: [false, true, true] },
+    { nome: 'Montado sob medida para a sua empresa', valores: [false, false, true] },
+    { nome: 'Alguém faz o trabalho por você', valores: [false, false, true] },
+    { nome: 'IA que explica, sugere e executa', valores: [false, false, true] },
+    { nome: 'Recuperação de dinheiro perdido', valores: [false, false, true] },
   ],
-  preco: 'Valor de lançamento em breve',
-  botao: 'Escolher',
-  destaque: 'Recomendado',
+  preco: 'Implantação + mensalidade, de acordo com o tamanho da sua empresa · valores em breve',
+  botao: 'Quero a',
+  destaque: 'Tudo incluso',
+  // Um plano só (o modelo é sob medida). No banco ele continua sendo o TREE, o plano completo.
   itens: [
-    { id: 'SEED', slug: 'semente', nome: 'Semente', resumo: 'Para organizar o dinheiro', recursos: ['Entradas e saídas organizadas', 'Painel do MEI'], destaque: false },
-    { id: 'SPROUT', slug: 'broto', nome: 'Broto', resumo: 'Para não perder prazos', recursos: ['Tudo do Semente', 'Limite do MEI em tempo real', 'Alertas automáticos', 'Lembrete do DAS'], destaque: true },
-    { id: 'TREE', slug: 'arvore', nome: 'Árvore', resumo: 'Para decidir com tudo à mão', recursos: ['Tudo do Broto', 'Fila Inteligente'], destaque: false },
+    {
+      id: 'TREE', slug: 'mintyo', nome: 'Mintyo', resumo: 'O financeiro da sua empresa, cuidado de ponta a ponta.',
+      recursos: [
+        'Implantação sob medida para a sua empresa',
+        'Lançamentos feitos pela IA',
+        'Lucro do mês (DRE) e planejamento do caixa',
+        'Alertas e cobranças automáticas',
+        'Recuperação de dinheiro perdido',
+        'Assistente com IA por voz',
+        'Revisão mensal com a nossa equipe',
+      ],
+      destaque: true,
+    },
   ],
 } as const;
 
@@ -184,24 +208,32 @@ export const AJUDA = {
   subtitulo: 'As perguntas que mais recebemos, respondidas sem complicação.',
   perguntas: [
     {
-      pergunta: 'Preciso entender de finanças para usar?',
-      resposta: 'Não. Você anota o que entrou e o que saiu, em poucos segundos, e a Treeyo faz as contas por você. Ela mostra quanto sobrou, o que vence e quando prestar atenção.',
+      pergunta: 'Preciso aprender a usar um sistema?',
+      resposta: 'Não. A ideia é justamente essa: a IA da Mintyo e a nossa equipe cuidam de organizar tudo. Você só acompanha os resultados e pergunta o que quiser, por voz ou por texto.',
     },
     {
       pergunta: 'Quanto custa?',
-      resposta: 'Os valores de lançamento saem em breve. Você escolhe entre Semente, Broto e Árvore ao criar a conta e nada é cobrado agora.',
+      resposta: 'São duas partes: uma implantação única, em que a gente monta tudo sob medida para a sua empresa, e uma mensalidade, em que a IA e a nossa equipe cuidam do dia a dia. O valor depende do tamanho da empresa. Os valores de lançamento saem em breve e nada é cobrado agora.',
     },
     {
-      pergunta: 'A Treeyo paga o meu DAS?',
-      resposta: 'Não. Ela te avisa antes do vencimento para você não esquecer. O pagamento continua com você, no app do seu banco ou no site do governo.',
+      pergunta: 'Como a Mintyo recupera dinheiro?',
+      resposta: 'A IA confere cada movimentação. Quando acha uma cobrança em dobro, uma tarifa indevida, juros por atraso ou um cliente que esqueceu de pagar, ela te avisa, explica o que aconteceu e, com a sua aprovação, já cobra, contesta ou agenda o que for preciso.',
     },
     {
-      pergunta: 'O que é o limite do MEI?',
-      resposta: 'É o máximo que o MEI pode faturar no ano: hoje, R$ 81 mil. Quem passa pode ter que mudar de categoria e pagar mais imposto. A Treeyo mostra quanto você já faturou e quanto ainda cabe, para você não ser pego de surpresa.',
+      pergunta: 'Para que tipo de empresa a Mintyo é?',
+      resposta: 'Para microempresas e pequenas empresas (ME e EPP), principalmente de serviços, que querem sair da planilha e ter o financeiro cuidado sem precisar parar para isso.',
+    },
+    {
+      pergunta: 'A Mintyo paga os meus impostos?',
+      resposta: 'Não. Ela te avisa antes do vencimento do Simples e das outras contas para você não esquecer. O pagamento continua com você, no app do seu banco.',
+    },
+    {
+      pergunta: 'Ela substitui o meu contador?',
+      resposta: 'Não. O contador cuida da parte fiscal; a Mintyo cuida do dia a dia do dinheiro. Com tudo organizado, o fechamento com o contador fica até mais fácil.',
     },
     {
       pergunta: 'Preciso ligar minha conta do banco?',
-      resposta: 'Não. A Treeyo não pede a senha do seu banco e não mexe no seu dinheiro. Ela só organiza o que você anota.',
+      resposta: 'Não. A Mintyo não pede a senha do seu banco e não mexe no seu dinheiro. Ela só organiza o que você anota.',
     },
     {
       pergunta: 'Funciona no celular?',
@@ -221,7 +253,7 @@ export const AJUDA = {
 
 // Rodapé
 export const RODAPE = {
-  descricao: 'A Treeyo transforma as entradas, saídas e contas do seu MEI em decisões claras, tudo num lugar só.',
+  descricao: 'A Mintyo cuida do financeiro da sua empresa com IA: explica os números, sugere o próximo passo e não deixa você perder dinheiro.',
   colunas: [
     { titulo: 'Produto', links: [
       { rotulo: 'Visão Geral', href: '#produto' },
@@ -240,7 +272,7 @@ export const RODAPE = {
       { rotulo: 'Privacidade', href: '/privacidade' },
     ] },
   ],
-  letreiro: 'Treeyo',
+  letreiro: 'Mintyo',
 } as const;
 
 // Telas de acesso (/entrar e /criar-conta)
@@ -253,7 +285,7 @@ export const ACESSO = {
 
   entrar: {
     titulo: 'Bem-vindo de volta',
-    subtitulo: 'Entre para ver como está o seu MEI hoje.',
+    subtitulo: 'Entre para ver como está a sua empresa hoje.',
     email: 'E-mail',
     senha: 'Senha',
     botao: 'Entrar',
@@ -289,7 +321,7 @@ export const ACESSO = {
   },
 
   criarConta: {
-    titulo: 'Seja Treeyo',
+    titulo: 'Seja Mintyo',
     voltar: 'Voltar',
     continuar: 'Continuar',
 

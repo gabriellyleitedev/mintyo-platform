@@ -1,3 +1,4 @@
+import LogoMintyo from '@/site/componentes/LogoMintyo';
 import { useCallback, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig, motion } from 'framer-motion';
@@ -25,7 +26,7 @@ export default function Acesso({ modo }: { modo: Modo }) {
   const state: unknown = local.state;
 
   useEffect(() => {
-    document.title = `${modo === 'entrar' ? ACESSO.entrar.titulo : ACESSO.criarConta.titulo} · Treeyo`;
+    document.title = `${modo === 'entrar' ? ACESSO.entrar.titulo : ACESSO.criarConta.titulo} · Mintyo`;
   }, [modo]);
 
   // Volta para a tela do painel que pediu o login (só caminhos internos)
@@ -37,8 +38,8 @@ export default function Acesso({ modo }: { modo: Modo }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative isolate h-svh overflow-y-auto overscroll-none bg-[#070a08] text-white">
-        {/* horizonte da Treeyo nascendo no pé da tela */}
+      <div className="relative isolate h-svh overflow-y-auto overscroll-none bg-[#0b0e0c] text-white">
+        {/* horizonte da Mintyo nascendo no pé da tela */}
         <Globo className="pointer-events-none fixed inset-0 -z-10" horizonte={0.92} />
 
         <div className="flex min-h-full flex-col items-center justify-center px-5 py-6 baixa:py-4">
@@ -48,8 +49,8 @@ export default function Acesso({ modo }: { modo: Modo }) {
             transition={{ duration: 0.9, ease: SUAVE }}
             className="w-full max-w-[380px]"
           >
-            <Link to={ROTAS_SITE.inicio} aria-label="Treeyo, voltar ao site" className="mx-auto mb-7 block w-fit baixa:mb-4">
-              <img src="/site/logo.png" alt="Treeyo" className="h-10 w-auto baixa:h-8" />
+            <Link to={ROTAS_SITE.inicio} aria-label="Mintyo, voltar ao site" className="mx-auto mb-7 block w-fit baixa:mb-4">
+              <LogoMintyo fundo="escuro" className="text-[30px] text-white baixa:text-[24px]" />
             </Link>
 
             {/* abas: a pílula clara desliza para a aba ativa */}
@@ -85,7 +86,7 @@ export default function Acesso({ modo }: { modo: Modo }) {
 
             <p className="mt-5 text-center text-[14px] text-white/60">
               {ACESSO.demo}{' '}
-              <Link to={ROTAS_SITE.demo} className="font-semibold text-[#5fe04f] hover:underline">{BOTOES.verDemo}</Link>
+              <Link to={ROTAS_SITE.demo} className="font-semibold text-[#a3e635] hover:underline">{BOTOES.verDemo}</Link>
             </p>
           </motion.main>
         </div>

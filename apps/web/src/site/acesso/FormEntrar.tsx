@@ -121,7 +121,7 @@ export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
           invalido={Boolean(erro) && erro !== T.erroEmail}
           onChange={(e) => { setSenha(e.target.value); setErro(''); }}
         />
-        {aviso && !erro ? <p role="status" className="min-h-5 text-[13px] text-[#5fe04f]">{aviso}</p> : <LinhaErro>{erro}</LinhaErro>}
+        {aviso && !erro ? <p role="status" className="min-h-5 text-[13px] text-[#a3e635]">{aviso}</p> : <LinhaErro>{erro}</LinhaErro>}
         <BotaoPrincipal carregando={enviando}>{T.botao}</BotaoPrincipal>
         <button type="button" onClick={() => { setErro(''); setEtapa('esqueci'); }} className="mx-auto py-1 text-[14px] text-white/60 transition-colors hover:text-white">
           {ACESSO.esqueci.link}

@@ -26,7 +26,7 @@ export function Campo({ rotulo, invalido, direita, className, ...resto }: CampoP
         className={cn(
           ALTURA,
           'w-full min-w-0 rounded-xl border bg-black/40 px-4 text-[15px] text-white outline-none transition-colors duration-200 placeholder:text-white/35',
-          invalido ? 'border-[#ff6b6b]/60' : 'border-white/10 focus:border-[#1fba11]/70',
+          invalido ? 'border-[#ff6b6b]/60' : 'border-white/10 focus:border-[#8ccf1d]/70',
           direita ? 'pr-12' : undefined
         )}
       />
@@ -67,7 +67,7 @@ export function BotaoPrincipal({ children, carregando, className }: { children: 
       disabled={carregando}
       className={cn(
         ALTURA,
-        'flex w-full items-center justify-center rounded-xl bg-[#1fba11] text-[15px] font-bold text-[#041a02] shadow-[0_8px_30px_-8px_rgb(31_186_17/0.7)] transition-[transform,background-color] duration-200 hover:bg-[#2ad81a] active:scale-[0.98] disabled:opacity-80',
+        'flex w-full items-center justify-center rounded-xl bg-[#8ccf1d] text-[15px] font-bold text-[#041a02] shadow-[0_8px_30px_-8px_rgb(140_207_29/0.7)] transition-[transform,background-color] duration-200 hover:bg-[#a3e635] active:scale-[0.98] disabled:opacity-80',
         className
       )}
     >

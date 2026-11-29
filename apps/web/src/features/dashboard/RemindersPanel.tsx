@@ -53,7 +53,7 @@ export default function RemindersPanel({ className = "" }: RemindersPanelProps) 
           <button
             onClick={() => setFormAberto(true)}
             aria-label="Novo lembrete"
-            className="w-8 h-8 rounded-full border border-line bg-fg/[0.03] text-fg-muted hover:text-marca hover:border-[#1fba11]/50 transition flex items-center justify-center cursor-pointer"
+            className="w-8 h-8 rounded-full border border-line bg-fg/[0.03] text-fg-muted hover:text-marca hover:border-[#8ccf1d]/50 transition flex items-center justify-center cursor-pointer"
           >
             <Plus size={15} />
           </button>
@@ -78,7 +78,7 @@ export default function RemindersPanel({ className = "" }: RemindersPanelProps) 
           <AnimatePresence mode="popLayout" initial={false}>
             {lista.map((reminder) => {
               const atrasado = !reminder.completed && reminder.date < hoje;
-              const cor = atrasado ? "#f05252" : "#1fba11";
+              const cor = atrasado ? "#f05252" : "#8ccf1d";
               return (
                 <motion.li
                   key={reminder.id}

@@ -40,7 +40,7 @@ export function SecaoPadroes() {
             id="lancamentos"
             icone={Landmark}
             titulo="Lançamentos e bancos"
-            descricao="O Treeyo usa o que você costuma fazer. Quando ainda não sabe, usa estas escolhas."
+            descricao="O Mintyo usa o que você costuma fazer. Quando ainda não sabe, usa estas escolhas."
         >
             <Linha rotulo="Forma de pagamento mais comum" ajuda="Vem marcada quando a categoria é nova.">
                 <div className="w-full sm:w-56">
@@ -73,7 +73,7 @@ export function SecaoPadroes() {
                                 key={banco}
                                 layout
                                 initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
-                                className={`h-9 pl-3.5 pr-1.5 rounded-full border text-[13px] flex items-center gap-1.5 ${banco === p.bancoPadrao ? "border-[#1fba11]/40 bg-[#1fba11]/10 text-fg" : "border-line bg-fg/[0.04] text-fg-muted"}`}
+                                className={`h-9 pl-3.5 pr-1.5 rounded-full border text-[13px] flex items-center gap-1.5 ${banco === p.bancoPadrao ? "border-[#8ccf1d]/40 bg-[#8ccf1d]/10 text-fg" : "border-line bg-fg/[0.04] text-fg-muted"}`}
                             >
                                 {banco}
                                 {banco === p.bancoPadrao && <span className="text-[10px] uppercase tracking-wider text-marca">principal</span>}
@@ -161,7 +161,7 @@ export function SecaoCategorias() {
                                             onChange={(e) => setEditando({ ...editando, para: e.target.value })}
                                             onKeyDown={(e) => e.key === "Escape" && setEditando(null)}
                                         />
-                                        <button type="submit" aria-label="Salvar" className="w-10 h-10 shrink-0 rounded-full bg-[#1fba11] text-brand-ink flex items-center justify-center cursor-pointer"><Check size={16} /></button>
+                                        <button type="submit" aria-label="Salvar" className="w-10 h-10 shrink-0 rounded-full bg-[#8ccf1d] text-brand-ink flex items-center justify-center cursor-pointer"><Check size={16} /></button>
                                         <button type="button" aria-label="Cancelar" onClick={() => setEditando(null)} className="w-10 h-10 shrink-0 rounded-full bg-fg/[0.06] text-fg-muted flex items-center justify-center cursor-pointer"><X size={16} /></button>
                                     </form>
                                 ) : (

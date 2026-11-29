@@ -98,7 +98,7 @@ const CardLancamento = ({ tipo, lancamento, hoje, legenda, aoNovo, aoConcluir, a
                 <button
                     type="button"
                     onClick={() => aoNovo(tipo)}
-                    className="h-12 rounded-full bg-[#1fba11] text-brand-ink text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-[#2ad81a] active:scale-[0.98] transition cursor-pointer"
+                    className="h-12 rounded-full bg-[#8ccf1d] text-brand-ink text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-[#a3e635] active:scale-[0.98] transition cursor-pointer"
                 >
                     <Plus size={16} /> {NOVO[tipo]}
                 </button>

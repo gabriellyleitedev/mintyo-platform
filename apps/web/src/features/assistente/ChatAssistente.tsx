@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUp, X } from 'lucide-react';
-import MarcaTreeyo from '@/site/componentes/MarcaTreeyo';
+import MarcaMintyo from '@/site/componentes/MarcaMintyo';
 import { useAssistente } from './AssistenteContext';
 import { CartaoRascunho } from './Presenca';
 
@@ -41,7 +41,7 @@ export default function ChatAssistente() {
   return createPortal(
     <AnimatePresence>
       {chatAberto && (
-        <div className="fixed inset-0 z-[90] flex items-end md:items-center justify-center" role="dialog" aria-modal="true" aria-label="Assistente da Treeyo">
+        <div className="fixed inset-0 z-[90] flex items-end md:items-center justify-center" role="dialog" aria-modal="true" aria-label="Assistente da Mintyo">
           {/* Fundo escurecido, sem desfoque (desfoque animado travava) */}
           <motion.div className="absolute inset-0 bg-black/10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={fecharChat} />
           <motion.div
@@ -52,11 +52,11 @@ export default function ChatAssistente() {
             transition={{ type: 'spring', stiffness: 320, damping: 32 }}
           >
             <div className="flex items-center gap-3 px-5 md:px-6 pt-5 pb-4 border-b border-fg/[0.08]">
-              <span className="w-9 h-9 rounded-full bg-[#0a160c] border border-[#1fba11]/50 text-[#1fba11] flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(31,186,17,0.35)]">
-                <MarcaTreeyo className="w-4.5 h-4.5" />
+              <span className="w-9 h-9 rounded-full bg-[#0a160c] border border-[#8ccf1d]/50 text-[#8ccf1d] flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(140,207,29,0.35)]">
+                <MarcaMintyo className="w-4.5 h-4.5" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-medium text-fg">Assistente da Treeyo</p>
+                <p className="text-[15px] font-medium text-fg">Assistente da Mintyo</p>
                 <p className="text-xs text-fg-subtle truncate">{ligado === false ? 'Ainda não foi ligado' : 'Responde com os seus números'}</p>
               </div>
               <button type="button" onClick={fecharChat} aria-label="Fechar" className="w-9 h-9 rounded-full flex items-center justify-center text-fg-muted hover:text-fg hover:bg-fg/[0.06]">
@@ -84,8 +84,8 @@ export default function ChatAssistente() {
                   </div>
                 ) : (
                   <div key={i} className="self-start max-w-[92%] flex gap-3">
-                    <span className="mt-0.5 w-6 h-6 rounded-full bg-[#1fba11]/15 text-marca flex items-center justify-center shrink-0">
-                      <MarcaTreeyo className="w-3 h-3" />
+                    <span className="mt-0.5 w-6 h-6 rounded-full bg-[#8ccf1d]/15 text-marca flex items-center justify-center shrink-0">
+                      <MarcaMintyo className="w-3 h-3" />
                     </span>
                     <p className={`text-sm leading-relaxed whitespace-pre-wrap ${m.erro ? 'text-fg-muted' : 'text-fg'}`}>{m.text}</p>
                   </div>
@@ -93,8 +93,8 @@ export default function ChatAssistente() {
               )}
               {pensandoTexto && (
                 <div className="self-start flex gap-3 items-center" aria-label="O Assistente está respondendo">
-                  <span className="w-6 h-6 rounded-full bg-[#1fba11]/15 text-marca flex items-center justify-center shrink-0">
-                    <MarcaTreeyo className="w-3 h-3" />
+                  <span className="w-6 h-6 rounded-full bg-[#8ccf1d]/15 text-marca flex items-center justify-center shrink-0">
+                    <MarcaMintyo className="w-3 h-3" />
                   </span>
                   <span className="flex gap-1">
                     {[0, 1, 2].map((n) => (
@@ -110,7 +110,7 @@ export default function ChatAssistente() {
             </div>
 
             <form onSubmit={enviar} className="px-4 md:px-6 pb-4 md:pb-5 pt-2">
-              <div className="flex items-end gap-2 rounded-[26px] bg-fg/[0.06] border border-fg/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] pl-5 pr-2 py-2 focus-within:border-[#1fba11]/50 transition-colors">
+              <div className="flex items-end gap-2 rounded-[26px] bg-fg/[0.06] border border-fg/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] pl-5 pr-2 py-2 focus-within:border-[#8ccf1d]/50 transition-colors">
                 <textarea
                   ref={campoRef}
                   rows={1}

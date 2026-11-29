@@ -1,3 +1,4 @@
+import LogoMintyo from '@/site/componentes/LogoMintyo';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -65,8 +66,8 @@ export default function Cabecalho() {
               : 'border-white/10 bg-black/45 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_12px_40px_-12px_rgb(0_0_0/0.8)]'
         )}
       >
-        <a href="#" aria-label="Treeyo, início" className="shrink-0">
-          <img src="/site/logo.png" alt="Treeyo" className="h-9 w-auto md:h-11" />
+        <a href="#" aria-label="Mintyo, início" className="shrink-0">
+          <LogoMintyo fundo={claro ? 'claro' : 'escuro'} className={`text-[26px] md:text-[30px] ${claro ? 'text-[#101512]' : 'text-white'}`} />
         </a>
 
         <MenuComputador claro={claro} />
@@ -75,7 +76,7 @@ export default function Cabecalho() {
           <Link
             to={ROTAS_SITE.entrar}
             className={cn(
-              'hidden rounded-full px-4 py-2 text-[17px] font-medium transition-colors duration-300 hover:text-[#1fba11] sm:block',
+              'hidden rounded-full px-4 py-2 text-[17px] font-medium transition-colors duration-300 hover:text-[#8ccf1d] sm:block',
               claro ? 'text-[#101512]/85' : 'text-white/90'
             )}
           >
@@ -157,7 +158,7 @@ const SUAVE = [0.16, 1, 0.3, 1] as const;
 // Menu do celular: folha de vidro que desce do topo até o tamanho do conteúdo.
 function MenuCelular({ aoFechar, claro }: { aoFechar: () => void; claro: boolean }) {
   const itens = [...MENU, { rotulo: BOTOES.entrar, ancora: '' }];
-  const corItem = cn('block py-3 text-[19px] font-medium transition-colors duration-300 hover:text-[#1fba11]', claro ? 'text-[#101512]/90' : 'text-white/90');
+  const corItem = cn('block py-3 text-[19px] font-medium transition-colors duration-300 hover:text-[#8ccf1d]', claro ? 'text-[#101512]/90' : 'text-white/90');
   return (
     <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Menu">
       {/* toque fora fecha (sem escurecer o site: só o vidro do menu) */}
@@ -187,7 +188,7 @@ function MenuCelular({ aoFechar, claro }: { aoFechar: () => void; claro: boolean
       >
         {/* mesma posição da logo e do botão do cabeçalho: abrir não dá "pulo" */}
         <div className="relative flex h-16 items-center justify-between pl-4 pr-2">
-          <img src="/site/logo.png" alt="Treeyo" className="h-9 w-auto" />
+          <LogoMintyo fundo={claro ? 'claro' : 'escuro'} className={`text-[26px] ${claro ? 'text-[#101512]' : 'text-white'}`} />
           <motion.button
             type="button"
             onClick={aoFechar}
@@ -240,7 +241,7 @@ function MenuCelular({ aoFechar, claro }: { aoFechar: () => void; claro: boolean
             onClick={aoFechar}
             className={cn(
               'block rounded-2xl py-3.5 text-center text-base font-semibold transition-transform duration-300 active:scale-[0.98]',
-              claro ? 'bg-[#101512] text-white' : 'bg-white text-[#0b2a07]'
+              claro ? 'bg-[#101512] text-white' : 'bg-white text-[#1c2a08]'
             )}
           >
             {BOTOES.sejaTreeyo}

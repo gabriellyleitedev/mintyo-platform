@@ -100,7 +100,7 @@ export default function CartaoSaldo({ meses, saldoAntes, escolhido, aoEscolher, 
                 {destaque && (
                   <span
                     aria-hidden="true"
-                    className={`absolute left-1/2 -translate-x-1/2 -top-1 w-2.5 h-2.5 rounded-full ring-2 shadow-[0_0_12px_rgba(31,186,17,0.9)] ${m.endBalance < 0 ? 'bg-red-500 ring-red-500/50' : 'bg-[var(--inv-texto)] ring-[#1fba11]/60'}`}
+                    className={`absolute left-1/2 -translate-x-1/2 -top-1 w-2.5 h-2.5 rounded-full ring-2 shadow-[0_0_12px_rgba(140,207,29,0.9)] ${m.endBalance < 0 ? 'bg-red-500 ring-red-500/50' : 'bg-[var(--inv-texto)] ring-[#8ccf1d]/60'}`}
                   />
                 )}
                 {!muitos && (

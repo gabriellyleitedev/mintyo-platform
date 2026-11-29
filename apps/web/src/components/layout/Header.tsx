@@ -33,8 +33,8 @@ const Header = ({ data, onDataChange }: HeaderProps) => {
                 <p className="text-[15px] font-medium text-fg leading-none">Dashboard</p>
                 {/* Indica se o painel mostra hoje ou uma data escolhida no calendário */}
                 {ehHoje ? (
-                  <span className="flex items-center gap-1 text-[11px] font-medium text-marca bg-[#1fba11]/10 rounded-md px-1.5 py-0.5 leading-none">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#1fba11]" /> Hoje
+                  <span className="flex items-center gap-1 text-[11px] font-medium text-marca bg-[#8ccf1d]/10 rounded-md px-1.5 py-0.5 leading-none">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#8ccf1d]" /> Hoje
                   </span>
                 ) : (
                   <span className="text-[11px] font-medium text-fg-muted bg-fg/5 rounded-md px-1.5 py-0.5 leading-none">Histórico</span>

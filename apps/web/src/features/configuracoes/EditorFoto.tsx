@@ -110,7 +110,7 @@ export default function EditorFoto({ img, aoSalvar, aoCancelar }: EditorFotoProp
                         step={0.01}
                         value={zoom}
                         onChange={(e) => mudarZoom(Number(e.target.value))}
-                        className="flex-1 accent-[#1fba11] cursor-pointer"
+                        className="flex-1 accent-[#8ccf1d] cursor-pointer"
                     />
                     <button type="button" aria-label="Aproximar" onClick={() => mudarZoom(zoom + 0.25)} className="w-9 h-9 rounded-full flex items-center justify-center text-fg-muted hover:bg-fg/[0.08] cursor-pointer"><ZoomIn size={17} /></button>
                 </div>
@@ -128,7 +128,7 @@ export default function EditorFoto({ img, aoSalvar, aoCancelar }: EditorFotoProp
                     <button
                         type="button"
                         onClick={() => aoSalvar(recortarFoto(img, { janela: JANELA, zoom, x: pos.x, y: pos.y }))}
-                        className="h-11 rounded-full bg-[#1fba11] text-brand-ink text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-[#2ad81a] cursor-pointer"
+                        className="h-11 rounded-full bg-[#8ccf1d] text-brand-ink text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-[#a3e635] cursor-pointer"
                     >
                         <Check size={16} /> Usar foto
                     </button>

@@ -11,7 +11,7 @@ interface SucessoLancamentoProps {
     aoFechar: () => void;
 }
 
-const FUNDO: Record<TipoLancamento, string> = { Entrada: "#1fba11", Saída: "#ef4444", Investimento: "#3b82f6" };
+const FUNDO: Record<TipoLancamento, string> = { Entrada: "#8ccf1d", Saída: "#ef4444", Investimento: "#3b82f6" };
 const FRASE: Record<TipoLancamento, string> = { Entrada: "Pronto! Entrada salva", Saída: "Pronto! Gasto salvo", Investimento: "Pronto! Investimento salvo" };
 const DURACAO_MS = 2400;
 

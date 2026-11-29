@@ -127,8 +127,8 @@ export default function Grafico({ f, modo }: Props) {
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full overflow-visible">
           <defs>
             <linearGradient id="fluxo-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#1fba11" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#1fba11" stopOpacity="0" />
+              <stop offset="0%" stopColor="#8ccf1d" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#8ccf1d" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="fluxo-cinza" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="currentColor" stopOpacity="0.12" />
@@ -144,7 +144,7 @@ export default function Grafico({ f, modo }: Props) {
           ) : (
             <g className="text-fg">
               <path d={`${caminho(xs, pontos.map((q) => y(q.entra)))} L100,100 L0,100 Z`} fill="url(#fluxo-area)" />
-              <path d={caminho(xs, pontos.map((q) => y(q.entra)))} fill="none" stroke="#1fba11" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+              <path d={caminho(xs, pontos.map((q) => y(q.entra)))} fill="none" stroke="#8ccf1d" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
               <path d={caminho(xs, pontos.map((q) => y(q.sai)))} fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
             </g>
           )}
@@ -154,7 +154,7 @@ export default function Grafico({ f, modo }: Props) {
         <div aria-hidden="true" className="absolute top-0 bottom-0 border-l border-fg/25 pointer-events-none" style={{ left: `${xp}%` }} />
         <span
           aria-hidden="true"
-          className={`absolute w-3 h-3 -ml-1.5 -mt-1.5 rounded-full ring-4 ring-card pointer-events-none ${modo === 'saldo' && p.saldo < 0 ? 'bg-red-500' : 'bg-[#1fba11] shadow-[0_0_12px_rgba(31,186,17,0.8)]'}`}
+          className={`absolute w-3 h-3 -ml-1.5 -mt-1.5 rounded-full ring-4 ring-card pointer-events-none ${modo === 'saldo' && p.saldo < 0 ? 'bg-red-500' : 'bg-[#8ccf1d] shadow-[0_0_12px_rgba(140,207,29,0.8)]'}`}
           style={{ left: `${xp}%`, top: `${y(modo === 'saldo' ? p.saldo : p.entra)}%` }}
         />
         <AnimatePresence mode="popLayout" initial={false}>
@@ -164,7 +164,7 @@ export default function Grafico({ f, modo }: Props) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
-            className={`absolute top-3 z-10 w-[188px] rounded-[18px] bg-[#c9f7bd] text-[#0b2a07] p-3.5 shadow-[0_16px_40px_-12px_rgba(31,186,17,0.45)] pointer-events-none`}
+            className={`absolute top-3 z-10 w-[188px] rounded-[18px] bg-[#dcf5b0] text-[#1c2a08] p-3.5 shadow-[0_16px_40px_-12px_rgba(140,207,29,0.45)] pointer-events-none`}
             style={abreParaEsquerda ? { right: `calc(${100 - xp}% + 14px)` } : { left: `calc(${xp}% + 14px)` }}
           >
             <p className="text-[11px] font-medium opacity-60">
@@ -173,11 +173,11 @@ export default function Grafico({ f, modo }: Props) {
             </p>
             {p.previsto && (
               <div className="mt-2 grid grid-cols-2 gap-1.5">
-                <div className="rounded-xl bg-[#0b2a07] text-[#c9f7bd] px-2 py-1.5">
+                <div className="rounded-xl bg-[#1c2a08] text-[#dcf5b0] px-2 py-1.5">
                   <p className="text-[9px] opacity-70">Entra</p>
                   <p className="text-[12px] font-semibold tabular-nums truncate">{formatarCentavos(p.entra).replace('R$', '').trim()}</p>
                 </div>
-                <div className="rounded-xl bg-[#0b2a07]/10 px-2 py-1.5">
+                <div className="rounded-xl bg-[#1c2a08]/10 px-2 py-1.5">
                   <p className="text-[9px] opacity-70">Sai</p>
                   <p className="text-[12px] font-semibold tabular-nums truncate">{formatarCentavos(p.sai).replace('R$', '').trim()}</p>
                 </div>

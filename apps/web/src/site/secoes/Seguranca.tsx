@@ -17,7 +17,7 @@ export default function Seguranca() {
         <motion.div variants={cascata} initial="oculto" whileInView="visivel" viewport={{ once: true, amount: 0.3 }}>
           <motion.div variants={sobe}><Etiqueta claro>{S.etiqueta}</Etiqueta></motion.div>
           <motion.h2 variants={sobe} className="mt-7 text-[34px] font-medium leading-[1.08] tracking-[-0.03em] text-[#101512] md:text-[52px]">
-            {S.titulo} <span className="text-[#138a0a]">{S.tituloDestaque}</span>
+            {S.titulo} <span className="text-[#4d7c0f]">{S.tituloDestaque}</span>
           </motion.h2>
           <motion.p variants={sobe} className="mt-6 max-w-lg text-lg leading-relaxed text-[#59625c]">{S.subtitulo}</motion.p>
 
@@ -26,7 +26,7 @@ export default function Seguranca() {
               const Icone = ICONES[i];
               return (
                 <motion.li key={item.titulo} variants={sobe} className="flex gap-4 border-b border-black/[0.08] py-5">
-                  <Icone className="mt-0.5 h-5 w-5 shrink-0 text-[#138a0a]" strokeWidth={1.8} />
+                  <Icone className="mt-0.5 h-5 w-5 shrink-0 text-[#4d7c0f]" strokeWidth={1.8} />
                   <div>
                     <h3 className="text-[17px] font-medium text-[#101512]">{item.titulo}</h3>
                     <p className="mt-1 text-[15px] leading-relaxed text-[#59625c]">{item.texto}</p>
@@ -46,8 +46,8 @@ export default function Seguranca() {
         >
           {/* luz atrás do vidro (sem nada atrás, o vidro não aparece) */}
           <div aria-hidden className="pointer-events-none absolute -inset-10 -z-10">
-            <div className="absolute left-[-6%] top-[4%] h-[62%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgb(31_186_17/0.85),transparent)]" />
-            <div className="absolute bottom-[0%] right-[-6%] h-[62%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgb(182_255_58/0.8),transparent)]" />
+            <div className="absolute left-[-6%] top-[4%] h-[62%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgb(140_207_29/0.85),transparent)]" />
+            <div className="absolute bottom-[0%] right-[-6%] h-[62%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgb(181_236_74/0.8),transparent)]" />
           </div>
           <CartaoQuemVe />
         </motion.div>
@@ -68,11 +68,11 @@ function CartaoQuemVe() {
   return (
     <div ref={ref} data-cabecalho-escuro className="vidro-plano relative overflow-hidden rounded-[28px] border border-white/15 p-4 text-white sm:p-6 md:p-8">
       {/* luz verde bem suave no canto */}
-      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgb(31_186_17/0.18),transparent_70%)]" />
+      <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgb(140_207_29/0.18),transparent_70%)]" />
 
       <div className="relative">
         <p className="flex items-center gap-2 text-[15px] font-medium">
-          <ShieldCheck className="h-5 w-5 text-[#b6ff3a]" />
+          <ShieldCheck className="h-5 w-5 text-[#b5ec4a]" />
           {S.cartao.titulo}
         </p>
 
@@ -85,10 +85,10 @@ function CartaoQuemVe() {
               transition={{ duration: 0.6, delay: 0.2 + i * 0.25, ease: SUAVE }}
               className={cn(
                 'flex items-center gap-2.5 rounded-2xl border px-3 py-3 sm:gap-3 sm:px-4',
-                linha.ve ? 'border-[#1fba11]/30 bg-[#1fba11]/[0.07]' : 'border-white/[0.08] bg-white/[0.03]'
+                linha.ve ? 'border-[#8ccf1d]/30 bg-[#8ccf1d]/[0.07]' : 'border-white/[0.08] bg-white/[0.03]'
               )}
             >
-              <span className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full sm:h-9 sm:w-9', linha.ve ? 'bg-[#1fba11] text-[#041a02]' : 'bg-white/[0.06] text-white/45')}>
+              <span className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full sm:h-9 sm:w-9', linha.ve ? 'bg-[#8ccf1d] text-[#041a02]' : 'bg-white/[0.06] text-white/45')}>
                 {linha.ve ? <UserRound className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
               </span>
               <span className="min-w-0 flex-1">
@@ -98,7 +98,7 @@ function CartaoQuemVe() {
               <span
                 className={cn(
                   'flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold sm:px-2.5 sm:text-[12px]',
-                  linha.ve ? 'bg-[#1fba11] text-[#041a02]' : 'bg-white/[0.06] text-white/55'
+                  linha.ve ? 'bg-[#8ccf1d] text-[#041a02]' : 'bg-white/[0.06] text-white/55'
                 )}
               >
                 {linha.ve && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
@@ -109,7 +109,7 @@ function CartaoQuemVe() {
         </ul>
 
         <p className="mt-6 flex items-start gap-2 text-[13px] leading-relaxed text-white/70">
-          <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-[#b6ff3a]" />
+          <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-[#b5ec4a]" />
           {S.cartao.rodape}
         </p>
       </div>

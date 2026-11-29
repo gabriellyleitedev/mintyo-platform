@@ -11,8 +11,8 @@ export function Etiqueta({ children, claro }: { children: ReactNode; claro?: boo
       className={cn(
         'inline-block rounded-full border px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em]',
         claro
-          ? 'border-[#138a0a]/50 bg-[#1fba11]/[0.08] text-[#138a0a]'
-          : 'border-[#1fba11] bg-[#1fba11]/[0.06] text-[#1fba11] shadow-[0_0_6px_rgb(255_255_255/0.35),inset_0_0_10px_rgb(255_255_255/0.2)]'
+          ? 'border-[#4d7c0f]/50 bg-[#8ccf1d]/[0.08] text-[#4d7c0f]'
+          : 'border-[#8ccf1d] bg-[#8ccf1d]/[0.06] text-[#8ccf1d] shadow-[0_0_6px_rgb(255_255_255/0.35),inset_0_0_10px_rgb(255_255_255/0.2)]'
       )}
     >
       {children}
@@ -22,7 +22,7 @@ export function Etiqueta({ children, claro }: { children: ReactNode; claro?: boo
 
 /** Texto em degradê verde (parte em destaque dos títulos) */
 export function Destaque({ children }: { children: ReactNode }) {
-  return <span className="bg-[linear-gradient(90deg,#1fba11,#b8ffa6)] bg-clip-text text-transparent">{children}</span>;
+  return <span className="bg-[linear-gradient(90deg,#8ccf1d,#dcf5b0)] bg-clip-text text-transparent">{children}</span>;
 }
 
 interface TituloSecaoProps {

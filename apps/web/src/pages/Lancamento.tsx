@@ -133,7 +133,7 @@ const Lancamento = () => {
 
     const coresDoBotao = (tipo: TipoLancamento) => {
         if (tipoAtivo !== tipo) return { barra: "bg-fg/20", fundo: "border-line bg-card" };
-        const barra: Record<TipoLancamento, string> = { Entrada: "bg-[#1fba11]", Saída: "bg-red-400", Investimento: "bg-blue-400" };
+        const barra: Record<TipoLancamento, string> = { Entrada: "bg-[#8ccf1d]", Saída: "bg-red-400", Investimento: "bg-blue-400" };
         return { barra: barra[tipo], fundo: "border-fg/20 bg-fg/[0.05]" };
     };
 

@@ -86,7 +86,7 @@ export default function HeaderMobile({ data, onDataChange }: HeaderMobileProps) 
               animate={{ width: rolou ? 36 : 44, height: rolou ? 36 : 44 }}
               transition={{ type: 'spring', stiffness: 400, damping: 36 }}
               aria-hidden="true"
-              className="rounded-full p-[2px] bg-gradient-to-br from-[#3ee52c] to-[#0d5c08] shrink-0"
+              className="rounded-full p-[2px] bg-gradient-to-br from-[#a3e635] to-[#3f6b0a] shrink-0"
             >
               <span className="w-full h-full rounded-full bg-surface flex items-center justify-center text-marca text-[13px] font-semibold">
                 <ConteudoAvatar />
@@ -121,7 +121,7 @@ export default function HeaderMobile({ data, onDataChange }: HeaderMobileProps) 
               customTrigger={
                 <span aria-label="Escolher data" className="relative w-9 h-9 rounded-full flex items-center justify-center text-fg hover:bg-fg/10 transition">
                   <CalendarDays size={18} strokeWidth={1.75} />
-                  {data !== dataLocalISO() && <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#1fba11] ring-2 ring-surface" />}
+                  {data !== dataLocalISO() && <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#8ccf1d] ring-2 ring-surface" />}
                 </span>
               }
             />
@@ -186,7 +186,7 @@ function MenuPerfil({ posicao, onFechar }: MenuPerfilProps) {
       >
         {/* Cartão do usuário */}
         <div className="flex items-center gap-3 p-3 rounded-2xl bg-fg/[0.04]">
-          <span className="w-11 h-11 rounded-full p-[2px] bg-gradient-to-br from-[#3ee52c] to-[#0d5c08] shrink-0">
+          <span className="w-11 h-11 rounded-full p-[2px] bg-gradient-to-br from-[#a3e635] to-[#3f6b0a] shrink-0">
             <span className="w-full h-full rounded-full bg-surface flex items-center justify-center text-marca text-sm font-semibold">
               <ConteudoAvatar />
             </span>

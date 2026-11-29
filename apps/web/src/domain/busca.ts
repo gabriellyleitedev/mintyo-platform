@@ -1,4 +1,4 @@
-// Busca global da Treeyo (Ctrl+K / lupa do celular).
+// Busca global da Mintyo (Ctrl+K / lupa do celular).
 
 import type { Lancamento } from '@/types/lancamento';
 import { diferencaEmDias, type DataISO } from './datas';

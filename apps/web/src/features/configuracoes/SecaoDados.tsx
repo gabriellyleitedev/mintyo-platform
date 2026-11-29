@@ -68,7 +68,7 @@ export function SecaoDados() {
         if (!arquivo) return;
         const backup = lerBackup(await arquivo.text());
         if (arquivoRef.current) arquivoRef.current.value = "";
-        if (!backup) { toast.error("Esse arquivo não é uma cópia do Treeyo"); return; }
+        if (!backup) { toast.error("Esse arquivo não é uma cópia do Mintyo"); return; }
         setRestaurando(backup.dados);
         pedir("restaurar");
     };

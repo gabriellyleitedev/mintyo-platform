@@ -10,7 +10,7 @@ const TOPO =
   'linear-gradient(to bottom, #000, transparent var(--aura)),' +
   'radial-gradient(45px 190px at 0 0, #000, transparent), radial-gradient(45px 190px at 100% 0, #000, transparent)';
 
-const CORES = 'conic-gradient(from 0deg, #1fba11, #6dff2e, #d4ff4f, #2fe01a, #0a7a05, #3dff6e, #b6ff3a, #1fba11)';
+const CORES = 'conic-gradient(from 0deg, #8ccf1d, #b5ec4a, #d9f99d, #a3e635, #5f9e0f, #a3e635, #b5ec4a, #8ccf1d)';
 
 export const FAIXAS = 9;
 
@@ -94,7 +94,7 @@ export default function Aura({ modo }: { modo: ModoVoz }) {
         <>
           <motion.div
             className="absolute inset-0"
-            style={{ boxShadow: 'inset 0 0 80px 18px rgba(60,230,40,0.35), inset 0 0 20px 3px rgba(190,255,90,0.28)' }}
+            style={{ boxShadow: 'inset 0 0 80px 18px rgba(140,207,29,0.35), inset 0 0 20px 3px rgba(196,242,106,0.28)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: [0, 1, 0] }}
             transition={{ duration: 1.1, times: [0, 0.3, 1], ease: 'easeInOut' }}
@@ -102,7 +102,7 @@ export default function Aura({ modo }: { modo: ModoVoz }) {
           <motion.div
             className="absolute inset-x-0 top-0 h-[45vh]"
             style={{
-              background: 'linear-gradient(to right, rgba(110,255,60,0.5), rgba(31,186,17,0.07) 20%, rgba(31,186,17,0.02) 50%, rgba(31,186,17,0.07) 80%, rgba(110,255,60,0.5))',
+              background: 'linear-gradient(to right, rgba(163,230,53,0.5), rgba(140,207,29,0.07) 20%, rgba(140,207,29,0.02) 50%, rgba(140,207,29,0.07) 80%, rgba(163,230,53,0.5))',
               maskImage: 'linear-gradient(to bottom, transparent, #000 45%, #000 55%, transparent)',
               WebkitMaskImage: 'linear-gradient(to bottom, transparent, #000 45%, #000 55%, transparent)',
             }}
@@ -132,7 +132,7 @@ export default function Aura({ modo }: { modo: ModoVoz }) {
               left: `${o.x}%`,
               top: `${o.y}%`,
               opacity: 0,
-              background: `radial-gradient(closest-side, ${o.faixa < 3 ? 'rgba(60,240,40,0.6)' : o.faixa < 6 ? 'rgba(130,255,60,0.55)' : 'rgba(205,255,80,0.5)'}, transparent)`,
+              background: `radial-gradient(closest-side, ${o.faixa < 3 ? 'rgba(140,207,29,0.6)' : o.faixa < 6 ? 'rgba(163,230,53,0.55)' : 'rgba(196,242,106,0.5)'}, transparent)`,
             }}
           />
         ))}

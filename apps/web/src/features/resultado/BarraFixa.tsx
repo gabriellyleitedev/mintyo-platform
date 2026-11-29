@@ -41,7 +41,7 @@ export default function BarraFixa({ children }: { children: ReactNode }) {
       {children}
       <motion.span
         aria-hidden="true"
-        className="hidden md:block absolute left-0 right-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-[#1fba11]/40 via-[#1fba11] to-[#7dff6f] shadow-[0_0_12px_rgba(31,186,17,0.7)]"
+        className="hidden md:block absolute left-0 right-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-[#8ccf1d]/40 via-[#8ccf1d] to-[#a3e635] shadow-[0_0_12px_rgba(140,207,29,0.7)]"
         style={{ scaleX: suave, opacity: grudada ? 1 : 0 }}
       />
     </div>

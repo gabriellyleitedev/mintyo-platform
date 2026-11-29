@@ -269,7 +269,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
   const ativarVoz = useCallback(() => {
     if (vozRef.current) { encerrarVoz(); return; }
     if (!ouvirDisponivel()) {
-      toast('Para falar com a Treeyo, use o Chrome ou o Edge. Abri a conversa por texto.');
+      toast('Para falar com a Mintyo, use o Chrome ou o Edge. Abri a conversa por texto.');
       abrirChat();
       return;
     }

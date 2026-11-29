@@ -28,7 +28,7 @@ const Acesso = lazy(() => import('@/site/paginas/Acesso'));
 
 const Documento = lazy(() => import('@/site/paginas/Documento'));
 
-const fundoCarregando = <div className="min-h-svh bg-[#070a08]" />;
+const fundoCarregando = <div className="min-h-svh bg-[#0b0e0c]" />;
 
 const toastOptions: DefaultToastOptions = {
   style: {

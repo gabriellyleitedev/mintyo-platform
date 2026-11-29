@@ -63,7 +63,7 @@ export function SecaoPerfil() {
     );
 
     return (
-        <Secao id="perfil" icone={UserRound} titulo="Perfil" descricao="Como o Treeyo te chama nas telas e avisos.">
+        <Secao id="perfil" icone={UserRound} titulo="Perfil" descricao="Como o Mintyo te chama nas telas e avisos.">
             {/* Foto + prévia de como aparece */}
             <div className="py-4 first:pt-0 flex flex-col sm:flex-row sm:items-center gap-4">
                 <div className="flex items-center gap-4 min-w-0 flex-1">
@@ -71,7 +71,7 @@ export function SecaoPerfil() {
                         type="button"
                         onClick={() => galeriaRef.current?.click()}
                         aria-label={p.foto ? "Trocar foto de perfil" : "Colocar foto de perfil"}
-                        className="group relative w-20 h-20 shrink-0 rounded-full p-[2.5px] bg-gradient-to-br from-[#3ee52c] to-[#0d5c08] cursor-pointer"
+                        className="group relative w-20 h-20 shrink-0 rounded-full p-[2.5px] bg-gradient-to-br from-[#a3e635] to-[#3f6b0a] cursor-pointer"
                     >
                         <span className="w-full h-full rounded-full bg-surface flex items-center justify-center text-marca text-xl font-semibold overflow-hidden">
                             <ConteudoAvatar />
@@ -80,7 +80,7 @@ export function SecaoPerfil() {
                         <span className="absolute inset-[2.5px] rounded-full bg-black/45 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity">
                             <Camera size={20} />
                         </span>
-                        <span className="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-[#1fba11] text-brand-ink border-2 border-card flex items-center justify-center">
+                        <span className="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-[#8ccf1d] text-brand-ink border-2 border-card flex items-center justify-center">
                             {carregando
                                 ? <motion.span className="w-3 h-3 rounded-full border-2 border-black/20 border-t-black/70" animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 0.6, ease: "linear" }} />
                                 : <Camera size={13} />}
@@ -141,7 +141,7 @@ export function SecaoPerfil() {
                 />
             </Linha>
 
-            <Linha rotulo="Como o Treeyo te cumprimenta" ajuda="Escolha a forma que combina com você.">
+            <Linha rotulo="Como o Mintyo te cumprimenta" ajuda="Escolha a forma que combina com você.">
                 <Segmentado id="saudacao" rotulo="Saudação" valor={p.saudacao} opcoes={OPCOES_SAUDACAO} aoMudar={(saudacao) => atualizarPreferencias({ saudacao })} />
             </Linha>
         </Secao>
@@ -221,15 +221,15 @@ export function SecaoNegocio() {
 }
 
 const TEMAS: { tema: Tema; rotulo: string; icone: typeof Sun; fundo: string; barra: string; cartao: string }[] = [
-    { tema: "light", rotulo: "Claro", icone: Sun, fundo: "bg-[#f4f6f4]", barra: "bg-[#1fba11]", cartao: "bg-white border-black/10" },
-    { tema: "dark", rotulo: "Escuro", icone: Moon, fundo: "bg-[#0b0d0c]", barra: "bg-[#1fba11]", cartao: "bg-[#1a1d1b] border-white/10" },
+    { tema: "light", rotulo: "Claro", icone: Sun, fundo: "bg-[#f4f6f4]", barra: "bg-[#8ccf1d]", cartao: "bg-white border-black/10" },
+    { tema: "dark", rotulo: "Escuro", icone: Moon, fundo: "bg-[#0b0d0c]", barra: "bg-[#8ccf1d]", cartao: "bg-[#1a1d1b] border-white/10" },
 ];
 
 export function SecaoAparencia() {
     const { tema, setTema } = useTheme();
 
     return (
-        <Secao id="aparencia" icone={Sun} titulo="Aparência" descricao="Escolha como o Treeyo fica na tela.">
+        <Secao id="aparencia" icone={Sun} titulo="Aparência" descricao="Escolha como o Mintyo fica na tela.">
             <div role="radiogroup" aria-label="Tema" className="grid grid-cols-2 gap-3">
                 {TEMAS.map(({ tema: t, rotulo, icone: Icone, fundo, barra, cartao }) => {
                     const ativo = tema === t;
@@ -240,7 +240,7 @@ export function SecaoAparencia() {
                             role="radio"
                             aria-checked={ativo}
                             onClick={() => setTema(t)}
-                            className={`group text-left rounded-2xl border-2 p-2 transition-colors cursor-pointer ${ativo ? "border-[#1fba11]" : "border-line hover:border-fg/20"}`}
+                            className={`group text-left rounded-2xl border-2 p-2 transition-colors cursor-pointer ${ativo ? "border-[#8ccf1d]" : "border-line hover:border-fg/20"}`}
                         >
                             {/* Mini prévia da tela */}
                             <div aria-hidden="true" className={`h-24 rounded-xl ${fundo} p-2.5 flex gap-2 overflow-hidden`}>
@@ -257,8 +257,8 @@ export function SecaoAparencia() {
                             <div className="flex items-center gap-2 px-1 pt-2.5 pb-0.5">
                                 <Icone size={15} className={ativo ? "text-marca" : "text-fg-muted"} />
                                 <span className="text-sm font-medium text-fg">{rotulo}</span>
-                                <span className={`ml-auto w-4 h-4 rounded-full border-2 flex items-center justify-center ${ativo ? "border-[#1fba11]" : "border-fg/25"}`}>
-                                    {ativo && <span className="w-2 h-2 rounded-full bg-[#1fba11]" />}
+                                <span className={`ml-auto w-4 h-4 rounded-full border-2 flex items-center justify-center ${ativo ? "border-[#8ccf1d]" : "border-fg/25"}`}>
+                                    {ativo && <span className="w-2 h-2 rounded-full bg-[#8ccf1d]" />}
                                 </span>
                             </div>
                         </button>

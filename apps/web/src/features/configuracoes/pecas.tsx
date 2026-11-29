@@ -25,7 +25,7 @@ export function Secao({ id, icone: Icone, titulo, descricao, children, perigo = 
             className={`scroll-mt-28 rounded-[24px] border p-5 md:p-6 bg-card ${perigo ? "border-red-500/25" : "border-line"}`}
         >
             <header className="flex items-start gap-3 mb-5">
-                <span className={`w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center ${perigo ? "bg-red-500/10 text-red-400" : "bg-[#1fba11]/10 text-marca"}`}>
+                <span className={`w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center ${perigo ? "bg-red-500/10 text-red-400" : "bg-[#8ccf1d]/10 text-marca"}`}>
                     <Icone size={19} strokeWidth={1.75} />
                 </span>
                 <div className="min-w-0">
@@ -73,7 +73,7 @@ export function Interruptor({ ligado, aoMudar, rotulo }: InterruptorProps) {
             aria-checked={ligado}
             aria-label={rotulo}
             onClick={() => aoMudar(!ligado)}
-            className={`relative w-12 h-7 shrink-0 rounded-full border transition-colors duration-300 cursor-pointer ${ligado ? "bg-[#1fba11] border-transparent" : "bg-fg/10 border-line"}`}
+            className={`relative w-12 h-7 shrink-0 rounded-full border transition-colors duration-300 cursor-pointer ${ligado ? "bg-[#8ccf1d] border-transparent" : "bg-fg/10 border-line"}`}
         >
             <motion.span
                 className="absolute top-0.5 left-0.5 w-[22px] h-[22px] rounded-full bg-white shadow-[0_2px_6px_rgba(0,0,0,0.35)]"

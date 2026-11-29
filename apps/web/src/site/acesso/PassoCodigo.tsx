@@ -129,7 +129,7 @@ export default function PassoCodigo({ email, titulo, subtitulo, botao, aoConfirm
             onFocus={(e) => e.target.select()}
             className={cn(
               'h-14 w-full min-w-0 rounded-xl border bg-black/40 text-center text-[22px] font-semibold text-white outline-none transition-colors baixa:h-12',
-              erro ? 'border-[#ff6b6b]/60' : 'border-white/10 focus:border-[#1fba11]/70'
+              erro ? 'border-[#ff6b6b]/60' : 'border-white/10 focus:border-[#8ccf1d]/70'
             )}
           />
         ))}

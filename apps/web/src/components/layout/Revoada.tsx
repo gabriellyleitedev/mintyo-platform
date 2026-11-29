@@ -38,7 +38,7 @@ export default function Revoada({ origens, aoTerminar }: { origens: OrigemBolinh
         return (
           <motion.span
             key={o.href}
-            className="absolute w-2.5 h-2.5 -ml-[5px] -mt-[5px] rounded-full bg-[#1fba11] shadow-[0_0_12px_rgba(31,186,17,0.85)]"
+            className="absolute w-2.5 h-2.5 -ml-[5px] -mt-[5px] rounded-full bg-[#8ccf1d] shadow-[0_0_12px_rgba(140,207,29,0.85)]"
             style={{ left: o.x, top: o.y }}
             // O ícone "encolhe" numa bolinha no lugar dele...
             initial={{ scale: 2.4, opacity: 0 }}

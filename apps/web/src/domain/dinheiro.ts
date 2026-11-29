@@ -1,4 +1,4 @@
-// Regras de dinheiro do Treeyo.
+// Regras de dinheiro do Mintyo.
 
 /** Quantia em centavos (inteiro). R$ 15,90 = 1590 */
 export type Centavos = number;

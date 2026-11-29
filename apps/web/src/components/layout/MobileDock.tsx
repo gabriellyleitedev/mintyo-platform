@@ -236,7 +236,7 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
 
 // Atalhos de novo lançamento: abrem a tela de Lançamentos já com o teclado
 const ACOES_RAPIDAS = [
-    { tipo: 'Entrada', rotulo: 'Recebi', icone: ArrowDownLeft, cor: 'text-[#1fba11] bg-[#1fba11]/12' },
+    { tipo: 'Entrada', rotulo: 'Recebi', icone: ArrowDownLeft, cor: 'text-[#8ccf1d] bg-[#8ccf1d]/12' },
     { tipo: 'Saída', rotulo: 'Gastei', icone: ArrowUpRight, cor: 'text-red-400 bg-red-500/12' },
     { tipo: 'Investimento', rotulo: 'Investi', icone: PiggyBank, cor: 'text-blue-400 bg-blue-500/12' },
 ] as const;
@@ -245,7 +245,7 @@ const TELAS = NAV_ITEMS.filter((i) => i.section === 'Geral');
 
 // Cor do ícone de cada tela (o quadradinho colorido do menu)
 const COR_TELA: Partial<Record<Rota, string>> = {
-    [ROUTES.visaoGeral]: 'text-[#1fba11] bg-[#1fba11]/12',
+    [ROUTES.visaoGeral]: 'text-[#8ccf1d] bg-[#8ccf1d]/12',
     [ROUTES.lancamento]: 'text-sky-400 bg-sky-500/12',
     [ROUTES.evolucaoSaldo]: 'text-violet-400 bg-violet-500/12',
     [ROUTES.resultado]: 'text-amber-400 bg-amber-500/12',
@@ -278,7 +278,7 @@ function FolhaMenu({ pathname, aoFechar, aoBuscar }: FolhaMenuProps) {
                     onClick={aoFechar}
                     className="flex-1 min-w-0 flex items-center gap-3 p-2 -m-2 rounded-2xl active:bg-fg/[0.05] transition-colors"
                 >
-                    <span className="w-12 h-12 shrink-0 rounded-full p-[2px] bg-gradient-to-br from-[#3ee52c] to-[#0d5c08]">
+                    <span className="w-12 h-12 shrink-0 rounded-full p-[2px] bg-gradient-to-br from-[#a3e635] to-[#3f6b0a]">
                         <span className="w-full h-full rounded-full bg-surface flex items-center justify-center text-marca text-sm font-semibold overflow-hidden">
                             <ConteudoAvatar />
                         </span>
@@ -352,7 +352,7 @@ function FolhaMenu({ pathname, aoFechar, aoBuscar }: FolhaMenuProps) {
                                     <span className="block text-xs text-fg-subtle truncate">{item.descricao}</span>
                                 </span>
                                 {atual
-                                    ? <span className="shrink-0 w-2 h-2 rounded-full bg-[#1fba11] shadow-[0_0_8px_rgba(31,186,17,0.7)]" aria-label="Tela atual" />
+                                    ? <span className="shrink-0 w-2 h-2 rounded-full bg-[#8ccf1d] shadow-[0_0_8px_rgba(140,207,29,0.7)]" aria-label="Tela atual" />
                                     : <ChevronRight size={16} className="shrink-0 text-fg-subtle" />}
                             </Link>
                         </motion.li>

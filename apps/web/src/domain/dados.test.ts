@@ -32,7 +32,7 @@ describe('cópia de segurança', () => {
     expect(lerBackup(JSON.stringify(backup))).toEqual(backup);
   });
 
-  it('recusa arquivos que não são do Treeyo', () => {
+  it('recusa arquivos que não são do Mintyo', () => {
     expect(lerBackup('não é json')).toBeNull();
     expect(lerBackup(JSON.stringify({ dados: {} }))).toBeNull();
   });

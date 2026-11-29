@@ -28,7 +28,7 @@ export default function Inicio() {
   // deslocamentos das animações de entrada
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-svh bg-[#070a08] text-white">
+    <div className="min-h-svh bg-[#0b0e0c] text-white">
       <Cabecalho />
       <VoltarAoTopo />
       <main>

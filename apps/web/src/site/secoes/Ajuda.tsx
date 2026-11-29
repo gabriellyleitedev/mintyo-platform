@@ -78,7 +78,7 @@ function Pergunta({ pergunta, resposta, aberta, aoClicar }: { pergunta: string; 
           <span
             className={cn(
               'grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-[background-color,border-color,color,transform] duration-300',
-              aberta ? 'rotate-45 border-[#1fba11] bg-[#1fba11] text-[#041a02]' : 'border-black/10 text-[#101512]/60 group-hover:border-black/25'
+              aberta ? 'rotate-45 border-[#8ccf1d] bg-[#8ccf1d] text-[#041a02]' : 'border-black/10 text-[#101512]/60 group-hover:border-black/25'
             )}
           >
             <Plus className="h-4 w-4" strokeWidth={2.2} />

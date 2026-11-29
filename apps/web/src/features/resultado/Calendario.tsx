@@ -38,21 +38,21 @@ function Celula({ dia, hoje, selecionado, noPeriodo, aoEscolher }: { dia: Dia; h
       aria-pressed={selecionado}
       className={`relative min-h-[58px] md:min-h-[96px] rounded-xl md:rounded-2xl p-1.5 md:p-2 text-left flex flex-col gap-1 border transition-all duration-300 ${
         selecionado
-          ? 'border-[#1fba11]/60 bg-[radial-gradient(120%_100%_at_100%_100%,rgba(31,186,17,0.28),transparent_70%)] shadow-[0_0_24px_rgba(31,186,17,0.25),inset_0_1px_0_var(--vidro-brilho)]'
+          ? 'border-[#8ccf1d]/60 bg-[radial-gradient(120%_100%_at_100%_100%,rgba(140,207,29,0.28),transparent_70%)] shadow-[0_0_24px_rgba(140,207,29,0.25),inset_0_1px_0_var(--vidro-brilho)]'
           : dia.foraDoMes
             ? 'border-transparent listrado'
             : noPeriodo
-              ? 'border-[#1fba11]/25 bg-[#1fba11]/[0.07] hover:bg-[#1fba11]/[0.12] hover:-translate-y-0.5'
+              ? 'border-[#8ccf1d]/25 bg-[#8ccf1d]/[0.07] hover:bg-[#8ccf1d]/[0.12] hover:-translate-y-0.5'
               : 'border-[var(--vidro-borda)] bg-[var(--vidro-camada)] hover:bg-fg/[0.06] hover:-translate-y-0.5'
       } ${dia.foraDoMes ? 'opacity-50' : ''}`}
     >
-      <span className={`text-xs md:text-[13px] w-6 h-6 rounded-full flex items-center justify-center ${ehHoje ? 'bg-brand text-brand-ink font-semibold shadow-[0_0_14px_rgba(31,186,17,0.7)]' : 'text-fg-muted'}`}>
+      <span className={`text-xs md:text-[13px] w-6 h-6 rounded-full flex items-center justify-center ${ehHoje ? 'bg-brand text-brand-ink font-semibold shadow-[0_0_14px_rgba(140,207,29,0.7)]' : 'text-fg-muted'}`}>
         {numero}
       </span>
 
       {/* Celular: só bolinhas; do md em diante, os valores */}
       <div className="flex md:hidden gap-1 flex-wrap px-0.5">
-        {dia.entrou > 0 && <span className="w-1.5 h-1.5 rounded-full bg-[#1fba11]" />}
+        {dia.entrou > 0 && <span className="w-1.5 h-1.5 rounded-full bg-[#8ccf1d]" />}
         {dia.saiu > 0 && <span className="w-1.5 h-1.5 rounded-full bg-fg/50" />}
         {dia.aVencer > 0 && <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />}
         {dia.atrasadas > 0 && <span className="w-1.5 h-1.5 rounded-full bg-red-500" />}
@@ -87,7 +87,7 @@ function ItemDoDia({ l, hoje, aoPagar }: { l: Lancamento; hoje: DataISO; aoPagar
           type="button"
           onClick={aoPagar}
           title={l.tipo === 'Investimento' ? 'Marcar como executado' : l.tipo === 'Entrada' ? 'Marcar como recebido' : 'Marcar como pago'}
-          className="shrink-0 w-8 h-8 rounded-full bg-[#1fba11]/15 text-marca flex items-center justify-center hover:bg-[#1fba11]/25 transition-colors"
+          className="shrink-0 w-8 h-8 rounded-full bg-[#8ccf1d]/15 text-marca flex items-center justify-center hover:bg-[#8ccf1d]/25 transition-colors"
         >
           <Check size={15} />
         </button>
@@ -131,14 +131,14 @@ function MiniCalendario({ grade, hoje, mes, periodo, aoTocar }: {
               onClick={() => aoTocar(dia.data)}
               aria-label={`Escolher dia ${Number(dia.data.slice(8, 10))}`}
               aria-pressed={dentro}
-              className={`relative h-8 flex items-center justify-center ${dentro ? 'bg-[#1fba11]/15' : ''} ${comecoFaixa ? 'rounded-l-full' : ''} ${fimFaixa ? 'rounded-r-full' : ''} ${dia.foraDoMes ? 'opacity-35' : ''}`}
+              className={`relative h-8 flex items-center justify-center ${dentro ? 'bg-[#8ccf1d]/15' : ''} ${comecoFaixa ? 'rounded-l-full' : ''} ${fimFaixa ? 'rounded-r-full' : ''} ${dia.foraDoMes ? 'opacity-35' : ''}`}
             >
               <span
                 className={`relative w-7 h-7 rounded-full flex items-center justify-center text-[12px] tabular-nums transition-colors ${
                   ponta
-                    ? 'bg-brand text-brand-ink font-semibold shadow-[0_0_12px_rgba(31,186,17,0.55)]'
+                    ? 'bg-brand text-brand-ink font-semibold shadow-[0_0_12px_rgba(140,207,29,0.55)]'
                     : dia.data === hoje
-                      ? 'ring-1 ring-[#1fba11]/70 text-fg'
+                      ? 'ring-1 ring-[#8ccf1d]/70 text-fg'
                       : dentro ? 'text-fg' : 'text-fg-muted hover:bg-fg/[0.06]'
                 }`}
               >
@@ -194,7 +194,7 @@ export default function Calendario({ mes, hoje }: { mes: string; hoje: DataISO }
         className="pointer-events-none absolute inset-0 -z-0"
         style={{
           background:
-            'radial-gradient(35% 40% at 45% 25%, rgba(31,186,17,0.13), transparent 70%), radial-gradient(30% 35% at 85% 85%, rgba(31,186,17,0.11), transparent 70%), radial-gradient(20% 25% at 58% 58%, rgba(110,231,183,0.06), transparent 70%)',
+            'radial-gradient(35% 40% at 45% 25%, rgba(140,207,29,0.13), transparent 70%), radial-gradient(30% 35% at 85% 85%, rgba(140,207,29,0.11), transparent 70%), radial-gradient(20% 25% at 58% 58%, rgba(140,207,29,0.06), transparent 70%)',
         }}
       />
 
@@ -236,7 +236,7 @@ export default function Calendario({ mes, hoje }: { mes: string; hoje: DataISO }
           </dl>
           {/* Barrinha: quanto do que entrou o que saiu levou */}
           <div className="mt-3 h-1.5 rounded-full bg-fg/[0.06] overflow-hidden" aria-hidden="true">
-            <div className="h-full rounded-full bg-[#1fba11]" style={{ width: `${resumo.entrou + resumo.saiu > 0 ? (resumo.entrou / (resumo.entrou + resumo.saiu)) * 100 : 0}%` }} />
+            <div className="h-full rounded-full bg-[#8ccf1d]" style={{ width: `${resumo.entrou + resumo.saiu > 0 ? (resumo.entrou / (resumo.entrou + resumo.saiu)) * 100 : 0}%` }} />
           </div>
         </motion.section>
 
@@ -258,7 +258,7 @@ export default function Calendario({ mes, hoje }: { mes: string; hoje: DataISO }
 
         {/* Faz por você: contas que todo mês aparecem e ainda não foram lançadas */}
         {esquecidas.length > 0 && (
-          <motion.section {...revelarAoRolar(0)} aria-label="Contas que faltam lançar" className="rounded-[22px] vidro-escuro !border-[#1fba11]/30 p-4 md:col-span-2 lg:col-span-1">
+          <motion.section {...revelarAoRolar(0)} aria-label="Contas que faltam lançar" className="rounded-[22px] vidro-escuro !border-[#8ccf1d]/30 p-4 md:col-span-2 lg:col-span-1">
             <div className="flex items-center gap-2">
               <Sparkles size={16} className="text-marca" />
               <h2 className="text-[15px] font-medium text-fg">Faltam lançar</h2>
@@ -308,11 +308,11 @@ export default function Calendario({ mes, hoje }: { mes: string; hoje: DataISO }
           ))}
         </div>
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-fg-subtle px-1">
-          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#1fba11]" />Entrou</span>
+          <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-[#8ccf1d]" />Entrou</span>
           <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-fg/50" />Saiu</span>
           <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-amber-400" />A vencer</span>
           <span className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-red-500" />Atrasado</span>
-          <span className="flex items-center gap-1.5"><span className="w-3 h-2 rounded-sm bg-[#1fba11]/25" />Período escolhido</span>
+          <span className="flex items-center gap-1.5"><span className="w-3 h-2 rounded-sm bg-[#8ccf1d]/25" />Período escolhido</span>
         </div>
 
         {/* Cartão do dia: flutua sobre a grade no computador, fica embaixo dela no celular */}

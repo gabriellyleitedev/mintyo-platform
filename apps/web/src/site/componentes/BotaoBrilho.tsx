@@ -14,7 +14,7 @@ interface BotaoBrilhoProps {
 // Tempo que a luz fica parada onde o mouse saiu antes de voltar à ponta direita
 const ESPERA_AO_SAIR = 1200;
 
-// Botão "Seja Treeyo" — mesma animação do site antigo (inspirada no huly.io), nas cores da Treeyo.
+// Botão "Seja Mintyo" — mesma animação do site antigo (inspirada no huly.io), nas cores da Mintyo.
 export default function BotaoBrilho({ para, children, className, bloco }: BotaoBrilhoProps) {
   const ref = useRef<HTMLAnchorElement>(null);
   const espera = useRef<number | undefined>(undefined);
@@ -52,7 +52,7 @@ export default function BotaoBrilho({ para, children, className, bloco }: BotaoB
       onMouseLeave={aoSair}
       className={cn(
         'group relative isolate rounded-full [--halo-direita:1] [--halo-esquerda:0] [--luz-x:-10%]',
-        'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1fba11]',
+        'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8ccf1d]',
         bloco ? 'flex' : 'inline-flex'
       )}
     >
@@ -64,16 +64,16 @@ export default function BotaoBrilho({ para, children, className, bloco }: BotaoB
             className={cn(
               'absolute -inset-[2px] rounded-full blur-[1px] transition-opacity duration-300 ease-out',
               lado === 'direita'
-                ? 'bg-[linear-gradient(to_right,transparent_55%,#3bfd72_85%,#c8ffb4_100%)] opacity-(--halo-direita)'
-                : 'bg-[linear-gradient(to_left,transparent_55%,#3bfd72_85%,#c8ffb4_100%)] opacity-(--halo-esquerda)'
+                ? 'bg-[linear-gradient(to_right,transparent_55%,#a3e635_85%,#dcf5b0_100%)] opacity-(--halo-direita)'
+                : 'bg-[linear-gradient(to_left,transparent_55%,#a3e635_85%,#dcf5b0_100%)] opacity-(--halo-esquerda)'
             )}
           />
           <span
             className={cn(
               'absolute -inset-[4px] rounded-full blur-[9px] transition-opacity duration-300 ease-out',
               lado === 'direita'
-                ? 'bg-[linear-gradient(to_right,transparent_60%,#1fba11_90%)] opacity-[calc(var(--halo-direita)*0.7)]'
-                : 'bg-[linear-gradient(to_left,transparent_60%,#1fba11_90%)] opacity-[calc(var(--halo-esquerda)*0.7)]'
+                ? 'bg-[linear-gradient(to_right,transparent_60%,#8ccf1d_90%)] opacity-[calc(var(--halo-direita)*0.7)]'
+                : 'bg-[linear-gradient(to_left,transparent_60%,#8ccf1d_90%)] opacity-[calc(var(--halo-esquerda)*0.7)]'
             )}
           />
         </span>
@@ -82,7 +82,7 @@ export default function BotaoBrilho({ para, children, className, bloco }: BotaoB
       <span
         className={cn(
           'relative flex w-full items-center justify-center overflow-hidden rounded-full px-8 py-3',
-          'border border-white/60 bg-[#d4d6d9] text-[15px] font-bold tracking-[-0.01em] text-[#0b2a07] whitespace-nowrap',
+          'border border-white/60 bg-[#d4d6d9] text-[15px] font-bold tracking-[-0.01em] text-[#1c2a08] whitespace-nowrap',
           'transition-transform duration-300 group-active:scale-[0.97]',
           className
         )}
@@ -90,7 +90,7 @@ export default function BotaoBrilho({ para, children, className, bloco }: BotaoB
         {/* por dentro: luz grande e difusa, quase branca, com verde só nas bordas */}
         <span
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[150px] w-[300px] translate-x-(--luz-x) -translate-y-1/2 rounded-full bg-[radial-gradient(43%_44%_at_50%_50%,#fbfff5_0%,#effde4_28%,#c9f5b4_48%,rgb(120_230_90/0.35)_62%,transparent_76%)] blur-[6px] transition-transform duration-300 ease-[cubic-bezier(.4,0,.2,1)] group-data-ativo:ease-out"
+          className="pointer-events-none absolute left-1/2 top-1/2 h-[150px] w-[300px] translate-x-(--luz-x) -translate-y-1/2 rounded-full bg-[radial-gradient(43%_44%_at_50%_50%,#fbfff5_0%,#f4fbe2_28%,#d9f2a8_48%,rgb(163_230_53/0.35)_62%,transparent_76%)] blur-[6px] transition-transform duration-300 ease-[cubic-bezier(.4,0,.2,1)] group-data-ativo:ease-out"
         />
         <span className="relative">{children}</span>
       </span>

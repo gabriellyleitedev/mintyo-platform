@@ -39,19 +39,19 @@ export default function Trilha({ j }: { j: Journey }) {
               {!ultimo && (
                 <span
                   aria-hidden="true"
-                  className={`absolute top-[9px] left-1/2 w-full h-0 border-t-2 ${feito && proximoFeito ? 'border-[#1fba11]/55' : 'border-dashed border-fg/15'}`}
+                  className={`absolute top-[9px] left-1/2 w-full h-0 border-t-2 ${feito && proximoFeito ? 'border-[#8ccf1d]/55' : 'border-dashed border-fg/15'}`}
                 />
               )}
               <span
                 className={`relative z-10 w-5 h-5 rounded-full flex items-center justify-center transition-colors ${
                   feito
-                    ? 'bg-[#1fba11] text-[#06210a] shadow-[0_0_10px_rgba(31,186,17,0.45)]'
+                    ? 'bg-[#8ccf1d] text-[#06210a] shadow-[0_0_10px_rgba(140,207,29,0.45)]'
                     : i === proxima
-                      ? 'bg-surface ring-2 ring-[#1fba11]/60'
+                      ? 'bg-surface ring-2 ring-[#8ccf1d]/60'
                       : 'bg-surface border-2 border-fg/15'
                 }`}
               >
-                {feito ? <Check size={12} strokeWidth={3} /> : i === proxima && <span className="w-1.5 h-1.5 rounded-full bg-[#1fba11]" />}
+                {feito ? <Check size={12} strokeWidth={3} /> : i === proxima && <span className="w-1.5 h-1.5 rounded-full bg-[#8ccf1d]" />}
               </span>
               <span className="sr-only">{feito ? 'Concluída: ' : i === proxima ? 'Próxima: ' : 'Depois: '}</span>
               <p className={`hidden sm:block mt-2 px-1 text-[11px] lg:text-xs leading-tight ${feito || i === proxima ? 'text-fg' : 'text-fg-subtle'}`}>{ROTULO[m.kind]}</p>

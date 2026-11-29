@@ -90,7 +90,7 @@ export default function MainChart({ series, className = "" }: MainChartProps) {
         <Link
           to={ROUTES.lancamento}
           aria-label="Novo lançamento"
-          className="shrink-0 w-8 h-8 rounded-full border border-line bg-fg/[0.03] text-fg-muted hover:text-marca hover:border-[#1fba11]/50 flex items-center justify-center transition"
+          className="shrink-0 w-8 h-8 rounded-full border border-line bg-fg/[0.03] text-fg-muted hover:text-marca hover:border-[#8ccf1d]/50 flex items-center justify-center transition"
         >
           <Plus size={15} />
         </Link>
@@ -130,8 +130,8 @@ export default function MainChart({ series, className = "" }: MainChartProps) {
           >
             <defs>
               <linearGradient id="saldoPreenchimento" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#1fba11" stopOpacity={0.22} />
-                <stop offset="100%" stopColor="#1fba11" stopOpacity={0} />
+                <stop offset="0%" stopColor="#8ccf1d" stopOpacity={0.22} />
+                <stop offset="100%" stopColor="#8ccf1d" stopOpacity={0} />
               </linearGradient>
               {/* userSpaceOnUse: a área do filtro é o gráfico inteiro. */}
               <filter id="saldoBrilho" filterUnits="userSpaceOnUse" x="-5%" y="-5%" width="110%" height="110%">
@@ -221,12 +221,12 @@ export default function MainChart({ series, className = "" }: MainChartProps) {
                   </text>
                 );
               }}
-              stroke="#1fba11"
+              stroke="#8ccf1d"
               strokeWidth={1.5}
               strokeLinejoin="round"
               fill="url(#saldoPreenchimento)"
               filter="url(#saldoBrilho)"
-              activeDot={{ r: 4, fill: "#1fba11", stroke: "var(--tema-card)", strokeWidth: 2 }}
+              activeDot={{ r: 4, fill: "#8ccf1d", stroke: "var(--tema-card)", strokeWidth: 2 }}
               isAnimationActive={!menosMovimento}
             />
           </AreaChart>

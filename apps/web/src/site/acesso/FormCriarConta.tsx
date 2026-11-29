@@ -18,11 +18,15 @@ const T = ACESSO.criarConta;
 type Passo = 0 | 1 | 2 | 3;
 interface Dados { nome: string; sobrenome: string; email: string }
 
-// Cadastro em 4 passos: plano (pulado se já veio no link), dados, senha (a conta é criada aqui) e código de confirmação do e-mail.
+// Cadastro em 4 passos: plano (pulado se já veio no link ou se só existe um), dados, senha (a conta é criada aqui) e código de
+// confirmação do e-mail.
+// Com um plano só, não há o que escolher: o cadastro começa direto nos dados
+const PLANO_UNICO = PLANOS.itens.length === 1;
+
 export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {
   const { confirmarEmail } = useAuth();
   const { search } = useLocation();
-  const [plano, setPlano] = useState<Plano | null>(() => planoDoLink(search));
+  const [plano, setPlano] = useState<Plano | null>(() => planoDoLink(search) ?? (PLANO_UNICO ? PLANOS.itens[0] : null));
   const [passo, setPasso] = useState<Passo>(plano ? 1 : 0);
   const [dados, setDados] = useState<Dados>({ nome: '', sobrenome: '', email: '' });
   // Só na memória, até confirmar: é a senha que fica valendo na conta
@@ -40,7 +44,7 @@ export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {
           transition={{ duration: 0.25, ease: 'easeOut' }}
         >
           {passo === 0 && <PassoPlano inicial={plano} aoContinuar={(p) => { setPlano(p); setPasso(1); }} />}
-          {passo === 1 && plano && <PassoDados plano={plano} inicial={dados} aoVoltar={() => setPasso(0)} aoContinuar={(d) => { setDados(d); setPasso(2); }} />}
+          {passo === 1 && plano && <PassoDados plano={plano} inicial={dados} aoVoltar={PLANO_UNICO ? undefined : () => setPasso(0)} aoContinuar={(d) => { setDados(d); setPasso(2); }} />}
           {passo === 2 && plano && <PassoSenha plano={plano} dados={dados} aoVoltar={() => setPasso(1)} aoContinuar={(s) => { setSenha(s); setPasso(3); }} />}
           {passo === 3 && (
             <PassoCodigo
@@ -68,7 +72,7 @@ function Etapas({ passo }: { passo: Passo }) {
         {[0, 1, 2, 3].map((i) => (
           <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
             <motion.span
-              className="block h-full rounded-full bg-[#1fba11]"
+              className="block h-full rounded-full bg-[#8ccf1d]"
               initial={false}
               animate={{ width: i <= passo ? '100%' : '0%' }}
               transition={{ duration: 0.4, ease: 'easeOut' }}
@@ -110,7 +114,7 @@ function PassoPlano({ inicial, aoContinuar }: { inicial: Plano | null; aoContinu
             key={p.id}
             className={cn(
               'flex cursor-pointer items-start gap-3 rounded-xl border bg-black/40 px-4 py-3 transition-colors duration-200',
-              plano?.id === p.id ? 'border-[#1fba11]/70' : 'border-white/10 hover:border-white/25'
+              plano?.id === p.id ? 'border-[#8ccf1d]/70' : 'border-white/10 hover:border-white/25'
             )}
           >
             <input
@@ -118,12 +122,12 @@ function PassoPlano({ inicial, aoContinuar }: { inicial: Plano | null; aoContinu
               name="plano"
               checked={plano?.id === p.id}
               onChange={() => { setPlano(p); setErro(''); }}
-              className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#1fba11]"
+              className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[#8ccf1d]"
             />
             <span className="min-w-0">
               <span className="flex items-center gap-2 text-[15px] font-semibold">
                 {p.nome}
-                {p.destaque && <span className="rounded-full bg-[#1fba11] px-2 py-0.5 text-[11px] text-[#041a02]">{PLANOS.destaque}</span>}
+                {p.destaque && <span className="rounded-full bg-[#8ccf1d] px-2 py-0.5 text-[11px] text-[#041a02]">{PLANOS.destaque}</span>}
               </span>
               <span className="mt-0.5 block text-[13px] leading-snug text-white/50">{p.recursos.join(' · ')}</span>
             </span>
@@ -142,7 +146,7 @@ type CampoDados = keyof Dados;
 const ORDEM: CampoDados[] = ['nome', 'sobrenome', 'email'];
 const VALIDA: Record<CampoDados, (v: string) => boolean> = { nome: nomeValido, sobrenome: nomeValido, email: emailValido };
 
-function PassoDados({ plano, inicial, aoVoltar, aoContinuar }: { plano: Plano; inicial: Dados; aoVoltar: () => void; aoContinuar: (d: Dados) => void }) {
+function PassoDados({ plano, inicial, aoVoltar, aoContinuar }: { plano: Plano; inicial: Dados; aoVoltar?: () => void; aoContinuar: (d: Dados) => void }) {
   const [d, setD] = useState(inicial);
   const [erro, setErro] = useState<CampoDados | null>(null);
   const D = T.dados;
@@ -180,7 +184,7 @@ function PassoDados({ plano, inicial, aoVoltar, aoContinuar }: { plano: Plano; i
       </div>
       <div className="mt-2"><LinhaErro>{erro ? D.erros[erro] : ''}</LinhaErro></div>
       <div className="mt-2 flex gap-2.5">
-        <BotaoSecundario aoClicar={aoVoltar}>{T.voltar}</BotaoSecundario>
+        {aoVoltar && <BotaoSecundario aoClicar={aoVoltar}>{T.voltar}</BotaoSecundario>}
         <BotaoPrincipal>{T.continuar}</BotaoPrincipal>
       </div>
     </form>
@@ -234,7 +238,7 @@ function PassoSenha({ plano, dados, aoVoltar, aoContinuar }: { plano: Plano; dad
           type="checkbox"
           checked={termos}
           onChange={(e) => { setTermos(e.target.checked); setErro(''); }}
-          className={cn('mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#1fba11]', erro === S.erros.termos && 'outline outline-1 outline-[#ff6b6b]')}
+          className={cn('mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#8ccf1d]', erro === S.erros.termos && 'outline outline-1 outline-[#ff6b6b]')}
         />
         <span>
           {/* em outra aba: o cadastro não se perde */}

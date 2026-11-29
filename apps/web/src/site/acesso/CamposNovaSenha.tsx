@@ -4,7 +4,7 @@ import { cn } from '@/site/componentes/cn';
 import { ACESSO } from '@/site/textos';
 
 const S = ACESSO.criarConta.senha;
-const CORES_FORCA = ['bg-white/10', 'bg-[#ff6b6b]', 'bg-[#f5b942]', 'bg-[#8fdc5a]', 'bg-[#1fba11]'];
+const CORES_FORCA = ['bg-white/10', 'bg-[#ff6b6b]', 'bg-[#f5b942]', 'bg-[#a3e635]', 'bg-[#8ccf1d]'];
 
 interface CamposNovaSenhaProps {
   senha: string;
@@ -31,7 +31,7 @@ export default function CamposNovaSenha({ senha, confirmar, pessoais, senhaInval
             <span key={n} className={cn('h-1 flex-1 rounded-full transition-colors duration-300', forca >= n ? CORES_FORCA[forca] : 'bg-white/10')} />
           ))}
         </div>
-        <p className={cn('mt-2 text-[12px]', senha && !falta ? 'text-[#5fe04f]' : 'text-white/50')}>
+        <p className={cn('mt-2 text-[12px]', senha && !falta ? 'text-[#a3e635]' : 'text-white/50')}>
           {!senha ? S.dica : falta ? S.regras[falta.id] : S.forca[forca]}
         </p>
       </div>

@@ -22,7 +22,7 @@ export interface Preferencias {
   ehMei: boolean;
   /** Limite anual de faturamento, em centavos */
   limiteMei: Centavos;
-  /** Usados quando o Treeyo não sabe (categoria nova, primeiro lançamento) */
+  /** Usados quando o Mintyo não sabe (categoria nova, primeiro lançamento) */
   metodoPadrao: MetodoPagamento;
   bancoPadrao: string;
   /** Bancos que aparecem nos formulários */

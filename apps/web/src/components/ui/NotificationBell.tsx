@@ -7,7 +7,7 @@ import type { ModuloNotificacao, TipoNotificacao } from "@/types/notificacao";
 
 // Cor do marcador por tipo; tipos sem cor usam o cinza padrão
 const corTipo: Partial<Record<TipoNotificacao, string>> = {
-  sucesso: "bg-[#1fba11]",
+  sucesso: "bg-[#8ccf1d]",
   erro: "bg-red-500",
   aviso: "bg-yellow-400",
   warning: "bg-yellow-400",
@@ -72,7 +72,7 @@ const NotificationBell = ({ modulo = "geral", discreto = false }: NotificationBe
       >
         <Bell size={18} className="text-fg" />
         {naoLidas > 0 && (
-          <span className="absolute top-2 right-2.5 w-2 h-2 bg-[#1fba11] rounded-full ring-2 ring-surface" />
+          <span className="absolute top-2 right-2.5 w-2 h-2 bg-[#8ccf1d] rounded-full ring-2 ring-surface" />
         )}
       </button>
 
@@ -101,7 +101,7 @@ const NotificationBell = ({ modulo = "geral", discreto = false }: NotificationBe
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-medium text-fg">Notificações</p>
                     {naoLidas > 0 && (
-                      <span className="text-[11px] font-medium text-marca bg-[#1fba11]/10 rounded-full px-2 py-0.5">
+                      <span className="text-[11px] font-medium text-marca bg-[#8ccf1d]/10 rounded-full px-2 py-0.5">
                         {naoLidas} {naoLidas === 1 ? "nova" : "novas"}
                       </span>
                     )}

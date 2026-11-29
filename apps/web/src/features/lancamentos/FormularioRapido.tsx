@@ -134,7 +134,7 @@ export default function FormularioRapido({ tipo, historico, aoConfirmar, aoDetal
                 />
             </div>
 
-            {/* O que o Treeyo completa sozinho */}
+            {/* O que o Mintyo completa sozinho */}
             <p className="text-[11px] text-fg-subtle truncate">
                 {quando} · {metodo} · {conta === "Espécie" ? "Dinheiro em mãos" : conta} · <span className={realizado ? "" : "text-yellow-500"}>{statusLeigo(tipo, status)}</span>
             </p>
@@ -149,7 +149,7 @@ export default function FormularioRapido({ tipo, historico, aoConfirmar, aoDetal
                 </button>
                 <button
                     type="submit"
-                    className="h-11 rounded-full bg-[#1fba11] text-brand-ink text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-[#2ad81a] active:scale-[0.98] transition cursor-pointer"
+                    className="h-11 rounded-full bg-[#8ccf1d] text-brand-ink text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-[#a3e635] active:scale-[0.98] transition cursor-pointer"
                 >
                     <Check size={15} /> Salvar
                 </button>

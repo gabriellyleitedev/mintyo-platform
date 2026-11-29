@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-mot
 import { aoLiberarSom, tocarPlim } from '@/site/componentes/somNotificacao';
 import { ABERTURA, BOTOES } from '@/site/textos';
 import { ROTAS_SITE } from '@/site/rotas';
-import MarcaTreeyo from '@/site/componentes/MarcaTreeyo';
+import MarcaMintyo from '@/site/componentes/MarcaMintyo';
 
 // Tempo entre uma notificação e outra (na rajada da entrada e depois)
 const INTERVALO_RAJADA = 1000;
@@ -13,35 +13,35 @@ const COM_SOM = 3;
 const INTERVALO = 3600;
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 
-// Primeira dobra: o rapaz trabalhando (o lado humano), com a foto puxada para o escuro/verde do resto
-// do site.
+// Primeira dobra: o dono do negócio no escritório (o lado humano, com as plantas da marca), com a
+// foto puxada para o escuro do resto do site. A foto está espelhada para ele ficar à esquerda e a frase
+// à direita.
 export default function Abertura() {
   return (
     <section id="treeyo" className="pb-10 pt-20 md:pt-[88px] lg:pb-0">
       <div className="relative isolate h-[78svh] w-full overflow-hidden rounded-[28px] [mask-image:linear-gradient(to_bottom,black_78%,transparent)] md:h-[72svh] md:rounded-[48px] lg:h-auto lg:aspect-[2/1] lg:rounded-[64px]">
         <picture className="absolute inset-0 -z-30">
-          <source type="image/avif" srcSet="/site/abertura-1080.avif 1080w, /site/abertura-1920.avif 1920w" sizes="100vw" />
           <source type="image/webp" srcSet="/site/abertura-1080.webp 1080w, /site/abertura-1920.webp 1920w" sizes="100vw" />
           <img
             src="/site/abertura-1920.webp"
-            alt="Microempreendedor trabalhando no notebook"
+            alt="Empresário no escritório, pensando no próprio negócio"
             fetchPriority="high"
-            className="h-full w-full object-cover object-[38%_center] brightness-[0.72] contrast-[1.06] saturate-[0.8] lg:object-top"
+            className="h-full w-full object-cover object-[36%_center] brightness-[0.68] contrast-[1.08] saturate-[0.8] lg:object-[center_38%]"
           />
         </picture>
 
-        {/* tratamento de cor: puxa a foto para o verde escuro da marca, sem
-            perder o tom de pele (o verde entra por "multiply", só nas sombras) */}
-        <div aria-hidden className="absolute inset-0 -z-20 bg-[#0d3317] opacity-50 mix-blend-multiply" />
-        <div aria-hidden className="absolute inset-0 -z-20 bg-[radial-gradient(60%_70%_at_40%_45%,transparent_30%,rgb(4_10_6/0.75)_100%)]" />
+        {/* tratamento de cor: puxa a foto para o escuro da marca, sem perder o tom de pele
+            (a cor entra por "multiply", só nas sombras) */}
+        <div aria-hidden className="absolute inset-0 -z-20 bg-[#1c2a08] opacity-50 mix-blend-multiply" />
+        <div aria-hidden className="absolute inset-0 -z-20 bg-[radial-gradient(75%_80%_at_50%_50%,transparent_40%,rgb(4_10_6/0.55)_100%)]" />
         {/* sombra para ler a frase: embaixo no celular/iPad, à direita no computador */}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(4_8_5/0.92)_0%,rgb(4_8_5/0.5)_40%,transparent_65%)] lg:bg-[linear-gradient(to_left,rgb(4_8_5/0.85)_0%,rgb(4_8_5/0.45)_35%,transparent_60%)]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(4_8_5/0.92)_0%,rgb(4_8_5/0.5)_40%,transparent_65%)] lg:bg-[linear-gradient(to_left,rgb(4_8_5/0.6)_0%,rgb(4_8_5/0.3)_32%,transparent_55%)]" />
 
         <Notificacoes />
 
         {/* a frase da marca, entrando pela direita */}
         <div className="animate-entra-direita absolute inset-x-5 bottom-[24%] text-center lg:inset-x-auto lg:bottom-auto lg:right-[3%] lg:top-[43%] lg:text-left">
-          <h1 className="text-[33px] font-medium leading-[1.1] tracking-[-0.03em] text-white md:text-[52px] lg:text-[clamp(30px,3.3vw,58px)]">
+          <h1 className="text-[33px] font-medium leading-[1.1] tracking-[-0.03em] text-white [text-shadow:0_2px_24px_rgb(0_0_0/0.55)] md:text-[52px] lg:text-[clamp(30px,3.3vw,58px)]">
             {/* celular e iPad em pé: 3 linhas com quebras fixas; computador: 2 linhas */}
             <span className="lg:hidden">
               {ABERTURA.tituloCelular.map((linha) => <span key={linha} className="block">{linha}</span>)}
@@ -54,7 +54,7 @@ export default function Abertura() {
           </h1>
           <Link
             to={ROTAS_SITE.demo}
-            className="mt-6 inline-flex h-12 items-center rounded-full bg-[#1fba11] px-7 text-[16px] font-semibold text-[#041a02] shadow-[0_8px_30px_-8px_rgb(31_186_17/0.7)] transition-[transform,background-color] duration-300 hover:scale-[1.03] hover:bg-[#2ad81a] active:scale-95"
+            className="mt-6 inline-flex h-12 items-center rounded-full bg-[#8ccf1d] px-7 text-[16px] font-semibold text-[#041a02] shadow-[0_8px_30px_-8px_rgb(140_207_29/0.7)] transition-[transform,background-color] duration-300 hover:scale-[1.03] hover:bg-[#a3e635] active:scale-95"
           >
             {BOTOES.verDemo}
           </Link>
@@ -64,7 +64,7 @@ export default function Abertura() {
   );
 }
 
-// Notificação da Treeyo ao lado do rapaz: uma de cada vez, a nova entra por cima e a anterior sai por
+// Notificação da Mintyo ao lado do rapaz: uma de cada vez, a nova entra por cima e a anterior sai por
 // baixo.
 function Notificacoes() {
   const semMovimento = useReducedMotion();
@@ -111,8 +111,8 @@ function Notificacoes() {
             exit={{ opacity: 0, y: 40, scale: 0.85 }}
             transition={{ duration: 0.7, ease: SUAVE }}
           >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-black text-[#1fba11] md:h-11 md:w-11">
-              <MarcaTreeyo className="h-6 w-6" />
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-black text-[#8ccf1d] md:h-11 md:w-11">
+              <MarcaMintyo className="h-6 w-6" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="flex items-center justify-between gap-2 text-[14px] font-medium text-white md:text-[15px]">

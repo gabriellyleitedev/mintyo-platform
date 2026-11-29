@@ -1,7 +1,7 @@
 import { demoAtiva } from '@/demo/demo';
 import { STORAGE_KEYS, armazenamento } from './storage';
 
-// O que o Treeyo guarda neste navegador (lembretes, avisos, preferências), para a cópia de segurança e
+// O que o Mintyo guarda neste navegador (lembretes, avisos, preferências), para a cópia de segurança e
 // para "apagar tudo". O tema fica de fora: é do aparelho, não dos dados. Os lançamentos ficam na API;
 // a chave antiga deles só entra no "apagar tudo".
 

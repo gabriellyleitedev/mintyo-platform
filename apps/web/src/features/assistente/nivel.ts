@@ -1,4 +1,4 @@
-// O que a luz da borda "ouve": a voz de quem fala no microfone e a voz da Treeyo tocando.
+// O que a luz da borda "ouve": a voz de quem fala no microfone e a voz da Mintyo tocando.
 // Fica fora do React: a luz lê a cada quadro sem re-renderizar.
 
 interface Ouvido {
@@ -56,7 +56,7 @@ function volumeDe(o: Ouvido): number {
 }
 
 /**
- * Força de cada faixa (0 a 1), do grave ao agudo: do microfone enquanto ouve; da voz da Treeyo enquanto fala.
+ * Força de cada faixa (0 a 1), do grave ao agudo: do microfone enquanto ouve; da voz da Mintyo enquanto fala.
  * Com a voz do navegador, que não deixa ler o som, as ondas soltas a cada palavra.
  */
 export function lerFaixas(quantas: number, deMicrofone: boolean): number[] {
@@ -99,7 +99,7 @@ export async function ligarMicrofone() {
   }
 }
 
-/** Toca a voz da Treeyo passando pelo "ouvido" da luz; termina quando o áudio acaba ou é interrompido. */
+/** Toca a voz da Mintyo passando pelo "ouvido" da luz; termina quando o áudio acaba ou é interrompido. */
 export async function tocarVoz(arquivo: Blob, sinal: AbortSignal): Promise<void> {
   const url = URL.createObjectURL(arquivo);
   const el = new Audio(url);

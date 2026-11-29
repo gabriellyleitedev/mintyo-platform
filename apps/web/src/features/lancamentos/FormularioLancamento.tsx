@@ -276,7 +276,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
             {/* Barrinhas: acendem conforme os campos obrigatórios ficam prontos */}
             <div className="grid grid-cols-4 gap-2 mb-4" aria-hidden="true">
                 {progresso.map((ok, i) => (
-                    <span key={i} className={`h-[3px] rounded-full transition-colors duration-300 ${ok ? "bg-[#1fba11]" : "bg-fg/10"}`} />
+                    <span key={i} className={`h-[3px] rounded-full transition-colors duration-300 ${ok ? "bg-[#8ccf1d]" : "bg-fg/10"}`} />
                 ))}
             </div>
 
@@ -285,7 +285,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
                     {editando ? "Editar lançamento" : TITULO_NOVO[tipoSelecionado]}
                 </h2>
                 <p className="text-xs text-fg-muted mt-1">
-                    {editando ? (editando.categoria || editando.tipo) : "Preencha o básico. O Treeyo completa o resto."}
+                    {editando ? (editando.categoria || editando.tipo) : "Preencha o básico. O Mintyo completa o resto."}
                 </p>
             </div>
 
@@ -403,7 +403,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
 
             <div className="grid grid-cols-2 gap-3 mt-5">
 
-                {/* Secundário escuro + principal em verde Treeyo, como na referência */}
+                {/* Secundário escuro + principal em verde Mintyo, como na referência */}
                 <button
                     type="button"
                     onClick={aoCancelar}
@@ -415,7 +415,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
                 <button
                     type="button"
                     onClick={validarEEnviar}
-                    className="h-11 rounded-lg bg-[#1fba11] text-brand-ink text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#2ad81a] active:scale-[0.99] transition-colors cursor-pointer"
+                    className="h-11 rounded-lg bg-[#8ccf1d] text-brand-ink text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#a3e635] active:scale-[0.99] transition-colors cursor-pointer"
                 >
                     <Check size={16} />
                     Salvar

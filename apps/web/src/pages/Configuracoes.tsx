@@ -19,7 +19,7 @@ const INDICE: { id: string; rotulo: string; icone: LucideIcon }[] = [
     { id: "apagar", rotulo: "Apagar dados", icone: ShieldAlert },
 ];
 
-// Configurações: tudo o que dá para ajustar no Treeyo, em seções.
+// Configurações: tudo o que dá para ajustar no Mintyo, em seções.
 const AVISO_SALVO = 'Tudo o que você muda aqui é salvo na hora.';
 
 export default function Configuracoes() {
@@ -48,7 +48,7 @@ export default function Configuracoes() {
 
     return (
         <div className="relative w-full">
-            <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[360px]" style={{ background: "radial-gradient(90% 70% at 50% 0%, rgba(31,186,17,0.3) 0%, rgba(31,186,17,0.08) 45%, transparent 75%)" }} />
+            <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[360px]" style={{ background: "radial-gradient(90% 70% at 50% 0%, rgba(140,207,29,0.3) 0%, rgba(140,207,29,0.08) 45%, transparent 75%)" }} />
             <GlowTopo />
 
             <PageHeaderMobile titulo="Configurações" modulo="geral" />

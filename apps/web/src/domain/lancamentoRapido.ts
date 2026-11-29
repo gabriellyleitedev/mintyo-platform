@@ -1,4 +1,4 @@
-// Lançamento rápido: o MEI descreve o lançamento como falaria e o Treeyo preenche o resto.
+// Lançamento rápido: o MEI descreve o lançamento como falaria e o Mintyo preenche o resto.
 
 import {
   BANCOS_SUGERIDOS,

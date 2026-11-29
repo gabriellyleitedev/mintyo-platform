@@ -29,7 +29,7 @@ const SUGESTOES_PADRAO: Record<TipoLancamento, string[]> = {
     Investimento: ["CDB", "Tesouro Selic", "Ações"],
 };
 
-const COR_TIPO: Record<TipoLancamento, string> = { Entrada: "#1fba11", Saída: "#f87171", Investimento: "#60a5fa" };
+const COR_TIPO: Record<TipoLancamento, string> = { Entrada: "#8ccf1d", Saída: "#f87171", Investimento: "#60a5fa" };
 
 const TECLAS: Tecla[] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "apagar"];
 const MOLA = { type: "spring", stiffness: 520, damping: 34 } as const;

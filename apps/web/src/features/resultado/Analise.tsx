@@ -149,11 +149,11 @@ function DiasDaSemana({ r }: { r: MonthResult }) {
                   <span
                     aria-hidden="true"
                     className={`absolute left-1/2 -translate-x-1/2 rounded-full bg-fg transition-all duration-500 ${
-                      destaque ? '-top-1 w-2.5 h-2.5 shadow-[0_0_12px_rgba(31,186,17,0.9)] ring-2 ring-[#1fba11]/60' : 'top-2 w-2 h-2'
+                      destaque ? '-top-1 w-2.5 h-2.5 shadow-[0_0_12px_rgba(140,207,29,0.9)] ring-2 ring-[#8ccf1d]/60' : 'top-2 w-2 h-2'
                     }`}
                   />
 
-                  {/* Pílula com o valor, em verde Treeyo claro */}
+                  {/* Pílula com o valor, em verde Mintyo claro */}
                   <AnimatePresence>
                     {destaque && (
                       <motion.span
@@ -162,7 +162,7 @@ function DiasDaSemana({ r }: { r: MonthResult }) {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 8, scale: 0.9 }}
                         transition={{ delay: 0.45, duration: 0.25 }}
-                        className="absolute z-10 left-1/2 -translate-x-1/2 -top-4 -translate-y-full whitespace-nowrap rounded-2xl bg-[#c9f7bd] px-3 py-2 text-[13px] md:text-[15px] tabular-nums text-[#0b2a07] shadow-[0_8px_24px_rgba(31,186,17,0.25)]"
+                        className="absolute z-10 left-1/2 -translate-x-1/2 -top-4 -translate-y-full whitespace-nowrap rounded-2xl bg-[#dcf5b0] px-3 py-2 text-[13px] md:text-[15px] tabular-nums text-[#1c2a08] shadow-[0_8px_24px_rgba(140,207,29,0.25)]"
                       >
                         <span className="font-semibold">{valorInteiro.replace('R$', '').trim()}</span>
                         <span className="opacity-60">{valorCentavos}</span>
@@ -197,7 +197,7 @@ function MapaDeCalor({ r }: { r: MonthResult }) {
         </div>
         <div className="shrink-0 hidden sm:flex items-center gap-1 text-[10px] text-fg-subtle pt-1">
           menos
-          {[0.08, 0.3, 0.55, 0.8, 1].map((o) => <span key={o} className="w-3 h-3 rounded-[4px]" style={{ background: `rgba(31,186,17,${o})` }} />)}
+          {[0.08, 0.3, 0.55, 0.8, 1].map((o) => <span key={o} className="w-3 h-3 rounded-[4px]" style={{ background: `rgba(140,207,29,${o})` }} />)}
           mais
         </div>
       </div>
@@ -215,7 +215,7 @@ function MapaDeCalor({ r }: { r: MonthResult }) {
                   key={i}
                   title={`${METODOS[linha.method]}, dias ${SEMANAS[i]}: ${formatarCentavos(valor)}`}
                   className={`h-9 md:h-10 rounded-xl ${valor === 0 ? 'listrado-grafico' : ''}`}
-                  style={valor > 0 ? { background: `rgba(31,186,17,${0.15 + forca * 0.85})` } : undefined}
+                  style={valor > 0 ? { background: `rgba(140,207,29,${0.15 + forca * 0.85})` } : undefined}
                 />
               );
             })}
@@ -294,7 +294,7 @@ function Demonstrativo({ r, folhaRef, alturaMinima }: { r: MonthResult; folhaRef
       </div>
       {/* Receitas e despesas lado a lado no computador, uma embaixo da outra no celular */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
-        <Secao titulo="Receitas" secao={r.income} corBarra="bg-[#1fba11]" />
+        <Secao titulo="Receitas" secao={r.income} corBarra="bg-[#8ccf1d]" />
         <Secao titulo="(−) Despesas" secao={r.expenses} corBarra="bg-fg/35" />
       </div>
       <div className="border-t border-line pt-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
@@ -315,7 +315,7 @@ function Demonstrativo({ r, folhaRef, alturaMinima }: { r: MonthResult; folhaRef
 type Insight = MonthResult['insights'][number];
 
 const TOM: Record<Insight['tone'], string> = {
-  good: 'text-marca bg-[#1fba11]/12',
+  good: 'text-marca bg-[#8ccf1d]/12',
   bad: 'text-red-400 bg-red-500/12',
   neutral: 'text-fg-muted bg-fg/[0.06]',
 };
@@ -330,7 +330,7 @@ const TIPO: Record<Insight['kind'], { rotulo: string; Icone: typeof Lightbulb }>
 /** Colunas no computador: uma por frase, até 4 (classes fixas para o Tailwind achar) */
 const COLUNAS = ['', 'xl:grid-cols-1', 'xl:grid-cols-2', 'xl:grid-cols-3', 'xl:grid-cols-4'];
 
-// Raio-X: uma faixa de cartõezinhos, um por coisa que a Treeyo percebeu no mês.
+// Raio-X: uma faixa de cartõezinhos, um por coisa que a Mintyo percebeu no mês.
 function RaioX({ r }: { r: MonthResult }) {
   if (r.insights.length === 0) return null;
   return (
@@ -338,7 +338,7 @@ function RaioX({ r }: { r: MonthResult }) {
       <div className="flex items-baseline gap-2 px-1">
         <Zap size={14} className="text-marca self-center fill-current" />
         <h2 className="text-[15px] font-medium text-fg first-letter:uppercase">Raio-X de {mesExtenso(r.month).split(' ')[0]}</h2>
-        <p className="text-xs text-fg-subtle truncate">· o que a Treeyo percebeu nos seus números</p>
+        <p className="text-xs text-fg-subtle truncate">· o que a Mintyo percebeu nos seus números</p>
       </div>
       <ul className={`grid grid-cols-1 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2 xl:[&>li:last-child:nth-child(odd)]:col-span-1 ${COLUNAS[Math.min(r.insights.length, 4)]} gap-4`}>
         {r.insights.map((i, n) => {

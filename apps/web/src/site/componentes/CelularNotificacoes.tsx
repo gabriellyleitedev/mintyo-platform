@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
-import MarcaTreeyo from '@/site/componentes/MarcaTreeyo';
+import MarcaMintyo from '@/site/componentes/MarcaMintyo';
 import { SOLUCOES } from '@/site/textos';
 
 // Quantas notificações ficam empilhadas na tela ao mesmo tempo
@@ -60,19 +60,19 @@ export default function CelularNotificacoes() {
       {/* as duas linhas ficam mais apagadas e uma "cobrinha" de luz corre por
           cada uma, sem parar (a de fora mais devagar e defasada) */}
       <div aria-hidden className="absolute -inset-x-[14px] -top-[14px] bottom-0 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]">
-        <div className="absolute inset-0 rounded-t-[70px] border-x-[3px] border-t-[3px] border-[#1fba11]/45 blur-[1px]" />
+        <div className="absolute inset-0 rounded-t-[70px] border-x-[3px] border-t-[3px] border-[#8ccf1d]/45 blur-[1px]" />
         <div className="cobrinha absolute inset-0 rounded-t-[70px] border-x-[3px] border-t-[3px] border-b-0 blur-[1px] [--cobra-tempo:6s]" />
       </div>
       <div aria-hidden className="absolute -inset-x-[30px] -top-[30px] bottom-0 [mask-image:linear-gradient(to_bottom,black_45%,transparent)]">
-        <div className="absolute inset-0 rounded-t-[86px] border-x-[3px] border-t-[3px] border-[#1fba11]/30 blur-[4px]" />
+        <div className="absolute inset-0 rounded-t-[86px] border-x-[3px] border-t-[3px] border-[#8ccf1d]/30 blur-[4px]" />
         <div className="cobrinha absolute inset-0 rounded-t-[86px] border-x-[3px] border-t-[3px] border-b-0 blur-[3px] [--cobra-tempo:9s] [animation-delay:-4.5s]" />
       </div>
-      <div aria-hidden className="animate-neon-respira absolute -inset-x-[60px] -top-[60px] bottom-0 rounded-t-[120px] bg-[radial-gradient(50%_60%_at_50%_30%,rgb(31_186_17/0.22),transparent_70%)] blur-xl" />
+      <div aria-hidden className="animate-neon-respira absolute -inset-x-[60px] -top-[60px] bottom-0 rounded-t-[120px] bg-[radial-gradient(50%_60%_at_50%_30%,rgb(140_207_29/0.22),transparent_70%)] blur-xl" />
 
       {/* corpo do celular */}
       <div className="absolute inset-0 overflow-hidden rounded-t-[56px] border-x-[10px] border-t-[10px] border-[#1b1d1c] bg-[#0b0f0c] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08),0_0_0_1px_rgb(255_255_255/0.06)] [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
         {/* papel de parede: luz verde suave */}
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_70%_at_50%_0%,rgb(31_186_17/0.28),transparent_60%),radial-gradient(80%_50%_at_80%_80%,rgb(31_186_17/0.12),transparent)]" />
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(120%_70%_at_50%_0%,rgb(140_207_29/0.28),transparent_60%),radial-gradient(80%_50%_at_80%_80%,rgb(140_207_29/0.12),transparent)]" />
 
         {/* barra de status + ilha */}
         <div className="relative flex items-center justify-between px-7 pt-4 text-[13px] font-semibold text-white">
@@ -107,12 +107,12 @@ export default function CelularNotificacoes() {
                   transition={{ type: 'spring', stiffness: 320, damping: 28 }}
                   className="flex items-start gap-3 rounded-[22px] border border-white/10 bg-white/[0.09] p-3 shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] backdrop-blur-xl"
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-black text-[#1fba11] ring-1 ring-white/10">
-                    <MarcaTreeyo className="h-6 w-6" />
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-black text-[#8ccf1d] ring-1 ring-white/10">
+                    <MarcaMintyo className="h-6 w-6" />
                   </span>
                   <span className="min-w-0 flex-1 text-left">
                     <span className="flex items-baseline justify-between gap-2">
-                      <span className="text-[13px] font-semibold text-white">Treeyo</span>
+                      <span className="text-[13px] font-semibold text-white">Mintyo</span>
                       <span className="text-[11px] text-white/50">agora</span>
                     </span>
                     <span className="block text-[13px] font-semibold leading-snug text-white">{n.titulo}</span>

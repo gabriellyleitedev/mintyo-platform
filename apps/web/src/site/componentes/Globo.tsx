@@ -34,8 +34,8 @@ void main() {
   float foco = exp(-cx * cx * 7.0);
   float lados = exp(-cx * cx * 1.6);
 
-  vec3 verde = vec3(0.12, 0.73, 0.07);
-  vec3 verdeClaro = vec3(0.55, 1.0, 0.42);
+  vec3 verde = vec3(0.55, 0.81, 0.11);
+  vec3 verdeClaro = vec3(0.77, 0.95, 0.42);
   vec3 branco = vec3(1.0, 1.0, 0.94);
   // respiração: inspira e expira devagar (0 = vazio, 1 = cheio), com a
   // subida um pouco mais lenta que a descida, como um fôlego de verdade
@@ -85,7 +85,7 @@ void main() {
   cor = 1.0 - exp(-cor * 1.25);
   float fundeTopo = smoothstep(0.0, H * 0.22, px.y);
   float fundeBase = smoothstep(H, H * 0.82, px.y);
-  vec3 fundo = vec3(7.0, 10.0, 8.0) / 255.0;
+  vec3 fundo = vec3(11.0, 14.0, 12.0) / 255.0; // mesmo fundo do site e do app (#0b0e0c)
   gl_FragColor = vec4(fundo + cor * fundeTopo * fundeBase, 1.0);
 }
 `;
@@ -239,7 +239,7 @@ export default function Globo({ className, horizonte = 0.66 }: GloboProps) {
       className={cn(
         'pointer-events-none',
         // degradê parado: aparece enquanto o WebGL carrega ou se ele não existir
-        'bg-[radial-gradient(60%_40%_at_50%_66%,rgb(31_186_17/0.35),transparent_70%)]',
+        'bg-[radial-gradient(60%_40%_at_50%_66%,rgb(140_207_29/0.35),transparent_70%)]',
         className
       )}
     >

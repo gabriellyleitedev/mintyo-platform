@@ -21,7 +21,7 @@ const desce: Variants = {
   visivel: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } },
 };
 
-// Seção "Crescimento": a frase principal do MEI sobre o horizonte do planeta
+// Seção "Crescimento": a frase principal da empresa sobre o horizonte do planeta
 // verde, que é desenhado ao vivo (ver Globo) e "nasce" conforme a rolagem.
 export default function Crescimento() {
   // no celular o texto ocupa mais altura: o horizonte desce para não ficar
@@ -40,7 +40,7 @@ export default function Crescimento() {
       >
         <motion.span
           variants={desce}
-          className="inline-block rounded-full border border-[#1fba11] bg-[#1fba11]/[0.06] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#1fba11] shadow-[0_0_6px_rgb(255_255_255/0.35),inset_0_0_10px_rgb(255_255_255/0.2)] backdrop-blur-sm"
+          className="inline-block rounded-full border border-[#8ccf1d] bg-[#8ccf1d]/[0.06] px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#8ccf1d] shadow-[0_0_6px_rgb(255_255_255/0.35),inset_0_0_10px_rgb(255_255_255/0.2)] backdrop-blur-sm"
         >
           {CRESCIMENTO.etiqueta}
         </motion.span>
@@ -56,7 +56,7 @@ export default function Crescimento() {
               // brilho que corre pela palavra em destaque
               <span
                 key={i}
-                className="animate-brilho-texto bg-[linear-gradient(100deg,#1fba11_35%,#d8ffcc_50%,#1fba11_65%)] bg-[length:250%_100%] bg-clip-text text-transparent [text-shadow:none] drop-shadow-[0_0_14px_rgb(31_186_17/0.45)]"
+                className="animate-brilho-texto bg-[linear-gradient(100deg,#8ccf1d_35%,#e4f7c4_50%,#8ccf1d_65%)] bg-[length:250%_100%] bg-clip-text text-transparent [text-shadow:none] drop-shadow-[0_0_14px_rgb(140_207_29/0.45)]"
               >
                 {parte.destaque}
               </span>
@@ -71,13 +71,13 @@ export default function Crescimento() {
         <motion.div variants={sobe} className="mt-10 flex flex-row flex-wrap items-center justify-center gap-3 sm:gap-4">
           <Link
             to={ROTA_COMECAR}
-            className="rounded-full bg-[#1fba11] px-6 py-3 text-sm sm:px-8 sm:py-3.5 text-center font-bold text-[#041a02] sm:text-base shadow-[0_8px_30px_-8px_rgb(31_186_17/0.7)] transition-[transform,background-color] duration-300 hover:scale-[1.03] hover:bg-[#2ad81a] active:scale-95"
+            className="rounded-full bg-[#8ccf1d] px-6 py-3 text-sm sm:px-8 sm:py-3.5 text-center font-bold text-[#041a02] sm:text-base shadow-[0_8px_30px_-8px_rgb(140_207_29/0.7)] transition-[transform,background-color] duration-300 hover:scale-[1.03] hover:bg-[#a3e635] active:scale-95"
           >
             {BOTOES.comeceAgora}
           </Link>
           <a
             href="#solucoes"
-            className="rounded-full border border-[#1fba11]/70 bg-black/20 px-6 py-3 text-center text-sm sm:px-8 sm:py-3.5 sm:text-base font-semibold text-white backdrop-blur-sm transition-[transform,background-color] duration-300 hover:scale-[1.03] hover:bg-[#1fba11]/10 active:scale-95"
+            className="rounded-full border border-[#8ccf1d]/70 bg-black/20 px-6 py-3 text-center text-sm sm:px-8 sm:py-3.5 sm:text-base font-semibold text-white backdrop-blur-sm transition-[transform,background-color] duration-300 hover:scale-[1.03] hover:bg-[#8ccf1d]/10 active:scale-95"
           >
             {BOTOES.saibaMais}
           </a>

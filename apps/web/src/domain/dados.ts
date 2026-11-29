@@ -24,7 +24,7 @@ export function montarBackup(dados: Record<string, unknown>, agora = new Date())
   return { tipo: MARCA_BACKUP, versao: 1, criadoEm: agora.toISOString(), dados };
 }
 
-/** Lê o arquivo de cópia; null se não for uma cópia do Treeyo. */
+/** Lê o arquivo de cópia; null se não for uma cópia do Mintyo. */
 export function lerBackup(texto: string): Backup | null {
   try {
     const obj: unknown = JSON.parse(texto);

@@ -67,7 +67,7 @@ function Projecao({ j }: { j: Journey }) {
         <span aria-hidden="true" className="absolute w-2.5 h-2.5 -ml-[5px] -mt-[5px] rounded-full bg-fg ring-4 ring-card" style={{ left: `${x(hoje)}%`, top: `${y(pontos[hoje].balance)}%` }} />
         <span
           aria-hidden="true"
-          className={`absolute w-3 h-3 -ml-1.5 -mt-1.5 rounded-full ring-2 ${cai ? 'bg-red-500 ring-red-500/40' : 'bg-[#1fba11] ring-[#1fba11]/40 shadow-[0_0_12px_rgba(31,186,17,0.8)]'}`}
+          className={`absolute w-3 h-3 -ml-1.5 -mt-1.5 rounded-full ring-2 ${cai ? 'bg-red-500 ring-red-500/40' : 'bg-[#8ccf1d] ring-[#8ccf1d]/40 shadow-[0_0_12px_rgba(140,207,29,0.8)]'}`}
           style={{ left: `${x(pontos.length - 1)}%`, top: `${y(final.balance)}%` }}
         />
       </div>
@@ -84,7 +84,7 @@ type Conta = Journey['recurring'][number];
 const chave = (c: Conta) => `${c.category}|${c.date}`;
 
 /**
- * A Treeyo faz por você: contas que se repetem todo mês. Com um toque ela lança a próxima
+ * A Mintyo faz por você: contas que se repetem todo mês. Com um toque ela lança a próxima
  * como pendente (e dá para desfazer). Por enquanto pergunta antes; lançar sozinha vem depois.
  */
 function FazPorVoce({ j }: { j: Journey }) {
@@ -124,7 +124,7 @@ function FazPorVoce({ j }: { j: Journey }) {
     <div className="flex flex-col min-w-0">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[15px] font-medium text-fg">A Treeyo faz por você</h2>
+          <h2 className="text-[15px] font-medium text-fg">A Mintyo faz por você</h2>
           <p className="text-xs text-fg-subtle mt-0.5">Você aprova, ela lança</p>
         </div>
         {lista.length > 1 && (
@@ -138,7 +138,7 @@ function FazPorVoce({ j }: { j: Journey }) {
       {!atual ? (
         <div className="mt-4 rounded-2xl listrado-grafico p-4">
           <p className="text-sm text-fg-muted">Nada para fazer agora.</p>
-          <p className="mt-1 text-xs text-fg-subtle leading-snug">Quando uma conta se repetir por 3 meses (aluguel, internet, DAS), a Treeyo oferece lançar a próxima para você.</p>
+          <p className="mt-1 text-xs text-fg-subtle leading-snug">Quando uma conta se repetir por 3 meses (aluguel, internet, DAS), a Mintyo oferece lançar a próxima para você.</p>
         </div>
       ) : (
         <div className="mt-4 relative min-h-[172px]">
@@ -163,7 +163,7 @@ function FazPorVoce({ j }: { j: Journey }) {
               {feita ? (
                 <div className="flex items-center justify-between gap-3">
                   <p className="flex items-center gap-2 text-xs text-fg min-w-0">
-                    <span className="shrink-0 w-6 h-6 rounded-full bg-[#1fba11] text-[#06210a] flex items-center justify-center"><Check size={13} strokeWidth={3} /></span>
+                    <span className="shrink-0 w-6 h-6 rounded-full bg-[#8ccf1d] text-[#06210a] flex items-center justify-center"><Check size={13} strokeWidth={3} /></span>
                     <span className="leading-snug">Lançada como pendente para {dataExtensa(atual.date)}</span>
                   </p>
                   <button type="button" onClick={() => desfazer(atual)} className="shrink-0 text-xs font-medium text-fg-muted underline underline-offset-2 hover:text-fg">Desfazer</button>
@@ -197,7 +197,7 @@ function FazPorVoce({ j }: { j: Journey }) {
   );
 }
 
-/** Coluna da direita (como no modelo): projeção em cima e as ações da Treeyo embaixo.
+/** Coluna da direita (como no modelo): projeção em cima e as ações da Mintyo embaixo.
  *  No computador fica presa ao lado enquanto a página rola, logo abaixo da trilha. */
 export default function PainelLateral({ j }: { j: Journey }) {
   return (

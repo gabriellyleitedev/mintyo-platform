@@ -48,7 +48,7 @@ export function OQueMexeu({ mes, anterior, className = '' }: { mes: JourneyMonth
                 title={`${d.category}: ${formatarCentavos(d.before)} → ${formatarCentavos(d.now)}`}
                 className="flex items-center gap-3 rounded-2xl bg-fg/[0.035] px-3 py-2.5 min-w-0"
               >
-                <span className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${ajudou ? 'bg-[#1fba11]/12 text-marca' : 'bg-red-500/12 text-red-400'}`}>
+                <span className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${ajudou ? 'bg-[#8ccf1d]/12 text-marca' : 'bg-red-500/12 text-red-400'}`}>
                   {ajudou ? <TrendingUp size={15} /> : <TrendingDown size={15} />}
                 </span>
                 <div className="min-w-0 flex-1">

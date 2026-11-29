@@ -112,7 +112,7 @@ export function CartoesLado({ f }: { f: Forecast }) {
             // Previsto (listrado) contra o real (verde), como as barrinhas do modelo
             <div className="shrink-0 h-[70px] flex items-end gap-1.5" role="img" aria-label={`Previsto ${formatarCentavos(a.predicted)}, real ${formatarCentavos(a.actual)}`}>
               <span className="w-5 rounded-lg listrado-grafico" style={{ height: `${Math.max((Math.abs(a.predicted) / maiorPlacar) * 100, 14)}%` }} />
-              <span className="w-5 rounded-lg bg-[#1fba11]" style={{ height: `${Math.max((Math.abs(a.actual) / maiorPlacar) * 100, 14)}%` }} />
+              <span className="w-5 rounded-lg bg-[#8ccf1d]" style={{ height: `${Math.max((Math.abs(a.actual) / maiorPlacar) * 100, 14)}%` }} />
             </div>
           )}
         </div>

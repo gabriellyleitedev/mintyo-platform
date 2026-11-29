@@ -1,4 +1,4 @@
-// Regras de data do Treeyo.
+// Regras de data do Mintyo.
 
 /** Data de calendário no formato "AAAA-MM-DD" */
 export type DataISO = string;

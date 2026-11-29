@@ -63,7 +63,7 @@ function SeletorMes({ r, aoTrocar }: { r: MonthResult; aoTrocar: (mes: string) =
 function SemLancamentos() {
   return (
     <motion.div variants={itemVariants} className="mt-10 md:mt-6 mx-auto max-w-md w-full rounded-[22px] bg-card border border-line p-8 flex flex-col items-center text-center">
-      <span className="w-14 h-14 rounded-full bg-[#1fba11]/12 text-marca flex items-center justify-center">
+      <span className="w-14 h-14 rounded-full bg-[#8ccf1d]/12 text-marca flex items-center justify-center">
         <PieChart size={26} strokeWidth={1.75} />
       </span>
       <h2 className="mt-4 text-lg font-medium text-fg">Seu lucro aparece aqui</h2>
@@ -123,7 +123,7 @@ const Resultado = () => {
 
   return (
     <div className="relative w-full">
-      <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[420px]" style={{ background: 'radial-gradient(90% 70% at 50% 0%, rgba(31,186,17,0.36) 0%, rgba(31,186,17,0.1) 45%, transparent 75%)' }} />
+      <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[420px]" style={{ background: 'radial-gradient(90% 70% at 50% 0%, rgba(140,207,29,0.36) 0%, rgba(140,207,29,0.1) 45%, transparent 75%)' }} />
       <GlowTopo />
 
       <PageHeaderMobile titulo="Resultado (DRE)" modulo="dre" />

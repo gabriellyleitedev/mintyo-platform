@@ -147,7 +147,7 @@ export default function CalendarPicker({ value, onChange, customTrigger }: Calen
                           {naFaixa && (
                             <span
                               aria-hidden="true"
-                              className={`absolute inset-y-[3px] bg-[#1fba11]/15 ${ehInicio ? 'left-1/2' : 'left-0'} ${ehFim ? 'right-1/2' : 'right-0'} ${arredondaEsq && !ehInicio ? 'rounded-l-full' : ''} ${arredondaDir && !ehFim ? 'rounded-r-full' : ''}`}
+                              className={`absolute inset-y-[3px] bg-[#8ccf1d]/15 ${ehInicio ? 'left-1/2' : 'left-0'} ${ehFim ? 'right-1/2' : 'right-0'} ${arredondaEsq && !ehInicio ? 'rounded-l-full' : ''} ${arredondaDir && !ehFim ? 'rounded-r-full' : ''}`}
                             />
                           )}
                           <button
@@ -156,12 +156,12 @@ export default function CalendarPicker({ value, onChange, customTrigger }: Calen
                             aria-current={ehHoje ? 'date' : undefined}
                             className={`relative w-full h-full flex items-center justify-center rounded-full text-[13px] transition cursor-pointer ${
                               ehSelecionado
-                                ? 'bg-[#1fba11] text-white font-semibold shadow-[0_4px_14px_rgba(31,186,17,0.4)]'
+                                ? 'bg-[#8ccf1d] text-white font-semibold shadow-[0_4px_14px_rgba(140,207,29,0.4)]'
                                 : ehHoje
                                   ? temFaixa
                                     // Hoje como a outra ponta da faixa: círculo verde mais suave
-                                    ? 'bg-[#1fba11]/35 text-fg font-semibold ring-1 ring-[#1fba11]/70'
-                                    : 'text-marca font-semibold ring-1 ring-[#1fba11]/50 hover:bg-fg/10'
+                                    ? 'bg-[#8ccf1d]/35 text-fg font-semibold ring-1 ring-[#8ccf1d]/70'
+                                    : 'text-marca font-semibold ring-1 ring-[#8ccf1d]/50 hover:bg-fg/10'
                                   : 'text-fg hover:bg-fg/10'
                             }`}
                           >

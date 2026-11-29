@@ -48,7 +48,7 @@ export function ouvir(aoParcial: (texto: string) => void, sinal: AbortSignal): P
       aoParcial((final + parcial).trim());
     };
     r.onerror = (e) => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') reject(new MicrofoneBloqueado('Libere o microfone para a Treeyo no navegador'));
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') reject(new MicrofoneBloqueado('Libere o microfone para a Mintyo no navegador'));
     };
     r.onend = () => resolve(final.trim());
     sinal.addEventListener('abort', () => r.abort(), { once: true });
@@ -121,7 +121,7 @@ export async function falar(texto: string, sinal: AbortSignal, audio?: Promise<B
 }
 
 /**
- * Resposta longa: separa a primeira frase do resto, que fica pronta antes e a Treeyo já começa a falar.
+ * Resposta longa: separa a primeira frase do resto, que fica pronta antes e a Mintyo já começa a falar.
  * Curta fica inteira: cada parte gasta uma fala da cota (3 por minuto no grátis).
  */
 export function dividirFala(texto: string): string[] {

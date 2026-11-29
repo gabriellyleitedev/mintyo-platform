@@ -59,7 +59,7 @@ export default function SelectTreeyo<T extends string>({ value, onChange, option
                             className={({ active }) =>
                                 `cursor-pointer px-3 py-3 md:py-2 text-base md:text-sm flex items-center justify-between
                                 ${active
-                                    ? "bg-[#1fba11]/10 text-marca"
+                                    ? "bg-[#8ccf1d]/10 text-marca"
                                     : "text-fg"}`
                             }
                         >

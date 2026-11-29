@@ -94,7 +94,7 @@ function PainelVisaoGeral({ resumo, dataRef, setDataRef }: PainelProps) {
         // e não rola; os cards se ajustam.
         <div className="relative w-full flex flex-col painel-fixo:h-[calc(100dvh-4.25rem)]">
             {/* Celular: luz verde vinda do topo, atrás do cabeçalho de vidro e do saldo */}
-            <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[460px]" style={{ background: "radial-gradient(90% 70% at 50% 0%, rgba(31,186,17,0.42) 0%, rgba(31,186,17,0.12) 45%, transparent 75%)" }} />
+            <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[460px]" style={{ background: "radial-gradient(90% 70% at 50% 0%, rgba(140,207,29,0.42) 0%, rgba(140,207,29,0.12) 45%, transparent 75%)" }} />
             <Header data={dataRef} onDataChange={setDataRef} />
 
             <GlowTopo />

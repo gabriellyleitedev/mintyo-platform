@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Mic } from 'lucide-react';
-import MarcaTreeyo from '@/site/componentes/MarcaTreeyo';
+import MarcaMintyo from '@/site/componentes/MarcaMintyo';
 import { CENA_ASSISTENTE as C } from '@/site/textos';
 
-// Cena da seção Produto: a assistente da Treeyo em estilo HUD, sem tela de sistema.
+// Cena da seção Produto: a assistente da Mintyo em estilo HUD, sem tela de sistema.
 // O reator no centro reage à voz, a conversa aparece em legendas e os números surgem em volta, em ciclo.
 // Desenhada em 1200 x 640 (larga) ou 600 x 820 (compacta: celular e iPad em pé); a seção escala para caber.
 
@@ -47,7 +47,7 @@ function Reator({ vivo, rapido, aceso, centro }: { vivo: boolean; rapido: boolea
       {/* halo verde atrás, mais forte quando há voz */}
       <motion.div
         className="absolute -inset-24 rounded-full"
-        style={{ background: 'radial-gradient(closest-side, rgb(31 186 17 / 0.45), rgb(31 186 17 / 0.12) 55%, transparent)' }}
+        style={{ background: 'radial-gradient(closest-side, rgb(140 207 29 / 0.45), rgb(140 207 29 / 0.12) 55%, transparent)' }}
         animate={{ opacity: aceso ? (vivo ? [0.65, 1, 0.75, 1, 0.65] : 0.6) : 0.18, scale: vivo ? [1, 1.06, 1, 1.04, 1] : 1 }}
         transition={{ duration: 1.6, repeat: vivo ? Infinity : 0 }}
       />
@@ -61,7 +61,7 @@ function Reator({ vivo, rapido, aceso, centro }: { vivo: boolean; rapido: boolea
             <motion.line
               key={i}
               x1={x} y1={y} x2={160 + Math.cos(a) * 128} y2={160 + Math.sin(a) * 128}
-              stroke="#9dff4a" strokeWidth="2.2" strokeLinecap="round"
+              stroke="#b5ec4a" strokeWidth="2.2" strokeLinecap="round"
               style={{ transformOrigin: `${x}px ${y}px` }}
               animate={vivo ? { scale: [1, pico, 1.2, pico * 0.8, 1], opacity: [0.55, 1, 0.7, 1, 0.55] } : { scale: 1, opacity: aceso ? 0.55 : 0.2 }}
               transition={vivo ? { duration: 0.7 + (i % 6) * 0.11, repeat: Infinity, ease: 'easeInOut', delay: (i % 9) * 0.04 } : { duration: 0.4 }}
@@ -70,18 +70,18 @@ function Reator({ vivo, rapido, aceso, centro }: { vivo: boolean; rapido: boolea
         })}
       </svg>
       <motion.svg viewBox="0 0 320 320" className="absolute inset-0" animate={{ rotate: 360 }} transition={{ duration: rapido ? 3 : 14, repeat: Infinity, ease: 'linear' }}>
-        <circle cx="160" cy="160" r="104" fill="none" stroke="#1fba11" strokeOpacity={aceso ? 0.75 : 0.3} strokeWidth="1.2" strokeDasharray="3 7 22 7" />
+        <circle cx="160" cy="160" r="104" fill="none" stroke="#8ccf1d" strokeOpacity={aceso ? 0.75 : 0.3} strokeWidth="1.2" strokeDasharray="3 7 22 7" />
       </motion.svg>
       <motion.svg viewBox="0 0 320 320" className="absolute inset-0" animate={{ rotate: -360 }} transition={{ duration: rapido ? 2.2 : 20, repeat: Infinity, ease: 'linear' }}>
-        <circle cx="160" cy="160" r="92" fill="none" stroke="#b6ff3a" strokeOpacity={aceso ? 0.4 : 0.15} strokeWidth="1" strokeDasharray="1 5" />
+        <circle cx="160" cy="160" r="92" fill="none" stroke="#b5ec4a" strokeOpacity={aceso ? 0.4 : 0.15} strokeWidth="1" strokeDasharray="1 5" />
       </motion.svg>
       {/* núcleo de vidro com a logo verde */}
       <div
         className="absolute left-1/2 top-1/2 grid h-[150px] w-[150px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-white/[0.04] backdrop-blur-xl"
-        style={{ boxShadow: 'inset 0 2px 0 rgb(255 255 255 / 0.25), inset 0 -18px 36px -20px rgb(0 0 0 / 0.6), 0 0 60px rgb(31 186 17 / 0.35)' }}
+        style={{ boxShadow: 'inset 0 2px 0 rgb(255 255 255 / 0.25), inset 0 -18px 36px -20px rgb(0 0 0 / 0.6), 0 0 60px rgb(140 207 29 / 0.35)' }}
       >
-        <motion.span animate={{ opacity: aceso ? 1 : 0.5 }} className="text-[#1fba11] drop-shadow-[0_0_18px_rgb(31_186_17/0.8)]">
-          <MarcaTreeyo className="h-14 w-14" />
+        <motion.span animate={{ opacity: aceso ? 1 : 0.5 }} className="text-[#8ccf1d] drop-shadow-[0_0_18px_rgb(140_207_29/0.8)]">
+          <MarcaMintyo className="h-14 w-14" />
         </motion.span>
       </div>
     </div>
@@ -126,7 +126,7 @@ export default function CenaAssistente({ ativo, parado, compacta = false }: { at
           <motion.div
             key="clarao"
             className="pointer-events-none absolute rounded-full"
-            style={{ left: CENTRO.x - 280, top: CENTRO.y - 280, width: 560, height: 560, border: '2px solid rgb(157 255 74 / 0.6)' }}
+            style={{ left: CENTRO.x - 280, top: CENTRO.y - 280, width: 560, height: 560, border: '2px solid rgb(163 230 53 / 0.6)' }}
             initial={{ scale: 0.4, opacity: 0.9 }} animate={{ scale: 1.6, opacity: 0 }} exit={{ opacity: 0 }}
             transition={{ duration: 1.2, ease: 'easeOut' }}
           />
@@ -142,7 +142,7 @@ export default function CenaAssistente({ ativo, parado, compacta = false }: { at
             <motion.path
               key={i}
               d={`M${pos.ponta.x},${pos.ponta.y} L${pos.fim.x},${pos.fim.y}`}
-              stroke="#1fba11" strokeOpacity="0.55" strokeWidth="1" fill="none" strokeDasharray="2 4"
+              stroke="#8ccf1d" strokeOpacity="0.55" strokeWidth="1" fill="none" strokeDasharray="2 4"
               initial={false}
               animate={{ pathLength: numeros ? 1 : 0, opacity: numeros ? 1 : 0 }}
               transition={{ duration: 0.5, delay: parado ? 0 : i * 0.55 }}
@@ -159,7 +159,7 @@ export default function CenaAssistente({ ativo, parado, compacta = false }: { at
           animate={numeros ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 10, scale: 0.96 }}
           transition={{ duration: 0.5, delay: parado ? 0 : 0.25 + i * 0.55 }}
         >
-          <p className={`${L.rotulo} font-semibold uppercase leading-tight tracking-[0.1em] text-[#7dff4a]/80`}>{n.rotulo}</p>
+          <p className={`${L.rotulo} font-semibold uppercase leading-tight tracking-[0.1em] text-[#b5ec4a]/80`}>{n.rotulo}</p>
           <p className={`mt-1 ${L.valor} font-semibold leading-tight`}>{n.valor}</p>
         </motion.div>
       ))}
@@ -192,14 +192,14 @@ export default function CenaAssistente({ ativo, parado, compacta = false }: { at
       {/* o botão que liga tudo */}
       <div className="absolute inset-x-0 bottom-2 flex justify-center">
         <div className="flex items-center">
-          <span className={`rounded-l-2xl bg-gradient-to-r from-[#1fba11] to-[#158f0d] px-5 py-3 ${L.botao} font-medium shadow-[0_0_25px_rgb(31_186_17/0.4)]`}>
-            {aceso ? 'Ouvindo você' : 'Fale com a Treeyo'}
+          <span className={`rounded-l-2xl bg-gradient-to-r from-[#8ccf1d] to-[#5f9e0f] px-5 py-3 ${L.botao} font-medium shadow-[0_0_25px_rgb(140_207_29/0.4)]`}>
+            {aceso ? 'Ouvindo você' : 'Fale com a Mintyo'}
           </span>
           <motion.span
-            animate={{ backgroundColor: aceso ? '#1fba11' : '#0f1f12', boxShadow: aceso ? '0 0 34px rgb(31 186 17 / 1)' : '0 0 18px rgb(31 186 17 / 0.6)' }}
+            animate={{ backgroundColor: aceso ? '#8ccf1d' : '#0f1f12', boxShadow: aceso ? '0 0 34px rgb(140 207 29 / 1)' : '0 0 18px rgb(140 207 29 / 0.6)' }}
             className="grid h-[46px] w-[48px] place-items-center rounded-r-2xl border-l border-white/10"
           >
-            <Mic className={`h-[18px] w-[18px] ${aceso ? 'text-white' : 'text-[#2ad81a]'}`} />
+            <Mic className={`h-[18px] w-[18px] ${aceso ? 'text-white' : 'text-[#a3e635]'}`} />
           </motion.span>
         </div>
       </div>

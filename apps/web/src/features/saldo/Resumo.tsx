@@ -18,7 +18,7 @@ export function Anel({ fracao, Icone }: { fracao: number; Icone: LucideIcon }) {
       <svg aria-hidden="true" viewBox="0 0 40 40" className="absolute inset-0 -rotate-90">
         <circle cx="20" cy="20" r={r} fill="none" strokeWidth="3.5" className="stroke-fg/10" />
         <motion.circle
-          cx="20" cy="20" r={r} fill="none" strokeWidth="3.5" strokeLinecap="round" stroke="#1fba11"
+          cx="20" cy="20" r={r} fill="none" strokeWidth="3.5" strokeLinecap="round" stroke="#8ccf1d"
           strokeDasharray={volta}
           initial={{ strokeDashoffset: volta }}
           whileInView={{ strokeDashoffset: volta * (1 - f) }}
@@ -127,7 +127,7 @@ export function Pecas({ j }: { j: Journey }) {
             <p className="text-sm font-semibold text-fg tabular-nums">{Math.round(constancia * 100)}%</p>
           </div>
           <div className="mt-1.5 h-1 rounded-full listrado-grafico overflow-hidden" role="progressbar" aria-label="Semanas com lançamento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(constancia * 100)}>
-            <div className="h-full rounded-full bg-[#1fba11]" style={{ width: `${Math.round(constancia * 100)}%` }} />
+            <div className="h-full rounded-full bg-[#8ccf1d]" style={{ width: `${Math.round(constancia * 100)}%` }} />
           </div>
         </motion.div>
         <motion.div {...revelarAoRolar(4)} className={`${TONS[3]} rounded-[16px] px-4 py-2.5 flex-1 min-w-0`}>

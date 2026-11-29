@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, X } from 'lucide-react';
-import MarcaTreeyo from '@/site/componentes/MarcaTreeyo';
+import MarcaMintyo from '@/site/componentes/MarcaMintyo';
 import { dataISOParaBR } from '@/domain/datas';
 import { formatarCentavos } from '@/domain/dinheiro';
 import Aura, { FAIXAS } from './Aura';
@@ -10,10 +10,10 @@ import { lerFaixas } from './nivel';
 import { useAssistente, type ModoVoz, type Rascunho } from './AssistenteContext';
 
 const ROTULO: Record<Exclude<ModoVoz, 'parado' | 'acordando'>, string> = {
-  cumprimentando: 'Treeyo',
+  cumprimentando: 'Mintyo',
   ouvindo: 'Ouvindo',
   pensando: 'Pensando',
-  falando: 'Treeyo',
+  falando: 'Mintyo',
 };
 
 const TIPO = { INCOME: 'entrada', EXPENSE: 'saída', INVESTMENT: 'investimento' } as const;
@@ -78,7 +78,7 @@ function Orbe({ modo }: { modo: ModoVoz }) {
     <span className="relative w-16 h-16 -my-2 -ml-1 shrink-0 flex items-center justify-center">
       <svg viewBox="0 0 64 64" className="absolute inset-0 w-16 h-16" aria-hidden="true">
         {Array.from({ length: BARRAS }, (_, i) => (
-          <line key={i} ref={(el) => { barras.current[i] = el; }} stroke="#9dff4a" strokeWidth="1.6" strokeLinecap="round" />
+          <line key={i} ref={(el) => { barras.current[i] = el; }} stroke="#b5ec4a" strokeWidth="1.6" strokeLinecap="round" />
         ))}
       </svg>
       <motion.svg
@@ -88,10 +88,10 @@ function Orbe({ modo }: { modo: ModoVoz }) {
         animate={{ rotate: 360 }}
         transition={{ duration: modo === 'pensando' ? 2.5 : 8, repeat: Infinity, ease: 'linear' }}
       >
-        <circle cx="32" cy="32" r="22.5" fill="none" stroke="#1fba11" strokeOpacity="0.7" strokeWidth="1" strokeDasharray="2 4 10 4" />
+        <circle cx="32" cy="32" r="22.5" fill="none" stroke="#8ccf1d" strokeOpacity="0.7" strokeWidth="1" strokeDasharray="2 4 10 4" />
       </motion.svg>
-      <span className="relative w-10 h-10 rounded-full bg-[#0a160c] border border-[#1fba11]/50 text-[#1fba11] flex items-center justify-center shadow-[0_0_24px_rgba(31,186,17,0.55),inset_0_0_12px_rgba(31,186,17,0.25)]">
-        <MarcaTreeyo className="w-4.5 h-4.5" />
+      <span className="relative w-10 h-10 rounded-full bg-[#0a160c] border border-[#8ccf1d]/50 text-[#8ccf1d] flex items-center justify-center shadow-[0_0_24px_rgba(140,207,29,0.55),inset_0_0_12px_rgba(140,207,29,0.25)]">
+        <MarcaMintyo className="w-4.5 h-4.5" />
       </span>
     </span>
   );
@@ -113,7 +113,7 @@ export default function Presenca() {
           <motion.div
             key="destaque"
             aria-hidden="true"
-            className="fixed z-[96] pointer-events-none rounded-[22px] ring-2 ring-[#1fba11] shadow-[0_0_30px_rgba(31,186,17,0.45)]"
+            className="fixed z-[96] pointer-events-none rounded-[22px] ring-2 ring-[#8ccf1d] shadow-[0_0_30px_rgba(140,207,29,0.45)]"
             style={{ left: destaque.left - 6, top: destaque.top - 6, width: destaque.width + 12, height: destaque.height + 12 }}
             initial={{ opacity: 0, scale: 1.04 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -136,10 +136,10 @@ export default function Presenca() {
             transition={{ type: 'spring', stiffness: 120, damping: 20, mass: 0.9 }}
           >
             {cursor.clicando && (
-              <motion.span className="absolute -left-4 -top-4 w-8 h-8 rounded-full bg-[#1fba11]/40" initial={{ scale: 0.3, opacity: 1 }} animate={{ scale: 1.6, opacity: 0 }} transition={{ duration: 0.45 }} />
+              <motion.span className="absolute -left-4 -top-4 w-8 h-8 rounded-full bg-[#8ccf1d]/40" initial={{ scale: 0.3, opacity: 1 }} animate={{ scale: 1.6, opacity: 0 }} transition={{ duration: 0.45 }} />
             )}
             <svg width="26" height="26" viewBox="0 0 24 24" className="drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]">
-              <path d="M4 2.5 20 11l-7.2 1.6L9.6 19.6z" fill="#1fba11" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
+              <path d="M4 2.5 20 11l-7.2 1.6L9.6 19.6z" fill="#8ccf1d" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
             </svg>
           </motion.div>
         )}

@@ -1,3 +1,4 @@
+import LogoMintyo from '@/site/componentes/LogoMintyo';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -20,12 +21,12 @@ import { containerVariants, itemVariants } from '@/utils/animations';
 function SemLancamentos() {
   return (
     <motion.div variants={itemVariants} className="mt-10 md:mt-6 mx-auto max-w-md w-full rounded-[22px] bg-card border border-line p-8 flex flex-col items-center text-center">
-      <span className="w-14 h-14 rounded-full bg-[#1fba11]/12 text-marca flex items-center justify-center">
+      <span className="w-14 h-14 rounded-full bg-[#8ccf1d]/12 text-marca flex items-center justify-center">
         <Sprout size={26} strokeWidth={1.75} />
       </span>
       <h2 className="mt-4 text-lg font-medium text-fg">Sua jornada começa no primeiro lançamento</h2>
       <p className="mt-2 text-sm text-fg-muted">
-        Registre o que entrou e o que saiu. A Treeyo mostra quanto você cresceu, o que mexeu no saldo e lança as contas fixas por você.
+        Registre o que entrou e o que saiu. A Mintyo mostra quanto você cresceu, o que mexeu no saldo e lança as contas fixas por você.
       </p>
       <Link to={ROUTES.lancamento} className="mt-6 h-10 px-5 rounded-full bg-brand text-brand-ink text-sm font-semibold inline-flex items-center gap-2 hover:bg-brand-strong transition-colors">
         <Plus size={16} /> Registrar lançamento
@@ -67,7 +68,7 @@ function Jornada({ j }: { j: Journey }) {
               Sua evolução com
               {/* A logo no lugar da palavra, na altura das letras da frase. O PNG tem ~12% de sobra
                   transparente nas laterais (208 e 223 px de 1678): as margens negativas tiram essa sobra */}
-              <img src="/logo.png" alt="Treeyo" className="h-[1.6em] w-auto self-center -ml-[0.62em] -mr-[0.71em] translate-y-[0.04em]" />
+              <LogoMintyo className="self-center text-[1em] font-extrabold" />
             </h2>
             <div role="group" aria-label="Período" className="inline-flex p-1 rounded-full bg-card border border-line">
               {PERIODOS.map((p) => (
@@ -120,7 +121,7 @@ const EvolucaoSaldo = () => {
   return (
     <div className="relative w-full">
       {/* Celular: luz verde do topo, atrás do cabeçalho */}
-      <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[420px]" style={{ background: 'radial-gradient(90% 70% at 50% 0%, rgba(31,186,17,0.36) 0%, rgba(31,186,17,0.1) 45%, transparent 75%)' }} />
+      <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[420px]" style={{ background: 'radial-gradient(90% 70% at 50% 0%, rgba(140,207,29,0.36) 0%, rgba(140,207,29,0.1) 45%, transparent 75%)' }} />
       <GlowTopo />
 
       <PageHeaderMobile titulo="Evolução do Saldo" modulo="saldo" />

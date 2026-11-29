@@ -2,7 +2,7 @@ import { Mic } from 'lucide-react';
 import { useAssistente } from '@/features/assistente/AssistenteContext';
 
 /**
- * Botão "Fale com a Treeyo" (verde com o microfone ao lado): liga o Assistente por voz.
+ * Botão "Fale com a Mintyo" (verde com o microfone ao lado): liga o Assistente por voz.
  * Tocar de novo desliga. A conversa por texto fica só no campo da Smart IA, na Visão Geral.
  */
 export function BotaoTreeyo({ className = '' }: { className?: string }) {
@@ -14,18 +14,18 @@ export function BotaoTreeyo({ className = '' }: { className?: string }) {
         type="button"
         onClick={ativarVoz}
         aria-pressed={ativo}
-        className="bg-gradient-to-r from-[#1fba11] to-[#158f0d] rounded-l-2xl w-36 h-12 text-white text-sm font-medium shadow-[0_0_25px_rgba(31,186,17,0.4)] transition-all duration-300 group-hover:shadow-[0_0_40px_rgba(31,186,17,0.7)] shrink-0"
+        className="bg-[#8ccf1d] hover:bg-[#9bdb2c] rounded-l-2xl w-36 h-12 text-[#10200a] text-sm font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.45)] transition-colors duration-300 shrink-0"
       >
-        {ativo ? 'Desligar' : 'Fale com a Treeyo'}
+        {ativo ? 'Desligar' : 'Fale com a Mintyo'}
       </button>
       <button
         type="button"
         onClick={ativarVoz}
         aria-pressed={ativo}
-        aria-label={ativo ? 'Desligar o Assistente' : 'Falar com a Treeyo por voz'}
-        className={`w-12 h-12 rounded-r-2xl flex items-center justify-center border-l border-line shrink-0 transition-colors ${ativo ? 'bg-[#1fba11] shadow-[0_0_34px_rgba(31,186,17,1)]' : 'bg-[#0f1f12] shadow-[0_0_20px_rgba(31,186,17,0.8)] animate-pulse'}`}
+        aria-label={ativo ? 'Desligar o Assistente' : 'Falar com a Mintyo por voz'}
+        className={`w-12 h-12 rounded-r-2xl flex items-center justify-center border-l border-line shrink-0 transition-colors ${ativo ? 'bg-[#8ccf1d] shadow-[0_0_18px_rgba(140,207,29,0.55)]' : 'bg-fg/[0.06] hover:bg-fg/[0.1]'}`}
       >
-        <Mic className={`w-5 h-5 ${ativo ? 'text-white' : 'text-marca'}`} />
+        <Mic className={`w-5 h-5 ${ativo ? 'text-[#10200a]' : 'text-marca'}`} />
       </button>
     </div>
   );
