@@ -16,7 +16,7 @@ export default function LogoMintyo({
     <span
       role="img"
       aria-label="Mintyo"
-      className={`inline-flex items-center gap-[0.025em] font-extrabold leading-none tracking-[-0.03em] whitespace-nowrap ${className}`}
+      className={`inline-flex items-center gap-[0.025em] font-extrabold leading-none tracking-[-0.01em] whitespace-nowrap ${className}`}
       style={{ fontFamily: "'Sora', 'Inter', sans-serif" }}
     >
       <MarcaMintyo className={`h-[1.2em] w-[1.2em] shrink-0 ${verde}`} />
@@ -27,7 +27,7 @@ export default function LogoMintyo({
           <svg
             viewBox="0 0 40 40"
             aria-hidden
-            className={`absolute left-1/2 top-[-0.05em] h-[0.45em] w-[0.45em] -translate-x-[30%] ${verde}`}
+            className={`absolute left-1/2 top-[-0.13em] h-[0.45em] w-[0.45em] -translate-x-[30%] ${verde}`}
           >
             <path d="M4 36 C 4 16, 16 4, 36 4 C 36 24, 24 36, 4 36 Z" fill="currentColor" />
           </svg>
