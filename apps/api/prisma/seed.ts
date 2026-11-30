@@ -13,8 +13,8 @@ try {
 }
 
 export const SEED_USERS = {
-  dev: { id: '0193a5b0-0000-7000-8000-000000000001', email: 'teste@mintyo.dev', firstName: 'Ana', lastName: 'Souza' },
-  other: { id: '0193a5b0-0000-7000-8000-000000000002', email: 'outro@mintyo.dev', firstName: 'Bruno', lastName: 'Lima' },
+  dev: { id: '0193a5b0-0000-7000-8000-000000000001', email: 'teste@mintyo.dev', firstName: 'Gabrielly', lastName: 'Leite', nickname: 'Gabi' },
+  other: { id: '0193a5b0-0000-7000-8000-000000000002', email: 'outro@mintyo.dev', firstName: 'Bruno', lastName: 'Lima', nickname: 'Bruno' },
 } as const;
 
 // Senha só de desenvolvimento (o seed recusa produção); está no README.
@@ -83,7 +83,8 @@ async function semear(prisma: PrismaClient, chave: keyof typeof SEED_USERS) {
 
   // Recria do zero: rodar o seed de novo não duplica nada.
   await prisma.user.deleteMany({ where: { id: usuario.id } });
-  await prisma.user.create({ data: { ...usuario, passwordHash: await hashPassword(SENHA_DEV), emailVerifiedAt: new Date(), settings: { create: { nickname: usuario.firstName } } } });
+  const { nickname, ...dados } = usuario;
+  await prisma.user.create({ data: { ...dados, passwordHash: await hashPassword(SENHA_DEV), emailVerifiedAt: new Date(), settings: { create: { nickname } } } });
 
   const contas = await Promise.all(
     [...perfil.contas.map((nome) => ({ nome, kind: 'BANK' as const })), { nome: 'Espécie', kind: 'CASH' as const }].map(({ nome, kind }) =>

@@ -5,9 +5,9 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ErrorResponse } from '../src/common/filters/http-exception.filter.js';
 import { ORIGEM_LIBERADA, carregarApp } from './support/app.js';
 
-// A Ana do seed (npm run db:seed)
-const ANA_ID = '0193a5b0-0000-7000-8000-000000000001';
-const MODO_DEV = { NODE_ENV: 'test', AUTH_MODE: 'dev', DEV_USER_ID: ANA_ID, CORS_ORIGINS: ORIGEM_LIBERADA };
+// A Gabi do seed (npm run db:seed)
+const GABI_ID = '0193a5b0-0000-7000-8000-000000000001';
+const MODO_DEV = { NODE_ENV: 'test', AUTH_MODE: 'dev', DEV_USER_ID: GABI_ID, CORS_ORIGINS: ORIGEM_LIBERADA };
 
 describe('API (e2e)', () => {
   let app: INestApplication<Server>;
@@ -31,7 +31,7 @@ describe('API (e2e)', () => {
 
   it('GET /api/v1/users/me devolve o usuário de teste', async () => {
     const resposta = await request(app.getHttpServer()).get('/api/v1/users/me').expect(200);
-    expect(resposta.body).toEqual({ id: ANA_ID, email: 'teste@mintyo.dev', firstName: 'Ana', lastName: 'Souza' });
+    expect(resposta.body).toEqual({ id: GABI_ID, email: 'teste@mintyo.dev', firstName: 'Gabrielly', lastName: 'Leite' });
   });
 
   it('conecta ao banco na subida', async () => {
