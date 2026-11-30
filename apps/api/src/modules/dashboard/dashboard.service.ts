@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { aiCenter, type AiCenter, type CenterEntry } from '../../domain/ai-center.js';
 import { addDays, startOfMonth, todayIn, type IsoDate } from '../../domain/dates.js';
 import { centsFromBigInt, type Cents } from '../../domain/money.js';
 import {
@@ -91,6 +92,32 @@ export class DashboardService {
     const today = todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
     const entries = await this.categorizedEntries(userId);
     return { journey: journey(entries, today) };
+  }
+
+  /** Central da IA: o que ela fez, o que sugere e o que espera aprovação. */
+  async aiCenter(userId: string): Promise<AiCenter> {
+    const settings = await this.prisma.userSettings.findUnique({ where: { userId }, select: { timezone: true } });
+    const timezone = settings?.timezone ?? DEFAULT_TIMEZONE;
+    const rows = await this.prisma.transaction.findMany({
+      where: { userId, deletedAt: null },
+      select: {
+        id: true, type: true, status: true, amountCents: true, date: true, paymentMethod: true, origin: true, createdAt: true,
+        category: { select: { name: true } }, account: { select: { name: true } },
+      },
+    });
+    const entries: CenterEntry[] = rows.map((r) => ({
+      id: r.id,
+      type: r.type,
+      status: r.status,
+      amountCents: centsFromBigInt(r.amountCents),
+      date: r.date.toISOString().slice(0, 10),
+      category: r.category.name,
+      account: r.account.name,
+      paymentMethod: r.paymentMethod,
+      origin: r.origin,
+      createdOn: todayIn(timezone, r.createdAt),
+    }));
+    return aiCenter(entries, todayIn(timezone));
   }
 
   async result(userId: string, requestedMonth?: IsoMonth): Promise<ResultResponse> {

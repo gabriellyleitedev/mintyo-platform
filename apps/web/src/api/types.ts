@@ -4,6 +4,8 @@ export type TransactionType = 'INCOME' | 'EXPENSE' | 'INVESTMENT';
 export type TransactionStatus = 'COMPLETED' | 'PENDING';
 export type PaymentMethod = 'PIX' | 'DEBIT' | 'CREDIT' | 'CASH';
 export type AccountKind = 'BANK' | 'CASH';
+/** Quem criou o lançamento: a pessoa ou a IA (depois do "Confirmar") */
+export type TransactionOrigin = 'MANUAL' | 'ASSISTANT';
 
 export interface Account {
   id: string;
@@ -25,6 +27,7 @@ export interface Transaction {
   date: string;
   paymentMethod: PaymentMethod;
   description: string | null;
+  origin: TransactionOrigin;
   account: { id: string; name: string };
   category: { id: string; name: string };
   createdAt: string;
@@ -47,6 +50,7 @@ export interface TransactionInput {
   accountId: string;
   categoryId: string;
   description?: string;
+  origin?: TransactionOrigin;
 }
 
 export interface BalancePoint {
@@ -200,4 +204,40 @@ export interface Sessao {
   accessToken: string;
   expiresIn: number;
   user: UsuarioSessao;
+}
+
+// Central da IA (GET /dashboard/ai-center)
+export interface AiCenterDone {
+  /** Lançamentos feitos pela IA nos últimos 30 dias */
+  count: number;
+  income: number;
+  expenses: number;
+  allTime: number;
+  recent: { id: string; type: TransactionType; category: string; amount: number; date: string; createdOn: string }[];
+}
+
+export interface AiSuggestion {
+  kind: 'cash-negative' | 'cash-low' | 'expense-up' | 'profit-down' | 'profit-up';
+  tone: 'bad' | 'warn' | 'good';
+  title: string;
+  detail: string;
+  /** Pergunta pronta para o "Perguntar à Mintyo" */
+  question: string;
+}
+
+export interface AiApproval {
+  id: string;
+  kind: 'receive' | 'pay' | 'invest';
+  category: string;
+  account: string;
+  amount: number;
+  date: string;
+  daysLate: number;
+}
+
+export interface AiCenter {
+  today: string;
+  done: AiCenterDone;
+  suggestions: AiSuggestion[];
+  approvals: AiApproval[];
 }

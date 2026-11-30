@@ -29,6 +29,8 @@ export interface Lancamento {
   conta: string;
   /** Texto digitado quando o banco é "Outro" (guardado junto pelo formulário) */
   outroBanco: string;
+  /** Lançado pela IA, depois do "Confirmar" (aparece na Central da IA) */
+  origem?: 'assistente';
 }
 
 /** Bancos sugeridos no formulário ("Outro" permite digitar qualquer um) */

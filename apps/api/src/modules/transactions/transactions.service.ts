@@ -142,7 +142,7 @@ export class TransactionsService {
             description: item.description || null,
           };
           const current = byId.get(item.id);
-          if (!current) toCreate.push({ id: item.id, userId, ...data });
+          if (!current) toCreate.push({ id: item.id, userId, origin: item.origin, ...data });
           // Só regrava o que mudou: renomear uma categoria não reescreve os outros milhares de lançamentos
           else if (current.deletedAt || changed(current, data)) await tx.transaction.update({ where: { id: item.id }, data: { ...data, deletedAt: null } });
         }

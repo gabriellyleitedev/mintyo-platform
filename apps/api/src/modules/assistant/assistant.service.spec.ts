@@ -25,6 +25,7 @@ const prisma = {
 function ferramentas(saidas: Record<string, ToolOutcome> = {}) {
   const chamadas: { userId: string; name: string }[] = [];
   const tools = {
+    snapshot: () => Promise.resolve({ balance: 1234.5 }),
     run: (userId: string, call: { name: string }) => {
       chamadas.push({ userId, name: call.name });
       return call.name === 'quebra' ? Promise.reject(new Error('banco caiu')) : Promise.resolve(saidas[call.name] ?? { value: { ok: true } });
@@ -43,6 +44,13 @@ describe('AssistantService', () => {
     expect(ia.pedidos[0].system).toContain('Aninha');
   });
 
+  it('manda o resumo de agora junto, para responder sem ida extra às ferramentas', async () => {
+    const ia = new RoteiroIa([{ text: 'Você tem R$ 1.234,50.', calls: [] }]);
+    await new AssistantService(ia, ferramentas().tools, prisma).chat('u1', pergunta);
+    expect(ia.pedidos).toHaveLength(1);
+    expect(ia.pedidos[0].system).toContain('{"balance":1234.5}');
+  });
+
   it('roda a ferramenta com o usuário do login e devolve o resultado para a IA', async () => {
     const ia = new RoteiroIa([
       { text: '', calls: [{ id: 'c1', name: 'get_overview', args: { userId: 'outra-pessoa' } }], raw: { assinatura: 'x' } },
@@ -57,23 +65,37 @@ describe('AssistantService', () => {
     expect(ia.pedidos[1].turns.at(-1)).toEqual({ role: 'tool', results: [{ id: 'c1', name: 'get_overview', value: { balance: 10 } }] });
   });
 
-  it('junta as ações: a última tela pedida e os lançamentos para confirmar', async () => {
+  it('junta as ações: os lançamentos para confirmar, os últimos cards e a última tela pedida', async () => {
     const draft = { type: 'EXPENSE', status: 'COMPLETED', amountCents: 100, date: '2026-11-26', paymentMethod: 'PIX', account: 'Nubank', category: 'Luz', description: '' };
     const ia = new RoteiroIa([
-      { text: '', calls: [{ name: 'open_page', args: {} }, { name: 'propose_transaction', args: {} }, { name: 'open_page', args: {} }] },
+      {
+        text: '',
+        calls: [
+          { name: 'open_page', args: {} }, { name: 'show_cards', args: {} }, { name: 'propose_transaction', args: {} },
+          { name: 'show_cards', args: {} }, { name: 'open_page', args: {} },
+        ],
+      },
       { text: 'Pronto, é só confirmar.', calls: [] },
     ]);
-    let n = 0;
+    let telas = 0;
+    let cards = 0;
     const tools = {
+      snapshot: () => Promise.resolve({}),
       run: (_u: string, call: { name: string }) =>
         Promise.resolve(
           call.name === 'open_page'
-            ? { value: {}, action: { type: 'navigate', page: n++ === 0 ? 'result' : 'forecast', steps: [] } }
-            : { value: {}, action: { type: 'confirm_transaction', draft } },
+            ? { value: {}, action: { type: 'navigate', page: telas++ === 0 ? 'result' : 'forecast', steps: [] } }
+            : call.name === 'show_cards'
+              ? { value: {}, action: { type: 'show', cards: [{ kind: cards++ === 0 ? 'balance' : 'pending' }] } }
+              : { value: {}, action: { type: 'confirm_transaction', draft } },
         ),
     } as unknown as AssistantTools;
     const { actions } = await new AssistantService(ia, tools, prisma).chat('u1', pergunta);
-    expect(actions).toEqual([{ type: 'confirm_transaction', draft }, { type: 'navigate', page: 'forecast', steps: [] }]);
+    expect(actions).toEqual([
+      { type: 'confirm_transaction', draft },
+      { type: 'show', cards: [{ kind: 'pending' }] },
+      { type: 'navigate', page: 'forecast', steps: [] },
+    ]);
   });
 
   it('ferramenta com erro vira aviso para a IA, sem derrubar a conversa', async () => {

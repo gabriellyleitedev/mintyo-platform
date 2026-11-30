@@ -97,10 +97,12 @@ function Orbe({ modo }: { modo: ModoVoz }) {
   );
 }
 
-/** Assistente por voz: luz verde na borda da tela, legenda, a setinha que usa o sistema e os lançamentos para confirmar. */
+/** Assistente por voz mostrando uma página: luz verde na borda, a ilha com a legenda, a setinha e os lançamentos para confirmar. */
 export default function Presenca() {
-  const { modo, legenda, encerrarVoz, rascunhos, confirmar, descartar, cursor, destaque, chatAberto } = useAssistente();
-  const ativo = modo !== 'parado';
+  const { modo, legenda, encerrarVoz, rascunhos, confirmar, descartar, cursor, destaque, chatAberto, passeando } = useAssistente();
+  // Fora de uma página do painel, a conversa por voz é a tela cheia (Imersivo)
+  const ativo = modo !== 'parado' && passeando;
+  const imersivo = modo !== 'parado' && !passeando;
 
   return createPortal(
     <>
@@ -173,7 +175,7 @@ export default function Presenca() {
               </button>
             </motion.div>
           )}
-          {!chatAberto && rascunhos.map((r) => (
+          {!chatAberto && !imersivo && rascunhos.map((r) => (
             <motion.div key={r.id} className="pointer-events-auto" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}>
               <CartaoRascunho r={r} aoConfirmar={() => confirmar(r.id)} aoDescartar={() => descartar(r.id)} />
             </motion.div>

@@ -16,6 +16,7 @@ export interface TransactionResponse {
   date: string;
   paymentMethod: TransactionWithRefs['paymentMethod'];
   description: string | null;
+  origin: TransactionWithRefs['origin'];
   account: { id: string; name: string };
   category: { id: string; name: string };
   createdAt: Date;
@@ -35,6 +36,7 @@ export function toTransactionResponse(t: TransactionWithRefs): TransactionRespon
     date: t.date.toISOString().slice(0, 10),
     paymentMethod: t.paymentMethod,
     description: t.description,
+    origin: t.origin,
     account: t.account,
     category: t.category,
     createdAt: t.createdAt,

@@ -4,6 +4,7 @@ import { Toaster, type DefaultToastOptions } from "react-hot-toast";
 import { Analytics } from '@vercel/analytics/react';
 import Layout from '@/components/layout/Layout'
 import VisaoGeral from '@/pages/VisaoGeral'
+import CentralIA from '@/pages/CentralIA'
 import Lancamento from '@/pages/Lancamento'
 import EvolucaoSaldo from '@/pages/EvolucaoSaldo'
 import FluxoProjetado from '@/pages/FluxoProjetado'
@@ -19,6 +20,7 @@ import { NotificationProvider } from '@/context/NotificationContext';
 import { AssistenteProvider } from '@/features/assistente/AssistenteContext';
 import ChatAssistente from '@/features/assistente/ChatAssistente';
 import Presenca from '@/features/assistente/Presenca';
+import Imersivo from '@/features/assistente/Imersivo';
 import { ROUTES } from '@/constants/navigation';
 import { ROTAS_SITE } from '@/site/rotas';
 
@@ -75,8 +77,9 @@ function Rotas() {
           <Route path={ROTAS_SITE.demo} element={<AbrirDemo />} />
 
           {/* Painel: só abre com sessão */}
-          <Route element={<RotaProtegida><LancamentosProvider><AssistenteProvider><Layout /><Presenca /><ChatAssistente /></AssistenteProvider></LancamentosProvider></RotaProtegida>}>
+          <Route element={<RotaProtegida><LancamentosProvider><AssistenteProvider><Layout /><Presenca /><Imersivo /><ChatAssistente /></AssistenteProvider></LancamentosProvider></RotaProtegida>}>
             <Route path={ROUTES.visaoGeral} element={<VisaoGeral />} />
+            <Route path={ROUTES.centralIA} element={<CentralIA />} />
             <Route path={ROUTES.lancamento} element={<Lancamento />} />
             <Route path={ROUTES.evolucaoSaldo} element={<EvolucaoSaldo />} />
 

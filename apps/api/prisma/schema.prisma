@@ -26,6 +26,12 @@ enum PaymentMethod {
   CASH
 }
 
+// Quem criou o lançamento: a pessoa ou a IA (com a confirmação dela)
+enum TransactionOrigin {
+  MANUAL
+  ASSISTANT
+}
+
 // Semente, Broto e Árvore
 enum Plan {
   SEED
@@ -128,6 +134,7 @@ model Transaction {
   accountId     String            @db.Uuid
   categoryId    String            @db.Uuid
   description   String?
+  origin        TransactionOrigin @default(MANUAL)
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
   deletedAt     DateTime?

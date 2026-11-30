@@ -2,7 +2,7 @@ import { demoAtiva } from '@/demo/demo';
 import { api, apiArquivo } from './client';
 import type { PaymentMethod, TransactionType } from './types';
 
-export type PaginaAssistente = 'overview' | 'new_transaction' | 'balance' | 'result' | 'forecast' | 'settings';
+export type PaginaAssistente = 'overview' | 'ai_center' | 'new_transaction' | 'balance' | 'result' | 'forecast' | 'settings';
 
 export interface RascunhoLancamento {
   type: TransactionType;
@@ -15,9 +15,24 @@ export interface RascunhoLancamento {
   description: string;
 }
 
+interface Grupo {
+  count: number;
+  total: number;
+}
+
+/** Cards que a IA traz para a tela; os números vêm da API (centavos) */
+export type CartaoTela =
+  | { kind: 'balance'; balance: number; monthChange: number }
+  | { kind: 'month_result'; month: string; income: number; expenses: number; result: number; marginPercent: number | null }
+  | { kind: 'top_expenses'; month: string; total: number; categories: { category: string; amount: number }[] }
+  | { kind: 'cash_forecast'; endBalance: number; lowest: { date: string; balance: number }; series: { date: string; balance: number }[] }
+  | { kind: 'pending'; overdue: Grupo; next7Days: Grupo; items: { type: TransactionType; category: string; amount: number; date: string }[] }
+  | { kind: 'suggestions'; items: { tone: 'bad' | 'warn' | 'good'; title: string; detail: string }[] };
+
 export type AcaoAssistente =
   | { type: 'navigate'; page: PaginaAssistente; steps: string[] }
-  | { type: 'confirm_transaction'; draft: RascunhoLancamento };
+  | { type: 'confirm_transaction'; draft: RascunhoLancamento }
+  | { type: 'show'; cards: CartaoTela[] };
 
 export interface MensagemAssistente {
   role: 'user' | 'assistant';

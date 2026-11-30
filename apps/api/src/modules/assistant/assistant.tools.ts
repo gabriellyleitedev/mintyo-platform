@@ -10,8 +10,9 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import { DashboardService } from '../dashboard/dashboard.service.js';
 import { toDbDate, toTransactionResponse, transactionInclude, type TransactionResponse } from '../transactions/transaction.mapper.js';
 import type { AiTool, AiToolCall } from './ai-provider.js';
+import { buildCard, CARD_KINDS, MAX_CARDS, type CardKind, type ScreenCard } from './assistant.cards.js';
 
-export const PAGES = ['overview', 'new_transaction', 'balance', 'result', 'forecast', 'settings'] as const;
+export const PAGES = ['overview', 'ai_center', 'new_transaction', 'balance', 'result', 'forecast', 'settings'] as const;
 export type Page = (typeof PAGES)[number];
 
 /** Pontos da tela que o Assistente pode tocar ou mostrar, na ordem pedida (a tela marca com data-assistente) */
@@ -34,9 +35,14 @@ export interface TransactionDraft {
 }
 
 /** O que a tela faz depois da resposta. Lançar sempre passa pela confirmação da pessoa. */
-export type AssistantAction = { type: 'navigate'; page: Page; steps: Target[] } | { type: 'confirm_transaction'; draft: TransactionDraft };
+export type AssistantAction =
+  | { type: 'navigate'; page: Page; steps: Target[] }
+  | { type: 'confirm_transaction'; draft: TransactionDraft }
+  | { type: 'show'; cards: ScreenCard[] };
 
 const LIST_LIMIT = 30;
+// Campos em centavos nos cards: vão para a IA em reais
+const CENT_FIELDS = new Set(['balance', 'monthChange', 'income', 'expenses', 'result', 'total', 'amount', 'endBalance']);
 const DEFAULT_TIMEZONE = 'America/Sao_Paulo';
 
 // Valores vão para a IA em reais (número com centavos): ela erra menos do que com centavos.
@@ -56,7 +62,7 @@ const brief = (t: TransactionResponse) => ({
 export const TOOLS: readonly AiTool[] = [
   {
     name: 'get_overview',
-    description: 'Saldo de hoje, entradas e saídas do mês, contas atrasadas / que vencem hoje / nos próximos 7 dias, últimos lançamentos e o limite anual do MEI.',
+    description: 'Saldo de hoje, entradas e saídas do mês, contas atrasadas / que vencem hoje / nos próximos 7 dias e últimos lançamentos.',
     parameters: { type: 'object', properties: {} },
   },
   {
@@ -80,13 +86,32 @@ export const TOOLS: readonly AiTool[] = [
   },
   {
     name: 'get_forecast',
-    description: 'Fluxo de caixa projetado: saldo previsto, o dia de menor saldo, contas previstas e avisos (vai faltar dinheiro, contas atrasadas, limite do MEI).',
+    description: 'Fluxo de caixa projetado: saldo previsto, o dia de menor saldo, contas previstas e avisos (vai faltar dinheiro, contas atrasadas).',
     parameters: { type: 'object', properties: { days: { type: 'integer', description: `Dias para a frente: ${HORIZONS.join(', ')}. Padrão: 30` } } },
   },
   {
     name: 'get_balance_history',
     description: 'Evolução do saldo mês a mês, reserva (quantos meses de custo o saldo cobre), metas alcançadas, contas que se repetem e melhor/pior mês.',
     parameters: { type: 'object', properties: {} },
+  },
+  {
+    name: 'get_ai_center',
+    description: 'Central da IA: o que você lançou para a pessoa nos últimos 30 dias, suas sugestões com o porquê (saldo negativo ou baixo, gasto que subiu, lucro do último mês) e as contas atrasadas ou da semana esperando a pessoa marcar como pagas. Use quando pedirem sugestões, o que fazer ou o que está pendente.',
+    parameters: { type: 'object', properties: {} },
+  },
+  {
+    name: 'show_cards',
+    description:
+      `Traz cards com números para a tela, em volta de você, enquanto fala. Use quando a pessoa pedir para ver, mostrar ou comparar, ou quando o número fica mais claro visto do que falado (no máximo ${MAX_CARDS}). Não use em toda resposta. ` +
+      'balance = saldo de hoje; month_result = entradas, saídas e lucro do mês; top_expenses = para onde foi o dinheiro no mês; cash_forecast = como o caixa anda nos próximos 30 dias; pending = contas atrasadas e da semana; suggestions = suas sugestões da Central da IA.',
+    parameters: {
+      type: 'object',
+      properties: {
+        cards: { type: 'array', items: { type: 'string', enum: [...CARD_KINDS] } },
+        month: { type: 'string', description: 'AAAA-MM para month_result e top_expenses. Padrão: mês atual' },
+      },
+      required: ['cards'],
+    },
   },
   {
     name: 'list_accounts_and_categories',
@@ -114,7 +139,7 @@ export const TOOLS: readonly AiTool[] = [
   {
     name: 'open_page',
     description:
-      'Abre uma tela do sistema na frente da pessoa: overview (Visão Geral), new_transaction (lançar), balance (Evolução do Saldo), result (Resultado/DRE), forecast (Fluxo Projetado), settings (Configurações). ' +
+      'Abre uma tela do sistema na frente da pessoa: overview (Visão Geral), ai_center (Central da IA), new_transaction (lançar), balance (Evolução do Saldo), result (Resultado/DRE), forecast (Fluxo Projetado), settings (Configurações). ' +
       'Use sempre que a pessoa pedir para ir, ver ou mostrar algo. Em steps, diga o que tocar e mostrar na tela, na ordem (ex.: forecast.horizon-60 e depois forecast.upcoming). Os dados você pega com as outras ferramentas.',
     parameters: {
       type: 'object',
@@ -156,6 +181,10 @@ export class AssistantTools {
         return { value: await this.forecast(userId, a.days) };
       case 'get_balance_history':
         return { value: await this.history(userId) };
+      case 'get_ai_center':
+        return { value: await this.aiCenter(userId) };
+      case 'show_cards':
+        return this.showCards(userId, a);
       case 'list_accounts_and_categories':
         return { value: await this.catalog(userId) };
       case 'propose_transaction':
@@ -173,6 +202,19 @@ export class AssistantTools {
       default:
         return { value: { error: `Ferramenta desconhecida: ${call.name}` } };
     }
+  }
+
+  /** Resumo de agora, junto da pergunta: a maioria das respostas sai sem ida extra às ferramentas */
+  async snapshot(userId: string) {
+    const [o, c] = await Promise.all([this.dashboard.overview(userId), this.dashboard.aiCenter(userId)]);
+    return {
+      balance: reais(o.balance),
+      thisMonth: { income: reais(o.month.income), expenses: reais(o.month.expenses), result: reais(o.month.result) },
+      overdue: { count: o.pending.overdue.items.length, total: reais(o.pending.overdue.total) },
+      dueToday: { count: o.pending.dueToday.items.length, total: reais(o.pending.dueToday.total) },
+      next7Days: { count: o.pending.next7Days.items.length, total: reais(o.pending.next7Days.total) },
+      suggestions: c.suggestions.map((s) => s.title),
+    };
   }
 
   private async overview(userId: string) {
@@ -268,6 +310,28 @@ export class AssistantTools {
       bestMonth: j.achievements.bestMonth && { month: j.achievements.bestMonth.month, result: reais(j.achievements.bestMonth.result) },
       worstMonth: j.achievements.worstMonth && { month: j.achievements.worstMonth.month, result: reais(j.achievements.worstMonth.result) },
     };
+  }
+
+  private async aiCenter(userId: string) {
+    const c = await this.dashboard.aiCenter(userId);
+    return {
+      today: c.today,
+      doneLast30Days: { count: c.done.count, income: reais(c.done.income), expenses: reais(c.done.expenses), allTime: c.done.allTime },
+      suggestions: c.suggestions.map((s) => `${s.title}. ${s.detail}`),
+      waitingApproval: c.approvals.map((a) => ({ kind: a.kind, category: a.category, amount: reais(a.amount), date: a.date, daysLate: a.daysLate })),
+    };
+  }
+
+  // Os números de cada card vêm da API; para a IA volta um resumo em reais para ela comentar
+  private async showCards(userId: string, a: Record<string, unknown>): Promise<ToolOutcome> {
+    const kinds = [...new Set(Array.isArray(a.cards) ? a.cards : [])]
+      .map((k) => oneOf(k, CARD_KINDS))
+      .filter((k): k is CardKind => !!k)
+      .slice(0, MAX_CARDS);
+    if (!kinds.length) return { value: { error: `Escolha entre: ${CARD_KINDS.join(', ')}` } };
+    const month = typeof a.month === 'string' && isIsoMonth(a.month) ? a.month : undefined;
+    const cards = await Promise.all(kinds.map((kind) => buildCard(this.dashboard, userId, kind, month)));
+    return { value: { shown: kinds, onScreen: JSON.parse(JSON.stringify(cards, (k, v: unknown) => (CENT_FIELDS.has(k) && typeof v === 'number' ? reais(v) : v))) as unknown }, action: { type: 'show', cards } };
   }
 
   private async catalog(userId: string) {

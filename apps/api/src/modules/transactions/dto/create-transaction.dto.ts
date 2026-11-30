@@ -3,7 +3,7 @@ import { Transform } from 'class-transformer';
 import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 import { IsCalendarDate } from '../../../common/validation/is-calendar-date.js';
 import { MAX_AMOUNT_CENTS } from '../../../domain/money.js';
-import { PaymentMethod, TransactionStatus, TransactionType } from '../../../generated/prisma/enums.js';
+import { PaymentMethod, TransactionOrigin, TransactionStatus, TransactionType } from '../../../generated/prisma/enums.js';
 
 export class CreateTransactionDto {
   // O app gera o id (UUID) para já usar o lançamento antes da resposta; o banco garante que é único.
@@ -48,4 +48,9 @@ export class CreateTransactionDto {
   @MaxLength(200)
   @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   description?: string;
+
+  @ApiPropertyOptional({ enum: TransactionOrigin, default: TransactionOrigin.MANUAL, description: 'ASSISTANT quando veio de um rascunho da IA. Não muda depois' })
+  @IsOptional()
+  @IsEnum(TransactionOrigin)
+  origin?: TransactionOrigin;
 }

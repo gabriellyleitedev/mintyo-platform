@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createTransaction, fetchAllTransactions, replaceTransactions, toLancamento } from './transactions';
+import { createTransaction, fetchAllTransactions, replaceTransactions, toLancamento, updateTransaction } from './transactions';
 import type { Transaction } from './types';
 
 const transacao = (parcial: Partial<Transaction> = {}): Transaction => ({
@@ -10,6 +10,7 @@ const transacao = (parcial: Partial<Transaction> = {}): Transaction => ({
   date: '2026-11-21',
   paymentMethod: 'PIX',
   description: null,
+  origin: 'MANUAL',
   account: { id: 'conta-1', name: 'Nubank PJ' },
   category: { id: 'cat-1', name: 'Aluguel' },
   createdAt: '2026-11-21T12:00:00Z',
@@ -45,6 +46,10 @@ describe('toLancamento', () => {
   ] as const)('%s + %s vira %s / %s', (type, status, tipo, situacao) => {
     expect(toLancamento(transacao({ type, status }))).toMatchObject({ tipo, status: situacao });
   });
+
+  it('o que a IA lançou vem marcado', () => {
+    expect(toLancamento(transacao({ origin: 'ASSISTANT' })).origem).toBe('assistente');
+  });
 });
 
 describe('createTransaction', () => {
@@ -68,6 +73,28 @@ describe('createTransaction', () => {
       id: 'id-do-app', type: 'INVESTMENT', status: 'PENDING', amountCents: 29, date: '2026-11-21',
       paymentMethod: 'CASH', accountId: 'conta-esp', categoryId: 'cat-9',
     });
+  });
+});
+
+describe('origem do lançamento', () => {
+  const daIA = { id: 'x', tipo: 'Saída', data: '2026-11-21', dataDisplay: '', categoria: 'Energia', valor: 10, status: 'Pago', metodo: 'Pix', conta: 'Itaú', outroBanco: '', origem: 'assistente' } as const;
+
+  it('vai na criação e na troca da lista, mas nunca na edição (a API recusa)', async () => {
+    const fetchFalso = vi.fn<(url: string, opcoes: RequestInit) => Promise<Response>>((url) => {
+      if (url.endsWith('/accounts')) return Promise.resolve(json({ id: 'c', name: 'Itaú', kind: 'BANK' }));
+      if (url.endsWith('/categories')) return Promise.resolve(json({ id: 'k', type: 'EXPENSE', name: 'Energia' }));
+      return Promise.resolve(json(transacao()));
+    });
+    vi.stubGlobal('fetch', fetchFalso);
+
+    await createTransaction(daIA);
+    await updateTransaction(daIA);
+    await replaceTransactions([daIA]);
+
+    const corpo = (metodo: string) => JSON.parse(fetchFalso.mock.calls.find(([u, o]) => u.includes('/transactions') && o.method === metodo)![1].body as string) as Record<string, unknown>;
+    expect(corpo('POST').origin).toBe('ASSISTANT');
+    expect(corpo('PATCH')).not.toHaveProperty('origin');
+    expect((corpo('PUT').items as Record<string, unknown>[])[0].origin).toBe('ASSISTANT');
   });
 });
 

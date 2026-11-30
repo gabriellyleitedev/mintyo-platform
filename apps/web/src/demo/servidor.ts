@@ -1,11 +1,12 @@
 // Servidor de mentira da demonstração: responde às rotas da API na memória da aba, sem rede e sem gravar nada
+import { aiCenter } from '../../../api/src/domain/ai-center';
 import { addDays, startOfMonth } from '../../../api/src/domain/dates';
 import { forecast, type Horizon } from '../../../api/src/domain/forecast';
 import { journey } from '../../../api/src/domain/journey';
 import { monthOf, monthResult } from '../../../api/src/domain/result';
 import { balanceAt, balanceSeries, pendingByUrgency, periodTotals } from '../../../api/src/domain/overview';
 import { ApiError, type RequestOptions } from '@/api/client';
-import type { Account, AccountKind, Category, Forecast, JourneyResponse, MonthResult, Overview, Transaction, TransactionInput, TransactionPage, TransactionType } from '@/api/types';
+import type { Account, AccountKind, AiCenter, Category, Forecast, JourneyResponse, MonthResult, Overview, Transaction, TransactionInput, TransactionPage, TransactionType } from '@/api/types';
 import { dataLocalISO, type DataISO } from '@/domain/datas';
 import { compararIdsDesc, novoIdLancamento } from '@/utils/id';
 
@@ -39,7 +40,7 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
     const agora = new Date().toISOString();
     return {
       id, type: dados.type, status: dados.status, amountCents: dados.amountCents, date: dados.date, paymentMethod: dados.paymentMethod,
-      description: dados.description ?? null, account: { id: c.id, name: c.name }, category: { id: k.id, name: k.name }, createdAt: agora, updatedAt: agora,
+      description: dados.description ?? null, origin: dados.origin ?? 'MANUAL', account: { id: c.id, name: c.name }, category: { id: k.id, name: k.name }, createdAt: agora, updatedAt: agora,
     };
   };
   const montarPorId = (id: string, dados: TransactionInput) => {
@@ -83,6 +84,8 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
 
   const comNomes = () => lancamentos.map((l) => ({ ...l, category: l.category.name, account: l.account.name }));
   const jornada = (): JourneyResponse => ({ journey: journey(comNomes(), hoje) });
+  // Sem data de cadastro de verdade: o que a IA lançou conta como feito no próprio dia
+  const central = (): AiCenter => aiCenter(comNomes().map((l) => ({ ...l, createdOn: l.date < hoje ? l.date : hoje })), hoje);
   const previsao = (dias: number): Forecast => forecast(comNomes(), hoje, ([30, 60, 90, 180].includes(dias) ? dias : 90) as Horizon);
 
   trocarLista(exemplos(hoje));
@@ -90,6 +93,7 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
   const rotear = (path: string, { method = 'GET', body, query = {} }: RequestOptions): unknown => {
     const [, recurso, id, acao] = path.split('/');
     const rota = `${method} /${recurso}`;
+    if (rota === 'GET /dashboard' && id === 'ai-center') return central();
     if (rota === 'GET /dashboard' && id === 'journey') return jornada();
     if (rota === 'GET /dashboard' && id === 'forecast') return previsao(Number(query.days ?? 90));
     if (rota === 'GET /dashboard' && id === 'result') return resultado(String(query.month ?? monthOf(hoje)));
@@ -190,5 +194,11 @@ function exemplos(hoje: DataISO): ItemTroca[] {
   por('EXPENSE', addDays(hoje, -3), 2865, 'Fornecedores', { status: 'PENDING' });
   por('EXPENSE', hoje, 1200, 'Ferramentas', { status: 'PENDING' });
   por('INCOME', addDays(hoje, 3), 12500, 'Projetos');
+  por('INCOME', addDays(hoje, -5), 7200, 'Consultoria', { status: 'PENDING' });
+
+  // O que a IA lançou (aparece na Central da IA)
+  por('EXPENSE', addDays(hoje, -2), 640, 'Energia', { origin: 'ASSISTANT' });
+  por('EXPENSE', addDays(hoje, -4), 9000, 'Marketing', { origin: 'ASSISTANT' });
+  por('INCOME', addDays(hoje, -6), 4800, 'Projetos', { origin: 'ASSISTANT' });
   return itens;
 }

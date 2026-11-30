@@ -24,8 +24,12 @@ export function toLancamento(t: Transaction): Lancamento {
     metodo: METODO[t.paymentMethod],
     conta: t.account.name,
     outroBanco: '',
+    ...(t.origin === 'ASSISTANT' && { origem: 'assistente' as const }),
   };
 }
+
+// A origem só vai na criação: depois ela não muda
+const origemDe = (l: Lancamento) => (l.origem === 'assistente' ? { origin: 'ASSISTANT' as const } : {});
 
 const isRealizado = (l: Lancamento) => l.status === 'Pago' || l.status === 'Executado';
 
@@ -59,7 +63,7 @@ export async function fetchAllTransactions(signal?: AbortSignal): Promise<Transa
 }
 
 export async function createTransaction(l: Lancamento): Promise<Transaction> {
-  return api<Transaction>('/transactions', { method: 'POST', body: { id: l.id, ...(await toInput(l)) } });
+  return api<Transaction>('/transactions', { method: 'POST', body: { id: l.id, ...(await toInput(l)), ...origemDe(l) } });
 }
 
 export async function updateTransaction(l: Lancamento): Promise<Transaction> {
@@ -80,6 +84,7 @@ export function replaceTransactions(lista: readonly Lancamento[]) {
       accountName: especie ? CONTA_ESPECIE : l.conta,
       accountKind: especie ? 'CASH' : 'BANK',
       categoryName: l.categoria,
+      ...origemDe(l),
     };
   });
   return api<{ total: number }>('/transactions', { method: 'PUT', body: { items } });

@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUp, X } from 'lucide-react';
 import MarcaMintyo from '@/site/componentes/MarcaMintyo';
 import { useAssistente } from './AssistenteContext';
+import { CartaoNaTela } from './CartoesNaTela';
 import { CartaoRascunho } from './Presenca';
 
 const SUGESTOES = ['Quanto entrou este mês?', 'Tenho conta atrasada?', 'Como fica meu caixa nos próximos 60 dias?', 'Qual foi meu maior gasto do mês?'];
@@ -87,7 +88,14 @@ export default function ChatAssistente() {
                     <span className="mt-0.5 w-6 h-6 rounded-full bg-[#8ccf1d]/15 text-marca flex items-center justify-center shrink-0">
                       <MarcaMintyo className="w-3 h-3" />
                     </span>
-                    <p className={`text-sm leading-relaxed whitespace-pre-wrap ${m.erro ? 'text-fg-muted' : 'text-fg'}`}>{m.text}</p>
+                    <div className="min-w-0 flex flex-col gap-3">
+                      <p className={`text-sm leading-relaxed whitespace-pre-wrap ${m.erro ? 'text-fg-muted' : 'text-fg'}`}>{m.text}</p>
+                      {m.cartoes && m.cartoes.length > 0 && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {m.cartoes.map((c, n) => <CartaoNaTela key={`${c.kind}-${n}`} c={c} estilo="painel" ordem={n} />)}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 ),
               )}

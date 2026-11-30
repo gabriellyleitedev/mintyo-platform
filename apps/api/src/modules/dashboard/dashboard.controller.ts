@@ -41,7 +41,7 @@ export class DashboardController {
   constructor(private readonly dashboard: DashboardService) {}
 
   @Get('overview')
-  @ApiOkResponse({ description: 'Saldo, totais do mês, série de 30 dias, pendências, últimos lançamentos e limite do MEI' })
+  @ApiOkResponse({ description: 'Saldo, totais do mês, série de 30 dias, pendências e últimos lançamentos' })
   @ApiBadRequestResponse({ description: 'Data inválida' })
   overview(@CurrentUser() user: AuthUser, @Query() query: OverviewQuery) {
     return this.dashboard.overview(user.id, query.date);
@@ -58,6 +58,12 @@ export class DashboardController {
   @ApiOkResponse({ description: 'Evolução do saldo desde o primeiro lançamento: meses, o que mexeu, marcos, reserva, projeção e contas que se repetem. null sem lançamentos' })
   journey(@CurrentUser() user: AuthUser) {
     return this.dashboard.journey(user.id);
+  }
+
+  @Get('ai-center')
+  @ApiOkResponse({ description: 'Central da IA: o que a IA lançou nos últimos 30 dias, sugestões com o porquê e pendências esperando aprovação' })
+  aiCenter(@CurrentUser() user: AuthUser) {
+    return this.dashboard.aiCenter(user.id);
   }
 
   @Get('result')

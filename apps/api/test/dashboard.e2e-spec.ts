@@ -6,6 +6,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { todayIn } from '../src/domain/dates.js';
 import { PrismaClient, type Prisma } from '../src/generated/prisma/client.js';
+import type { AiCenter } from '../src/domain/ai-center.js';
 import type { Forecast } from '../src/domain/forecast.js';
 import type { JourneyResponse, Overview, ResultResponse } from '../src/modules/dashboard/dashboard.service.js';
 import { ORIGEM_LIBERADA, carregarApp } from './support/app.js';
@@ -193,5 +194,46 @@ describe('GET /dashboard/forecast', () => {
 
   it.each(['45', '0', 'muito'])('recusa days "%s" com 400', async (days) => {
     await pedir({ days }).expect(400);
+  });
+});
+
+describe('GET /dashboard/ai-center', () => {
+  const pedir = () => request(app.getHttpServer()).get('/api/v1/dashboard/ai-center');
+
+  it('o que a IA lançou é só da A; a origem não muda depois', async () => {
+    const [conta, categoria] = await Promise.all([
+      prisma.account.findFirstOrThrow({ where: { userId: A.id } }),
+      prisma.category.findFirstOrThrow({ where: { userId: A.id, type: 'EXPENSE' } }),
+    ]);
+    const contaB = await prisma.account.findFirstOrThrow({ where: { userId: B.id } });
+    const categoriaB = await prisma.category.findFirstOrThrow({ where: { userId: B.id, type: 'EXPENSE' } });
+    await prisma.transaction.create({
+      data: {
+        userId: B.id, type: 'EXPENSE', status: 'COMPLETED', amountCents: 123n, date: dia(HOJE),
+        paymentMethod: 'PIX', accountId: contaB.id, categoryId: categoriaB.id, origin: 'ASSISTANT',
+      },
+    });
+
+    const criado = await request(app.getHttpServer())
+      .post('/api/v1/transactions')
+      .send({
+        type: 'EXPENSE', status: 'COMPLETED', amountCents: 4500, date: todayIn('America/Sao_Paulo'),
+        paymentMethod: 'PIX', accountId: conta.id, categoryId: categoria.id, origin: 'ASSISTANT',
+      })
+      .expect(201);
+    const { id, origin } = criado.body as { id: string; origin: string };
+    expect(origin).toBe('ASSISTANT');
+
+    await request(app.getHttpServer()).patch(`/api/v1/transactions/${id}`).send({ origin: 'MANUAL' }).expect(400);
+
+    const c = (await pedir().expect(200)).body as AiCenter;
+    expect(c.done).toMatchObject({ count: 1, expenses: 4500, allTime: 1 });
+    expect(c.done.recent.map((d) => d.id)).toEqual([id]);
+  });
+
+  it('esperando aprovação: as pendências da A, nada do B', async () => {
+    const c = (await pedir().expect(200)).body as AiCenter;
+    expect(c.approvals.map((a) => a.amount).sort((a, b) => a - b)).toEqual([5000, 99900]);
+    expect(c.approvals.every((a) => a.daysLate > 0)).toBe(true);
   });
 });

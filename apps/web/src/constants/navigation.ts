@@ -1,8 +1,9 @@
-import { LayoutGrid, ArrowLeftRight, TrendingUp, PieChart, CalendarClock, Settings, type LucideIcon } from 'lucide-react';
+import { LayoutGrid, Sparkles, ArrowLeftRight, TrendingUp, PieChart, CalendarClock, Settings, type LucideIcon } from 'lucide-react';
 
 // Fonte única das rotas do app
 export const ROUTES = {
   visaoGeral: '/visao-geral',
+  centralIA: '/central-ia',
   lancamento: '/lancamento',
   evolucaoSaldo: '/evolucao-saldo',
   resultado: '/resultado',
@@ -32,6 +33,7 @@ export interface NavItem {
 // "Relatório de Movimentação" foi removido
 export const NAV_ITEMS: readonly NavItem[] = [
   { name: 'Visão Geral', shortLabel: 'Início', href: ROUTES.visaoGeral, icon: LayoutGrid, section: 'Geral', sugestao: true, descricao: 'Resumo do seu dinheiro' },
+  { name: 'Central da IA', shortLabel: 'IA', href: ROUTES.centralIA, icon: Sparkles, section: 'Geral', sugestao: true, descricao: 'O que a IA fez, sugere e espera você' },
   { name: 'Lançamentos', shortLabel: 'Lançar', href: ROUTES.lancamento, icon: ArrowLeftRight, section: 'Geral', sugestao: true, descricao: 'Tudo o que entrou e saiu' },
   { name: 'Evolução do Saldo', shortLabel: 'Saldo', href: ROUTES.evolucaoSaldo, icon: TrendingUp, section: 'Geral', descricao: 'Sua jornada mês a mês' },
   { name: 'Resultado (DRE)', shortLabel: 'DRE', href: ROUTES.resultado, icon: PieChart, section: 'Geral', descricao: 'Quanto sobrou de lucro' },
