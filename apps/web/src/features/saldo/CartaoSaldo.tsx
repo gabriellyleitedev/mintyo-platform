@@ -61,7 +61,7 @@ export default function CartaoSaldo({ meses, saldoAntes, escolhido, aoEscolher, 
 
       {/* Degraus: um por mês */}
       <div
-        className="mt-auto pt-5 h-[118px] grid items-end gap-1.5 md:gap-2"
+        className="flex-1 min-h-[118px] pt-5 grid items-end gap-1.5 md:gap-2"
         style={{ gridTemplateColumns: `repeat(${meses.length}, minmax(0, 1fr))` }}
       >
         {meses.map((m) => {

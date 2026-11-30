@@ -26,7 +26,7 @@ export function codeEmailHtml({ firstName, title, intro, code, notes }: CodeEmai
 <body style="margin:0;padding:0;background:#f3f5f3;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f3;"><tr><td align="center" style="padding:32px 16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;overflow:hidden;">
-<tr><td align="center" bgcolor="#0b0e0c" style="background:#0b0e0c;padding:28px;border-bottom:4px solid #8ccf1d;"><img src="${LOGO}" width="128" height="45" alt="Treeyo" style="display:block;border:0;${FONT}font-size:26px;font-weight:700;color:#8ccf1d;"></td></tr>
+<tr><td align="center" bgcolor="#0b0e0c" style="background:#0b0e0c;padding:28px;border-bottom:4px solid #8ccf1d;"><img src="${LOGO}" width="128" height="45" alt="Mintyo" style="display:block;border:0;${FONT}font-size:26px;font-weight:700;color:#8ccf1d;"></td></tr>
 <tr><td style="padding:32px 28px;${FONT}color:#101512;">
 <h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;font-weight:600;">${escapeHtml(title)}</h1>
 <p style="margin:0 0 24px;font-size:16px;line-height:1.5;color:#59625c;">Olá, ${escapeHtml(firstName)}! ${escapeHtml(intro)}</p>

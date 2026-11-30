@@ -25,7 +25,15 @@ function periodo(inicio: string, fim: string) {
 }
 
 const comSinal = (centavos: number) => `${centavos >= 0 ? "+" : "−"}${formatarCentavos(Math.abs(centavos))}`;
-const semMovimento = (s: Semana) => s.entrou === 0 && s.saiu === 0 && s.aReceber === 0 && s.aPagar === 0;
+/** 7.200,00 -> "+7,2 mil"; abaixo de mil mostra o valor inteiro */
+function compacto(centavos: number) {
+  const reais = Math.abs(centavos) / 100;
+  const texto = reais >= 1000
+    ? `${(reais / 1000).toLocaleString("pt-BR", { maximumFractionDigits: reais >= 10000 ? 0 : 1 })} mil`
+    : reais.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
+  return `${centavos >= 0 ? "+" : "−"}${texto}`;
+}
+const semMovimento =(s: Semana) => s.entrou === 0 && s.saiu === 0 && s.aReceber === 0 && s.aPagar === 0;
 
 function Total({ rotulo, valor, cor = "text-fg" }: { rotulo: string; valor: string; cor?: string }) {
   return (
@@ -43,6 +51,7 @@ function Capsula({ d, i, maior, hoje, ativo, calmo, aoEscolher }: {
   const mola = calmo ? { duration: 0 } : { type: "spring" as const, stiffness: 140, damping: 18, delay: i * 0.05 };
   const sobe = altura(d.entrou);
   const desce = altura(d.saiu);
+  const saldo = d.entrou - d.saiu;
 
   return (
     <button
@@ -52,10 +61,10 @@ function Capsula({ d, i, maior, hoje, ativo, calmo, aoEscolher }: {
       onFocus={aoEscolher}
       aria-pressed={ativo}
       aria-label={`${DIAS_EXTENSO[i]}: entrou ${formatarCentavos(d.entrou)}, saiu ${formatarCentavos(d.saiu)}`}
-      className="h-full flex flex-col items-center gap-2 group outline-none"
+      className="h-full flex flex-col items-center justify-center gap-2 group outline-none"
     >
       <div
-        className={`relative w-full max-w-[34px] flex-1 rounded-full transition-colors duration-300 ${
+        className={`relative w-full max-w-[60px] flex-1 max-h-[320px] rounded-full transition-colors duration-300 ${
           ativo ? "bg-fg/[0.08] ring-1 ring-[#8ccf1d]/40" : "bg-fg/[0.04] group-hover:bg-fg/[0.07]"
         }`}
       >
@@ -100,7 +109,10 @@ function Capsula({ d, i, maior, hoje, ativo, calmo, aoEscolher }: {
       </div>
       <span className={`relative text-[11px] ${ativo || hoje ? "text-fg font-semibold" : "text-fg-subtle"}`}>
         {DIAS[i]}
-        {hoje && <span aria-hidden="true" className="absolute left-1/2 -translate-x-1/2 -bottom-2 w-1 h-1 rounded-full bg-[#8ccf1d]" />}
+        {hoje && <span aria-hidden="true" className="absolute -left-2 top-1/2 -translate-y-1/2 w-1 h-1 rounded-full bg-[#8ccf1d]" />}
+      </span>
+      <span aria-hidden="true" className={`-mt-1.5 text-[11px] tabular-nums ${saldo > 0 ? "text-marca" : saldo < 0 ? "text-fg-muted" : "text-fg-subtle/60"}`}>
+        {saldo === 0 ? "—" : compacto(saldo)}
       </span>
     </button>
   );

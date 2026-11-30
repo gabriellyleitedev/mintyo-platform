@@ -36,8 +36,8 @@ Um produto completo, do banco de dados à tela, construído com as práticas de 
 Precisa de **Node 26** (veja `.nvmrc`) e **Docker** (Docker Desktop no Windows/Mac).
 
 ```bash
-git clone https://github.com/gabriellyleitedev/treeyo-dashboard-saas.git
-cd treeyo-dashboard-saas
+git clone https://github.com/gabriellyleitedev/mintyo-platform.git
+cd mintyo-platform
 npm ci                                      # instala tudo e gera o cliente do Prisma
 
 docker compose up -d                        # sobe o PostgreSQL na porta 5433
