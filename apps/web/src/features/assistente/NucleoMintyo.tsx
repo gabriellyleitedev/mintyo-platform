@@ -110,7 +110,11 @@ const FRAGMENT = /* glsl */ `
 uniform vec3 uCor;
 uniform vec3 uLuz;
 uniform float uBase;
+uniform float uDifusa;
+uniform float uPreenche;
 uniform float uBrilho;
+uniform float uBorda;
+uniform float uSome;
 varying vec3 vNormal;
 varying vec3 vVista;
 varying float vProfundidade;
@@ -120,18 +124,20 @@ void main() {
   vec3 v = normalize(vVista);
   vec3 l = normalize(uLuz);
   float difusa = max(dot(n, l), 0.0);
-  float brilho = pow(max(dot(reflect(-l, n), v), 0.0), 28.0);
-  float borda = pow(1.0 - max(dot(n, v), 0.0), 3.0);
+  // Luz de preenchimento do outro lado: o lado da sombra não apaga
+  float preenche = max(dot(n, normalize(vec3(0.7, -0.35, 0.6))), 0.0);
+  float brilho = pow(max(dot(reflect(-l, n), v), 0.0), 24.0);
+  float borda = pow(1.0 - max(dot(n, v), 0.0), 2.5);
   // As costas da esfera somem no fundo da página (transparente: serve para o tema claro e o escuro)
   float fundo = smoothstep(3.2, 4.4, vProfundidade);
-  vec3 cor = uCor * (uBase + difusa * 0.68) + vec3(brilho * uBrilho) + uCor * borda * 0.14;
-  gl_FragColor = vec4(cor, 1.0 - fundo * 0.92);
+  vec3 cor = uCor * (uBase + difusa * uDifusa + preenche * uPreenche) + vec3(brilho * uBrilho) + uCor * borda * uBorda;
+  gl_FragColor = vec4(cor, 1.0 - fundo * uSome);
 }`;
 
-/** Prata no escuro (como a referência); grafite no claro */
+/** Prata no escuro (como a referência), com mais luz para brilhar sobre o preto; grafite no claro */
 const TEMAS = {
-  escuro: { cor: [0.86, 0.89, 0.87], base: 0.03, brilho: 0.5 },
-  claro: { cor: [0.2, 0.23, 0.21], base: 0.35, brilho: 0.18 },
+  escuro: { cor: [0.92, 0.95, 0.93], base: 0.05, difusa: 0.85, preenche: 0.1, brilho: 0.75, borda: 0.38, some: 0.88 },
+  claro: { cor: [0.2, 0.23, 0.21], base: 0.35, difusa: 0.68, preenche: 0, brilho: 0.18, borda: 0.14, some: 0.92 },
 } as const;
 export type TemaNucleo = keyof typeof TEMAS;
 
@@ -186,7 +192,11 @@ export default function NucleoMintyo({ modo, tema = 'escuro' }: { modo: ModoVoz;
       uAmplitude: { value: ENERGIA.parado.amplitude },
       uCor: { value: new THREE.Color(...TEMAS[tema].cor) },
       uBase: { value: TEMAS[tema].base },
+      uDifusa: { value: TEMAS[tema].difusa },
+      uPreenche: { value: TEMAS[tema].preenche },
       uBrilho: { value: TEMAS[tema].brilho },
+      uBorda: { value: TEMAS[tema].borda },
+      uSome: { value: TEMAS[tema].some },
       uLuz: { value: new THREE.Vector3(-0.7, 0.85, 0.75) },
     };
     const material = new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT, uniforms, transparent: true });

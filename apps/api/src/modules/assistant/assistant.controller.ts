@@ -55,9 +55,15 @@ export class AssistantController {
   ) {}
 
   @Get('status')
-  @ApiOkResponse({ schema: { example: { enabled: true, voice: true, fillers: ['Hum, deixa eu ver.'] } } })
-  status() {
-    return { enabled: this.assistant.enabled, voice: this.speech.enabled, fillers: this.assistant.enabled ? FRASES_DE_ESPERA : [] };
+  @ApiOkResponse({ schema: { example: { enabled: true, voice: true, fillers: ['Hum, deixa eu ver.'], name: 'Gabi' } } })
+  async status(@CurrentUser() user: AuthUser) {
+    return {
+      enabled: this.assistant.enabled,
+      voice: this.speech.enabled,
+      fillers: this.assistant.enabled ? FRASES_DE_ESPERA : [],
+      // Como ela chama a pessoa (o apelido da conta): o mesmo na saudação e nas respostas
+      name: (await this.assistant.profile(user.id)).name,
+    };
   }
 
   // Só fala com o Assistente ligado: a voz serve às respostas dele, não a qualquer texto.

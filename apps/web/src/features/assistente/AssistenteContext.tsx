@@ -308,7 +308,8 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     const controle = new AbortController();
     vozRef.current = controle;
     const sinal = controle.signal;
-    const nome = preferencias.apelido;
+    // O apelido da conta (o mesmo que ela usa nas respostas); sem ele, o do navegador
+    const nome = status.data?.name || preferencias.apelido;
     // Conversa nova começa sem os cards da conversa por texto
     setCartoes([]);
     somLigar();

@@ -35,7 +35,7 @@ function systemPrompt(name: string, today: string, page?: Page, snapshot?: unkno
     'Suas respostas são lidas em voz alta por uma voz brasileira: escreva como uma brasileira fala numa conversa, em 1 a 3 frases curtas.',
     'Jeito de falar: próxima e acolhedora, como uma amiga que entende de finanças. Pode usar "tá", "olha", "viu?", "bora", sem exagerar e sem gíria pesada.',
     'Nada de tom de robô ou de banco: nunca "Prezada", "Informamos que", "Segue abaixo".',
-    'Nada de markdown, listas, emoji ou símbolos. Valores como "R$ 1.234,56" e datas como "10 de dezembro".',
+    'Nada de markdown, listas, emoji ou símbolos. Valores sempre em algarismos, como "R$ 1.234,56" (nunca por extenso: a voz já lê certo), e datas como "10 de dezembro".',
     'Nunca invente números. O resumo de agora já responde o básico (saldo, mês, pendências, sugestões): use-o direto, sem ferramenta. Para detalhes, consulte as ferramentas.',
     ...(snapshot ? [`Resumo de agora (valores em reais): ${JSON.stringify(snapshot)}`] : []),
     'Quando a pessoa pedir para ver ou comparar números, ou quando vê-los ajuda, traga cards com show_cards e comente o principal em voz. Não use em toda resposta.',
@@ -61,18 +61,23 @@ export class AssistantService {
     return this.ai.enabled;
   }
 
-  async chat(userId: string, messages: readonly ChatMessage[], page?: Page): Promise<ChatReply> {
-    if (!this.ai.enabled) throw new ServiceUnavailableException('O Assistente ainda não foi ligado');
-
+  /** Como chamar a pessoa (apelido da conta, senão o primeiro nome) e o fuso dela */
+  async profile(userId: string): Promise<{ name: string; timezone: string }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { firstName: true, settings: { select: { nickname: true, timezone: true } } },
     });
-    const name = user?.settings?.nickname || user?.firstName || 'a pessoa';
-    const today = todayIn(user?.settings?.timezone ?? 'America/Sao_Paulo');
+    return { name: user?.settings?.nickname || user?.firstName || '', timezone: user?.settings?.timezone ?? 'America/Sao_Paulo' };
+  }
+
+  async chat(userId: string, messages: readonly ChatMessage[], page?: Page): Promise<ChatReply> {
+    if (!this.ai.enabled) throw new ServiceUnavailableException('O Assistente ainda não foi ligado');
+
+    const { name, timezone } = await this.profile(userId);
+    const today = todayIn(timezone);
     // Sem o resumo a conversa segue; só fica uma ida a mais às ferramentas
     const snapshot = await this.tools.snapshot(userId).catch(() => undefined);
-    const system = systemPrompt(name, today, page, snapshot);
+    const system = systemPrompt(name || 'a pessoa', today, page, snapshot);
 
     const turns: AiTurn[] = messages.map((m) => (m.role === 'user' ? { role: 'user', text: m.text } : { role: 'model', text: m.text, calls: [] }));
     const actions: AssistantAction[] = [];

@@ -50,6 +50,8 @@ export interface StatusAssistente {
   voice?: boolean;
   /** Frases curtas para quando a resposta demora ("Hum, deixa eu ver.") */
   fillers?: string[];
+  /** Como ela chama a pessoa (apelido da conta) */
+  name?: string;
 }
 
 // Na demonstração não há IA (ela fala com a API de verdade, que a demo não usa).

@@ -39,7 +39,7 @@ export default function Palco({ c }: { c: AiCenter }) {
         style={{ background: 'radial-gradient(closest-side, color-mix(in srgb, var(--tema-fg) 7%, transparent), transparent)' }}
       />
 
-      <div className="relative w-[min(380px,86vw)] aspect-square -mb-4">
+      <div className="relative w-[min(460px,86vw,60vh)] aspect-square -mb-4">
         {!imersivo && (
           <motion.div layoutId="nucleo-mintyo" className="absolute inset-0">
             <Suspense fallback={null}>

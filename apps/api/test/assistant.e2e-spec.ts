@@ -21,7 +21,7 @@ describe('Assistente (e2e)', () => {
   afterAll(() => app.close());
 
   it('desligado: status diz e a conversa responde 503', async () => {
-    await request(app.getHttpServer()).get('/api/v1/assistant/status').expect(200, { enabled: false, voice: false, fillers: [] });
+    await request(app.getHttpServer()).get('/api/v1/assistant/status').expect(200, { enabled: false, voice: false, fillers: [], name: 'Gabi' });
     await request(app.getHttpServer()).post('/api/v1/assistant/speech').send({ text: 'Oi' }).expect(503);
     await request(app.getHttpServer())
       .post('/api/v1/assistant/chat')

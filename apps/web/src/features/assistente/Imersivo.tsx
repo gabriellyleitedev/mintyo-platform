@@ -89,7 +89,7 @@ export default function Imersivo() {
             <Coluna cartoes={esquerda} inicio={0} estilo={vidro.cartao} />
 
             <div className="flex flex-col items-center text-center w-full max-w-[520px] shrink-0">
-              <motion.div layoutId="nucleo-mintyo" className="relative w-[min(50vh,78vw)] lg:w-[min(56vh,480px)] aspect-square">
+              <motion.div layoutId="nucleo-mintyo" className="relative w-[min(54vh,82vw)] lg:w-[min(64vh,560px)] aspect-square">
                 <Suspense fallback={null}>
                   <NucleoMintyo modo={modo} tema={vidro.globo} />
                 </Suspense>
