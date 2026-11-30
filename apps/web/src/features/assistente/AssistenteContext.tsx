@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { conversar, sintetizarFala, statusAssistente, type AcaoAssistente, type CartaoTela, type PaginaAssistente, type RascunhoLancamento } from '@/api/assistente';
 import { ApiError } from '@/api/client';
@@ -57,6 +57,8 @@ interface AssistenteValue {
   passeando: boolean;
   confirmar: (id: string) => void;
   descartar: (id: string) => void;
+  /** Como a pessoa chama a IA ("Mi"); sem nome dado, Mintyo */
+  nomeIA: string;
   cursor: Cursor | null;
   destaque: DOMRect | null;
 }
@@ -131,6 +133,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const { adicionarLancamento } = useLancamentos();
   const { preferencias } = usePreferencias();
+  const queryClient = useQueryClient();
   const status = useQuery({ queryKey: ['assistente', 'status'], queryFn: statusAssistente, staleTime: 5 * 60_000 });
 
   const [modo, setModo] = useState<ModoVoz>('parado');
@@ -225,6 +228,8 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
       const r = await conversar(conversa, paginaRef.current, sinal);
       const mostrar = r.actions.find((a) => a.type === 'show');
       adicionar({ role: 'assistant', text: r.reply, ...(mostrar?.type === 'show' && { cartoes: mostrar.cards }) });
+      // Ela pode ter guardado algo (um nome, uma anotação): nome e memória atualizam na tela
+      void queryClient.invalidateQueries({ queryKey: ['assistente'] });
       return { resposta: r.reply, passeio: executar(r.actions, sinal) };
     } catch (erro) {
       if (sinal.aborted) throw erro;
@@ -232,7 +237,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
       adicionar({ role: 'assistant', text: aviso, erro: true });
       return { resposta: aviso, passeio: Promise.resolve() };
     }
-  }, [adicionar, executar]);
+  }, [adicionar, executar, queryClient]);
 
   // UMA voz por conversa, escolhida ao ligar (depois de as vozes do navegador carregarem), para nunca misturar
   const vozDaConversa = useRef<'natural' | 'servidor'>('servidor');
@@ -405,9 +410,9 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
       ligado: status.data?.enabled,
       modo, legenda, historico, pensandoTexto, chatAberto,
       abrirChat, fecharChat, enviarTexto, ativarVoz, encerrarVoz,
-      rascunhos, cartoes, passeando, confirmar, descartar, cursor, destaque,
+      rascunhos, cartoes, passeando, confirmar, descartar, nomeIA: status.data?.assistantName || 'Mintyo', cursor, destaque,
     }),
-    [status.data?.enabled, modo, legenda, historico, pensandoTexto, chatAberto, abrirChat, fecharChat, enviarTexto, ativarVoz, encerrarVoz, rascunhos, cartoes, passeando, confirmar, descartar, cursor, destaque],
+    [status.data?.enabled, status.data?.assistantName, modo, legenda, historico, pensandoTexto, chatAberto, abrirChat, fecharChat, enviarTexto, ativarVoz, encerrarVoz, rascunhos, cartoes, passeando, confirmar, descartar, cursor, destaque],
   );
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;

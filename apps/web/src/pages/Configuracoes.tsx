@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { BellOff, Database, Landmark, ShieldAlert, Store, Sun, Tags, UserRound, type LucideIcon } from "lucide-react";
+import { BellOff, BrainCircuit, Database, Landmark, ShieldAlert, Store, Sun, Tags, UserRound, type LucideIcon } from "lucide-react";
 import GlowTopo from "@/components/ui/GlowTopo";
 import { PageHeaderDesktop, PageHeaderMobile } from "@/components/layout/PageHeader";
 import { SecaoAparencia, SecaoNegocio, SecaoPerfil } from "@/features/configuracoes/SecoesConta";
 import { SecaoCategorias, SecaoPadroes } from "@/features/configuracoes/SecoesLancamentos";
 import { SecaoDados, SecaoNotificacoes } from "@/features/configuracoes/SecaoDados";
+import { SecaoMemoria } from "@/features/configuracoes/SecaoMemoria";
 import { containerVariants, itemVariants } from "@/utils/animations";
 
 const INDICE: { id: string; rotulo: string; icone: LucideIcon }[] = [
     { id: "perfil", rotulo: "Perfil", icone: UserRound },
     { id: "negocio", rotulo: "Seu negócio", icone: Store },
+    { id: "memoria", rotulo: "Memória da Mintyo", icone: BrainCircuit },
     { id: "lancamentos", rotulo: "Lançamentos e bancos", icone: Landmark },
     { id: "categorias", rotulo: "Categorias", icone: Tags },
     { id: "aparencia", rotulo: "Aparência", icone: Sun },
@@ -92,6 +94,7 @@ export default function Configuracoes() {
                     <div className="flex flex-col gap-5 md:gap-6 max-w-3xl w-full pb-10">
                         <SecaoPerfil />
                         <SecaoNegocio />
+                        <SecaoMemoria />
                         <SecaoPadroes />
                         <SecaoCategorias />
                         <SecaoAparencia />

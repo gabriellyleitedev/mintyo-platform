@@ -8,13 +8,7 @@ import { formatarCentavos } from '@/domain/dinheiro';
 import Aura, { FAIXAS } from './Aura';
 import { lerFaixas } from './nivel';
 import { useAssistente, type ModoVoz, type Rascunho } from './AssistenteContext';
-
-const ROTULO: Record<Exclude<ModoVoz, 'parado' | 'acordando'>, string> = {
-  cumprimentando: 'Mintyo',
-  ouvindo: 'Ouvindo',
-  pensando: 'Pensando',
-  falando: 'Mintyo',
-};
+import { rotuloDoModo } from './rotulo';
 
 const TIPO = { INCOME: 'entrada', EXPENSE: 'saída', INVESTMENT: 'investimento' } as const;
 
@@ -99,7 +93,7 @@ function Orbe({ modo }: { modo: ModoVoz }) {
 
 /** Assistente por voz mostrando uma página: luz verde na borda, a ilha com a legenda, a setinha e os lançamentos para confirmar. */
 export default function Presenca() {
-  const { modo, legenda, encerrarVoz, rascunhos, confirmar, descartar, cursor, destaque, chatAberto, passeando } = useAssistente();
+  const { modo, legenda, encerrarVoz, rascunhos, confirmar, descartar, cursor, destaque, chatAberto, passeando, nomeIA } = useAssistente();
   // Fora de uma página do painel, a conversa por voz é a tela cheia (Imersivo)
   const ativo = modo !== 'parado' && passeando;
   const imersivo = modo !== 'parado' && !passeando;
@@ -165,7 +159,7 @@ export default function Presenca() {
             >
               <Orbe modo={modo} />
               <div className="min-w-0 flex-1 py-0.5">
-                <p className="text-[11px] uppercase tracking-[0.12em] text-fg/75 font-semibold">{ROTULO[modo]}</p>
+                <p className="text-[11px] uppercase tracking-[0.12em] text-fg/75 font-semibold">{rotuloDoModo(modo, nomeIA)}</p>
                 <p className="text-[13px] text-fg leading-snug line-clamp-2">
                   {legenda || (modo === 'ouvindo' ? 'Pode falar' : '')}
                 </p>

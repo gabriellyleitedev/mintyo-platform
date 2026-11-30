@@ -52,7 +52,25 @@ export interface StatusAssistente {
   fillers?: string[];
   /** Como ela chama a pessoa (apelido da conta) */
   name?: string;
+  /** Como a pessoa chama a IA ("Mi"); vazio = Mintyo */
+  assistantName?: string | null;
 }
+
+/** O que a IA sabe sobre a pessoa (GET /assistant/memory) */
+export interface MemoriaAssistente {
+  name: string;
+  assistantName: string | null;
+  memories: { id: string; content: string }[];
+}
+
+export const memoriaKey = ['assistente', 'memoria'] as const;
+
+export const buscarMemoria = (): Promise<MemoriaAssistente> =>
+  demoAtiva() ? Promise.resolve({ name: '', assistantName: null, memories: [] }) : api<MemoriaAssistente>('/assistant/memory');
+
+export const esquecer = (id: string) => api<void>(`/assistant/memory/${id}`, { method: 'DELETE' });
+
+export const esquecerTudo = () => api<void>('/assistant/memory', { method: 'DELETE' });
 
 // Na demonstração não há IA (ela fala com a API de verdade, que a demo não usa).
 export const statusAssistente = (): Promise<StatusAssistente> =>

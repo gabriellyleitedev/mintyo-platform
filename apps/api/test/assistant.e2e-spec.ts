@@ -21,7 +21,9 @@ describe('Assistente (e2e)', () => {
   afterAll(() => app.close());
 
   it('desligado: status diz e a conversa responde 503', async () => {
-    await request(app.getHttpServer()).get('/api/v1/assistant/status').expect(200, { enabled: false, voice: false, fillers: [], name: 'Gabi' });
+    // O nome dado à IA depende das conversas da conta de teste: o e2e da memória cobre esse campo
+    const status = (await request(app.getHttpServer()).get('/api/v1/assistant/status').expect(200)).body as Record<string, unknown>;
+    expect(status).toMatchObject({ enabled: false, voice: false, fillers: [], name: 'Gabi' });
     await request(app.getHttpServer()).post('/api/v1/assistant/speech').send({ text: 'Oi' }).expect(503);
     await request(app.getHttpServer())
       .post('/api/v1/assistant/chat')

@@ -69,8 +69,22 @@ model User {
   transactions Transaction[]
   refreshTokens RefreshToken[]
   emailCodes    EmailCode[]
+  memories      AssistantMemory[]
 
   @@map("users")
+}
+
+// O que a IA guardou sobre a pessoa e o negócio (ela vê e apaga em Configurações)
+model AssistantMemory {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  content   String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("assistant_memories")
 }
 
 model UserSettings {
@@ -81,6 +95,8 @@ model UserSettings {
   defaultPaymentMethod PaymentMethod @default(PIX)
   defaultAccountId     String?       @db.Uuid
   timezone             String        @default("America/Sao_Paulo")
+  // Como a pessoa chama a IA ("Mi"); vazio = Mintyo
+  assistantName        String?
   updatedAt            DateTime      @updatedAt
 
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -1,5 +1,7 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, ServiceUnavailableException, StreamableFile } from '@nestjs/common';
-import { ApiOkResponse, ApiProperty, ApiPropertyOptional, ApiServiceUnavailableResponse, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, ServiceUnavailableException, StreamableFile } from '@nestjs/common';
+import {
+  ApiNoContentResponse, ApiNotFoundResponse, ApiOkResponse, ApiProperty, ApiPropertyOptional, ApiServiceUnavailableResponse, ApiTags, ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Type } from 'class-transformer';
 import { ArrayMaxSize, ArrayMinSize, IsIn, IsOptional, IsString, Length, ValidateNested, ValidateBy } from 'class-validator';
@@ -55,15 +57,39 @@ export class AssistantController {
   ) {}
 
   @Get('status')
-  @ApiOkResponse({ schema: { example: { enabled: true, voice: true, fillers: ['Hum, deixa eu ver.'], name: 'Gabi' } } })
+  @ApiOkResponse({ schema: { example: { enabled: true, voice: true, fillers: ['Hum, deixa eu ver.'], name: 'Gabi', assistantName: 'Mi' } } })
   async status(@CurrentUser() user: AuthUser) {
+    const { name, assistantName } = await this.assistant.profile(user.id);
     return {
       enabled: this.assistant.enabled,
       voice: this.speech.enabled,
       fillers: this.assistant.enabled ? FRASES_DE_ESPERA : [],
-      // Como ela chama a pessoa (o apelido da conta): o mesmo na saudação e nas respostas
-      name: (await this.assistant.profile(user.id)).name,
+      // Como ela chama a pessoa e como a pessoa chama ela: os mesmos na saudação e nas respostas
+      name,
+      assistantName,
     };
+  }
+
+  @Get('memory')
+  @ApiOkResponse({ description: 'O que a IA sabe sobre a pessoa: os dois nomes e as anotações' })
+  async memory(@CurrentUser() user: AuthUser) {
+    const { name, assistantName, memories } = await this.assistant.profile(user.id);
+    return { name, assistantName, memories };
+  }
+
+  @Delete('memory/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({ description: 'Anotação esquecida' })
+  @ApiNotFoundResponse({ description: 'Anotação não encontrada (ou de outra pessoa)' })
+  forget(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.assistant.forget(user.id, id);
+  }
+
+  @Delete('memory')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({ description: 'Todas as anotações e o nome dado à IA esquecidos' })
+  forgetAll(@CurrentUser() user: AuthUser) {
+    return this.assistant.forgetAll(user.id);
   }
 
   // Só fala com o Assistente ligado: a voz serve às respostas dele, não a qualquer texto.

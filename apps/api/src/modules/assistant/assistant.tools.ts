@@ -11,6 +11,7 @@ import { DashboardService } from '../dashboard/dashboard.service.js';
 import { toDbDate, toTransactionResponse, transactionInclude, type TransactionResponse } from '../transactions/transaction.mapper.js';
 import type { AiTool, AiToolCall } from './ai-provider.js';
 import { buildCard, CARD_KINDS, MAX_CARDS, type CardKind, type ScreenCard } from './assistant.cards.js';
+import { cleanMemoryName, MAX_MEMORIES, MEMORY_KINDS, memoryProblem, sameMemory } from './assistant.memory.js';
 
 export const PAGES = ['overview', 'ai_center', 'new_transaction', 'balance', 'result', 'forecast', 'settings'] as const;
 export type Page = (typeof PAGES)[number];
@@ -114,6 +115,25 @@ export const TOOLS: readonly AiTool[] = [
     },
   },
   {
+    name: 'remember',
+    description:
+      'Guarda algo duradouro para as próximas conversas. call_me = como a pessoa quer ser chamada; my_name = como ela quer te chamar ("Mintyo" volta ao normal); ' +
+      'fact = algo sobre ela, o negócio ou o jeito que prefere as coisas, numa frase curta na terceira pessoa (ex.: "O maior cliente é a Loja Bela Vista"). Nunca guarde números do dia a dia, documentos, cartões ou senhas.',
+    parameters: {
+      type: 'object',
+      properties: {
+        kind: { type: 'string', enum: [...MEMORY_KINDS] },
+        value: { type: 'string', description: 'O nome ou a anotação' },
+      },
+      required: ['kind', 'value'],
+    },
+  },
+  {
+    name: 'forget',
+    description: 'Esquece uma anotação, pelo id que aparece entre colchetes no que você sabe sobre a pessoa.',
+    parameters: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+  },
+  {
     name: 'list_accounts_and_categories',
     description: 'Bancos e categorias que a pessoa já usa. Consulte antes de propor um lançamento para usar os nomes certos.',
     parameters: { type: 'object', properties: {} },
@@ -157,6 +177,7 @@ export interface ToolOutcome {
   action?: AssistantAction;
 }
 
+const isUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 const oneOf = <T extends string>(v: unknown, values: readonly T[]) => (values.includes(v as T) ? (v as T) : undefined);
 
@@ -185,6 +206,13 @@ export class AssistantTools {
         return { value: await this.aiCenter(userId) };
       case 'show_cards':
         return this.showCards(userId, a);
+      case 'remember':
+        return { value: await this.remember(userId, a) };
+      case 'forget': {
+        const id = str(a.id);
+        const { count } = id && isUuid(id) ? await this.prisma.assistantMemory.deleteMany({ where: { id, userId } }) : { count: 0 };
+        return { value: count ? { forgotten: true } : { error: 'Anotação não encontrada' } };
+      }
       case 'list_accounts_and_categories':
         return { value: await this.catalog(userId) };
       case 'propose_transaction':
@@ -332,6 +360,28 @@ export class AssistantTools {
     const month = typeof a.month === 'string' && isIsoMonth(a.month) ? a.month : undefined;
     const cards = await Promise.all(kinds.map((kind) => buildCard(this.dashboard, userId, kind, month)));
     return { value: { shown: kinds, onScreen: JSON.parse(JSON.stringify(cards, (k, v: unknown) => (CENT_FIELDS.has(k) && typeof v === 'number' ? reais(v) : v))) as unknown }, action: { type: 'show', cards } };
+  }
+
+  // Nomes vão para a conta; anotações viram linhas da memória, sem repetir e sem dados sensíveis
+  private async remember(userId: string, a: Record<string, unknown>) {
+    const kind = oneOf(a.kind, MEMORY_KINDS);
+    const value = str(a.value) ?? '';
+    if (kind === 'call_me' || kind === 'my_name') {
+      const name = cleanMemoryName(value);
+      if (!name) return { error: 'Nome inválido: use só letras, até 30' };
+      const assistantName = name.toLocaleLowerCase('pt-BR') === 'mintyo' ? null : name;
+      const data = kind === 'call_me' ? { nickname: name } : { assistantName };
+      await this.prisma.userSettings.upsert({ where: { userId }, update: data, create: { userId, ...data } });
+      return { saved: kind, name: kind === 'my_name' ? (assistantName ?? 'Mintyo') : name };
+    }
+    if (kind !== 'fact') return { error: `Tipo inválido: ${MEMORY_KINDS.join(', ')}` };
+    const problem = memoryProblem(value);
+    if (problem) return { error: problem };
+    const existing = await this.prisma.assistantMemory.findMany({ where: { userId }, select: { content: true } });
+    if (existing.some((m) => sameMemory(m.content, value))) return { saved: 'fact', alreadyKnown: true };
+    if (existing.length >= MAX_MEMORIES) return { error: 'Memória cheia: peça para a pessoa escolher algo para esquecer' };
+    const { id } = await this.prisma.assistantMemory.create({ data: { userId, content: value.trim() }, select: { id: true } });
+    return { saved: 'fact', id };
   }
 
   private async catalog(userId: string) {

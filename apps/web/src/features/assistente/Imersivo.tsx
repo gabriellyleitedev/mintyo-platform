@@ -4,20 +4,12 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import type { CartaoTela } from '@/api/assistente';
 import { useTheme } from '@/context/ThemeContext';
-import { useAssistente, type ModoVoz } from './AssistenteContext';
+import { useAssistente } from './AssistenteContext';
+import { rotuloDoModo } from './rotulo';
 import { CartaoNaTela } from './CartoesNaTela';
 import { CartaoRascunho } from './Presenca';
 
 const NucleoMintyo = lazy(() => import('./NucleoMintyo'));
-
-const ROTULO: Record<ModoVoz, string> = {
-  parado: '',
-  acordando: 'Mintyo',
-  cumprimentando: 'Mintyo',
-  ouvindo: 'Ouvindo',
-  pensando: 'Pensando',
-  falando: 'Mintyo',
-};
 
 // Vidro que segue o tema: o painel aparece desfocado atrás e o centro ganha contraste para o globo e a legenda
 const VIDRO = {
@@ -48,7 +40,7 @@ function Coluna({ cartoes, inicio, estilo }: { cartoes: CartaoTela[]; inicio: nu
 // Conversa por voz em tela cheia: o núcleo no centro, a legenda embaixo e os cards que ela traz em volta.
 // Quando ela vai mostrar uma página do painel, esta tela sai e a conversa segue na ilha do topo.
 export default function Imersivo() {
-  const { modo, legenda, encerrarVoz, cartoes, passeando, rascunhos, confirmar, descartar } = useAssistente();
+  const { modo, legenda, encerrarVoz, cartoes, passeando, rascunhos, confirmar, descartar, nomeIA } = useAssistente();
   const { tema } = useTheme();
   const vidro = VIDRO[tema === 'light' ? 'claro' : 'escuro'];
   const aberto = modo !== 'parado' && !passeando;
@@ -94,7 +86,7 @@ export default function Imersivo() {
                   <NucleoMintyo modo={modo} tema={vidro.globo} />
                 </Suspense>
               </motion.div>
-              <p className="mt-2 text-[11px] uppercase tracking-[0.16em] text-marca font-semibold">{ROTULO[modo]}</p>
+              <p className="mt-2 text-[11px] uppercase tracking-[0.16em] text-marca font-semibold">{rotuloDoModo(modo, nomeIA)}</p>
               <p role="status" aria-live="polite" className="mt-2 min-h-[3.5rem] max-w-[480px] text-lg md:text-xl leading-snug text-fg">
                 {legenda || (modo === 'ouvindo' ? 'Pode falar' : '')}
               </p>
