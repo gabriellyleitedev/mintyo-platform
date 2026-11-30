@@ -4,7 +4,7 @@ import { addDays, startOfMonth } from '../../../api/src/domain/dates';
 import { forecast, type Horizon } from '../../../api/src/domain/forecast';
 import { journey } from '../../../api/src/domain/journey';
 import { monthOf, monthResult } from '../../../api/src/domain/result';
-import { balanceAt, balanceSeries, pendingByUrgency, periodTotals } from '../../../api/src/domain/overview';
+import { balanceAt, balanceSeries, pendingByUrgency, periodTotals, weekSummary } from '../../../api/src/domain/overview';
 import { ApiError, type RequestOptions } from '@/api/client';
 import type { Account, AccountKind, AiCenter, Category, Forecast, JourneyResponse, MonthResult, Overview, Transaction, TransactionInput, TransactionPage, TransactionType } from '@/api/types';
 import { dataLocalISO, type DataISO } from '@/domain/datas';
@@ -73,6 +73,7 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
       balanceSeries: balanceSeries(lancamentos, date, 30),
       pending: pendingByUrgency(lancamentos, date),
       recent: ordenados().filter((l) => l.date <= date).slice(0, 4),
+      week: { current: weekSummary(lancamentos, date), previous: weekSummary(lancamentos, addDays(date, -7)) },
     };
   };
 

@@ -112,6 +112,12 @@ describe('GET /dashboard/overview', () => {
     expect(overview.pending.overdue.items[0]).toHaveProperty('category.name', 'EXPENSE');
   });
 
+  it('semana de segunda a domingo e a anterior, sem investimento e sem dados do B', () => {
+    // 17/11 é terça: semana 16 a 22 (nada pago ainda); anterior 9 a 15
+    expect(overview.week.current).toMatchObject({ start: '2026-11-16', end: '2026-11-22', income: 0, expenses: 0, plannedExpenses: 0 });
+    expect(overview.week.previous).toMatchObject({ start: '2026-11-09', income: 0, expenses: 20025, result: -20025, plannedExpenses: 99900 });
+  });
+
   it('últimos 4 lançamentos até hoje, do mais recente para o mais antigo', () => {
     expect(overview.recent.map((t) => [t.date, t.amountCents])).toEqual([
       ['2026-11-15', 99900],

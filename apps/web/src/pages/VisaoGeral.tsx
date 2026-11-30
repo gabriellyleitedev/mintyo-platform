@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import CardsStack from '@/features/dashboard/CardsStack';
 import FilaLateral from '@/features/dashboard/FilaLateral';
 import { MovimentacoesRecentes, ResumoDoMes } from '@/features/dashboard/ResumoCelular';
-import MainChart from '@/features/dashboard/MainChart';
+import SemanaChart from '@/features/dashboard/SemanaChart';
 import RemindersPanel from '@/features/dashboard/RemindersPanel';
 import CartaoAssistente from '@/features/dashboard/CartaoAssistente';
 import SaldoCard from '@/features/dashboard/SaldoCard';
@@ -145,7 +145,7 @@ function PainelVisaoGeral({ resumo, dataRef, setDataRef }: PainelProps) {
 
                 {/* GRÁFICO: preenche a altura que sobra */}
                 <div data-assistente="overview.chart" className="order-5 largo:order-none min-w-0 min-h-0 surge-do-fundo md:col-span-2 largo:col-span-8 largo:row-start-2 largo:col-start-1">
-                    <MainChart series={{ 7: resumo.serie7, 14: resumo.serie14, 30: resumo.serie30 }} className="md:portrait:h-[clamp(400px,40vh,540px)] painel-fixo:h-full" />
+                    <SemanaChart semana={resumo.semana} hoje={dataRef} className="md:portrait:h-[clamp(400px,40vh,540px)] painel-fixo:h-full" />
                 </div>
             </section>
         </div>

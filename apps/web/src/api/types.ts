@@ -73,6 +73,19 @@ export interface Overview {
   balanceSeries: BalancePoint[];
   pending: { overdue: PendingGroup; dueToday: PendingGroup; next7Days: PendingGroup };
   recent: Transaction[];
+  /** A semana do dia pedido e a anterior (segunda a domingo) */
+  week: { current: WeekSummary; previous: WeekSummary };
+}
+
+export interface WeekSummary {
+  start: string;
+  end: string;
+  income: number;
+  expenses: number;
+  result: number;
+  plannedIncome: number;
+  plannedExpenses: number;
+  days: { date: string; income: number; expenses: number; plannedIncome: number; plannedExpenses: number }[];
 }
 
 /** GET /dashboard/result: resultado do mês (DRE simples) */

@@ -7,10 +7,12 @@ import {
   balanceSeries,
   pendingByUrgency,
   periodTotals,
+  weekSummary,
   type BalancePoint,
   type LedgerEntry,
   type PendingByUrgency,
   type PeriodTotals,
+  type WeekSummary,
 } from '../../domain/overview.js';
 import { forecast, type Forecast, type Horizon } from '../../domain/forecast.js';
 import { journey, type Journey, type JourneyEntry } from '../../domain/journey.js';
@@ -38,6 +40,8 @@ export interface Overview {
   balanceSeries: BalancePoint[];
   pending: PendingByUrgency<TransactionResponse>;
   recent: TransactionResponse[];
+  /** A semana do dia pedido e a anterior (segunda a domingo) */
+  week: { current: WeekSummary; previous: WeekSummary };
 }
 
 export interface ResultResponse extends MonthResult {
@@ -196,6 +200,7 @@ export class DashboardService {
       balanceSeries: balanceSeries(entries, date, SERIES_DAYS),
       pending: pendingByUrgency(pendingRows.map(toTransactionResponse), date),
       recent: recentRows.map(toTransactionResponse),
+      week: { current: weekSummary(entries, date), previous: weekSummary(entries, addDays(date, -7)) },
     };
   }
 }

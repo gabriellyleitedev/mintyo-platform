@@ -5,6 +5,7 @@ import {
   pendingByUrgency,
   periodTotals,
   projectedBalance,
+  weekSummary,
   type LedgerEntry,
 } from './overview.js';
 import { startOfMonth } from './dates.js';
@@ -83,5 +84,38 @@ describe('pendingByUrgency', () => {
     expect(p.dueToday.total).toBe(5000);
     expect(p.next7Days.items).toHaveLength(1);
     expect(p.next7Days.total).toBe(7000);
+  });
+});
+
+describe('weekSummary', () => {
+  // 17/11/2026 é uma terça: a semana vai de segunda 16 a domingo 22
+  const semana = [
+    entry({ type: 'INCOME', amountCents: 50000, date: '2026-11-16' }),
+    entry({ type: 'EXPENSE', amountCents: 20000, date: '2026-11-16' }),
+    entry({ type: 'EXPENSE', amountCents: 5000, date: '2026-11-17' }),
+    entry({ type: 'INVESTMENT', amountCents: 99999, date: '2026-11-17' }),
+    entry({ type: 'INCOME', amountCents: 30000, date: '2026-11-20', status: 'PENDING' }),
+    entry({ type: 'EXPENSE', amountCents: 12000, date: '2026-11-21', status: 'PENDING' }),
+    entry({ type: 'INCOME', amountCents: 77777, date: '2026-11-15' }), // domingo da semana anterior
+    entry({ type: 'EXPENSE', amountCents: 77777, date: '2026-11-23' }), // segunda da próxima
+  ];
+
+  it('vai de segunda a domingo, seja qual for o dia pedido', () => {
+    for (const dia of ['2026-11-16', '2026-11-17', '2026-11-22']) {
+      const s = weekSummary(semana, dia);
+      expect([s.start, s.end]).toEqual(['2026-11-16', '2026-11-22']);
+      expect(s.days.map((d) => d.date)).toHaveLength(7);
+    }
+  });
+
+  it('separa o que aconteceu do que está previsto, sem contar investimento', () => {
+    const s = weekSummary(semana, TODAY);
+    expect(s).toMatchObject({ income: 50000, expenses: 25000, result: 25000, plannedIncome: 30000, plannedExpenses: 12000 });
+    expect(s.days[0]).toEqual({ date: '2026-11-16', income: 50000, expenses: 20000, plannedIncome: 0, plannedExpenses: 0 });
+    expect(s.days[4]).toMatchObject({ date: '2026-11-20', plannedIncome: 30000 });
+  });
+
+  it('semana sem nada fica zerada', () => {
+    expect(weekSummary([], TODAY)).toMatchObject({ income: 0, expenses: 0, result: 0, plannedIncome: 0, plannedExpenses: 0 });
   });
 });

@@ -100,3 +100,63 @@ export function pendingByUrgency<T extends LedgerEntry>(entries: readonly T[], t
     next7Days: group((days) => days > 0 && days <= 7),
   };
 }
+
+export interface WeekDay {
+  date: IsoDate;
+  /** Entrou e saiu de verdade (pago/recebido) */
+  income: Cents;
+  expenses: Cents;
+  /** Ainda a receber e a pagar nesse dia */
+  plannedIncome: Cents;
+  plannedExpenses: Cents;
+}
+
+export interface WeekSummary {
+  /** Segunda-feira da semana */
+  start: IsoDate;
+  /** Domingo */
+  end: IsoDate;
+  income: Cents;
+  expenses: Cents;
+  /** entradas − saídas (investimento fica de fora, como no mês) */
+  result: Cents;
+  plannedIncome: Cents;
+  plannedExpenses: Cents;
+  /** Segunda a domingo */
+  days: WeekDay[];
+}
+
+/** Segunda-feira da semana de `date` */
+export const weekStart = (date: IsoDate): IsoDate => addDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
+
+/** A semana (segunda a domingo) que contém `date`: o que entrou, saiu e ainda está previsto, dia a dia. */
+export function weekSummary(entries: readonly LedgerEntry[], date: IsoDate): WeekSummary {
+  const start = weekStart(date);
+  const days: WeekDay[] = Array.from({ length: 7 }, (_, i) => ({ date: addDays(start, i), income: 0, expenses: 0, plannedIncome: 0, plannedExpenses: 0 }));
+  const byDate = new Map(days.map((d) => [d.date, d]));
+
+  for (const entry of entries) {
+    const day = byDate.get(entry.date);
+    if (!day || entry.type === 'INVESTMENT') continue;
+    const incoming = entry.type === 'INCOME';
+    if (isCompleted(entry)) {
+      if (incoming) day.income += entry.amountCents;
+      else day.expenses += entry.amountCents;
+    } else if (incoming) day.plannedIncome += entry.amountCents;
+    else day.plannedExpenses += entry.amountCents;
+  }
+
+  const total = (key: keyof Omit<WeekDay, 'date'>) => days.reduce((sum, d) => sum + d[key], 0);
+  const income = total('income');
+  const expenses = total('expenses');
+  return {
+    start,
+    end: addDays(start, 6),
+    income,
+    expenses,
+    result: income - expenses,
+    plannedIncome: total('plannedIncome'),
+    plannedExpenses: total('plannedExpenses'),
+    days,
+  };
+}
