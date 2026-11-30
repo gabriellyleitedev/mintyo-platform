@@ -116,6 +116,22 @@ describe('AssistantService', () => {
     ]);
   });
 
+  it('contas: uma ação por conta (a última) e no máximo 3 para confirmar', async () => {
+    const conta = (id: string) => ({ id, type: 'EXPENSE', amountCents: 100, date: '2026-12-01', category: 'Luz', account: 'Nubank', description: '' });
+    const roteiro = [
+      { type: 'confirm_reschedule', bill: conta('a'), date: '2026-12-10' },
+      { type: 'confirm_settle', bill: conta('b') },
+      { type: 'confirm_reschedule', bill: conta('a'), date: '2026-12-15' },
+      { type: 'charge_message', bill: conta('c'), message: 'Oi' },
+      { type: 'confirm_settle', bill: conta('d') },
+    ];
+    const ia = new RoteiroIa([{ text: '', calls: roteiro.map(() => ({ name: 'x', args: {} })) }, { text: 'Pronto.', calls: [] }]);
+    let i = 0;
+    const tools = { snapshot: () => Promise.resolve({}), run: () => Promise.resolve({ value: {}, action: roteiro[i++] }) } as unknown as AssistantTools;
+    const { actions } = await new AssistantService(ia, tools, prisma).chat('u1', pergunta);
+    expect(actions).toEqual([roteiro[1], roteiro[2], roteiro[3]]);
+  });
+
   it('ferramenta com erro vira aviso para a IA, sem derrubar a conversa', async () => {
     const ia = new RoteiroIa([{ text: '', calls: [{ name: 'quebra', args: {} }] }, { text: 'Não consegui ver agora.', calls: [] }]);
     const resposta = await new AssistantService(ia, ferramentas().tools, prisma).chat('u1', pergunta);

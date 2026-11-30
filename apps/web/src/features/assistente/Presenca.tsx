@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, X } from 'lucide-react';
+import { Check, Copy, MessageCircle, X } from 'lucide-react';
+import toast from 'react-hot-toast';
 import MarcaMintyo from '@/site/componentes/MarcaMintyo';
 import { dataISOParaBR } from '@/domain/datas';
 import { formatarCentavos } from '@/domain/dinheiro';
@@ -9,25 +10,72 @@ import Aura, { FAIXAS } from './Aura';
 import { lerFaixas } from './nivel';
 import { useAssistente, type ModoVoz, type Rascunho } from './AssistenteContext';
 import { rotuloDoModo } from './rotulo';
+import { CartaoNaTela } from './CartoesNaTela';
+import { useTheme } from '@/context/ThemeContext';
 
 const TIPO = { INCOME: 'entrada', EXPENSE: 'saída', INVESTMENT: 'investimento' } as const;
 
+const BOTAO_PRINCIPAL = 'h-9 px-3.5 rounded-full bg-brand text-brand-ink text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-brand-strong shrink-0';
+
+function Descartar({ aoDescartar }: { aoDescartar: () => void }) {
+  return (
+    <button type="button" onClick={aoDescartar} aria-label="Descartar" className="w-9 h-9 rounded-full flex items-center justify-center text-fg-muted hover:text-fg hover:bg-fg/[0.06] shrink-0">
+      <X size={16} />
+    </button>
+  );
+}
+
+/** Título e detalhe de cada coisa que espera o Confirmar */
+function textos(r: Exclude<Rascunho, { kind: 'cobrar' }>): [string, string] {
+  if (r.kind === 'lancar') {
+    const d = r.draft;
+    return [`Lançar ${TIPO[d.type]} de ${formatarCentavos(d.amountCents)}`, `${d.category} · ${dataISOParaBR(d.date)} · ${d.account}${d.status === 'PENDING' ? ' · a pagar' : ''}`];
+  }
+  const c = r.conta;
+  if (r.kind === 'pagar') {
+    return [`Marcar como ${c.type === 'INCOME' ? 'recebido' : 'pago'}: ${formatarCentavos(c.amountCents)}`, `${c.category} · venc. ${dataISOParaBR(c.date)} · ${c.account}`];
+  }
+  return [`Adiar ${c.category} de ${formatarCentavos(c.amountCents)}`, `De ${dataISOParaBR(c.date)} para ${dataISOParaBR(r.data)}`];
+}
+
+// Cobrança: a mensagem pronta para revisar, copiar ou abrir no WhatsApp (a pessoa escolhe o contato lá)
+function CartaoCobranca({ r, aoDescartar }: { r: Extract<Rascunho, { kind: 'cobrar' }>; aoDescartar: () => void }) {
+  const copiar = () => {
+    navigator.clipboard.writeText(r.mensagem).then(() => toast.success('Mensagem copiada'), () => toast.error('Não deu para copiar'));
+  };
+  return (
+    <div className="vidro-apple rounded-[22px] p-3.5 flex flex-col gap-2.5">
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-[13px] text-fg font-medium truncate">Cobrar {formatarCentavos(r.conta.amountCents)}</p>
+          <p className="text-xs text-fg-subtle truncate">{r.conta.description || r.conta.category} · venc. {dataISOParaBR(r.conta.date)}</p>
+        </div>
+        <Descartar aoDescartar={aoDescartar} />
+      </div>
+      <p className="rounded-2xl bg-fg/[0.04] border border-line px-3 py-2 text-xs leading-relaxed text-fg-muted">{r.mensagem}</p>
+      <div className="flex justify-end gap-2">
+        <button type="button" onClick={copiar} className="h-9 px-3.5 rounded-full border border-line text-xs font-medium text-fg-muted hover:text-fg inline-flex items-center gap-1.5">
+          <Copy size={14} /> Copiar
+        </button>
+        <a href={`https://wa.me/?text=${encodeURIComponent(r.mensagem)}`} target="_blank" rel="noopener noreferrer" className={BOTAO_PRINCIPAL}>
+          <MessageCircle size={14} /> Abrir no WhatsApp
+        </a>
+      </div>
+    </div>
+  );
+}
+
 export function CartaoRascunho({ r, aoConfirmar, aoDescartar }: { r: Rascunho; aoConfirmar: () => void; aoDescartar: () => void }) {
-  const d = r.draft;
+  if (r.kind === 'cobrar') return <CartaoCobranca r={r} aoDescartar={aoDescartar} />;
+  const [titulo, detalhe] = textos(r);
   return (
     <div className="vidro-apple rounded-[22px] p-3.5 flex items-center gap-3">
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] text-fg font-medium truncate">
-          Lançar {TIPO[d.type]} de {formatarCentavos(d.amountCents)}
-        </p>
-        <p className="text-xs text-fg-subtle truncate">
-          {d.category} · {dataISOParaBR(d.date)} · {d.account}{d.status === 'PENDING' ? ' · a pagar' : ''}
-        </p>
+        <p className="text-[13px] text-fg font-medium truncate">{titulo}</p>
+        <p className="text-xs text-fg-subtle truncate">{detalhe}</p>
       </div>
-      <button type="button" onClick={aoDescartar} aria-label="Descartar" className="w-9 h-9 rounded-full flex items-center justify-center text-fg-muted hover:text-fg hover:bg-fg/[0.06] shrink-0">
-        <X size={16} />
-      </button>
-      <button type="button" onClick={aoConfirmar} className="h-9 px-3.5 rounded-full bg-brand text-brand-ink text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-brand-strong shrink-0">
+      <Descartar aoDescartar={aoDescartar} />
+      <button type="button" onClick={aoConfirmar} className={BOTAO_PRINCIPAL}>
         <Check size={14} /> Confirmar
       </button>
     </div>
@@ -91,12 +139,13 @@ function Orbe({ modo }: { modo: ModoVoz }) {
   );
 }
 
-/** Assistente por voz mostrando uma página: luz verde na borda, a ilha com a legenda, a setinha e os lançamentos para confirmar. */
+/** Assistente por voz em cima da página: luz verde na borda, a ilha com a legenda, a setinha, os cards e o que espera o Confirmar. */
 export default function Presenca() {
-  const { modo, legenda, encerrarVoz, rascunhos, confirmar, descartar, cursor, destaque, chatAberto, passeando, nomeIA } = useAssistente();
-  // Fora de uma página do painel, a conversa por voz é a tela cheia (Imersivo)
-  const ativo = modo !== 'parado' && passeando;
-  const imersivo = modo !== 'parado' && !passeando;
+  const { modo, legenda, encerrarVoz, rascunhos, confirmar, descartar, cursor, destaque, chatAberto, telaCheia, cartoes, nomeIA } = useAssistente();
+  const { tema } = useTheme();
+  // Na Central da IA a voz começa em tela cheia (Imersivo); no resto, fica aqui por cima da página
+  const ativo = modo !== 'parado' && !telaCheia;
+  const imersivo = modo !== 'parado' && telaCheia;
 
   return createPortal(
     <>
@@ -141,7 +190,17 @@ export default function Presenca() {
         )}
       </AnimatePresence>
 
-      {/* Pílula com a legenda + lançamentos esperando confirmação */}
+      {/* Cards que ela trouxe: numa coluna à direita, sem cobrir a página */}
+      <div className="fixed z-[96] right-4 top-24 bottom-4 hidden md:flex flex-col gap-3 w-[300px] overflow-y-auto pointer-events-none">
+        <AnimatePresence>
+          {ativo && cartoes.map((c, i) => (
+            <div key={`${c.kind}-${i}`} className="pointer-events-auto">
+              <CartaoNaTela c={c} estilo={tema === 'light' ? 'vidroClaro' : 'hud'} ordem={i} />
+            </div>
+          ))}
+        </AnimatePresence>
+      </div>
+
       {/* Ilha no topo: o reator e a legenda; os lançamentos para confirmar ficam logo abaixo */}
       <div className="fixed z-[98] left-1/2 -translate-x-1/2 top-3 md:top-4 w-[min(560px,calc(100vw-24px))] flex flex-col gap-2 pointer-events-none">
         <AnimatePresence>

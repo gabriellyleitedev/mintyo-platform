@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { cleanName, normalizeName } from '../../common/text/normalize-name.js';
+import { chargeMessage, rescheduleProblem } from '../../domain/bills.js';
 import { isIsoDate, todayIn } from '../../domain/dates.js';
 import { HORIZONS, type Horizon } from '../../domain/forecast.js';
 import { MAX_AMOUNT_CENTS, type Cents } from '../../domain/money.js';
@@ -35,10 +36,24 @@ export interface TransactionDraft {
   description: string;
 }
 
-/** O que a tela faz depois da resposta. Lançar sempre passa pela confirmação da pessoa. */
+/** Conta a pagar ou a receber que a IA quer mexer, como a tela mostra no card de confirmar */
+export interface Bill {
+  id: string;
+  type: TransactionType;
+  amountCents: Cents;
+  date: string;
+  category: string;
+  account: string;
+  description: string;
+}
+
+/** O que a tela faz depois da resposta. Gravar sempre passa pelo Confirmar da pessoa. */
 export type AssistantAction =
   | { type: 'navigate'; page: Page; steps: Target[] }
   | { type: 'confirm_transaction'; draft: TransactionDraft }
+  | { type: 'confirm_settle'; bill: Bill }
+  | { type: 'confirm_reschedule'; bill: Bill; date: string }
+  | { type: 'charge_message'; bill: Bill; message: string }
   | { type: 'show'; cards: ScreenCard[] };
 
 const LIST_LIMIT = 30;
@@ -50,6 +65,7 @@ const DEFAULT_TIMEZONE = 'America/Sao_Paulo';
 const reais = (cents: Cents) => cents / 100;
 
 const brief = (t: TransactionResponse) => ({
+  id: t.id,
   date: t.date,
   type: t.type,
   status: t.status,
@@ -157,6 +173,25 @@ export const TOOLS: readonly AiTool[] = [
     },
   },
   {
+    name: 'settle_bill',
+    description: 'Prepara para a pessoa CONFIRMAR que uma conta pendente foi paga (saída) ou recebida (entrada). Use o id que veio das outras ferramentas. Nada muda antes do Confirmar.',
+    parameters: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+  },
+  {
+    name: 'reschedule_bill',
+    description: 'Prepara para a pessoa CONFIRMAR uma nova data de vencimento para uma conta pendente (hoje ou depois, até um ano). Nada muda antes do Confirmar.',
+    parameters: {
+      type: 'object',
+      properties: { id: { type: 'string' }, date: { type: 'string', description: 'Nova data AAAA-MM-DD' } },
+      required: ['id', 'date'],
+    },
+  },
+  {
+    name: 'charge_message',
+    description: 'Escreve uma mensagem educada de cobrança de uma entrada pendente (a receber), para a pessoa revisar e mandar pelo WhatsApp. A mensagem aparece na tela: não leia ela inteira em voz alta.',
+    parameters: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
+  },
+  {
     name: 'open_page',
     description:
       'Abre uma tela do sistema na frente da pessoa: overview (Visão Geral), ai_center (Central da IA), new_transaction (lançar), balance (Evolução do Saldo), result (Resultado/DRE), forecast (Fluxo Projetado), settings (Configurações). ' +
@@ -217,6 +252,10 @@ export class AssistantTools {
         return { value: await this.catalog(userId) };
       case 'propose_transaction':
         return this.propose(userId, a);
+      case 'settle_bill':
+      case 'reschedule_bill':
+      case 'charge_message':
+        return this.billAction(userId, call.name, a);
       case 'open_page': {
         const page = oneOf(a.page, PAGES);
         if (!page) return { value: { error: 'Tela desconhecida' } };
@@ -390,6 +429,32 @@ export class AssistantTools {
       this.prisma.category.findMany({ where: { userId }, select: { name: true, type: true }, orderBy: { name: 'asc' } }),
     ]);
     return { accounts: accounts.map((x) => x.name), categories: categories.map((c) => ({ name: c.name, type: c.type })) };
+  }
+
+  // Confere que a conta é da pessoa e está pendente; quem grava é a tela, depois do Confirmar
+  private async billAction(userId: string, name: 'settle_bill' | 'reschedule_bill' | 'charge_message', a: Record<string, unknown>): Promise<ToolOutcome> {
+    const id = str(a.id);
+    const row = id && isUuid(id) ? await this.prisma.transaction.findFirst({ where: { id, userId, deletedAt: null }, include: transactionInclude }) : null;
+    if (!row) return { value: { error: 'Conta não encontrada' } };
+    const t = toTransactionResponse(row);
+    if (t.status !== 'PENDING') return { value: { error: t.type === 'INCOME' ? 'Essa entrada já foi recebida' : 'Essa conta já foi paga' } };
+    const bill: Bill = { id: t.id, type: t.type, amountCents: t.amountCents, date: t.date, category: t.category.name, account: t.account.name, description: t.description ?? '' };
+    const shown = { ...bill, amount: reais(bill.amountCents), amountCents: undefined };
+
+    if (name === 'settle_bill') return { value: { prepared: true, waitingConfirmation: true, ...shown }, action: { type: 'confirm_settle', bill } };
+
+    const settings = await this.prisma.userSettings.findUnique({ where: { userId }, select: { timezone: true, businessName: true } });
+    const today = todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
+    if (name === 'reschedule_bill') {
+      const date = str(a.date) ?? '';
+      const problem = rescheduleProblem(t.date, date, today);
+      if (problem) return { value: { error: problem } };
+      return { value: { prepared: true, waitingConfirmation: true, ...shown, newDate: date }, action: { type: 'confirm_reschedule', bill, date } };
+    }
+
+    if (t.type !== 'INCOME') return { value: { error: 'Só dá para cobrar uma entrada a receber' } };
+    const message = chargeMessage({ amount: bill.amountCents, dueDate: t.date, today, reference: bill.description || bill.category, businessName: settings?.businessName });
+    return { value: { prepared: true, shownOnScreen: true, message, ...shown }, action: { type: 'charge_message', bill, message } };
   }
 
   // Só monta o rascunho e confere os valores; quem grava é a tela, depois do "Confirmar".

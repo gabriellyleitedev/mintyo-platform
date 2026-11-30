@@ -38,12 +38,12 @@ function Coluna({ cartoes, inicio, estilo }: { cartoes: CartaoTela[]; inicio: nu
 }
 
 // Conversa por voz em tela cheia: o núcleo no centro, a legenda embaixo e os cards que ela traz em volta.
-// Quando ela vai mostrar uma página do painel, esta tela sai e a conversa segue na ilha do topo.
+// Só quando a voz começa na Central da IA; ao ir mostrar uma página, a conversa passa para a ilha do topo.
 export default function Imersivo() {
-  const { modo, legenda, encerrarVoz, cartoes, passeando, rascunhos, confirmar, descartar, nomeIA } = useAssistente();
+  const { modo, legenda, encerrarVoz, cartoes, telaCheia, rascunhos, confirmar, descartar, nomeIA } = useAssistente();
   const { tema } = useTheme();
   const vidro = VIDRO[tema === 'light' ? 'claro' : 'escuro'];
-  const aberto = modo !== 'parado' && !passeando;
+  const aberto = modo !== 'parado' && telaCheia;
   const esquerda = cartoes.filter((_, i) => i % 2 === 0);
   const direita = cartoes.filter((_, i) => i % 2 === 1);
 

@@ -2,12 +2,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { buscarConversa, conversar, sintetizarFala, statusAssistente, type AcaoAssistente, type CartaoTela, type PaginaAssistente, type RascunhoLancamento } from '@/api/assistente';
+import { buscarConversa, conversar, sintetizarFala, statusAssistente, type AcaoAssistente, type CartaoTela, type ContaIA, type PaginaAssistente, type RascunhoLancamento } from '@/api/assistente';
 import { ApiError } from '@/api/client';
 import { ROUTES, type Rota } from '@/constants/navigation';
 import { useLancamentos } from '@/context/LancamentosContext';
 import { usePreferencias } from '@/context/PreferenciasContext';
-import { dataISOParaBR } from '@/domain/datas';
+import { dataISOParaBR, dataLocalISO } from '@/domain/datas';
+import { toastComDesfazer } from '@/features/lancamentos/desfazer';
 import { statusDoTipo, type Lancamento, type MetodoPagamento, type TipoLancamento } from '@/types/lancamento';
 import { novoIdLancamento } from '@/utils/id';
 import { desligarMicrofone, ligarMicrofone } from './nivel';
@@ -25,10 +26,13 @@ export interface Mensagem {
   cartoes?: CartaoTela[];
 }
 
-export interface Rascunho {
-  id: string;
-  draft: RascunhoLancamento;
-}
+/** O que a IA preparou e espera a pessoa: lançar, marcar como pago, adiar ou cobrar */
+export type Rascunho = { id: string } & (
+  | { kind: 'lancar'; draft: RascunhoLancamento }
+  | { kind: 'pagar'; conta: ContaIA }
+  | { kind: 'adiar'; conta: ContaIA; data: string }
+  | { kind: 'cobrar'; conta: ContaIA; mensagem: string }
+);
 
 export interface Cursor {
   x: number;
@@ -57,8 +61,8 @@ interface AssistenteValue {
   rascunhos: Rascunho[];
   /** Cards na tela da conversa por voz */
   cartoes: CartaoTela[];
-  /** Ela está numa página do painel mostrando algo (a conversa encolhe para a ilha) */
-  passeando: boolean;
+  /** Voz em tela cheia com o globo: só quando começa na Central da IA e até ela ir mostrar uma página */
+  telaCheia: boolean;
   confirmar: (id: string) => void;
   descartar: (id: string) => void;
   /** Como a pessoa chama a IA ("Mi"); sem nome dado, Mintyo */
@@ -115,7 +119,16 @@ async function esperarElemento(alvo: string, sinal: AbortSignal): Promise<HTMLEl
   return null;
 }
 
-function paraLancamento({ draft }: Rascunho): Lancamento {
+function paraRascunho(a: AcaoAssistente): Rascunho | null {
+  const id = novoIdLancamento();
+  if (a.type === 'confirm_transaction') return { id, kind: 'lancar', draft: a.draft };
+  if (a.type === 'confirm_settle') return { id, kind: 'pagar', conta: a.bill };
+  if (a.type === 'confirm_reschedule') return { id, kind: 'adiar', conta: a.bill, data: a.date };
+  if (a.type === 'charge_message') return { id, kind: 'cobrar', conta: a.bill, mensagem: a.message };
+  return null;
+}
+
+function paraLancamento(draft: RascunhoLancamento): Lancamento {
   const tipo = TIPO[draft.type];
   return {
     id: novoIdLancamento(),
@@ -135,7 +148,7 @@ function paraLancamento({ draft }: Rascunho): Lancamento {
 export function AssistenteProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { adicionarLancamento } = useLancamentos();
+  const { lancamentos, adicionarLancamento, atualizarLancamento } = useLancamentos();
   const { preferencias } = usePreferencias();
   const queryClient = useQueryClient();
   const status = useQuery({ queryKey: ['assistente', 'status'], queryFn: statusAssistente, staleTime: 5 * 60_000 });
@@ -147,7 +160,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
   const [chatAberto, setChatAberto] = useState(false);
   const [rascunhos, setRascunhos] = useState<Rascunho[]>([]);
   const [cartoes, setCartoes] = useState<CartaoTela[]>([]);
-  const [passeando, setPasseando] = useState(false);
+  const [telaCheia, setTelaCheia] = useState(false);
   const [cursor, setCursor] = useState<Cursor | null>(null);
   const [destaque, setDestaque] = useState<DOMRect | null>(null);
 
@@ -161,6 +174,8 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
   const chatRef = useRef<AbortController | null>(null);
   useEffect(() => { paginaRef.current = PAGINA[pathname]; }, [pathname]);
   useEffect(() => { rascunhosRef.current = rascunhos; }, [rascunhos]);
+  const lancamentosRef = useRef(lancamentos);
+  useEffect(() => { lancamentosRef.current = lancamentos; }, [lancamentos]);
 
   const adicionar = useCallback((m: Mensagem) => {
     historicoRef.current = [...historicoRef.current, m];
@@ -169,17 +184,36 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
 
   const confirmar = useCallback((id: string) => {
     const r = rascunhosRef.current.find((x) => x.id === id);
-    if (!r) return;
-    adicionarLancamento(paraLancamento(r));
+    if (!r || r.kind === 'cobrar') return;
     setRascunhos((lista) => lista.filter((x) => x.id !== id));
-    toast.success('Lançamento salvo');
-  }, [adicionarLancamento]);
+    if (r.kind === 'lancar') {
+      adicionarLancamento(paraLancamento(r.draft));
+      toast.success('Lançamento salvo');
+      return;
+    }
+    // A conta pode ter mudado na tela depois que a IA preparou (paga ou apagada)
+    const atual = lancamentosRef.current.find((l) => l.id === r.conta.id);
+    if (!atual || (atual.status !== 'Pendente' && atual.status !== 'Agendado')) {
+      toast.error('Essa conta não está mais pendente');
+      return;
+    }
+    if (r.kind === 'pagar') {
+      // Pagou agora: a data passa a ser hoje, como nas outras telas
+      const hoje = dataLocalISO();
+      atualizarLancamento({ ...atual, status: statusDoTipo(atual.tipo, true), data: hoje, dataDisplay: dataISOParaBR(hoje) });
+      toastComDesfazer(`${atual.categoria} marcado como ${atual.tipo === 'Entrada' ? 'recebido' : 'pago'} hoje`, () => atualizarLancamento(atual));
+    } else {
+      atualizarLancamento({ ...atual, data: r.data, dataDisplay: dataISOParaBR(r.data) });
+      toastComDesfazer(`Vencimento mudou para ${dataISOParaBR(r.data)}`, () => atualizarLancamento(atual));
+    }
+  }, [adicionarLancamento, atualizarLancamento]);
   const descartar = useCallback((id: string) => setRascunhos((lista) => lista.filter((x) => x.id !== id)), []);
 
   // Vai até a tela e "usa" como uma pessoa: rola até cada ponto, mostra e toca nos botões.
   const percorrer = useCallback(async (pagina: PaginaAssistente, passos: string[], sinal: AbortSignal) => {
     const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setPasseando(true);
+    // Foi mostrar uma página: a conversa segue na ilha até o fim, com a página à vista
+    setTelaCheia(false);
     void navigate(ROTA[pagina]);
     try {
       // A setinha sai da ilha do topo
@@ -207,12 +241,11 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     } finally {
       setCursor(null);
       setDestaque(null);
-      setPasseando(false);
     }
   }, [navigate]);
 
   const executar = useCallback((acoes: AcaoAssistente[], sinal: AbortSignal): Promise<void> => {
-    const novos = acoes.flatMap((a) => (a.type === 'confirm_transaction' ? [{ id: novoIdLancamento(), draft: a.draft }] : []));
+    const novos = acoes.map(paraRascunho).filter((r): r is Rascunho => r !== null);
     if (novos.length) setRascunhos((lista) => [...lista, ...novos]);
     const mostrar = acoes.find((a) => a.type === 'show');
     if (mostrar?.type === 'show') setCartoes(mostrar.cards);
@@ -354,6 +387,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     const nome = status.data?.name || preferencias.apelido;
     // Conversa nova começa sem os cards da conversa por texto
     setCartoes([]);
+    setTelaCheia(paginaRef.current === 'ai_center');
     somLigar();
     void ligarMicrofone();
     // Acorda a API enquanto cumprimenta (a grátis dorme e leva alguns segundos)
@@ -394,11 +428,14 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
             await falar(tchau, sinal, prepararFala(tchau, sinal));
             break;
           }
-          if (rascunhosRef.current.length && CONFIRMA.test(texto)) {
-            rascunhosRef.current.forEach((r) => confirmar(r.id));
+          // A cobrança não entra: quem abre o WhatsApp é a pessoa, tocando no card
+          const aConfirmar = rascunhosRef.current.filter((r) => r.kind !== 'cobrar');
+          if (aConfirmar.length && CONFIRMA.test(texto)) {
+            aConfirmar.forEach((r) => confirmar(r.id));
+            const pronto = aConfirmar.every((r) => r.kind === 'lancar') ? 'Pronto, lancei.' : 'Pronto, feito.';
             setModo('falando');
-            setLegenda('Pronto, lancei.');
-            await falar('Pronto, lancei.', sinal, prepararFala('Pronto, lancei.', sinal));
+            setLegenda(pronto);
+            await falar(pronto, sinal, prepararFala(pronto, sinal));
             continue;
           }
 
@@ -426,6 +463,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
           setModo('parado');
           setLegenda('');
           setCartoes([]);
+          setTelaCheia(false);
           setCursor(null);
           setDestaque(null);
         }
@@ -447,9 +485,9 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
       ligado: status.data?.enabled,
       modo, legenda, historico, pensandoTexto, chatAberto,
       abrirChat, fecharChat, enviarTexto, ativarVoz, encerrarVoz, conversaId, novaConversa, abrirConversa,
-      rascunhos, cartoes, passeando, confirmar, descartar, nomeIA: status.data?.assistantName || 'Mintyo', cursor, destaque,
+      rascunhos, cartoes, telaCheia, confirmar, descartar, nomeIA: status.data?.assistantName || 'Mintyo', cursor, destaque,
     }),
-    [status.data?.enabled, status.data?.assistantName, modo, legenda, historico, pensandoTexto, chatAberto, abrirChat, fecharChat, enviarTexto, ativarVoz, encerrarVoz, conversaId, novaConversa, abrirConversa, rascunhos, cartoes, passeando, confirmar, descartar, cursor, destaque],
+    [status.data?.enabled, status.data?.assistantName, modo, legenda, historico, pensandoTexto, chatAberto, abrirChat, fecharChat, enviarTexto, ativarVoz, encerrarVoz, conversaId, novaConversa, abrirConversa, rascunhos, cartoes, telaCheia, confirmar, descartar, cursor, destaque],
   );
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;

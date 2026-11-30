@@ -20,10 +20,10 @@ function resumo(c: AiCenter, rascunhos: number) {
 // Topo da Central: o núcleo da Mintyo solto na página, o resumo em uma frase e os botões para falar ou escrever.
 // Ao falar, o núcleo sai daqui e cresce para a tela cheia (mesmo layoutId do Imersivo).
 export default function Palco({ c }: { c: AiCenter }) {
-  const { modo, ativarVoz, abrirChat, rascunhos, passeando } = useAssistente();
+  const { modo, ativarVoz, abrirChat, rascunhos, telaCheia } = useAssistente();
   const { tema } = useTheme();
   const { titulo, linha } = resumo(c, rascunhos.length);
-  const imersivo = modo !== 'parado' && !passeando;
+  const imersivo = modo !== 'parado' && telaCheia;
 
   return (
     <motion.section

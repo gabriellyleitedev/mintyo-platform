@@ -29,9 +29,23 @@ export type CartaoTela =
   | { kind: 'pending'; overdue: Grupo; next7Days: Grupo; items: { type: TransactionType; category: string; amount: number; date: string }[] }
   | { kind: 'suggestions'; items: { tone: 'bad' | 'warn' | 'good'; title: string; detail: string }[] };
 
+/** Conta pendente que a IA quer marcar como paga, adiar ou cobrar */
+export interface ContaIA {
+  id: string;
+  type: TransactionType;
+  amountCents: number;
+  date: string;
+  category: string;
+  account: string;
+  description: string;
+}
+
 export type AcaoAssistente =
   | { type: 'navigate'; page: PaginaAssistente; steps: string[] }
   | { type: 'confirm_transaction'; draft: RascunhoLancamento }
+  | { type: 'confirm_settle'; bill: ContaIA }
+  | { type: 'confirm_reschedule'; bill: ContaIA; date: string }
+  | { type: 'charge_message'; bill: ContaIA; message: string }
   | { type: 'show'; cards: CartaoTela[] };
 
 export interface MensagemAssistente {

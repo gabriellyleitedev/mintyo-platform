@@ -92,6 +92,61 @@ describe('Assistente (e2e)', () => {
     expect(saida).toEqual({ value: { error: erro } });
   });
 
+  describe('contas: pagar, adiar e cobrar', () => {
+    const criadas: string[] = [];
+    const prisma = async () => {
+      const { PrismaService } = await import('../src/prisma/prisma.service.js');
+      return app.get(PrismaService);
+    };
+    // Cada teste cria as contas de que precisa, no banco e na categoria da própria pessoa
+    const criar = async (userId: string, type: 'INCOME' | 'EXPENSE', status: 'PENDING' | 'COMPLETED' = 'PENDING') => {
+      const db = await prisma();
+      const account = await db.account.findFirstOrThrow({ where: { userId } });
+      const category = await db.category.findFirstOrThrow({ where: { userId, type } });
+      const t = await db.transaction.create({
+        data: { userId, type, status, amountCents: 720000n, date: new Date('2026-12-10'), paymentMethod: 'PIX', accountId: account.id, categoryId: category.id, description: 'Consultoria' },
+      });
+      criadas.push(t.id);
+      return t;
+    };
+
+    afterAll(async () => {
+      await (await prisma()).transaction.deleteMany({ where: { id: { in: criadas } } });
+    });
+
+    it('só prepara: a conta continua pendente e com o mesmo vencimento', async () => {
+      const conta = await criar(GABI_ID, 'EXPENSE');
+      const pagar = await tools.run(GABI_ID, { name: 'settle_bill', args: { id: conta.id } });
+      const adiar = await tools.run(GABI_ID, { name: 'reschedule_bill', args: { id: conta.id, date: '2026-12-31' } });
+
+      expect(pagar.action).toMatchObject({ type: 'confirm_settle', bill: { id: conta.id, amountCents: 720000, date: '2026-12-10' } });
+      expect(adiar.action).toMatchObject({ type: 'confirm_reschedule', bill: { id: conta.id }, date: '2026-12-31' });
+      expect(await (await prisma()).transaction.findUnique({ where: { id: conta.id } })).toMatchObject({ status: 'PENDING', date: conta.date });
+    });
+
+    it('não enxerga a conta de outra pessoa', async () => {
+      const doBruno = await criar(BRUNO_ID, 'INCOME');
+      for (const name of ['settle_bill', 'reschedule_bill', 'charge_message']) {
+        expect(await tools.run(GABI_ID, { name, args: { id: doBruno.id, date: '2026-12-31' } })).toEqual({ value: { error: 'Conta não encontrada' } });
+      }
+      expect(await tools.run(GABI_ID, { name: 'settle_bill', args: { id: 'nao-e-uuid' } })).toEqual({ value: { error: 'Conta não encontrada' } });
+    });
+
+    it('recusa conta já paga e cobrança de saída', async () => {
+      const paga = await criar(GABI_ID, 'EXPENSE', 'COMPLETED');
+      expect(await tools.run(GABI_ID, { name: 'settle_bill', args: { id: paga.id } })).toEqual({ value: { error: 'Essa conta já foi paga' } });
+      const saida = await criar(GABI_ID, 'EXPENSE');
+      expect(await tools.run(GABI_ID, { name: 'charge_message', args: { id: saida.id } })).toEqual({ value: { error: 'Só dá para cobrar uma entrada a receber' } });
+    });
+
+    it('cobrança: mensagem com o valor e a descrição da conta', async () => {
+      const entrada = await criar(GABI_ID, 'INCOME');
+      const saida = await tools.run(GABI_ID, { name: 'charge_message', args: { id: entrada.id } });
+      expect(saida.action).toMatchObject({ type: 'charge_message', bill: { id: entrada.id } });
+      expect((saida.action as { message: string }).message).toContain('R$ 7.200,00 referente a Consultoria');
+    });
+  });
+
   it('abrir tela só aceita as telas conhecidas', async () => {
     expect((await tools.run(GABI_ID, { name: 'open_page', args: { page: 'forecast' } })).action).toEqual({ type: 'navigate', page: 'forecast', steps: [] });
     const comPassos = await tools.run(GABI_ID, {
