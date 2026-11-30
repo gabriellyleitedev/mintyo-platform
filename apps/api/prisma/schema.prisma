@@ -70,8 +70,40 @@ model User {
   refreshTokens RefreshToken[]
   emailCodes    EmailCode[]
   memories      AssistantMemory[]
+  conversations Conversation[]
 
   @@map("users")
+}
+
+// Conversas com a IA (texto e voz), para a pessoa voltar numa antiga
+model Conversation {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages ConversationMessage[]
+
+  @@index([userId, updatedAt])
+  @@map("conversations")
+}
+
+model ConversationMessage {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  conversationId String   @db.Uuid
+  // user ou assistant
+  role           String
+  text           String
+  // Cards que ela trouxe junto da resposta
+  cards          Json?
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("conversation_messages")
 }
 
 // O que a IA guardou sobre a pessoa e o negócio (ela vê e apaga em Configurações)

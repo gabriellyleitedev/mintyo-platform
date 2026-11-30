@@ -6,6 +6,7 @@ import { AiProvider, DisabledAiProvider } from './ai-provider.js';
 import { AssistantController } from './assistant.controller.js';
 import { AssistantService } from './assistant.service.js';
 import { AssistantTools } from './assistant.tools.js';
+import { ConversationsService } from './assistant.conversations.js';
 import { GeminiProvider } from './gemini.provider.js';
 import { ElevenLabsSpeech, GeminiSpeech, SpeechChain, type SpeechProvider } from './speech.js';
 
@@ -39,6 +40,7 @@ export function createSpeech(env: SpeechEnv): SpeechChain {
   controllers: [AssistantController],
   providers: [
     AssistantService,
+    ConversationsService,
     AssistantTools,
     {
       provide: SpeechChain,

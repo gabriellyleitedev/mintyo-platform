@@ -42,7 +42,29 @@ export interface MensagemAssistente {
 export interface RespostaAssistente {
   reply: string;
   actions: AcaoAssistente[];
+  /** Conversa em que a troca ficou salva (nova ou a que continuou) */
+  conversationId?: string;
 }
+
+export interface ConversaResumo {
+  id: string;
+  title: string;
+  updatedAt: string;
+}
+
+export interface Conversa {
+  id: string;
+  title: string;
+  messages: { role: 'user' | 'assistant'; text: string; cards?: CartaoTela[] }[];
+}
+
+export const conversasKey = ['assistente', 'conversas'] as const;
+
+export const listarConversas = (): Promise<ConversaResumo[]> => (demoAtiva() ? Promise.resolve([]) : api<ConversaResumo[]>('/assistant/conversations'));
+
+export const buscarConversa = (id: string) => api<Conversa>(`/assistant/conversations/${id}`);
+
+export const apagarConversa = (id: string) => api<void>(`/assistant/conversations/${id}`, { method: 'DELETE' });
 
 export interface StatusAssistente {
   enabled: boolean;
@@ -82,5 +104,7 @@ export const sintetizarFala = (text: string, signal?: AbortSignal) =>
 
 const SO_COM_CONTA: RespostaAssistente = { reply: 'Na demonstração eu ainda não converso. Crie sua conta para falar comigo com os seus números.', actions: [] };
 
-export const conversar = (messages: MensagemAssistente[], page?: PaginaAssistente, signal?: AbortSignal) =>
-  demoAtiva() ? Promise.resolve(SO_COM_CONTA) : api<RespostaAssistente>('/assistant/chat', { method: 'POST', body: { messages, page }, signal });
+export const conversar = (messages: MensagemAssistente[], page?: PaginaAssistente, signal?: AbortSignal, conversationId?: string) =>
+  demoAtiva()
+    ? Promise.resolve(SO_COM_CONTA)
+    : api<RespostaAssistente>('/assistant/chat', { method: 'POST', body: { messages, page, conversationId }, signal });

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { conversar, sintetizarFala, statusAssistente, type AcaoAssistente, type CartaoTela, type PaginaAssistente, type RascunhoLancamento } from '@/api/assistente';
+import { buscarConversa, conversar, sintetizarFala, statusAssistente, type AcaoAssistente, type CartaoTela, type PaginaAssistente, type RascunhoLancamento } from '@/api/assistente';
 import { ApiError } from '@/api/client';
 import { ROUTES, type Rota } from '@/constants/navigation';
 import { useLancamentos } from '@/context/LancamentosContext';
@@ -46,6 +46,10 @@ interface AssistenteValue {
   pensandoTexto: boolean;
   chatAberto: boolean;
   abrirChat: (pergunta?: string) => void;
+  /** Conversa salva que está aberta (undefined = nova, ainda sem nada salvo) */
+  conversaId: string | undefined;
+  novaConversa: () => void;
+  abrirConversa: (id: string) => Promise<void>;
   fecharChat: () => void;
   enviarTexto: (texto: string) => void;
   ativarVoz: () => void;
@@ -149,6 +153,8 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
 
   // A conversa por voz roda num laço longo: lê sempre o valor atual pelas refs
   const historicoRef = useRef<Mensagem[]>([]);
+  const conversaIdRef = useRef<string | undefined>(undefined);
+  const [conversaId, setConversaId] = useState<string | undefined>(undefined);
   const rascunhosRef = useRef<Rascunho[]>([]);
   const paginaRef = useRef<PaginaAssistente | undefined>(undefined);
   const vozRef = useRef<AbortController | null>(null);
@@ -225,7 +231,11 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
       .slice(-MAX_MENSAGENS)
       .map((m) => ({ role: m.role, text: m.text.slice(0, 2000) }));
     try {
-      const r = await conversar(conversa, paginaRef.current, sinal);
+      const r = await conversar(conversa, paginaRef.current, sinal, conversaIdRef.current);
+      if (r.conversationId) {
+        conversaIdRef.current = r.conversationId;
+        setConversaId(r.conversationId);
+      }
       const mostrar = r.actions.find((a) => a.type === 'show');
       adicionar({ role: 'assistant', text: r.reply, ...(mostrar?.type === 'show' && { cartoes: mostrar.cards }) });
       // Ela pode ter guardado algo (um nome, uma anotação): nome e memória atualizam na tela
@@ -302,6 +312,33 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
 
   const fecharChat = useCallback(() => setChatAberto(false), []);
   const enviarTexto = useCallback((texto: string) => abrirChat(texto), [abrirChat]);
+
+  // Começa do zero: a próxima pergunta abre uma conversa nova no histórico
+  const novaConversa = useCallback(() => {
+    chatRef.current?.abort();
+    setPensandoTexto(false);
+    historicoRef.current = [];
+    setHistorico([]);
+    setCartoes([]);
+    conversaIdRef.current = undefined;
+    setConversaId(undefined);
+  }, []);
+
+  // Volta numa conversa antiga: as mensagens (com os cards) voltam e a próxima pergunta continua nela
+  const abrirConversa = useCallback(async (id: string) => {
+    chatRef.current?.abort();
+    setPensandoTexto(false);
+    try {
+      const c = await buscarConversa(id);
+      historicoRef.current = c.messages.map((m) => ({ role: m.role, text: m.text, ...(m.cards && { cartoes: m.cards }) }));
+      setHistorico(historicoRef.current);
+      setCartoes([]);
+      conversaIdRef.current = c.id;
+      setConversaId(c.id);
+    } catch (erro) {
+      toast.error(mensagemDeErro(erro));
+    }
+  }, []);
 
   const ativarVoz = useCallback(() => {
     if (vozRef.current) { encerrarVoz(); return; }
@@ -409,10 +446,10 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     (): AssistenteValue => ({
       ligado: status.data?.enabled,
       modo, legenda, historico, pensandoTexto, chatAberto,
-      abrirChat, fecharChat, enviarTexto, ativarVoz, encerrarVoz,
+      abrirChat, fecharChat, enviarTexto, ativarVoz, encerrarVoz, conversaId, novaConversa, abrirConversa,
       rascunhos, cartoes, passeando, confirmar, descartar, nomeIA: status.data?.assistantName || 'Mintyo', cursor, destaque,
     }),
-    [status.data?.enabled, status.data?.assistantName, modo, legenda, historico, pensandoTexto, chatAberto, abrirChat, fecharChat, enviarTexto, ativarVoz, encerrarVoz, rascunhos, cartoes, passeando, confirmar, descartar, cursor, destaque],
+    [status.data?.enabled, status.data?.assistantName, modo, legenda, historico, pensandoTexto, chatAberto, abrirChat, fecharChat, enviarTexto, ativarVoz, encerrarVoz, conversaId, novaConversa, abrirConversa, rascunhos, cartoes, passeando, confirmar, descartar, cursor, destaque],
   );
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
