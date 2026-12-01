@@ -4,7 +4,7 @@ O financeiro de microempresas e pequenas empresas (ME e EPP), cuidado por IA: a 
 
 > **Em construção.** Site, painel e API próprios, com login de verdade (cadastro, código por e-mail, sessão, recuperação de senha, exclusão da conta e bloqueio por senha errada) e um assistente de IA por voz que usa a própria API como ferramenta.
 >
-> **No ar:** https://mintyo.vercel.app (demonstração sem cadastro em [/demo](https://mintyo.vercel.app/demo)). Telas: Visão Geral, Central da IA, Lançamentos, Contas (a receber, a pagar, clientes e fornecedores), Evolução do Saldo, Resultado (DRE), Fluxo Projetado e o Assistente.
+> **No ar:** https://mintyo.vercel.app (demonstração sem cadastro em [/demo](https://mintyo.vercel.app/demo)). Telas: Visão Geral, Central da IA, Movimentações, Contas (a receber, a pagar, clientes e fornecedores), Caixa (evolução do saldo e fluxo projetado), Resultado (DRE, com exportação para o contador) e o Assistente.
 
 ## O que este projeto mostra
 
@@ -16,7 +16,7 @@ Um produto completo, do banco de dados à tela, construído com as práticas de 
 | **API** | REST versionada (`/api/v1`), validação de entrada com DTOs, erros num formato único e documentação OpenAPI (Swagger) gerada do código |
 | **Banco de dados** | PostgreSQL 18 com Prisma: 12 migrações versionadas, chaves estrangeiras compostas para isolar os dados de cada cliente, travas no próprio banco e dinheiro em centavos (`BigInt`) |
 | **Containers** | Docker Compose sobe o PostgreSQL local com um comando, com health check, igual ao do CI |
-| **Testes** | 31 arquivos de teste na API (unitários + e2e com Supertest contra um banco real) e 16 no front (Vitest). Os e2e tentam ler e alterar dados de outro usuário para provar o isolamento |
+| **Testes** | 31 arquivos de teste na API (unitários + e2e com Supertest contra um banco real) e 17 no front (Vitest). Os e2e tentam ler e alterar dados de outro usuário para provar o isolamento |
 | **CI** | GitHub Actions a cada push: instala do zero, audita dependências, roda lint, aplica as migrações num PostgreSQL próprio, roda todos os testes e o build |
 | **Segurança** | Senha com scrypt, JWT de 15 min, refresh token rotativo em cookie `httpOnly` com detecção de reuso, bloqueio após 3 senhas erradas, limite de pedidos, Helmet, CORS fechado e LGPD (minimização de dados, exportar e excluir a conta) |
 | **Desempenho** | Benchmark da Visão Geral com 5 mil lançamentos por usuário, com meta de p95 abaixo de 200 ms (`bench/dashboard.ts`) |

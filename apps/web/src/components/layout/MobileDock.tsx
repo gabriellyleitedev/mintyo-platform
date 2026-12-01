@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } fr
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Grip, PiggyBank, Search, X, type LucideIcon } from 'lucide-react';
 import ConteudoAvatar from '@/components/ui/Avatar';
 import { usePreferencias } from '@/context/PreferenciasContext';
-import { NAV_ITEMS, ROUTES, type Rota } from '@/constants/navigation';
+import { NAV_ITEMS, ROUTES, rotaAtiva, type Rota } from '@/constants/navigation';
 
 // Dock presa ao rodapé, com entalhe "líquido"
 interface AtalhoDock {
@@ -328,7 +328,7 @@ function FolhaMenu({ pathname, aoFechar, aoBuscar }: FolhaMenuProps) {
             <motion.p {...surgir(6)} className="px-1 mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-fg-subtle">Telas</motion.p>
             <ul className="rounded-3xl bg-fg/[0.03] border border-line overflow-hidden divide-y divide-line">
                 {TELAS.map((item, i) => {
-                    const atual = pathname === item.href;
+                    const atual = rotaAtiva(pathname, item.href);
                     return (
                         <motion.li key={item.href} {...surgir(7 + i)}>
                             <Link

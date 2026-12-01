@@ -155,7 +155,7 @@ const Lancamento = () => {
             <GlowTopo />
 
             <PageHeaderMobile
-                titulo="Lançamentos"
+                titulo="Movimentações"
                 busca={busca}
                 onBuscaChange={setBusca}
                 placeholder="Buscar lançamentos..."
@@ -166,7 +166,7 @@ const Lancamento = () => {
                 {/* Área de cima: fica travada (depois de aparecer inteira) e a lista sobe por cima */}
                 <div ref={refTopo} style={{ top: topoTop }} className="recua-ao-sair sticky z-0">
                 <PageHeaderDesktop
-                    titulo="Lançamentos"
+                    titulo="Movimentações"
                     busca={busca}
                     onBuscaChange={setBusca}
                     placeholder="Buscar lançamentos..."

@@ -34,7 +34,7 @@ export default function BuscaInteligente({ isOpen, ...props }: BuscaInteligenteP
 type Filtro = "tudo" | "lancamento" | "lembrete" | "tela";
 const FILTROS: { id: Filtro; rotulo: string }[] = [
   { id: "tudo", rotulo: "Tudo" },
-  { id: "lancamento", rotulo: "Lançamentos" },
+  { id: "lancamento", rotulo: "Movimentações" },
   { id: "lembrete", rotulo: "Lembretes" },
   { id: "tela", rotulo: "Telas" },
 ];

@@ -7,6 +7,7 @@ import EsfumadoInferior from '@/components/ui/EsfumadoInferior';
 import GlowTopo from '@/components/ui/GlowTopo';
 import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
 import { PageHeaderMobile, PageHeaderDesktop } from '@/components/layout/PageHeader';
+import AbasCaixa from '@/features/caixa/AbasCaixa';
 import { ROUTES } from '@/constants/navigation';
 import BarraFixa from '@/features/resultado/BarraFixa';
 import CartaoSaldo, { PERIODOS, type Periodo } from '@/features/saldo/CartaoSaldo';
@@ -123,10 +124,11 @@ const EvolucaoSaldo = () => {
       <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[420px]" style={{ background: 'radial-gradient(90% 70% at 50% 0%, rgba(140,207,29,0.36) 0%, rgba(140,207,29,0.1) 45%, transparent 75%)' }} />
       <GlowTopo />
 
-      <PageHeaderMobile titulo="Evolução do Saldo" modulo="saldo" />
+      <PageHeaderMobile titulo="Caixa" modulo="saldo" />
 
       <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col pb-10" initial="hidden" animate="visible" variants={containerVariants}>
-        <PageHeaderDesktop titulo="Evolução do Saldo" modulo="saldo" variants={itemVariants} fixo />
+        <PageHeaderDesktop titulo="Caixa" modulo="saldo" variants={itemVariants} fixo />
+        <AbasCaixa />
         {corpo}
         <EsfumadoInferior />
       </motion.div>

@@ -200,7 +200,7 @@ export const TOOLS: readonly AiTool[] = [
   {
     name: 'open_page',
     description:
-      'Abre uma tela do sistema na frente da pessoa: overview (Visão Geral), ai_center (Central da IA), new_transaction (lançar), bills (Contas: a receber, a pagar, clientes e fornecedores), balance (Evolução do Saldo), result (Resultado/DRE), forecast (Fluxo Projetado), settings (Configurações). ' +
+      'Abre uma tela do sistema na frente da pessoa: overview (Visão Geral), ai_center (Central da IA), new_transaction (Movimentações: lançar e ver tudo o que entrou e saiu), bills (Contas: a receber, a pagar, clientes e fornecedores), balance (Caixa: evolução do saldo), result (Resultado/DRE e exportar para o contador), forecast (Caixa: fluxo projetado), settings (Configurações). ' +
       'Use sempre que a pessoa pedir para ir, ver ou mostrar algo. Em steps, diga o que tocar e mostrar na tela, na ordem (ex.: forecast.horizon-60 e depois forecast.upcoming). Os dados você pega com as outras ferramentas.',
     parameters: {
       type: 'object',

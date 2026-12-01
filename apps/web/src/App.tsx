@@ -22,7 +22,8 @@ import { AssistenteProvider } from '@/features/assistente/AssistenteContext';
 import ChatAssistente from '@/features/assistente/ChatAssistente';
 import Presenca from '@/features/assistente/Presenca';
 import Imersivo from '@/features/assistente/Imersivo';
-import { ROUTES } from '@/constants/navigation';
+import { ROTAS_ANTIGAS, ROUTES } from '@/constants/navigation';
+import RedirecionarAntiga from '@/components/layout/RedirecionarAntiga';
 import { ROTAS_SITE } from '@/site/rotas';
 
 // O site é carregado à parte: quem abre o painel não baixa o código do site
@@ -91,6 +92,7 @@ function Rotas() {
             <Route path={ROUTES.configuracoes} element={<Configuracoes />} />
 
             {/* Qualquer URL desconhecida volta para a Visão Geral */}
+            {Object.entries(ROTAS_ANTIGAS).map(([antiga, nova]) => <Route key={antiga} path={antiga} element={<RedirecionarAntiga para={nova} />} />)}
             <Route path="*" element={<Navigate to={ROUTES.visaoGeral} replace />} />
           </Route>
         </Routes>

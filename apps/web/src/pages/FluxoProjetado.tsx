@@ -7,6 +7,7 @@ import EsfumadoInferior from '@/components/ui/EsfumadoInferior';
 import GlowTopo from '@/components/ui/GlowTopo';
 import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
 import { PageHeaderDesktop, PageHeaderMobile } from '@/components/layout/PageHeader';
+import AbasCaixa from '@/features/caixa/AbasCaixa';
 import { useLayout } from '@/components/layout/contextoLayout';
 import { ROUTES } from '@/constants/navigation';
 import { Avisos, OQueVem } from '@/features/fluxo/Agenda';
@@ -144,10 +145,11 @@ const FluxoProjetado = () => {
       <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[420px]" style={{ background: 'radial-gradient(90% 70% at 50% 0%, rgba(140,207,29,0.36) 0%, rgba(140,207,29,0.1) 45%, transparent 75%)' }} />
       <GlowTopo />
 
-      <PageHeaderMobile titulo="Fluxo Projetado" modulo="geral" />
+      <PageHeaderMobile titulo="Caixa" modulo="geral" />
 
       <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col pb-10" initial="hidden" animate="visible" variants={containerVariants}>
-        <PageHeaderDesktop titulo="Fluxo de caixa projetado" modulo="geral" variants={itemVariants} fixo tituloNoCorpo />
+        <PageHeaderDesktop titulo="Caixa" modulo="geral" variants={itemVariants} fixo tituloNoCorpo />
+        <AbasCaixa />
         {corpo}
         <EsfumadoInferior />
       </motion.div>

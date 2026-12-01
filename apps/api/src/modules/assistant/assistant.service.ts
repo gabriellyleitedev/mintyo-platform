@@ -22,11 +22,11 @@ const UNAVAILABLE = 'O Assistente está sem fôlego agora. Tente de novo em um m
 const PAGE_NAMES: Record<Page, string> = {
   overview: 'Visão Geral',
   ai_center: 'Central da IA',
-  new_transaction: 'Lançamento',
+  new_transaction: 'Movimentações',
   bills: 'Contas',
-  balance: 'Evolução do Saldo',
+  balance: 'Caixa, aba Evolução do saldo',
   result: 'Resultado (DRE)',
-  forecast: 'Fluxo Projetado',
+  forecast: 'Caixa, aba Fluxo projetado',
   settings: 'Configurações',
 };
 

@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, PieChart, Plus } from 'lucide-react';
+import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, Download, PieChart, Plus } from 'lucide-react';
+import toast from 'react-hot-toast';
 import GlowTopo from '@/components/ui/GlowTopo';
 import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
 import { PageHeaderMobile, PageHeaderDesktop } from '@/components/layout/PageHeader';
 import { useLayout } from '@/components/layout/contextoLayout';
 import { ROUTES } from '@/constants/navigation';
 import type { MonthResult } from '@/api/types';
+import { useLancamentos } from '@/context/LancamentosContext';
+import { planilhaDoContador } from '@/domain/contador';
 import { dataLocalISO } from '@/domain/datas';
+import { baixarArquivo } from '@/utils/dadosLocais';
 import { mesExtenso } from '@/features/saldo/formato';
 import Analise from '@/features/resultado/Analise';
 import BarraFixa from '@/features/resultado/BarraFixa';
@@ -57,6 +61,25 @@ function SeletorMes({ r, aoTrocar }: { r: MonthResult; aoTrocar: (mes: string) =
         <ChevronRight size={18} />
       </button>
     </div>
+  );
+}
+
+// O mês na tela vira uma planilha para mandar ao contador
+function ExportarContador({ r }: { r: MonthResult }) {
+  const { lancamentos } = useLancamentos();
+  const exportar = () => {
+    const csv = planilhaDoContador(lancamentos, r.month, { receitas: r.income.total, despesas: r.expenses.total, investimentos: r.investments, resultado: r.result });
+    baixarArquivo(`mintyo-${r.month}-para-o-contador.csv`, csv, 'text/csv;charset=utf-8');
+    toast.success(`Planilha de ${mesExtenso(r.month)} baixada`);
+  };
+  return (
+    <button
+      type="button"
+      onClick={exportar}
+      className="h-11 px-4 rounded-full bg-card border border-line text-sm font-medium text-fg-muted hover:text-fg inline-flex items-center gap-2 transition-colors"
+    >
+      <Download size={15} /> Exportar para o contador
+    </button>
   );
 }
 
@@ -111,7 +134,10 @@ const Resultado = () => {
             className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3"
           >
             <Abas aba={aba} aoTrocar={setAba} />
-            <SeletorMes r={r} aoTrocar={setMes} />
+            <div className="flex flex-wrap items-center gap-2">
+              <ExportarContador r={r} />
+              <SeletorMes r={r} aoTrocar={setMes} />
+            </div>
           </motion.div>
         </BarraFixa>
         <div className={`pt-2 ${consulta.isPlaceholderData ? 'opacity-60 transition-opacity' : 'transition-opacity'}`}>

@@ -1,18 +1,29 @@
-import { LayoutGrid, Sparkles, ArrowLeftRight, ReceiptText, TrendingUp, PieChart, CalendarClock, Settings, type LucideIcon } from 'lucide-react';
+import { LayoutGrid, Sparkles, ArrowLeftRight, ReceiptText, TrendingUp, PieChart, Settings, type LucideIcon } from 'lucide-react';
 
 // Fonte única das rotas do app
 export const ROUTES = {
   visaoGeral: '/visao-geral',
   centralIA: '/central-ia',
-  lancamento: '/lancamento',
+  lancamento: '/movimentacoes',
   contas: '/contas',
-  evolucaoSaldo: '/evolucao-saldo',
+  // Caixa: a evolução do saldo e o fluxo projetado, em abas
+  evolucaoSaldo: '/caixa',
   resultado: '/resultado',
-  fluxoProjetado: '/fluxo-projetado',
+  fluxoProjetado: '/caixa/projetado',
   configuracoes: '/configuracoes',
 } as const;
 
 export type Rota = (typeof ROUTES)[keyof typeof ROUTES];
+
+/** Endereços antigos que ainda podem estar salvos ou em links */
+export const ROTAS_ANTIGAS: Record<string, Rota> = {
+  '/lancamento': ROUTES.lancamento,
+  '/evolucao-saldo': ROUTES.evolucaoSaldo,
+  '/fluxo-projetado': ROUTES.fluxoProjetado,
+};
+
+/** O item do menu fica aceso também nas telas de dentro dele (/caixa/projetado acende Caixa) */
+export const rotaAtiva = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 export interface NavItem {
   /** Rótulo na Sidebar e na busca */
@@ -35,10 +46,9 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { name: 'Visão Geral', shortLabel: 'Início', href: ROUTES.visaoGeral, icon: LayoutGrid, section: 'Geral', sugestao: true, descricao: 'Resumo do seu dinheiro' },
   { name: 'Central da IA', shortLabel: 'IA', href: ROUTES.centralIA, icon: Sparkles, section: 'Geral', sugestao: true, descricao: 'O que a IA fez, sugere e espera você' },
-  { name: 'Lançamentos', shortLabel: 'Lançar', href: ROUTES.lancamento, icon: ArrowLeftRight, section: 'Geral', sugestao: true, descricao: 'Tudo o que entrou e saiu' },
+  { name: 'Movimentações', shortLabel: 'Lançar', href: ROUTES.lancamento, icon: ArrowLeftRight, section: 'Geral', sugestao: true, descricao: 'Tudo o que entrou e saiu' },
   { name: 'Contas', shortLabel: 'Contas', href: ROUTES.contas, icon: ReceiptText, section: 'Geral', sugestao: true, descricao: 'A receber, a pagar e de quem' },
-  { name: 'Evolução do Saldo', shortLabel: 'Saldo', href: ROUTES.evolucaoSaldo, icon: TrendingUp, section: 'Geral', descricao: 'Sua jornada mês a mês' },
+  { name: 'Caixa', shortLabel: 'Caixa', href: ROUTES.evolucaoSaldo, icon: TrendingUp, section: 'Geral', descricao: 'Como o saldo andou e o que vem pela frente' },
   { name: 'Resultado (DRE)', shortLabel: 'DRE', href: ROUTES.resultado, icon: PieChart, section: 'Geral', descricao: 'Quanto sobrou de lucro' },
-  { name: 'Fluxo Projetado', shortLabel: 'Fluxo', href: ROUTES.fluxoProjetado, icon: CalendarClock, section: 'Geral', descricao: 'O que vem pela frente' },
   { name: 'Configurações', shortLabel: 'Config', href: ROUTES.configuracoes, icon: Settings, section: 'Sistema', sugestao: true, descricao: 'Perfil, bancos e seus dados' },
 ];
