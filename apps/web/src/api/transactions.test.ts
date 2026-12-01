@@ -13,6 +13,7 @@ const transacao = (parcial: Partial<Transaction> = {}): Transaction => ({
   origin: 'MANUAL',
   account: { id: 'conta-1', name: 'Nubank PJ' },
   category: { id: 'cat-1', name: 'Aluguel' },
+  contact: null,
   createdAt: '2026-11-21T12:00:00Z',
   updatedAt: '2026-11-21T12:00:00Z',
   ...parcial,
@@ -35,7 +36,10 @@ describe('toLancamento', () => {
       metodo: 'Pix',
       conta: 'Nubank PJ',
       outroBanco: '',
+      contato: '',
+      descricao: '',
     });
+    expect(toLancamento(transacao({ description: 'Pedido 12', contact: { id: 'p', name: 'Gráfica Sol' } }))).toMatchObject({ descricao: 'Pedido 12', contato: 'Gráfica Sol' });
   });
 
   it.each([
@@ -95,6 +99,38 @@ describe('origem do lançamento', () => {
     expect(corpo('POST').origin).toBe('ASSISTANT');
     expect(corpo('PATCH')).not.toHaveProperty('origin');
     expect((corpo('PUT').items as Record<string, unknown>[])[0].origin).toBe('ASSISTANT');
+  });
+});
+
+describe('contato e descrição', () => {
+  const base = { id: 'x', tipo: 'Entrada', data: '2026-11-21', dataDisplay: '', categoria: 'Vendas', valor: 10, status: 'Pendente', metodo: 'Pix', conta: 'Itaú', outroBanco: '' } as const;
+  const preparar = () => {
+    const fetchFalso = vi.fn<(url: string, opcoes: RequestInit) => Promise<Response>>((url) => {
+      if (url.endsWith('/accounts')) return Promise.resolve(json({ id: 'c', name: 'Itaú', kind: 'BANK' }));
+      if (url.endsWith('/categories')) return Promise.resolve(json({ id: 'k', type: 'INCOME', name: 'Vendas' }));
+      if (url.endsWith('/contacts')) return Promise.resolve(json({ id: 'p', name: 'Loja Bela Vista' }));
+      return Promise.resolve(json(transacao()));
+    });
+    vi.stubGlobal('fetch', fetchFalso);
+    return (i: number) => JSON.parse(fetchFalso.mock.calls.filter(([u]) => u.includes('/transactions'))[i][1].body as string) as Record<string, unknown>;
+  };
+
+  it('vão quando a tela sabe deles; vazio tira; ausente não mexe', async () => {
+    const corpo = preparar();
+    await updateTransaction({ ...base, contato: ' Loja Bela Vista ', descricao: ' Pedido 12 ' });
+    await updateTransaction({ ...base, contato: '', descricao: '' });
+    await updateTransaction(base);
+
+    expect(corpo(0)).toMatchObject({ contactId: 'p', description: 'Pedido 12' });
+    expect(corpo(1)).toMatchObject({ contactId: null, description: '' });
+    expect(corpo(2)).not.toHaveProperty('contactId');
+    expect(corpo(2)).not.toHaveProperty('description');
+  });
+
+  it('na troca da lista vão pelo nome', async () => {
+    const corpo = preparar();
+    await replaceTransactions([{ ...base, contato: 'Loja Bela Vista', descricao: 'Pedido 12' }]);
+    expect((corpo(0).items as Record<string, unknown>[])[0]).toMatchObject({ contactName: 'Loja Bela Vista', description: 'Pedido 12' });
   });
 });
 

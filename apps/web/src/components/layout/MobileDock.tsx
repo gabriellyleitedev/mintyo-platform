@@ -242,6 +242,7 @@ const TELAS = NAV_ITEMS.filter((i) => i.section === 'Geral');
 const COR_TELA: Partial<Record<Rota, string>> = {
     [ROUTES.visaoGeral]: 'text-[#8ccf1d] bg-[#8ccf1d]/12',
     [ROUTES.lancamento]: 'text-sky-400 bg-sky-500/12',
+    [ROUTES.contas]: 'text-teal-400 bg-teal-500/12',
     [ROUTES.evolucaoSaldo]: 'text-violet-400 bg-violet-500/12',
     [ROUTES.resultado]: 'text-amber-400 bg-amber-500/12',
     [ROUTES.fluxoProjetado]: 'text-pink-400 bg-pink-500/12',

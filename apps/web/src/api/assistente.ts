@@ -2,7 +2,7 @@ import { demoAtiva } from '@/demo/demo';
 import { api, apiArquivo } from './client';
 import type { PaymentMethod, TransactionType } from './types';
 
-export type PaginaAssistente = 'overview' | 'ai_center' | 'new_transaction' | 'balance' | 'result' | 'forecast' | 'settings';
+export type PaginaAssistente = 'overview' | 'ai_center' | 'new_transaction' | 'bills' | 'balance' | 'result' | 'forecast' | 'settings';
 
 export interface RascunhoLancamento {
   type: TransactionType;
@@ -12,6 +12,8 @@ export interface RascunhoLancamento {
   paymentMethod: PaymentMethod;
   account: string;
   category: string;
+  /** Cliente ou fornecedor; vazio = nenhum */
+  contact: string;
   description: string;
 }
 
@@ -37,6 +39,7 @@ export interface ContaIA {
   date: string;
   category: string;
   account: string;
+  contact: string;
   description: string;
 }
 

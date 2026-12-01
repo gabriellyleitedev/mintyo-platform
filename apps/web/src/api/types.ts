@@ -13,6 +13,12 @@ export interface Account {
   kind: AccountKind;
 }
 
+/** Cliente ou fornecedor: só o nome */
+export interface Contact {
+  id: string;
+  name: string;
+}
+
 export interface Category {
   id: string;
   type: TransactionType;
@@ -30,6 +36,7 @@ export interface Transaction {
   origin: TransactionOrigin;
   account: { id: string; name: string };
   category: { id: string; name: string };
+  contact: { id: string; name: string } | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -49,6 +56,8 @@ export interface TransactionInput {
   paymentMethod: PaymentMethod;
   accountId: string;
   categoryId: string;
+  /** null tira o contato */
+  contactId?: string | null;
   description?: string;
   origin?: TransactionOrigin;
 }

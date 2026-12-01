@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, ValidateIf } from 'class-validator';
 import { IsCalendarDate } from '../../../common/validation/is-calendar-date.js';
 import { MAX_AMOUNT_CENTS } from '../../../domain/money.js';
 import { PaymentMethod, TransactionOrigin, TransactionStatus, TransactionType } from '../../../generated/prisma/enums.js';
@@ -41,6 +41,12 @@ export class CreateTransactionDto {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
   categoryId!: string;
+
+  @ApiPropertyOptional({ format: 'uuid', nullable: true, description: 'Cliente ou fornecedor. null tira o contato' })
+  @ValidateIf((_o, value) => value !== null)
+  @IsOptional()
+  @IsUUID()
+  contactId?: string | null;
 
   @ApiPropertyOptional({ maxLength: 200, description: 'Texto vazio apaga a descrição' })
   @IsOptional()

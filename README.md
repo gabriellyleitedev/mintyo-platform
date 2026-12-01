@@ -4,7 +4,7 @@ O financeiro de microempresas e pequenas empresas (ME e EPP), cuidado por IA: a 
 
 > **Em construção.** Site, painel e API próprios, com login de verdade (cadastro, código por e-mail, sessão, recuperação de senha, exclusão da conta e bloqueio por senha errada) e um assistente de IA por voz que usa a própria API como ferramenta.
 >
-> **No ar:** https://mintyo.vercel.app (demonstração sem cadastro em [/demo](https://mintyo.vercel.app/demo)). Telas: Visão Geral, Lançamentos, Evolução do Saldo, Resultado (DRE), Fluxo Projetado e o Assistente.
+> **No ar:** https://mintyo.vercel.app (demonstração sem cadastro em [/demo](https://mintyo.vercel.app/demo)). Telas: Visão Geral, Central da IA, Lançamentos, Contas (a receber, a pagar, clientes e fornecedores), Evolução do Saldo, Resultado (DRE), Fluxo Projetado e o Assistente.
 
 ## O que este projeto mostra
 
@@ -14,9 +14,9 @@ Um produto completo, do banco de dados à tela, construído com as práticas de 
 |---|---|
 | **Arquitetura** | Monorepo (npm workspaces) com front-end e API separados. Na API, regra de negócio pura em `domain/` (sem framework, testada isoladamente), módulos Nest por assunto e acesso a dados só pelo Prisma |
 | **API** | REST versionada (`/api/v1`), validação de entrada com DTOs, erros num formato único e documentação OpenAPI (Swagger) gerada do código |
-| **Banco de dados** | PostgreSQL 18 com Prisma: 8 migrações versionadas, chaves estrangeiras compostas para isolar os dados de cada cliente, travas no próprio banco e dinheiro em centavos (`BigInt`) |
+| **Banco de dados** | PostgreSQL 18 com Prisma: 12 migrações versionadas, chaves estrangeiras compostas para isolar os dados de cada cliente, travas no próprio banco e dinheiro em centavos (`BigInt`) |
 | **Containers** | Docker Compose sobe o PostgreSQL local com um comando, com health check, igual ao do CI |
-| **Testes** | 27 arquivos de teste na API (unitários + e2e com Supertest contra um banco real) e 15 no front (Vitest). Os e2e tentam ler e alterar dados de outro usuário para provar o isolamento |
+| **Testes** | 31 arquivos de teste na API (unitários + e2e com Supertest contra um banco real) e 16 no front (Vitest). Os e2e tentam ler e alterar dados de outro usuário para provar o isolamento |
 | **CI** | GitHub Actions a cada push: instala do zero, audita dependências, roda lint, aplica as migrações num PostgreSQL próprio, roda todos os testes e o build |
 | **Segurança** | Senha com scrypt, JWT de 15 min, refresh token rotativo em cookie `httpOnly` com detecção de reuso, bloqueio após 3 senhas erradas, limite de pedidos, Helmet, CORS fechado e LGPD (minimização de dados, exportar e excluir a conta) |
 | **Desempenho** | Benchmark da Visão Geral com 5 mil lançamentos por usuário, com meta de p95 abaixo de 200 ms (`bench/dashboard.ts`) |
@@ -85,7 +85,7 @@ apps/
     ├── src/
     │   ├── auth/            # guarda global, @Public(), @CurrentUser(), modos dev e jwt
     │   ├── domain/          # dinheiro, datas, Visão Geral, DRE e fluxo projetado (sem Nest, com testes)
-    │   ├── modules/         # transactions, dashboard, accounts, categories, users, assistant, health
+    │   ├── modules/         # transactions, dashboard, accounts, categories, contacts, users, assistant, health
     │   ├── mail/            # e-mails (Gmail por Apps Script, Gmail SMTP ou Resend)
     │   ├── config/          # variáveis de ambiente validadas com Zod
     │   └── prisma/          # PrismaService
@@ -106,7 +106,7 @@ apps/
 - **Senha:** 8 a 128 caracteres, com maiúscula, minúscula, número e símbolo, sem o próprio nome ou e-mail e fora da lista de senhas comuns. Quem decide é a API; o medidor do cadastro só orienta.
 - **Usuário de teste protegido:** `AUTH_MODE=dev` é recusado em produção e a API não sobe se o usuário não existir no banco.
 - **Erros num formato só**, sem detalhes internos; Helmet, CORS só para as origens configuradas e limite de pedidos por minuto.
-- **Sem CPF e sem celular** por enquanto (minimização de dados, LGPD).
+- **Sem CPF e sem celular** por enquanto (minimização de dados, LGPD). Clientes e fornecedores guardam só o nome; a cobrança abre o WhatsApp para a pessoa escolher o contato.
 - **Scripts de instalação de dependências desligados** (`allowScripts` no `package.json`): o esbuild e o Prisma funcionam sem eles.
 
 ### Vulnerabilidades conhecidas

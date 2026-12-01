@@ -23,7 +23,8 @@ async function criarUsuario({ id, email }: typeof A) {
   const conta = await prisma.account.create({ data: { userId: id, name: 'Nubank PJ', normalizedName: 'nubank pj' } });
   const saida = await prisma.category.create({ data: { userId: id, type: 'EXPENSE', name: 'Aluguel', normalizedName: 'aluguel' } });
   const entrada = await prisma.category.create({ data: { userId: id, type: 'INCOME', name: 'Vendas', normalizedName: 'vendas' } });
-  return { contaId: conta.id, saidaId: saida.id, entradaId: entrada.id };
+  const contato = await prisma.contact.create({ data: { userId: id, name: 'Loja Bela Vista', normalizedName: 'loja bela vista' } });
+  return { contaId: conta.id, saidaId: saida.id, entradaId: entrada.id, contatoId: contato.id };
 }
 
 let app: INestApplication<Server>;
@@ -136,6 +137,31 @@ describe('POST /transactions', () => {
   it('recusa categoria de outro tipo (entrada com categoria de saída)', async () => {
     const resposta = await http.post(URL).send(novo({ type: 'INCOME' })).expect(400);
     expect((resposta.body as ErrorResponse).message).toBe('A categoria não é deste tipo de lançamento');
+  });
+});
+
+describe('Cliente ou fornecedor do lançamento', () => {
+  it('guarda o contato, troca e tira com null', async () => {
+    const criado = await criar({ contactId: dadosA.contatoId });
+    expect(criado.contact).toEqual({ id: dadosA.contatoId, name: 'Loja Bela Vista' });
+    const semContato = await http.patch(`${URL}/${criado.id}`).send({ contactId: null }).expect(200);
+    expect((semContato.body as TransactionResponse).contact).toBeNull();
+    expect((await criar()).contact).toBeNull();
+  });
+
+  it('recusa o contato do outro usuário, ao criar e ao editar', async () => {
+    const resposta = await http.post(URL).send(novo({ contactId: dadosB.contatoId })).expect(400);
+    expect((resposta.body as ErrorResponse).message).toBe('Contato não encontrado');
+    const criado = await criar();
+    await http.patch(`${URL}/${criado.id}`).send({ contactId: dadosB.contatoId }).expect(400);
+    expect((await prisma.transaction.findUniqueOrThrow({ where: { id: criado.id } })).contactId).toBeNull();
+  });
+
+  it('GET /contacts lista só os da pessoa e POST não duplica pelo jeito de escrever', async () => {
+    const igual = await http.post('/api/v1/contacts').send({ name: '  loja   BELA vista ' }).expect(200);
+    expect(igual.body).toEqual({ id: dadosA.contatoId, name: 'Loja Bela Vista' });
+    const lista = (await http.get('/api/v1/contacts').expect(200)).body as { id: string }[];
+    expect(lista.map((c) => c.id)).toEqual([dadosA.contatoId]);
   });
 });
 

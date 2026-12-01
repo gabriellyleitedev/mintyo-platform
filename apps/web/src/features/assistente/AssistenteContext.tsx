@@ -77,6 +77,7 @@ const ROTA: Record<PaginaAssistente, Rota> = {
   overview: ROUTES.visaoGeral,
   ai_center: ROUTES.centralIA,
   new_transaction: ROUTES.lancamento,
+  bills: ROUTES.contas,
   balance: ROUTES.evolucaoSaldo,
   result: ROUTES.resultado,
   forecast: ROUTES.fluxoProjetado,
@@ -141,6 +142,8 @@ function paraLancamento(draft: RascunhoLancamento): Lancamento {
     metodo: METODO[draft.paymentMethod],
     conta: draft.account,
     outroBanco: '',
+    contato: draft.contact ?? '',
+    descricao: draft.description ?? '',
     origem: 'assistente',
   };
 }

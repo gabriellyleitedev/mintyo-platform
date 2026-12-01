@@ -2,7 +2,7 @@
 import { dataISOParaBR } from '@/domain/datas';
 import { reaisParaCentavos } from '@/domain/dinheiro';
 import { CONTA_ESPECIE, statusDoTipo, type Lancamento, type MetodoPagamento, type TipoLancamento } from '@/types/lancamento';
-import { ensureAccount, ensureCategory } from './catalog';
+import { ensureAccount, ensureCategory, ensureContact } from './catalog';
 import { api } from './client';
 import type { PaymentMethod, Transaction, TransactionInput, TransactionPage, TransactionType } from './types';
 
@@ -24,6 +24,8 @@ export function toLancamento(t: Transaction): Lancamento {
     metodo: METODO[t.paymentMethod],
     conta: t.account.name,
     outroBanco: '',
+    contato: t.contact?.name ?? '',
+    descricao: t.description ?? '',
     ...(t.origin === 'ASSISTANT' && { origem: 'assistente' as const }),
   };
 }
@@ -33,12 +35,15 @@ const origemDe = (l: Lancamento) => (l.origem === 'assistente' ? { origin: 'ASSI
 
 const isRealizado = (l: Lancamento) => l.status === 'Pago' || l.status === 'Executado';
 
-// Banco e categoria vêm pelo nome; a API devolve o cadastro que já existe ou cria um novo.
+// Banco, categoria e contato vêm pelo nome; a API devolve o cadastro que já existe ou cria um novo.
+// Contato e descrição só vão quando a tela sabe deles: um formulário que não os mostra não apaga nada.
 async function toInput(l: Lancamento): Promise<TransactionInput> {
   const especie = l.metodo === 'Dinheiro';
-  const [account, category] = await Promise.all([
+  const contato = l.contato?.trim();
+  const [account, category, contact] = await Promise.all([
     ensureAccount(especie ? CONTA_ESPECIE : l.conta, especie ? 'CASH' : 'BANK'),
     ensureCategory(TYPE[l.tipo], l.categoria),
+    contato ? ensureContact(contato) : null,
   ]);
   return {
     type: TYPE[l.tipo],
@@ -48,6 +53,8 @@ async function toInput(l: Lancamento): Promise<TransactionInput> {
     paymentMethod: METHOD[l.metodo],
     accountId: account.id,
     categoryId: category.id,
+    ...(l.contato !== undefined && { contactId: contact?.id ?? null }),
+    ...(l.descricao !== undefined && { description: l.descricao.trim() }),
   };
 }
 
@@ -84,6 +91,8 @@ export function replaceTransactions(lista: readonly Lancamento[]) {
       accountName: especie ? CONTA_ESPECIE : l.conta,
       accountKind: especie ? 'CASH' : 'BANK',
       categoryName: l.categoria,
+      ...(l.contato?.trim() && { contactName: l.contato.trim() }),
+      ...(l.descricao?.trim() && { description: l.descricao.trim() }),
       ...origemDe(l),
     };
   });

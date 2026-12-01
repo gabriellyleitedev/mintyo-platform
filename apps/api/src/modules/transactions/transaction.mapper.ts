@@ -4,6 +4,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 export const transactionInclude = {
   account: { select: { id: true, name: true } },
   category: { select: { id: true, name: true } },
+  contact: { select: { id: true, name: true } },
 } satisfies Prisma.TransactionInclude;
 
 export type TransactionWithRefs = Prisma.TransactionGetPayload<{ include: typeof transactionInclude }>;
@@ -19,6 +20,8 @@ export interface TransactionResponse {
   origin: TransactionWithRefs['origin'];
   account: { id: string; name: string };
   category: { id: string; name: string };
+  /** Cliente (entrada) ou fornecedor (saída) */
+  contact: { id: string; name: string } | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -39,6 +42,7 @@ export function toTransactionResponse(t: TransactionWithRefs): TransactionRespon
     origin: t.origin,
     account: t.account,
     category: t.category,
+    contact: t.contact,
     createdAt: t.createdAt,
     updatedAt: t.updatedAt,
   };

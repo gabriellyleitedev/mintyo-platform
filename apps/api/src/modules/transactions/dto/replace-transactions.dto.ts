@@ -8,7 +8,7 @@ import { CreateTransactionDto } from './create-transaction.dto.js';
 export const MAX_REPLACE_ITEMS = 10_000;
 
 // Banco e categoria vão pelo nome: a lista pode vir de uma cópia de segurança, sem os ids do banco.
-export class ReplaceTransactionItemDto extends OmitType(CreateTransactionDto, ['id', 'accountId', 'categoryId'] as const) {
+export class ReplaceTransactionItemDto extends OmitType(CreateTransactionDto, ['id', 'accountId', 'categoryId', 'contactId'] as const) {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
   id!: string;
@@ -23,6 +23,10 @@ export class ReplaceTransactionItemDto extends OmitType(CreateTransactionDto, ['
 
   @IsName('Aluguel')
   categoryName!: string;
+
+  @IsOptional()
+  @IsName('Loja Bela Vista')
+  contactName?: string;
 }
 
 export class ReplaceTransactionsDto {

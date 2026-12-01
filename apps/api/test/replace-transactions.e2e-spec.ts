@@ -66,6 +66,19 @@ describe('PUT /transactions', () => {
     expect(await prisma.account.findFirst({ where: { userId: A.id, name: 'Espécie' } })).toMatchObject({ kind: 'CASH' });
   });
 
+  it('guarda descrição e contato pelo nome; contato sem lançamento sai', async () => {
+    const venda = item({ type: 'INCOME', categoryName: 'Vendas', description: 'Pedido 12', contactName: 'Loja Bela Vista' });
+    const compra = item({ contactName: 'loja bela VISTA' });
+    await trocar([venda, compra]).expect(200);
+    const lista = await ativos();
+    expect(lista.find((t) => t.id === venda.id)).toMatchObject({ description: 'Pedido 12', contact: { name: 'Loja Bela Vista' } });
+    expect(new Set(lista.map((t) => t.contact?.id)).size).toBe(1);
+
+    await trocar([{ ...venda, contactName: undefined }, { ...compra, contactName: undefined }]).expect(200);
+    expect((await ativos()).find((t) => t.id === venda.id)).toMatchObject({ description: 'Pedido 12', contact: null });
+    expect(await prisma.contact.count({ where: { userId: A.id } })).toBe(0);
+  });
+
   it('renomear categoria: só os lançamentos dela mudam e o nome antigo some', async () => {
     const aluguel = item();
     const luz = item({ categoryName: 'Luz' });

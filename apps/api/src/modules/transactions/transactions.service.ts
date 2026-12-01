@@ -27,7 +27,7 @@ export class TransactionsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(userId: string, dto: CreateTransactionDto): Promise<TransactionResponse> {
-    await this.checkReferences(userId, dto.type, dto.accountId, dto.categoryId);
+    await this.checkReferences(userId, dto.type, dto.accountId, dto.categoryId, dto.contactId);
     const created = await this.prisma.transaction
       .create({
         data: { ...dto, userId, amountCents: BigInt(dto.amountCents), date: toDbDate(dto.date), description: dto.description || null },
@@ -69,8 +69,8 @@ export class TransactionsService {
 
   async update(userId: string, id: string, dto: UpdateTransactionDto): Promise<TransactionResponse> {
     const current = await this.findOwned(userId, id);
-    if (dto.type || dto.accountId || dto.categoryId) {
-      await this.checkReferences(userId, dto.type ?? current.type, dto.accountId ?? current.accountId, dto.categoryId ?? current.categoryId);
+    if (dto.type || dto.accountId || dto.categoryId || dto.contactId) {
+      await this.checkReferences(userId, dto.type ?? current.type, dto.accountId ?? current.accountId, dto.categoryId ?? current.categoryId, dto.contactId);
     }
 
     const { amountCents, date, description, ...rest } = dto;
@@ -124,6 +124,7 @@ export class TransactionsService {
 
         const accounts = await ensureAccounts(tx, userId, items);
         const categories = await ensureCategories(tx, userId, items);
+        const contacts = await ensureContacts(tx, userId, items);
         // Lista vazia = "apagar todos": sai do banco de vez (o desfazer manda a lista inteira de novo)
         if (!ids.length) await tx.transaction.deleteMany({ where: { userId } });
         else await tx.transaction.updateMany({ where: { userId, deletedAt: null, id: { notIn: ids } }, data: { deletedAt: new Date() } });
@@ -139,6 +140,7 @@ export class TransactionsService {
             paymentMethod: item.paymentMethod,
             accountId: accounts.get(normalizeName(item.accountName))!,
             categoryId: categories.get(`${item.type}|${normalizeName(item.categoryName)}`)!,
+            contactId: item.contactName ? contacts.get(normalizeName(item.contactName))! : null,
             description: item.description || null,
           };
           const current = byId.get(item.id);
@@ -151,6 +153,7 @@ export class TransactionsService {
         // Bancos e categorias que ficaram sem nenhum lançamento (nem apagado) saem
         await tx.category.deleteMany({ where: { userId, transactions: { none: {} } } });
         await tx.account.deleteMany({ where: { userId, transactions: { none: {} }, defaultFor: { none: {} } } });
+        await tx.contact.deleteMany({ where: { userId, transactions: { none: {} } } });
         return { total: items.length };
       },
       { timeout: 60_000 },
@@ -164,12 +167,14 @@ export class TransactionsService {
     return transaction;
   }
 
-  private async checkReferences(userId: string, type: TransactionType, accountId: string, categoryId: string) {
-    const [account, category] = await Promise.all([
+  private async checkReferences(userId: string, type: TransactionType, accountId: string, categoryId: string, contactId?: string | null) {
+    const [account, category, contact] = await Promise.all([
       this.prisma.account.findFirst({ where: { id: accountId, userId }, select: { id: true } }),
       this.prisma.category.findFirst({ where: { id: categoryId, userId }, select: { type: true } }),
+      contactId ? this.prisma.contact.findFirst({ where: { id: contactId, userId }, select: { id: true } }) : true,
     ]);
     if (!account) throw new BadRequestException('Banco não encontrado');
+    if (!contact) throw new BadRequestException('Contato não encontrado');
     if (!category) throw new BadRequestException('Categoria não encontrada');
     if (category.type !== type) throw new BadRequestException('A categoria não é deste tipo de lançamento');
   }
@@ -187,6 +192,7 @@ function changed(current: Prisma.TransactionGetPayload<object>, data: Transactio
     current.paymentMethod !== data.paymentMethod ||
     current.accountId !== data.accountId ||
     current.categoryId !== data.categoryId ||
+    current.contactId !== data.contactId ||
     current.description !== data.description
   );
 }
@@ -202,6 +208,23 @@ async function ensureAccounts(tx: Tx, userId: string, items: ReplaceTransactionI
       select: { id: true },
     });
     ids.set(normalizedName, account.id);
+  }
+  return ids;
+}
+
+async function ensureContacts(tx: Tx, userId: string, items: ReplaceTransactionItemDto[]) {
+  // A primeira grafia de cada nome é a que fica
+  const unique = new Map<string, string>();
+  for (const { contactName } of items) if (contactName && !unique.has(normalizeName(contactName))) unique.set(normalizeName(contactName), contactName);
+  const ids = new Map<string, string>();
+  for (const [normalizedName, name] of unique) {
+    const contact = await tx.contact.upsert({
+      where: { userId_normalizedName: { userId, normalizedName } },
+      create: { userId, name, normalizedName },
+      update: {},
+      select: { id: true },
+    });
+    ids.set(normalizedName, contact.id);
   }
   return ids;
 }

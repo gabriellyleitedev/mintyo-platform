@@ -6,6 +6,7 @@ import Layout from '@/components/layout/Layout'
 import VisaoGeral from '@/pages/VisaoGeral'
 import CentralIA from '@/pages/CentralIA'
 import Lancamento from '@/pages/Lancamento'
+import Contas from '@/pages/Contas'
 import EvolucaoSaldo from '@/pages/EvolucaoSaldo'
 import FluxoProjetado from '@/pages/FluxoProjetado'
 import Resultado from '@/pages/Resultado'
@@ -81,6 +82,7 @@ function Rotas() {
             <Route path={ROUTES.visaoGeral} element={<VisaoGeral />} />
             <Route path={ROUTES.centralIA} element={<CentralIA />} />
             <Route path={ROUTES.lancamento} element={<Lancamento />} />
+            <Route path={ROUTES.contas} element={<Contas />} />
             <Route path={ROUTES.evolucaoSaldo} element={<EvolucaoSaldo />} />
 
             <Route path={ROUTES.resultado} element={<Resultado />} />

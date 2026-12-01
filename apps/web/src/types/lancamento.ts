@@ -29,6 +29,10 @@ export interface Lancamento {
   conta: string;
   /** Texto digitado quando o banco é "Outro" (guardado junto pelo formulário) */
   outroBanco: string;
+  /** Cliente (entrada) ou fornecedor (saída). Vazio tira; undefined não mexe */
+  contato?: string;
+  /** Texto livre ("Pedido 12"). Vazio apaga; undefined não mexe */
+  descricao?: string;
   /** Lançado pela IA, depois do "Confirmar" (aparece na Central da IA) */
   origem?: 'assistente';
 }

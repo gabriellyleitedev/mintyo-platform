@@ -23,6 +23,7 @@ import {
     type TipoLancamento,
 } from "@/types/lancamento";
 import { novoIdLancamento } from "@/utils/id";
+import { useContacts } from "@/api/catalog";
 
 // Estado dos campos enquanto o usuário preenche ("" = ainda não escolhido)
 interface FormLancamento {
@@ -35,6 +36,9 @@ interface FormLancamento {
     metodo: MetodoPagamento | "";
     conta: string;
     outroBanco: string;
+    /** Cliente (entrada) ou fornecedor (saída) */
+    contato: string;
+    descricao: string;
 }
 
 type CampoFormulario = keyof FormLancamento;
@@ -81,6 +85,8 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
         status: editando.status,
         metodo: editando.metodo,
         ...(editando.metodo === "Dinheiro" ? ESPECIE : contaParaCampos(editando.conta)),
+        contato: editando.contato ?? "",
+        descricao: editando.descricao ?? "",
     } : modelo ? {
         data: modelo.data,
         dataDisplay: dataISOParaBR(modelo.data),
@@ -89,6 +95,8 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
         status: statusDoTipo(tipoSelecionado, realizadoNoStatus(modelo.status)),
         metodo: modelo.metodo,
         ...(modelo.metodo === "Dinheiro" ? ESPECIE : contaParaCampos(modelo.conta)),
+        contato: modelo.contato ?? "",
+        descricao: modelo.descricao ?? "",
     } : {
         data: hojeISO,
         dataDisplay: dataISOParaBR(hojeISO),
@@ -97,6 +105,8 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
         status: statusDoTipo(tipoSelecionado, true),
         metodo: preferencias.metodoPadrao,
         ...(preferencias.metodoPadrao === "Dinheiro" ? ESPECIE : contaParaCampos(contaPadrao)),
+        contato: "",
+        descricao: "",
     });
 
     const [frase, setFrase] = useState("");
@@ -109,6 +119,8 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
     const statusAtual: StatusLancamento | "" = formData.status
         ? statusDoTipo(tipoSelecionado, realizadoNoStatus(formData.status))
         : "";
+
+    const { data: contatos = [] } = useContacts();
 
     const sugestoes = useMemo(() => categoriasFrequentes(historico, tipoSelecionado, 4), [historico, tipoSelecionado]);
 
@@ -167,7 +179,8 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
         if (!texto.trim()) return;
         const r = interpretarFrase(texto, hojeISO, historico, padroes);
         if (r.origem.tipo !== "padrao" && r.tipo !== tipoSelecionado) aoMudarTipo?.(r.tipo);
-        setFormData({
+        setFormData(prev => ({
+            ...prev,
             data: r.data,
             dataDisplay: dataISOParaBR(r.data),
             categoria: r.categoria,
@@ -175,7 +188,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
             status: r.status,
             metodo: r.metodo,
             ...(r.metodo === "Dinheiro" ? ESPECIE : contaParaCampos(r.conta)),
-        });
+        }));
         setTocados({ status: r.origem.status === "frase", metodo: r.origem.metodo === "frase", conta: r.origem.conta === "frase" });
     };
 
@@ -233,6 +246,8 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
             valor: valor.centavos / 100,
             conta: bancoFinal,
             outroBanco: formData.conta === "Outro" ? formData.outroBanco : "",
+            contato: tipoSelecionado === "Investimento" ? "" : formData.contato.trim(),
+            descricao: formData.descricao.trim(),
             id: editando?.id ?? novoIdLancamento(),
             tipo: tipoSelecionado
         });
@@ -246,6 +261,8 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
             ...prev,
             categoria: "",
             valor: "",
+            contato: "",
+            descricao: "",
             status: statusDoTipo(tipoSelecionado, !prev.data || prev.data <= hojeISO),
         }));
 
@@ -379,6 +396,34 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
                     )}
                 </Campo>
 
+            </div>
+
+            <div className="grid grid-cols-2 gap-x-3 gap-y-3 mt-3">
+                {tipoSelecionado !== "Investimento" && (
+                    <Campo rotulo={tipoSelecionado === "Entrada" ? "De qual cliente?" : "Para qual fornecedor?"} opcional>
+                        <input
+                            className={estiloCampo()}
+                            list="contatos-mintyo"
+                            maxLength={60}
+                            autoComplete="off"
+                            placeholder={tipoSelecionado === "Entrada" ? "Ex.: Loja Bela Vista" : "Ex.: Gráfica Sol"}
+                            value={formData.contato}
+                            onChange={(e) => handleChange("contato", e.target.value)}
+                        />
+                        <datalist id="contatos-mintyo">
+                            {contatos.map((c) => <option key={c.id} value={c.name} />)}
+                        </datalist>
+                    </Campo>
+                )}
+                <Campo rotulo="Descrição" opcional className={tipoSelecionado === "Investimento" ? "col-span-2" : ""}>
+                    <input
+                        className={estiloCampo()}
+                        maxLength={200}
+                        placeholder="Ex.: Pedido 12"
+                        value={formData.descricao}
+                        onChange={(e) => handleChange("descricao", e.target.value)}
+                    />
+                </Campo>
             </div>
 
             {/* Categorias mais usadas deste tipo: um toque preenche */}

@@ -29,13 +29,13 @@ function Descartar({ aoDescartar }: { aoDescartar: () => void }) {
 function textos(r: Exclude<Rascunho, { kind: 'cobrar' }>): [string, string] {
   if (r.kind === 'lancar') {
     const d = r.draft;
-    return [`Lançar ${TIPO[d.type]} de ${formatarCentavos(d.amountCents)}`, `${d.category} · ${dataISOParaBR(d.date)} · ${d.account}${d.status === 'PENDING' ? ' · a pagar' : ''}`];
+    return [`Lançar ${TIPO[d.type]} de ${formatarCentavos(d.amountCents)}`, `${d.contact ? `${d.contact} · ` : ''}${d.category} · ${dataISOParaBR(d.date)} · ${d.account}${d.status === 'PENDING' ? (d.type === 'INCOME' ? ' · a receber' : ' · a pagar') : ''}`];
   }
   const c = r.conta;
   if (r.kind === 'pagar') {
-    return [`Marcar como ${c.type === 'INCOME' ? 'recebido' : 'pago'}: ${formatarCentavos(c.amountCents)}`, `${c.category} · venc. ${dataISOParaBR(c.date)} · ${c.account}`];
+    return [`Marcar como ${c.type === 'INCOME' ? 'recebido' : 'pago'}: ${formatarCentavos(c.amountCents)}`, `${c.contact || c.category} · venc. ${dataISOParaBR(c.date)} · ${c.account}`];
   }
-  return [`Adiar ${c.category} de ${formatarCentavos(c.amountCents)}`, `De ${dataISOParaBR(c.date)} para ${dataISOParaBR(r.data)}`];
+  return [`Adiar ${c.contact || c.category} de ${formatarCentavos(c.amountCents)}`, `De ${dataISOParaBR(c.date)} para ${dataISOParaBR(r.data)}`];
 }
 
 // Cobrança: a mensagem pronta para revisar, copiar ou abrir no WhatsApp (a pessoa escolhe o contato lá)
@@ -47,7 +47,7 @@ function CartaoCobranca({ r, aoDescartar }: { r: Extract<Rascunho, { kind: 'cobr
     <div className="vidro-apple rounded-[22px] p-3.5 flex flex-col gap-2.5">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] text-fg font-medium truncate">Cobrar {formatarCentavos(r.conta.amountCents)}</p>
+          <p className="text-[13px] text-fg font-medium truncate">Cobrar {formatarCentavos(r.conta.amountCents)}{r.conta.contact && ` de ${r.conta.contact}`}</p>
           <p className="text-xs text-fg-subtle truncate">{r.conta.description || r.conta.category} · venc. {dataISOParaBR(r.conta.date)}</p>
         </div>
         <Descartar aoDescartar={aoDescartar} />

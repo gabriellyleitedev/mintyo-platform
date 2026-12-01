@@ -14,7 +14,7 @@ import type { AiTool, AiToolCall } from './ai-provider.js';
 import { buildCard, CARD_KINDS, MAX_CARDS, type CardKind, type ScreenCard } from './assistant.cards.js';
 import { cleanMemoryName, MAX_MEMORIES, MEMORY_KINDS, memoryProblem, sameMemory } from './assistant.memory.js';
 
-export const PAGES = ['overview', 'ai_center', 'new_transaction', 'balance', 'result', 'forecast', 'settings'] as const;
+export const PAGES = ['overview', 'ai_center', 'new_transaction', 'bills', 'balance', 'result', 'forecast', 'settings'] as const;
 export type Page = (typeof PAGES)[number];
 
 /** Pontos da tela que o Assistente pode tocar ou mostrar, na ordem pedida (a tela marca com data-assistente) */
@@ -22,6 +22,7 @@ export const TARGETS = [
   'forecast.horizon-30', 'forecast.horizon-60', 'forecast.horizon-90', 'forecast.horizon-180',
   'forecast.mode-balance', 'forecast.mode-movement', 'forecast.chart', 'forecast.alerts', 'forecast.upcoming',
   'overview.balance', 'overview.queue', 'overview.chart', 'overview.reminders',
+  'bills.receivable', 'bills.payable', 'bills.customers', 'bills.suppliers',
 ] as const;
 export type Target = (typeof TARGETS)[number];
 
@@ -33,6 +34,8 @@ export interface TransactionDraft {
   paymentMethod: PaymentMethod;
   account: string;
   category: string;
+  /** Cliente ou fornecedor; vazio = nenhum */
+  contact: string;
   description: string;
 }
 
@@ -44,6 +47,7 @@ export interface Bill {
   date: string;
   category: string;
   account: string;
+  contact: string;
   description: string;
 }
 
@@ -72,6 +76,7 @@ const brief = (t: TransactionResponse) => ({
   amount: reais(t.amountCents),
   category: t.category.name,
   account: t.account.name,
+  contact: t.contact?.name,
   paymentMethod: t.paymentMethod,
   description: t.description ?? undefined,
 });
@@ -92,7 +97,7 @@ export const TOOLS: readonly AiTool[] = [
         to: { type: 'string', description: 'Data final AAAA-MM-DD' },
         type: { type: 'string', enum: Object.values(TransactionType) },
         status: { type: 'string', enum: Object.values(TransactionStatus), description: 'COMPLETED = pago/recebido, PENDING = a pagar/receber' },
-        search: { type: 'string', description: 'Parte do nome da categoria, do banco ou da descrição' },
+        search: { type: 'string', description: 'Parte do nome do cliente ou fornecedor, da categoria, do banco ou da descrição' },
       },
     },
   },
@@ -166,6 +171,7 @@ export const TOOLS: readonly AiTool[] = [
         date: { type: 'string', description: 'AAAA-MM-DD. Padrão: hoje' },
         category: { type: 'string', description: 'Categoria. Use uma que já existe só se for exatamente do mesmo tipo de gasto/receita; se não houver, crie um nome curto e claro (ex.: conta de luz = Energia)' },
         account: { type: 'string', description: 'Nome do banco. Padrão: o banco principal da pessoa' },
+        contact: { type: 'string', description: 'Cliente (entrada) ou fornecedor (saída), se a pessoa disser. Só o nome da empresa ou pessoa' },
         paymentMethod: { type: 'string', enum: Object.values(PaymentMethod) },
         description: { type: 'string', description: 'Texto curto opcional' },
       },
@@ -194,7 +200,7 @@ export const TOOLS: readonly AiTool[] = [
   {
     name: 'open_page',
     description:
-      'Abre uma tela do sistema na frente da pessoa: overview (Visão Geral), ai_center (Central da IA), new_transaction (lançar), balance (Evolução do Saldo), result (Resultado/DRE), forecast (Fluxo Projetado), settings (Configurações). ' +
+      'Abre uma tela do sistema na frente da pessoa: overview (Visão Geral), ai_center (Central da IA), new_transaction (lançar), bills (Contas: a receber, a pagar, clientes e fornecedores), balance (Evolução do Saldo), result (Resultado/DRE), forecast (Fluxo Projetado), settings (Configurações). ' +
       'Use sempre que a pessoa pedir para ir, ver ou mostrar algo. Em steps, diga o que tocar e mostrar na tela, na ordem (ex.: forecast.horizon-60 e depois forecast.upcoming). Os dados você pega com as outras ferramentas.',
     parameters: {
       type: 'object',
@@ -311,6 +317,7 @@ export class AssistantTools {
             { description: { contains: search, mode: 'insensitive' } },
             { category: { normalizedName: { contains: normalizeName(search) } } },
             { account: { normalizedName: { contains: normalizeName(search) } } },
+            { contact: { normalizedName: { contains: normalizeName(search) } } },
           ]
         : undefined,
     };
@@ -438,7 +445,7 @@ export class AssistantTools {
     if (!row) return { value: { error: 'Conta não encontrada' } };
     const t = toTransactionResponse(row);
     if (t.status !== 'PENDING') return { value: { error: t.type === 'INCOME' ? 'Essa entrada já foi recebida' : 'Essa conta já foi paga' } };
-    const bill: Bill = { id: t.id, type: t.type, amountCents: t.amountCents, date: t.date, category: t.category.name, account: t.account.name, description: t.description ?? '' };
+    const bill: Bill = { id: t.id, type: t.type, amountCents: t.amountCents, date: t.date, category: t.category.name, account: t.account.name, contact: t.contact?.name ?? '', description: t.description ?? '' };
     const shown = { ...bill, amount: reais(bill.amountCents), amountCents: undefined };
 
     if (name === 'settle_bill') return { value: { prepared: true, waitingConfirmation: true, ...shown }, action: { type: 'confirm_settle', bill } };
@@ -453,7 +460,7 @@ export class AssistantTools {
     }
 
     if (t.type !== 'INCOME') return { value: { error: 'Só dá para cobrar uma entrada a receber' } };
-    const message = chargeMessage({ amount: bill.amountCents, dueDate: t.date, today, reference: bill.description || bill.category, businessName: settings?.businessName });
+    const message = chargeMessage({ amount: bill.amountCents, dueDate: t.date, today, reference: bill.description || bill.category, businessName: settings?.businessName, contact: bill.contact });
     return { value: { prepared: true, shownOnScreen: true, message, ...shown }, action: { type: 'charge_message', bill, message } };
   }
 
@@ -488,6 +495,7 @@ export class AssistantTools {
       paymentMethod: oneOf(a.paymentMethod, Object.values(PaymentMethod)) ?? settings?.defaultPaymentMethod ?? 'PIX',
       account,
       category,
+      contact: cleanName(str(a.contact) ?? '').slice(0, 60),
       description: (str(a.description) ?? '').slice(0, 200),
     };
     return { value: { prepared: true, waitingConfirmation: true, ...draft, amount: reais(amountCents), amountCents: undefined }, action: { type: 'confirm_transaction', draft } };

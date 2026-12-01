@@ -62,6 +62,7 @@ function useEscritaOtimista<T>(
       void queryClient.invalidateQueries({ queryKey: dashboardKey });
       void queryClient.invalidateQueries({ queryKey: catalogKeys.accounts });
       void queryClient.invalidateQueries({ queryKey: catalogKeys.categories });
+      void queryClient.invalidateQueries({ queryKey: catalogKeys.contacts });
     },
   });
 }
