@@ -50,7 +50,7 @@ interface PromptContext extends Profile {
   snapshot?: unknown;
 }
 
-function systemPrompt({ name, assistantName, memories, today, page, snapshot }: PromptContext): string {
+export function systemPrompt({ name, assistantName, memories, today, page, snapshot }: PromptContext): string {
   return [
     'Você é a IA da Mintyo, que cuida do financeiro de microempresas e pequenas empresas (ME e EPP) no Brasil: explica os porquês dos números, sugere o que fazer e prepara as ações para a pessoa aprovar.',
     ...(assistantName ? [`A pessoa te chama de ${assistantName}: atenda por esse nome com naturalidade.`] : []),

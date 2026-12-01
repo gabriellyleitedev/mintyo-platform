@@ -4,12 +4,13 @@ import {
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, ArrayMinSize, IsIn, IsOptional, IsString, IsUUID, Length, ValidateNested, ValidateBy } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsIn, IsObject, IsOptional, IsString, IsUUID, Length, ValidateNested, ValidateBy } from 'class-validator';
 import type { AuthUser } from '../../auth/auth-strategy.js';
 import { CurrentUser } from '../../auth/decorators.js';
 import { ConversationsService } from './assistant.conversations.js';
 import { AssistantService } from './assistant.service.js';
-import { PAGES, type Page } from './assistant.tools.js';
+import { LiveService } from './assistant.live.js';
+import { AssistantTools, PAGES, TOOLS, type Page } from './assistant.tools.js';
 import { FRASES_DE_ESPERA, SpeechChain } from './speech.js';
 
 export class ChatMessageDto {
@@ -46,6 +47,43 @@ export class ChatDto {
   conversationId?: string;
 }
 
+export class LiveDto {
+  @ApiPropertyOptional({ enum: PAGES, description: 'Tela em que a pessoa está' })
+  @IsOptional()
+  @IsIn(PAGES)
+  page?: Page;
+}
+
+const TOOL_NAMES = TOOLS.map((t) => t.name);
+
+export class ToolDto {
+  @ApiProperty({ enum: TOOL_NAMES })
+  @IsIn(TOOL_NAMES)
+  name!: string;
+
+  @ApiPropertyOptional({ type: 'object', additionalProperties: true })
+  @IsOptional()
+  @IsObject()
+  args?: Record<string, unknown>;
+}
+
+export class TurnDto {
+  @ApiPropertyOptional({ format: 'uuid', description: 'Conversa que continua; sem ele, começa uma nova' })
+  @IsOptional()
+  @IsUUID()
+  conversationId?: string;
+
+  @ApiProperty({ maxLength: 2000 })
+  @IsString()
+  @Length(1, 2000)
+  question!: string;
+
+  @ApiProperty({ maxLength: 4000 })
+  @IsString()
+  @Length(1, 4000)
+  reply!: string;
+}
+
 export class SpeechDto {
   @ApiProperty({ maxLength: 600, example: 'Oi, Gabi. Como posso te ajudar?' })
   @IsString()
@@ -61,6 +99,8 @@ export class AssistantController {
     private readonly assistant: AssistantService,
     private readonly speech: SpeechChain,
     private readonly conversations: ConversationsService,
+    private readonly live: LiveService,
+    private readonly tools: AssistantTools,
   ) {}
 
   @Get('status')
@@ -70,6 +110,7 @@ export class AssistantController {
     return {
       enabled: this.assistant.enabled,
       voice: this.speech.enabled,
+      live: this.live.enabled,
       fillers: this.assistant.enabled ? FRASES_DE_ESPERA : [],
       // Como ela chama a pessoa e como a pessoa chama ela: os mesmos na saudação e nas respostas
       name,
@@ -127,6 +168,36 @@ export class AssistantController {
       user.id, dto.conversationId, dto.messages.at(-1)!.text, reply.reply, show?.type === 'show' ? show.cards : undefined,
     );
     return { ...reply, conversationId };
+  }
+
+  // Voz ao vivo: a tela recebe uma chave de uso único e conversa direto com o provedor
+  @Post('live')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: () => Number(process.env.ASSISTANT_RATE_LIMIT_PER_MINUTE ?? 10), ttl: 60_000 } })
+  @ApiOkResponse({ description: 'Chave temporária (1 uso, começa em até 1 min), a configuração da sessão e o endereço' })
+  @ApiServiceUnavailableResponse({ description: 'Sem voz ao vivo agora: a tela usa a voz de antes' })
+  startLive(@CurrentUser() user: AuthUser, @Body() dto: LiveDto) {
+    return this.live.start(user.id, dto.page);
+  }
+
+  // As ferramentas que a IA da voz ao vivo pede: rodam aqui, sempre com o usuário do login
+  @Post('tool')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: () => Number(process.env.ASSISTANT_RATE_LIMIT_PER_MINUTE ?? 10) * 6, ttl: 60_000 } })
+  @ApiOkResponse({ description: 'O que a ferramenta devolveu para a IA e, se houver, o que a tela faz (abrir tela, cards, confirmar)' })
+  async runTool(@CurrentUser() user: AuthUser, @Body() dto: ToolDto) {
+    if (!this.live.enabled) throw new ServiceUnavailableException('Voz ao vivo desligada');
+    return this.tools.run(user.id, { name: dto.name, args: dto.args ?? {} }).catch(() => ({ value: { error: 'Não deu para consultar agora' } }));
+  }
+
+  // Cada troca da voz ao vivo entra no histórico, como as do chat
+  @Post('turn')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: () => Number(process.env.ASSISTANT_RATE_LIMIT_PER_MINUTE ?? 10) * 3, ttl: 60_000 } })
+  @ApiOkResponse({ description: 'Conversa em que a troca ficou salva' })
+  async saveTurn(@CurrentUser() user: AuthUser, @Body() dto: TurnDto) {
+    if (dto.conversationId) await this.conversations.assertOwner(user.id, dto.conversationId);
+    return { conversationId: await this.conversations.save(user.id, dto.conversationId, dto.question, dto.reply) };
   }
 
   @Get('conversations')

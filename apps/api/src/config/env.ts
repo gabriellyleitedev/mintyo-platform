@@ -31,6 +31,8 @@ export const envSchema = z
     // O leve é o principal: ~0,6 s por rodada (o 3.8 "pensa" e leva ~6 s, lento demais para conversa por voz)
     GEMINI_MODEL: z.string().regex(/^[a-z0-9.-]+$/, 'nome de modelo inválido').default('gemini-3.5-flash-lite'),
     // Usado quando o principal está lotado ou sem cota
+    // Voz ao vivo (Gemini Live): fala e ouve na mesma conexão, resposta em menos de 1 s; usa a voz GEMINI_TTS_VOICE
+    GEMINI_LIVE_MODEL: z.string().regex(/^[a-z0-9.-]+$/, 'nome de modelo inválido').default('gemini-3.8-live'),
     GEMINI_FALLBACK_MODEL: z.string().regex(/^[a-z0-9.-]+$/, 'nome de modelo inválido').default('gemini-3.8-flash'),
     // Voz do Assistente: Gemini (voz Aoede, escolhida por ela; dois modelos = duas cotas) → ElevenLabs (se houver chave) → voz do navegador
     ELEVENLABS_API_KEY: z.string().min(20).optional(),

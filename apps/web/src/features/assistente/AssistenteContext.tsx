@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { buscarConversa, conversar, sintetizarFala, statusAssistente, type AcaoAssistente, type CartaoTela, type ContaIA, type PaginaAssistente, type RascunhoLancamento } from '@/api/assistente';
+import { buscarConversa, conversar, iniciarAoVivo, rodarFerramenta, salvarTroca, sintetizarFala, statusAssistente, type AcaoAssistente, type CartaoTela, type ContaIA, type PaginaAssistente, type RascunhoLancamento } from '@/api/assistente';
 import { ApiError } from '@/api/client';
 import { ROUTES, type Rota } from '@/constants/navigation';
 import { useLancamentos } from '@/context/LancamentosContext';
@@ -11,6 +11,7 @@ import { dataISOParaBR, dataLocalISO } from '@/domain/datas';
 import { toastComDesfazer } from '@/features/lancamentos/desfazer';
 import { statusDoTipo, type Lancamento, type MetodoPagamento, type TipoLancamento } from '@/types/lancamento';
 import { novoIdLancamento } from '@/utils/id';
+import { AoVivoIndisponivel, conversarAoVivo } from './aoVivo';
 import { desligarMicrofone, ligarMicrofone } from './nivel';
 import { somDesligar, somLigar } from './som';
 import { calar, dividirFala, falar, falarDisponivel, MicrofoneBloqueado, ouvir, ouvirDisponivel, temVozNatural, vozesProntas } from './voz';
@@ -376,9 +377,86 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Voz ao vivo: ela ouve e fala na mesma conexão. Devolve false se não abriu (sem cota, fora do ar): segue a voz de antes
+  const conversarAoVivoAgora = useCallback(async (nome: string, sinal: AbortSignal, acordarAte: number): Promise<boolean> => {
+    let sessao;
+    try {
+      sessao = await iniciarAoVivo(paginaRef.current, sinal);
+    } catch {
+      return false;
+    }
+    await esperar(Math.max(0, acordarAte - Date.now()), sinal);
+    if (sinal.aborted) return true;
+    setModo('cumprimentando');
+    setLegenda('');
+
+    // Um minuto sem ninguém falar: desliga, como a voz de antes fazia depois de dois silêncios
+    let ultimaAtividade = Date.now();
+    const mexeu = () => { ultimaAtividade = Date.now(); };
+    const ocioso = setInterval(() => Date.now() - ultimaAtividade > 60_000 && vozRef.current?.abort(), 5000);
+    let cartoesDoTurno: CartaoTela[] | undefined;
+    let turnoNovo = true;
+    let despedir = false;
+    let jaEsperavam = new Set(rascunhosRef.current.map((r) => r.id));
+    const pedidoDeOi = `[A pessoa acabou de ligar a voz. Cumprimente ${nome || 'a pessoa'} pelo nome numa frase curta e pergunte como pode ajudar.]`;
+
+    try {
+      await conversarAoVivo(sessao, {
+        aoOuvir: (texto) => {
+          mexeu();
+          // Pergunta nova: os cards da anterior saem
+          if (turnoNovo) { setCartoes([]); turnoNovo = false; }
+          setModo('ouvindo');
+          setLegenda(texto);
+        },
+        aoFalar: (texto) => { mexeu(); setModo('falando'); setLegenda(texto); },
+        aoPensar: () => { mexeu(); setModo('pensando'); },
+        aoEsperar: () => {
+          if (despedir) return vozRef.current?.abort();
+          setModo('ouvindo');
+          setLegenda('');
+        },
+        aoFerramenta: async (chamada) => {
+          mexeu();
+          const r = await rodarFerramenta(chamada.name, chamada.args, sinal).catch(() => ({ value: { error: 'Não deu para consultar agora' }, action: undefined }));
+          if (r.action) {
+            if (r.action.type === 'show') cartoesDoTurno = r.action.cards;
+            void executar([r.action], sinal);
+          }
+          return r.value;
+        },
+        aoTurno: ({ pergunta, resposta }) => {
+          mexeu();
+          turnoNovo = true;
+          adicionar({ role: 'user', text: pergunta });
+          adicionar({ role: 'assistant', text: resposta, ...(cartoesDoTurno && { cartoes: cartoesDoTurno }) });
+          cartoesDoTurno = undefined;
+          // "Sim" confirma o que já esperava antes desta fala (a cobrança é a pessoa quem manda)
+          if (CONFIRMA.test(pergunta)) rascunhosRef.current.filter((r) => r.kind !== 'cobrar' && jaEsperavam.has(r.id)).forEach((r) => confirmar(r.id));
+          jaEsperavam = new Set(rascunhosRef.current.map((r) => r.id));
+          if (DESPEDIDA.test(pergunta)) despedir = true;
+          salvarTroca(pergunta, resposta, conversaIdRef.current)
+            .then(({ conversationId }) => {
+              conversaIdRef.current = conversationId;
+              setConversaId(conversationId);
+              void queryClient.invalidateQueries({ queryKey: ['assistente'] });
+            })
+            .catch(() => undefined);
+        },
+      }, sinal, pedidoDeOi);
+    } catch (erro) {
+      if (erro instanceof AoVivoIndisponivel) return false;
+      throw erro;
+    } finally {
+      clearInterval(ocioso);
+    }
+    return true;
+  }, [adicionar, confirmar, executar, queryClient]);
+
   const ativarVoz = useCallback(() => {
     if (vozRef.current) { encerrarVoz(); return; }
-    if (!ouvirDisponivel()) {
+    const aoVivo = status.data?.live === true;
+    if (!ouvirDisponivel() && !aoVivo) {
       toast('Para falar com a Mintyo, use o Chrome ou o Edge. Abri a conversa por texto.');
       abrirChat();
       return;
@@ -401,12 +479,20 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
         // Primeiro a luz percorre a tela; só depois ela fala. Enquanto isso, escolhe a voz e já prepara o "Oi"
         const inicio = Date.now();
         setModo('acordando');
+        const acordar = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 1450;
+        if (aoVivo && (await conversarAoVivoAgora(nome, sinal, inicio + acordar))) return;
+        if (sinal.aborted) return;
+        // Sem a voz ao vivo e sem reconhecimento de fala no navegador: segue por texto
+        if (!ouvirDisponivel()) {
+          toast('A voz não está disponível agora. Abri a conversa por texto.');
+          abrirChat();
+          return;
+        }
         if (falarDisponivel()) await vozesProntas();
         vozDaConversa.current = temVozNatural() ? 'natural' : 'servidor';
         const oi = saudacao(nome);
         const vozDoOi = prepararFala(oi, sinal);
         prepararFillers(sinal);
-        const acordar = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 1450;
         await esperar(Math.max(0, acordar - (Date.now() - inicio)), sinal);
         if (sinal.aborted) return;
         setModo('cumprimentando');
@@ -472,7 +558,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
         }
       }
     })();
-  }, [abrirChat, confirmar, encerrarVoz, enrolar, falarEmPartes, perguntar, prepararFala, prepararFillers, preferencias.apelido, status]);
+  }, [abrirChat, confirmar, conversarAoVivoAgora, encerrarVoz, enrolar, falarEmPartes, perguntar, prepararFala, prepararFillers, preferencias.apelido, status]);
 
   // Esc desliga a voz; sair do painel também
   useEffect(() => {

@@ -126,3 +126,22 @@ export function desligarMicrofone() {
   ondas = [];
   pico = 0;
 }
+
+/** O microfone já ligado (a voz ao vivo manda o mesmo áudio para a IA) */
+export const fluxoDoMicrofone = () => fluxo;
+
+/** Contexto de áudio da página (o mesmo da luz) */
+export const contextoDeAudio = () => audio();
+
+/** Entrada da voz ao vivo: o que tocar aqui sai no alto-falante e mexe a luz; null solta */
+export function vozAoVivo(ligar: boolean): AudioNode | null {
+  if (!ligar) {
+    vozIa?.analisador.disconnect();
+    vozIa = null;
+    return null;
+  }
+  const ouvido = criarOuvido();
+  ouvido.analisador.connect(audio().destination);
+  vozIa = ouvido;
+  return ouvido.analisador;
+}

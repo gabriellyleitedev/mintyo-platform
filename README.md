@@ -16,11 +16,11 @@ Um produto completo, do banco de dados à tela, construído com as práticas de 
 | **API** | REST versionada (`/api/v1`), validação de entrada com DTOs, erros num formato único e documentação OpenAPI (Swagger) gerada do código |
 | **Banco de dados** | PostgreSQL 18 com Prisma: 12 migrações versionadas, chaves estrangeiras compostas para isolar os dados de cada cliente, travas no próprio banco e dinheiro em centavos (`BigInt`) |
 | **Containers** | Docker Compose sobe o PostgreSQL local com um comando, com health check, igual ao do CI |
-| **Testes** | 31 arquivos de teste na API (unitários + e2e com Supertest contra um banco real) e 17 no front (Vitest). Os e2e tentam ler e alterar dados de outro usuário para provar o isolamento |
+| **Testes** | 31 arquivos de teste na API (unitários + e2e com Supertest contra um banco real) e 18 no front (Vitest). Os e2e tentam ler e alterar dados de outro usuário para provar o isolamento |
 | **CI** | GitHub Actions a cada push: instala do zero, audita dependências, roda lint, aplica as migrações num PostgreSQL próprio, roda todos os testes e o build |
 | **Segurança** | Senha com scrypt, JWT de 15 min, refresh token rotativo em cookie `httpOnly` com detecção de reuso, bloqueio após 3 senhas erradas, limite de pedidos, Helmet, CORS fechado e LGPD (minimização de dados, exportar e excluir a conta) |
 | **Desempenho** | Benchmark da Visão Geral com 5 mil lançamentos por usuário, com meta de p95 abaixo de 200 ms (`bench/dashboard.ts`) |
-| **IA** | Assistente (Gemini) com *tool calling*: consulta a API sempre com o usuário do login, e nada é gravado sem a aprovação da pessoa |
+| **IA** | Assistente (Gemini) com *tool calling*: consulta a API sempre com o usuário do login, e nada é gravado sem a aprovação da pessoa. Voz ao vivo (Gemini Live): o navegador conversa direto com o provedor usando uma chave de uso único criada pela API, travada no modelo, nas instruções e nas ferramentas |
 | **Deploy** | Front na Vercel, API na Render (Blueprint em `render.yaml`), banco no Neon e migrações aplicadas automaticamente ao subir |
 
 ## Stack

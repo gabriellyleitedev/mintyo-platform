@@ -40,6 +40,25 @@ describe('Assistente (e2e)', () => {
     await request(app.getHttpServer()).post('/api/v1/assistant/chat').send(corpo).expect(400);
   });
 
+  it('voz ao vivo desligada: status diz, chave e ferramentas respondem 503, ferramenta desconhecida 400', async () => {
+    const status = (await request(app.getHttpServer()).get('/api/v1/assistant/status').expect(200)).body as Record<string, unknown>;
+    expect(status.live).toBe(false);
+    await request(app.getHttpServer()).post('/api/v1/assistant/live').send({}).expect(503);
+    await request(app.getHttpServer()).post('/api/v1/assistant/tool').send({ name: 'get_overview' }).expect(503);
+    await request(app.getHttpServer()).post('/api/v1/assistant/tool').send({ name: 'apagar_tudo' }).expect(400);
+  });
+
+  it('a troca da voz ao vivo entra no histórico da pessoa, nunca na conversa de outra', async () => {
+    const { PrismaService } = await import('../src/prisma/prisma.service.js');
+    const prisma = app.get(PrismaService);
+    const salva = (await request(app.getHttpServer()).post('/api/v1/assistant/turn').send({ question: 'Qual meu saldo?', reply: 'R$ 10,00.' }).expect(200)).body as { conversationId: string };
+    expect(await prisma.conversation.findUniqueOrThrow({ where: { id: salva.conversationId } })).toMatchObject({ userId: GABI_ID });
+
+    const doBruno = await prisma.conversation.create({ data: { userId: BRUNO_ID, title: 'do Bruno' } });
+    await request(app.getHttpServer()).post('/api/v1/assistant/turn').send({ conversationId: doBruno.id, question: 'Oi', reply: 'Oi' }).expect(404);
+    await prisma.conversation.deleteMany({ where: { id: { in: [salva.conversationId, doBruno.id] } } });
+  });
+
   it('fala longa demais é recusada com 400', async () => {
     await request(app.getHttpServer()).post('/api/v1/assistant/speech').send({ text: 'a'.repeat(601) }).expect(400);
   });

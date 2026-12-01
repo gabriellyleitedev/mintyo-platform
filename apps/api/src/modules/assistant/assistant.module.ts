@@ -6,6 +6,7 @@ import { AiProvider, DisabledAiProvider } from './ai-provider.js';
 import { AssistantController } from './assistant.controller.js';
 import { AssistantService } from './assistant.service.js';
 import { AssistantTools } from './assistant.tools.js';
+import { DisabledLiveProvider, GeminiLive, LiveProvider, LiveService } from './assistant.live.js';
 import { ConversationsService } from './assistant.conversations.js';
 import { GeminiProvider } from './gemini.provider.js';
 import { ElevenLabsSpeech, GeminiSpeech, SpeechChain, type SpeechProvider } from './speech.js';
@@ -42,6 +43,17 @@ export function createSpeech(env: SpeechEnv): SpeechChain {
     AssistantService,
     ConversationsService,
     AssistantTools,
+    LiveService,
+    {
+      provide: LiveProvider,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => {
+        const key = config.get('GEMINI_API_KEY', { infer: true });
+        return config.get('AI_PROVIDER', { infer: true }) === 'gemini' && key
+          ? new GeminiLive(key, config.get('GEMINI_LIVE_MODEL', { infer: true }), config.get('GEMINI_TTS_VOICE', { infer: true }))
+          : new DisabledLiveProvider();
+      },
+    },
     {
       provide: SpeechChain,
       inject: [ConfigService],
