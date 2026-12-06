@@ -1,4 +1,5 @@
 import { Logger } from '@nestjs/common';
+import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 
 export interface SpeechAudio {
   contentType: string;
@@ -19,6 +20,33 @@ async function post(url: string, headers: Record<string, string>, body: unknown)
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response;
+}
+
+export class EdgeSpeech extends SpeechProvider {
+  readonly name = 'Edge';
+
+  constructor(private readonly voice: string) {
+    super();
+  }
+
+  async synthesize(text: string): Promise<SpeechAudio> {
+    const tts = new MsEdgeTTS();
+    try {
+      await tts.setMetadata(this.voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
+      const { audioStream } = tts.toStream(text.replace(/&/g, 'e').replace(/</g, ' ').replace(/>/g, ' '));
+      const chunks: Buffer[] = [];
+      const data = await new Promise<Buffer>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('timeout')), 15_000);
+        audioStream.on('data', (chunk: Buffer) => chunks.push(chunk));
+        audioStream.on('error', (error) => { clearTimeout(timer); reject(error); });
+        audioStream.on('end', () => { clearTimeout(timer); resolve(Buffer.concat(chunks)); });
+      });
+      if (data.length < 500) throw new Error('resposta sem áudio');
+      return { contentType: 'audio/mpeg', data };
+    } finally {
+      tts.close();
+    }
+  }
 }
 
 export class ElevenLabsSpeech extends SpeechProvider {

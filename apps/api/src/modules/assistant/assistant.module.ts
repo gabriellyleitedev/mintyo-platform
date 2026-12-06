@@ -9,7 +9,7 @@ import { AssistantTools } from './assistant.tools.js';
 import { DisabledLiveProvider, GeminiLive, LiveProvider, LiveService } from './assistant.live.js';
 import { ConversationsService } from './assistant.conversations.js';
 import { GeminiProvider } from './gemini.provider.js';
-import { ElevenLabsSpeech, GeminiSpeech, SpeechChain, type SpeechProvider } from './speech.js';
+import { EdgeSpeech, ElevenLabsSpeech, GeminiSpeech, SpeechChain, type SpeechProvider } from './speech.js';
 
 export function createAiProvider(env: Pick<Env, 'AI_PROVIDER' | 'GEMINI_API_KEY' | 'GEMINI_MODEL' | 'GEMINI_FALLBACK_MODEL'>): AiProvider {
   return env.AI_PROVIDER === 'gemini' ? new GeminiProvider(env.GEMINI_API_KEY!, env.GEMINI_MODEL, env.GEMINI_FALLBACK_MODEL) : new DisabledAiProvider();
@@ -17,11 +17,12 @@ export function createAiProvider(env: Pick<Env, 'AI_PROVIDER' | 'GEMINI_API_KEY'
 
 type SpeechEnv = Pick<
   Env,
-  'AI_PROVIDER' | 'GEMINI_API_KEY' | 'ELEVENLABS_API_KEY' | 'ELEVENLABS_VOICE_ID' | 'ELEVENLABS_MODEL' | 'GEMINI_TTS_MODEL' | 'GEMINI_TTS_FALLBACK_MODEL' | 'GEMINI_TTS_VOICE'
+  'AI_PROVIDER' | 'EDGE_TTS_VOICE' | 'GEMINI_API_KEY' | 'ELEVENLABS_API_KEY' | 'ELEVENLABS_VOICE_ID' | 'ELEVENLABS_MODEL' | 'GEMINI_TTS_MODEL' | 'GEMINI_TTS_FALLBACK_MODEL' | 'GEMINI_TTS_VOICE'
 >;
 
 export function createSpeech(env: SpeechEnv): SpeechChain {
   const providers: SpeechProvider[] = [];
+  if (env.EDGE_TTS_VOICE) providers.push(new EdgeSpeech(env.EDGE_TTS_VOICE));
   if (env.AI_PROVIDER === 'gemini' && env.GEMINI_API_KEY) {
     providers.push(new GeminiSpeech(env.GEMINI_API_KEY, env.GEMINI_TTS_MODEL, env.GEMINI_TTS_VOICE));
     if (env.GEMINI_TTS_FALLBACK_MODEL !== env.GEMINI_TTS_MODEL) {
@@ -59,6 +60,7 @@ export function createSpeech(env: SpeechEnv): SpeechChain {
       useFactory: (config: ConfigService<Env, true>) =>
         createSpeech({
           AI_PROVIDER: config.get('AI_PROVIDER', { infer: true }),
+          EDGE_TTS_VOICE: config.get('EDGE_TTS_VOICE', { infer: true }),
           GEMINI_API_KEY: config.get('GEMINI_API_KEY', { infer: true }),
           ELEVENLABS_API_KEY: config.get('ELEVENLABS_API_KEY', { infer: true }),
           ELEVENLABS_VOICE_ID: config.get('ELEVENLABS_VOICE_ID', { infer: true }),

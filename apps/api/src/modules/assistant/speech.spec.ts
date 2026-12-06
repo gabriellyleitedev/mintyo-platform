@@ -96,11 +96,12 @@ describe('Voz do Assistente', () => {
   });
 
   it('monta a fila: a voz escolhida nos dois modelos, a ElevenLabs por último', () => {
-    const base = { ELEVENLABS_VOICE_ID: 'vozAbc1234567', ELEVENLABS_MODEL: 'm', GEMINI_TTS_MODEL: 't', GEMINI_TTS_FALLBACK_MODEL: 't-lite', GEMINI_TTS_VOICE: 'Aoede' };
+    const base = { EDGE_TTS_VOICE: '', ELEVENLABS_VOICE_ID: 'vozAbc1234567', ELEVENLABS_MODEL: 'm', GEMINI_TTS_MODEL: 't', GEMINI_TTS_FALLBACK_MODEL: 't-lite', GEMINI_TTS_VOICE: 'Aoede' };
     const nomes = (c: SpeechChain) => (c as unknown as { providers: SpeechProvider[] }).providers.map((p) => p.name);
     expect(nomes(createSpeech({ ...base, AI_PROVIDER: 'gemini', GEMINI_API_KEY: CHAVE, ELEVENLABS_API_KEY: CHAVE }))).toEqual(['Gemini (t)', 'Gemini (t-lite)', 'ElevenLabs']);
     expect(nomes(createSpeech({ ...base, AI_PROVIDER: 'gemini', GEMINI_API_KEY: CHAVE }))).toEqual(['Gemini (t)', 'Gemini (t-lite)']);
     expect(nomes(createSpeech({ ...base, AI_PROVIDER: 'none' }))).toEqual([]);
+    expect(nomes(createSpeech({ ...base, EDGE_TTS_VOICE: 'pt-BR-FranciscaNeural', AI_PROVIDER: 'gemini', GEMINI_API_KEY: CHAVE }))).toEqual(['Edge', 'Gemini (t)', 'Gemini (t-lite)']);
     expect(nomes(createSpeech({ ...base, ELEVENLABS_VOICE_ID: undefined, AI_PROVIDER: 'gemini', GEMINI_API_KEY: CHAVE, ELEVENLABS_API_KEY: CHAVE }))).toEqual(['Gemini (t)', 'Gemini (t-lite)']);
   });
 });

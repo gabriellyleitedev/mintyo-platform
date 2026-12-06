@@ -35,6 +35,7 @@ export const envSchema = z
     ELEVENLABS_MODEL: z.string().regex(/^[a-z0-9_.-]+$/, 'nome de modelo inválido').default('eleven_multilingual_v2'),
     GEMINI_TTS_MODEL: z.string().regex(/^[a-z0-9.-]+$/, 'nome de modelo inválido').default('gemini-3.8-flash-tts'),
     GEMINI_TTS_FALLBACK_MODEL: z.string().regex(/^[a-z0-9.-]+$/, 'nome de modelo inválido').default('gemini-3.8-flash-lite-tts'),
+    EDGE_TTS_VOICE: z.string().regex(/^[a-z]{2}-[A-Z]{2}-[A-Za-z]+Neural$/, 'nome de voz inválido').default('pt-BR-FranciscaNeural'),
     GEMINI_TTS_VOICE: z.string().regex(/^[A-Za-z]{2,30}$/, 'nome de voz inválido').default('Aoede'),
     WHATSAPP_VERIFY_TOKEN: z.string().min(12).optional(),
     WHATSAPP_APP_SECRET: z.string().min(16).optional(),
