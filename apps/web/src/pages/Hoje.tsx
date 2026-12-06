@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { HandCoins, MessageCircle, Mic, PartyPopper } from 'lucide-react';
 import GlowTopo from '@/components/ui/GlowTopo';
@@ -29,7 +30,7 @@ function Nucleo({ b, nome }: { b: TodayBoard; nome: string }) {
   const { modo, ativarVoz, abrirChat } = useAssistente();
 
   return (
-    <motion.section variants={itemVariants} aria-label="Como está o seu caixa" className="relative flex flex-col items-center text-center lg:sticky lg:top-6">
+    <motion.section variants={itemVariants} aria-label="Como está o seu caixa" className="relative flex flex-col items-center text-center">
       <p className="mt-6 text-sm text-fg-subtle">{saudacao(nome)}</p>
       <h2 className={`mt-1 text-2xl md:text-[28px] font-semibold tracking-tight leading-tight ${COR[b.verdict.tone]}`}>{b.verdict.title}</h2>
       <p className="mt-2 max-w-sm text-sm text-fg-muted">{b.verdict.detail}</p>
@@ -74,6 +75,8 @@ function Recuperado({ b }: { b: TodayBoard }) {
 
 function Acoes({ b }: { b: TodayBoard }) {
   const { rascunhos, confirmar, descartar } = useAssistente();
+  const [todas, setTodas] = useState(false);
+  const visiveis = todas ? b.actions : b.actions.slice(0, 3);
   return (
     <section aria-label="O que fazer agora" className="flex flex-col gap-3">
       <motion.h2 variants={itemVariants} className="px-1 text-xs font-semibold uppercase tracking-[0.12em] text-fg-subtle">
@@ -81,7 +84,14 @@ function Acoes({ b }: { b: TodayBoard }) {
       </motion.h2>
       {rascunhos.map((r) => <CartaoRascunho key={r.id} r={r} aoConfirmar={() => confirmar(r.id)} aoDescartar={() => descartar(r.id)} />)}
       {b.actions.length ? (
-        b.actions.map((a, i) => <Acao key={`${a.kind}-${a.title}`} a={a} hoje={b.today} ordem={i} />)
+        <>
+          {visiveis.map((a, i) => <Acao key={`${a.kind}-${a.title}`} a={a} hoje={b.today} ordem={i} />)}
+          {b.actions.length > 3 && (
+            <button type="button" onClick={() => setTodas((v) => !v)} className="self-center text-sm text-fg-muted hover:text-fg transition-colors">
+              {todas ? 'Mostrar menos' : `Ver mais ${b.actions.length - 3}`}
+            </button>
+          )}
+        </>
       ) : (
         <motion.div variants={itemVariants} className="rounded-[22px] bg-card border border-line p-6 text-center">
           <PartyPopper size={22} className="mx-auto text-marca" />
