@@ -1,23 +1,18 @@
-// Aba Calendário do Resultado
 import { reaisParaCentavos, type Centavos } from './dinheiro';
 import { diferencaEmDias, type DataISO } from './datas';
 import { isRealizado, somarDias } from './resumo';
 import type { Lancamento } from '@/types/lancamento';
 
-/** Mês no formato "AAAA-MM" */
 export type MesISO = string;
 
 export const mesDe = (data: DataISO): MesISO => data.slice(0, 7);
 
 export interface Dia {
   data: DataISO;
-  /** Fora do mês mostrado (dias de preenchimento da grade) */
   foraDoMes: boolean;
   entrou: Centavos;
   saiu: Centavos;
-  /** Pendências do dia que ainda não venceram (ou vencem hoje) */
   aVencer: number;
-  /** Pendências do dia que já passaram */
   atrasadas: number;
   itens: Lancamento[];
 }
@@ -25,7 +20,6 @@ export interface Dia {
 const centavos = (l: Lancamento) => reaisParaCentavos(l.valor);
 const diaDaSemana = (data: DataISO) => new Date(`${data}T00:00:00Z`).getUTCDay();
 
-/** Grade do mês, de domingo a sábado, com os dias vizinhos para completar as semanas. */
 export function gradeDoMes(lancamentos: readonly Lancamento[], mes: MesISO, hoje: DataISO): Dia[] {
   const primeiro = `${mes}-01`;
   const inicio = somarDias(primeiro, -diaDaSemana(primeiro));
@@ -54,18 +48,15 @@ export interface ResumoPeriodo {
   fim: DataISO;
   entrou: Centavos;
   saiu: Centavos;
-  /** Entradas e saídas pendentes no período (saídas negativas) */
   aVencer: Centavos;
   pendentes: number;
 }
 
-/** Semana (domingo a sábado) que contém `data`. */
 export function semanaDe(data: DataISO): { inicio: DataISO; fim: DataISO } {
   const inicio = somarDias(data, -diaDaSemana(data));
   return { inicio, fim: somarDias(inicio, 6) };
 }
 
-/** Semana (domingo a sábado) que contém `data`. */
 export function resumoDaSemana(lancamentos: readonly Lancamento[], data: DataISO): ResumoPeriodo {
   const { inicio, fim } = semanaDe(data);
   return resumoDoPeriodo(lancamentos, inicio, fim);
@@ -91,15 +82,11 @@ export function resumoDoPeriodo(lancamentos: readonly Lancamento[], a: DataISO, 
 
 export interface ContaRecorrente {
   categoria: string;
-  /** Dia do mês em que costuma sair (o do mês passado) */
   dia: number;
-  /** Valor do mês passado */
   valor: Centavos;
-  /** Data sugerida neste mês */
   data: DataISO;
 }
 
-/** Saídas que apareceram nos dois meses anteriores e ainda não estão lançadas neste mês */
 export function contasEsquecidas(lancamentos: readonly Lancamento[], mes: MesISO, hoje: DataISO): ContaRecorrente[] {
   if (mes !== mesDe(hoje)) return [];
   const passado = mesDe(somarDias(`${mes}-01`, -1));

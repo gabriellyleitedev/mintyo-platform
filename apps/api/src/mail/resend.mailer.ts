@@ -1,6 +1,5 @@
 import { Mailer, type MailMessage } from './mailer.js';
 
-// Resend pela API HTTP (sem SDK). Só envia para qualquer pessoa com um domínio verificado.
 export class ResendMailer extends Mailer {
   constructor(
     private readonly from: string,

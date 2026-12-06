@@ -6,7 +6,6 @@ import { MAX_AMOUNT_CENTS } from '../../../domain/money.js';
 import { PaymentMethod, TransactionOrigin, TransactionStatus, TransactionType } from '../../../generated/prisma/enums.js';
 
 export class CreateTransactionDto {
-  // O app gera o id (UUID) para já usar o lançamento antes da resposta; o banco garante que é único.
   @ApiPropertyOptional({ format: 'uuid', description: 'Opcional: id gerado pelo app' })
   @IsOptional()
   @IsUUID()

@@ -5,18 +5,14 @@ import { PanelLeftOpen, Search } from 'lucide-react';
 import { NAV_ITEMS } from '@/constants/navigation';
 import { chegadaDaBolinha } from './contasRevoada';
 
-/** Rótulos curtos o bastante para caber numa pílula só */
 const rotulo = (nome: string) => nome.replace(' (DRE)', '');
 
 interface NavTopoProps {
   aoBuscar: () => void;
-  /** Sai do modo foco e traz a sidebar de volta */
   aoMostrarMenu: () => void;
-  /** Os ícones vêm voando do menu lateral (Revoada): cada um acende quando a bolinha chega */
   esperarBolinhas?: boolean;
 }
 
-// Menu do modo foco: a sidebar some e as telas viram uma pílula no centro do cabeçalho.
 export default function NavTopo({ aoBuscar, aoMostrarMenu, esperarBolinhas = false }: NavTopoProps) {
   const { pathname } = useLocation();
   // Decide só na montagem: depois que as bolinhas pousam, a pílula fica como está
@@ -25,7 +21,6 @@ export default function NavTopo({ aoBuscar, aoMostrarMenu, esperarBolinhas = fal
   return (
     <motion.nav
       aria-label="Menu"
-      // Só opacidade na entrada: a pílula não pode se mexer enquanto as bolinhas miram nela
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -64,7 +59,6 @@ export default function NavTopo({ aoBuscar, aoMostrarMenu, esperarBolinhas = fal
             )}
             <motion.span {...acende} className="relative flex items-center gap-2">
               <Icone size={15} strokeWidth={1.7} />
-              {/* Texto só em tela larga; abaixo disso, só os ícones */}
               <span className="hidden 2xl:inline">{rotulo(name)}</span>
               {ativo && <span className="2xl:hidden">{rotulo(name)}</span>}
             </motion.span>

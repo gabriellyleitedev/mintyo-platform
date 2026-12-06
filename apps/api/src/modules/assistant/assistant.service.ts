@@ -15,7 +15,6 @@ export interface ChatReply {
   actions: AssistantAction[];
 }
 
-/** Rodadas de ferramenta por pergunta (cada uma é um pedido à IA, que conta na cota) */
 const MAX_STEPS = 5;
 const UNAVAILABLE = 'O Assistente está sem fôlego agora. Tente de novo em um minuto.';
 
@@ -38,7 +37,6 @@ export interface Memory {
 export interface Profile {
   /** Como ela chama a pessoa (apelido da conta, senão o primeiro nome) */
   name: string;
-  /** Como a pessoa chama a IA ("Mi"); null = Mintyo */
   assistantName: string | null;
   timezone: string;
   memories: Memory[];
@@ -94,7 +92,6 @@ export class AssistantService {
     return this.ai.enabled;
   }
 
-  /** O que a IA sabe da pessoa: como chamá-la, como é chamada, o fuso e as anotações */
   async profile(userId: string): Promise<Profile> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
@@ -112,13 +109,11 @@ export class AssistantService {
     };
   }
 
-  /** Esquece uma anotação (só da própria pessoa) */
   async forget(userId: string, id: string): Promise<void> {
     const { count } = await this.prisma.assistantMemory.deleteMany({ where: { id, userId } });
     if (count === 0) throw new NotFoundException('Anotação não encontrada');
   }
 
-  /** Esquece tudo: as anotações e o nome que a pessoa deu à IA */
   async forgetAll(userId: string): Promise<void> {
     await this.prisma.$transaction([
       this.prisma.assistantMemory.deleteMany({ where: { userId } }),
@@ -130,7 +125,6 @@ export class AssistantService {
     if (!this.ai.enabled) throw new ServiceUnavailableException('O Assistente ainda não foi ligado');
 
     const profile = await this.profile(userId);
-    // Sem o resumo a conversa segue; só fica uma ida a mais às ferramentas
     const snapshot = await this.tools.snapshot(userId).catch(() => undefined);
     const system = systemPrompt({ ...profile, today: todayIn(profile.timezone), page, snapshot });
 
@@ -156,7 +150,6 @@ export class AssistantService {
       }
       return { reply: 'Essa ficou comprida demais para mim. Pode perguntar por partes?', actions: merge(actions) };
     } catch (error) {
-      // Só o motivo vai para o log; a conversa da pessoa não.
       this.logger.warn(`IA falhou: ${(error as Error).message}`);
       throw new ServiceUnavailableException(UNAVAILABLE);
     }
@@ -164,10 +157,8 @@ export class AssistantService {
 }
 
 const MAX_TO_CONFIRM = 3;
-// Uma ação por conta (a última pedida para ela)
 const billKey = (a: AssistantAction) => ('bill' in a ? `${a.type}:${a.bill.id}` : undefined);
 
-// Uma tela só (a última pedida), um conjunto de cards (o último) e no máximo 3 coisas para confirmar por resposta.
 function merge(actions: AssistantAction[]): AssistantAction[] {
   const navigate = actions.filter((a) => a.type === 'navigate').at(-1);
   const show = actions.filter((a) => a.type === 'show').at(-1);

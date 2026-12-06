@@ -10,7 +10,6 @@ import {
 } from './overview.js';
 import { startOfMonth } from './dates.js';
 
-// Mesmos casos e resultados de apps/web/src/domain/resumo.test.ts.
 function entry(partial: Partial<LedgerEntry> & Pick<LedgerEntry, 'type' | 'amountCents' | 'date'>): LedgerEntry {
   return { status: 'COMPLETED', ...partial };
 }
@@ -88,7 +87,6 @@ describe('pendingByUrgency', () => {
 });
 
 describe('weekSummary', () => {
-  // 17/11/2026 é uma terça: a semana vai de segunda 16 a domingo 22
   const semana = [
     entry({ type: 'INCOME', amountCents: 50000, date: '2026-11-16' }),
     entry({ type: 'EXPENSE', amountCents: 20000, date: '2026-11-16' }),

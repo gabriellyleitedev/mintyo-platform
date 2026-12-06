@@ -1,14 +1,11 @@
 import { Listbox } from "@headlessui/react";
 import { Check, ChevronDown } from "lucide-react";
 
-// T inclui "" quando o campo pode estar vazio (ex.: StatusLancamento | "").
 interface SelectMintyoProps<T extends string> {
-    /** Opção selecionada; "" mostra o placeholder */
     value: T;
     onChange: (valor: T) => void;
     options: readonly T[];
     placeholder: string;
-    /** Texto mostrado no lugar do valor (ex.: "Pago" aparece como "Já paguei") */
     rotulos?: Partial<Record<T, string>>;
 }
 

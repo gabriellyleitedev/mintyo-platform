@@ -9,7 +9,6 @@ export interface ErrorResponse {
   timestamp: string;
 }
 
-// Todo erro sai no mesmo formato; erros inesperados não expõem detalhes internos.
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(HttpExceptionFilter.name);

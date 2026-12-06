@@ -10,7 +10,7 @@ import { useAssistente } from '@/features/assistente/AssistenteContext';
 import { CartaoRascunho } from '@/features/assistente/Presenca';
 import SaldoCard from '@/features/dashboard/SaldoCard';
 import { ProximosDias } from '@/features/dashboard/ProximosDias';
-import { MovimentacoesRecentes, ResumoDoMes } from '@/features/dashboard/ResumoCelular';
+import { MovimentacoesRecentes } from '@/features/dashboard/ResumoCelular';
 import { useResumoFinanceiro } from '@/features/dashboard/useResumoFinanceiro';
 import { dataLocalISO } from '@/domain/datas';
 import Acao from '@/features/hoje/Acao';
@@ -25,7 +25,6 @@ function saudacao(nome: string) {
   return nome ? `${oi}, ${nome}` : oi;
 }
 
-/** O veredito do caixa numa frase e os botões para falar ou escrever (a voz acende a Aura na tela inteira) */
 function Nucleo({ b, nome }: { b: TodayBoard; nome: string }) {
   const { modo, ativarVoz, abrirChat } = useAssistente();
 
@@ -129,7 +128,6 @@ export default function Hoje() {
               <div className="max-lg:order-1"><Nucleo b={b} nome={nome} /></div>
               {resumo && <div className="max-lg:order-2"><SaldoCard resumo={resumo} /></div>}
               {resumo && <div className="max-lg:order-5"><ProximosDias resumo={resumo} /></div>}
-              {resumo && <div className="max-lg:order-6"><ResumoDoMes resumo={resumo} hoje={hoje} /></div>}
               {resumo && <div className="max-lg:order-7"><MovimentacoesRecentes itens={resumo.ultimos} /></div>}
             </div>
             <div className="max-lg:contents lg:col-span-7 lg:flex lg:flex-col lg:gap-5 min-w-0">

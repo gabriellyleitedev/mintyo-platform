@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 import { ATRASO_INICIAL_S, INTERVALO_S, VOO_S, type OrigemBolinha } from './contasRevoada';
 
-/** Modo foco: cada ícone do menu lateral vira uma bolinha verde */
 export default function Revoada({ origens, aoTerminar }: { origens: OrigemBolinha[]; aoTerminar: () => void }) {
   const [alvos, setAlvos] = useState<Record<string, { x: number; y: number }> | null>(null);
 
@@ -36,14 +35,12 @@ export default function Revoada({ origens, aoTerminar }: { origens: OrigemBolinh
             key={o.href}
             className="absolute w-2.5 h-2.5 -ml-[5px] -mt-[5px] rounded-full bg-[#8ccf1d] shadow-[0_0_12px_rgba(140,207,29,0.85)]"
             style={{ left: o.x, top: o.y }}
-            // O ícone "encolhe" numa bolinha no lugar dele...
             initial={{ scale: 2.4, opacity: 0 }}
             animate={
               alvo
                 ? { x: alvo.x - o.x, y: alvo.y - o.y, scale: [1, 0.8, 2.6], opacity: [1, 1, 0] }
                 : { scale: 1, opacity: 1 }
             }
-            // ...e voa em curva: o eixo x acelera devagar e o y sai rápido, desenhando um arco
             transition={{
               x: { duration: VOO_S, delay: atraso, ease: [0.55, 0, 0.75, 0.6] },
               y: { duration: VOO_S, delay: atraso, ease: [0.2, 0.7, 0.3, 1] },

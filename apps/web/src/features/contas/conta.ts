@@ -2,7 +2,6 @@ import { billsBoard, type BillEntry, type BillsBoard } from '../../../../api/src
 import { reaisParaCentavos } from '@/domain/dinheiro';
 import type { Lancamento } from '@/types/lancamento';
 
-/** Lançamento no formato das regras da tela Contas (as mesmas da API) */
 export interface Conta extends BillEntry {
   lancamento: Lancamento;
 }

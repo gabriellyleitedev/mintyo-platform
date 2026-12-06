@@ -16,7 +16,6 @@ interface AuthContextValue {
   entrar: (email: string, senha: string) => Promise<void>;
   confirmarEmail: (email: string, codigo: string, senha: string) => Promise<void>;
   sair: () => Promise<void>;
-  /** Painel com dados de exemplo, sem conta e sem API */
   demo: boolean;
   iniciarDemo: () => void;
 }
@@ -29,7 +28,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<UsuarioSessao | null>(null);
   const verificado = useRef(false);
 
-  // Sem sessão, ou com outra pessoa, nada do usuário anterior fica na tela nem no navegador
   useLayoutEffect(() => {
     observarSessao((sessao) => {
       if (!sessao || assumirDono(sessao.user.id)) {
@@ -47,7 +45,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     definirSessao(SESSAO_DEMO);
   }, []);
 
-  // Login de verdade encerra a demonstração, sem deixar nada dela na tela
   const assumirSessao = useCallback((sessao: Sessao) => {
     verificado.current = true;
     if (demoAtiva()) {
@@ -62,7 +59,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (demoMarcada()) return iniciarDemo();
     verificado.current = true;
     setEstado('verificando');
-    // Erro passageiro não desloga; se a pessoa entrou enquanto isso, vale o login
     renovarSessao().catch(() => {
       verificado.current = false;
       setEstado((atual) => (atual === 'verificando' ? 'erro' : atual));
@@ -79,7 +75,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const sair = useCallback(async () => {
     if (demoAtiva()) {
-      // Recarrega no site: some tudo da demonstração e o login de verdade, se houver, fica como estava
       desligarDemo();
       window.location.assign('/');
       return;

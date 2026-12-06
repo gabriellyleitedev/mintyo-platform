@@ -12,10 +12,8 @@ import { comSinal, dataExtensa, mesAno, mesCurto, mesExtenso } from './formato';
 
 const METODO: Record<PaymentMethod, MetodoPagamento> = { PIX: 'Pix', DEBIT: 'Débito', CREDIT: 'Crédito', CASH: 'Dinheiro' };
 
-/** Quantos meses reais aparecem antes da projeção */
 const MESES_REAIS = 6;
 
-/** Saldo real dos últimos meses (linha cheia) e a projeção dos próximos 6 (tracejada, área listrada) */
 function Projecao({ j }: { j: Journey }) {
   const p = j.projection;
   if (!p) {
@@ -38,7 +36,6 @@ function Projecao({ j }: { j: Journey }) {
   const hoje = reais.length - 1;
   const final = p.points.at(-1)!;
   const cai = p.monthlyResult < 0;
-  // Área sob a projeção: polígono em % (listras de CSS, sem distorcer como num SVG esticado)
   const area = `polygon(${pontos.slice(hoje).map((pt, k) => `${x(hoje + k)}% ${y(pt.balance)}%`).join(', ')}, 100% 100%, ${x(hoje)}% 100%)`;
 
   return (
@@ -63,7 +60,6 @@ function Projecao({ j }: { j: Journey }) {
           <path d={linha(0, hoje)} fill="none" className="stroke-fg" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           <path d={linha(hoje, pontos.length - 1)} fill="none" className="stroke-fg-muted" strokeWidth="2" strokeDasharray="5 5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        {/* Pontos em HTML: redondos mesmo com o gráfico esticado */}
         <span aria-hidden="true" className="absolute w-2.5 h-2.5 -ml-[5px] -mt-[5px] rounded-full bg-fg ring-4 ring-card" style={{ left: `${x(hoje)}%`, top: `${y(pontos[hoje].balance)}%` }} />
         <span
           aria-hidden="true"
@@ -83,7 +79,6 @@ function Projecao({ j }: { j: Journey }) {
 type Conta = Journey['recurring'][number];
 const chave = (c: Conta) => `${c.category}|${c.date}`;
 
-/** A Mintyo faz por você: contas que se repetem todo mês */
 function FazPorVoce({ j }: { j: Journey }) {
   const { adicionarLancamento, removerLancamento } = useLancamentos();
   // Feitas nesta visita: somem da lista da API depois de lançadas, mas o cartão fica com o "Desfazer"
@@ -194,7 +189,6 @@ function FazPorVoce({ j }: { j: Journey }) {
   );
 }
 
-/** Coluna da direita (como no modelo): projeção em cima e as ações da Mintyo embaixo */
 export default function PainelLateral({ j }: { j: Journey }) {
   return (
     <motion.aside

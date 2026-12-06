@@ -20,7 +20,6 @@ type SpeechEnv = Pick<
   'AI_PROVIDER' | 'GEMINI_API_KEY' | 'ELEVENLABS_API_KEY' | 'ELEVENLABS_VOICE_ID' | 'ELEVENLABS_MODEL' | 'GEMINI_TTS_MODEL' | 'GEMINI_TTS_FALLBACK_MODEL' | 'GEMINI_TTS_VOICE'
 >;
 
-// A voz escolhida (Gemini) nos dois modelos, cada um com sua cota; a ElevenLabs só como último recurso.
 export function createSpeech(env: SpeechEnv): SpeechChain {
   const providers: SpeechProvider[] = [];
   if (env.AI_PROVIDER === 'gemini' && env.GEMINI_API_KEY) {
@@ -29,7 +28,6 @@ export function createSpeech(env: SpeechEnv): SpeechChain {
       providers.push(new GeminiSpeech(env.GEMINI_API_KEY, env.GEMINI_TTS_FALLBACK_MODEL, env.GEMINI_TTS_VOICE));
     }
   }
-  // A voz da Mintyo é brasileira: a ElevenLabs só entra com uma voz escolhida (as padrão são estrangeiras)
   if (env.ELEVENLABS_API_KEY && env.ELEVENLABS_VOICE_ID) {
     providers.push(new ElevenLabsSpeech(env.ELEVENLABS_API_KEY, env.ELEVENLABS_VOICE_ID, env.ELEVENLABS_MODEL));
   }

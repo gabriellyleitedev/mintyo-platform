@@ -2,15 +2,11 @@ import type { ElementType, ReactNode } from "react";
 
 interface TituloSecaoProps {
     children: ReactNode;
-    /** Pequeno rótulo ao lado do título (período, contagem...) */
     chip?: ReactNode;
-    /** Elemento à direita (ex.: botão "+") */
     acao?: ReactNode;
-    /** h1 no título principal da página, h2 nas seções */
     as?: ElementType;
 }
 
-// Título de seção no padrão do painel: peso leve, tamanho único e chip discreto.
 export default function TituloSecao({ children, chip, acao, as: Tag = "h2" }: TituloSecaoProps) {
     return (
         <div className="flex items-center justify-between gap-3 h-10 shrink-0">

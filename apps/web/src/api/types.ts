@@ -1,4 +1,3 @@
-// Formato das respostas da API (apps/api). Valores em centavos; datas "AAAA-MM-DD".
 
 export type TransactionType = 'INCOME' | 'EXPENSE' | 'INVESTMENT';
 export type TransactionStatus = 'COMPLETED' | 'PENDING';
@@ -13,7 +12,6 @@ export interface Account {
   kind: AccountKind;
 }
 
-/** Cliente ou fornecedor: só o nome */
 export interface Contact {
   id: string;
   name: string;
@@ -56,7 +54,6 @@ export interface TransactionInput {
   paymentMethod: PaymentMethod;
   accountId: string;
   categoryId: string;
-  /** null tira o contato */
   contactId?: string | null;
   description?: string;
   origin?: TransactionOrigin;
@@ -82,7 +79,6 @@ export interface Overview {
   balanceSeries: BalancePoint[];
   pending: { overdue: PendingGroup; dueToday: PendingGroup; next7Days: PendingGroup };
   recent: Transaction[];
-  /** A semana do dia pedido e a anterior (segunda a domingo) */
   week: { current: WeekSummary; previous: WeekSummary };
 }
 
@@ -97,7 +93,6 @@ export interface WeekSummary {
   days: { date: string; income: number; expenses: number; plannedIncome: number; plannedExpenses: number }[];
 }
 
-/** GET /dashboard/result: resultado do mês (DRE simples) */
 export interface MonthResult {
   month: string;
   income: ResultSection;
@@ -107,9 +102,7 @@ export interface MonthResult {
   marginPercent: number | null;
   previous: { month: string; income: number; expenses: number; result: number };
   change: { income: number | null; expenses: number | null };
-  /** Entradas pagas por dia da semana: weekday 0 = domingo */
   byWeekday: { weekday: number; income: number; count: number }[];
-  /** Entradas pagas por forma de pagamento × semana do mês (dias 1–7, 8–14, 15–21, 22–28, 29+) */
   paymentHeatmap: { method: PaymentMethod; weeks: number[]; total: number }[];
   insights: {
     tone: 'good' | 'bad' | 'neutral';
@@ -121,7 +114,6 @@ export interface MonthResult {
   firstMonth: string | null;
 }
 
-/** GET /dashboard/forecast: fluxo de caixa projetado (saldo dia a dia até 30, 60, 90 ou 180 dias) */
 export type Horizon = 30 | 60 | 90 | 180;
 export type Certainty = 'confirmed' | 'probable';
 
@@ -133,7 +125,6 @@ export interface ForecastItem {
   paymentMethod: PaymentMethod;
   amount: number;
   certainty: Certainty;
-  /** Pendência com data que já passou (no saldo, entra amanhã) */
   overdue: boolean;
 }
 
@@ -153,7 +144,6 @@ export interface Forecast {
   income: CertaintyTotals;
   expenses: CertaintyTotals;
   lowest: { date: string; balance: number };
-  /** Quanto do que se move é confirmado ou provável (0 a 100) */
   confidence: number;
   estimate: { incomePerDay: number; expensesPerDay: number; basedOnDays: number } | null;
   history: { date: string; balance: number }[];
@@ -163,7 +153,6 @@ export interface Forecast {
   accuracy: { month: string; predicted: number; actual: number; percent: number } | null;
 }
 
-/** GET /dashboard/journey: evolução do saldo desde o primeiro lançamento (null sem lançamentos) */
 export interface JourneyResponse {
   journey: Journey | null;
 }
@@ -174,11 +163,9 @@ export interface JourneyMonth {
   expenses: number;
   investments: number;
   result: number;
-  /** Saldo no fim do mês (no mês atual, o de hoje) */
   endBalance: number;
   closed: boolean;
   count: number;
-  /** Até 3 categorias que mais mexeram no resultado contra o mês anterior; effect > 0 ajudou */
   drivers: { category: string; kind: 'income' | 'expense'; effect: number; now: number; before: number }[];
 }
 
@@ -196,7 +183,6 @@ export interface Journey {
   milestones: { kind: MilestoneKind; reached: string | null; target: number | null }[];
   reserve: { monthlyCost: number; monthsCovered: number | null; next: { months: number; missing: number } | null };
   projection: { monthlyResult: number; points: { month: string; balance: number }[] } | null;
-  /** Saídas que se repetem todo mês; date = a próxima */
   recurring: { category: string; account: string; paymentMethod: PaymentMethod; amount: number; date: string; months: number }[];
   achievements: {
     closedMonths: number;
@@ -228,9 +214,7 @@ export interface Sessao {
   user: UsuarioSessao;
 }
 
-// Central da IA (GET /dashboard/ai-center)
 export interface AiCenterDone {
-  /** Lançamentos feitos pela IA nos últimos 30 dias */
   count: number;
   income: number;
   expenses: number;
@@ -243,7 +227,6 @@ export interface AiSuggestion {
   tone: 'bad' | 'warn' | 'good';
   title: string;
   detail: string;
-  /** Pergunta pronta para o "Perguntar à Mintyo" */
   question: string;
 }
 

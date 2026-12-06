@@ -1,4 +1,3 @@
-// O que a luz da borda "ouve": a voz de quem fala no microfone e a voz da Mintyo tocando
 
 interface Ouvido {
   analisador: AnalyserNode;
@@ -11,7 +10,6 @@ let contexto: AudioContext | null = null;
 let fluxo: MediaStream | null = null;
 let microfone: Ouvido | null = null;
 let vozIa: Ouvido | null = null;
-// Voz do navegador (não dá para ler o som): cada palavra solta uma onda que anda pelas faixas
 let ondas: { inicio: number; forca: number }[] = [];
 
 const audio = () => (contexto ??= new AudioContext());
@@ -27,14 +25,12 @@ function criarOuvido(): Ouvido {
   };
 }
 
-/** Um empurrão na luz (ex.: cada palavra da voz do navegador) */
 export function pulsar(forca = 0.8) {
   pico = Math.max(pico, Math.min(1, forca));
   ondas.push({ inicio: performance.now(), forca: Math.min(1, forca) });
   if (ondas.length > 12) ondas = ondas.slice(-12);
 }
 
-// Faixas de tom da voz (80 Hz a 3 kHz), do grave ao agudo
 function faixasDe(o: Ouvido, quantas: number): number[] {
   o.analisador.getByteFrequencyData(o.espectro);
   const hzPorPosicao = audio().sampleRate / o.analisador.fftSize;
@@ -54,7 +50,6 @@ function volumeDe(o: Ouvido): number {
   return Math.min(1, Math.sqrt(soma / o.tempo.length) * 6);
 }
 
-/** Força de cada faixa (0 a 1), do grave ao agudo: do microfone enquanto ouve; da voz da Mintyo enquanto fala */
 export function lerFaixas(quantas: number, deMicrofone: boolean): number[] {
   const fonte = deMicrofone ? microfone : vozIa;
   if (fonte) return faixasDe(fonte, quantas);
@@ -73,7 +68,6 @@ export function lerFaixas(quantas: number, deMicrofone: boolean): number[] {
   return faixas;
 }
 
-/** Nível geral: a voz que estiver soando, ou o último empurrão caindo aos poucos */
 export function lerNivel(): number {
   pico *= 0.9;
   const fonte = vozIa ?? microfone;
@@ -81,7 +75,6 @@ export function lerNivel(): number {
   return pico;
 }
 
-/** Escuta o volume do microfone (só o volume: o áudio não vai para lugar nenhum). Sem permissão, segue sem. */
 export async function ligarMicrofone() {
   if (microfone || !navigator.mediaDevices?.getUserMedia) return;
   try {
@@ -95,7 +88,6 @@ export async function ligarMicrofone() {
   }
 }
 
-/** Toca a voz da Mintyo passando pelo "ouvido" da luz; termina quando o áudio acaba ou é interrompido. */
 export async function tocarVoz(arquivo: Blob, sinal: AbortSignal): Promise<void> {
   const url = URL.createObjectURL(arquivo);
   const el = new Audio(url);
@@ -127,13 +119,10 @@ export function desligarMicrofone() {
   pico = 0;
 }
 
-/** O microfone já ligado (a voz ao vivo manda o mesmo áudio para a IA) */
 export const fluxoDoMicrofone = () => fluxo;
 
-/** Contexto de áudio da página (o mesmo da luz) */
 export const contextoDeAudio = () => audio();
 
-/** Entrada da voz ao vivo: o que tocar aqui sai no alto-falante e mexe a luz; null solta */
 export function vozAoVivo(ligar: boolean): AudioNode | null {
   if (!ligar) {
     vozIa?.analisador.disconnect();

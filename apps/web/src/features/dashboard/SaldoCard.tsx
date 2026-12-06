@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, TrendingDown, TrendingUp } from 'lucide-react';
-import { formatarCentavos, reaisParaCentavos } from '@/domain/dinheiro';
+import { TrendingDown, TrendingUp } from 'lucide-react';
+import { formatarCentavos } from '@/domain/dinheiro';
 import { ROUTES } from '@/constants/navigation';
 import type { ResumoFinanceiro } from './useResumoFinanceiro';
 
@@ -8,13 +8,9 @@ interface SaldoCardProps {
   resumo: ResumoFinanceiro;
 }
 
-// Saldo em caixa + variação no mês; ao lado, o dinheiro de clientes que já venceu (o que dá para recuperar).
 export default function SaldoCard({ resumo }: SaldoCardProps) {
   const { saldo, variacaoMes, temLancamentos } = resumo;
   const subiu = variacaoMes >= 0;
-
-  const atrasados = resumo.pendencias.atrasadas.itens.filter((l) => l.tipo === 'Entrada');
-  const atrasado = atrasados.reduce((total, l) => total + reaisParaCentavos(l.valor), 0);
 
   return (
     <div className="w-full rounded-2xl bg-card border border-line relative overflow-hidden backdrop-blur-xl shadow-2xl sm:grid sm:grid-cols-2">
@@ -37,17 +33,17 @@ export default function SaldoCard({ resumo }: SaldoCardProps) {
         )}
       </div>
 
-      {atrasado > 0 && (
-        <Link
-          to={`${ROUTES.contas}?aba=receber`}
-          className="relative z-10 flex flex-col justify-center gap-1 p-4 min-w-0 border-t sm:border-t-0 sm:border-l border-line hover:bg-fg/[0.03] transition-colors"
-        >
-          <span className="text-sm text-fg-muted">A receber, já vencido</span>
-          <span className="text-2xl font-semibold tracking-tight tabular-nums text-amber-400 truncate">{formatarCentavos(atrasado)}</span>
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-marca">
-            {atrasados.length} {atrasados.length === 1 ? 'cliente' : 'clientes'} · Cobrar <ArrowRight size={13} />
-          </span>
-        </Link>
+      {temLancamentos && (
+        <div className="relative z-10 grid grid-cols-2 sm:grid-cols-1 sm:grid-rows-2 border-t sm:border-t-0 sm:border-l border-line">
+          <div className="p-4 min-w-0">
+            <p className="text-xs text-fg-subtle">Entradas no mês</p>
+            <p className="mt-1 text-lg font-semibold tabular-nums text-marca truncate">+{formatarCentavos(resumo.mes.entradas)}</p>
+          </div>
+          <div className="p-4 min-w-0 border-l sm:border-l-0 sm:border-t border-line">
+            <p className="text-xs text-fg-subtle">Saídas no mês</p>
+            <p className="mt-1 text-lg font-semibold tabular-nums text-fg truncate">−{formatarCentavos(resumo.mes.saidas)}</p>
+          </div>
+        </div>
       )}
     </div>
   );

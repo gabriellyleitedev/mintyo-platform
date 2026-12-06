@@ -13,7 +13,6 @@ export class EnsureContactDto {
 
 const select = { id: true, name: true } as const;
 
-// Clientes e fornecedores: só o nome. Quem é cliente ou fornecedor sai dos lançamentos.
 @ApiTags('contacts')
 @ApiUnauthorizedResponse({ description: 'Sem usuário no pedido' })
 @Controller('contacts')

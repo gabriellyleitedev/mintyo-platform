@@ -1,4 +1,3 @@
-// Busca global da Mintyo (Ctrl+K / lupa do celular).
 
 import type { Lancamento } from '@/types/lancamento';
 import { diferencaEmDias, type DataISO } from './datas';
@@ -6,7 +5,6 @@ import { reaisParaCentavos, type Centavos } from './dinheiro';
 
 export type GrupoBusca = 'lancamento' | 'lembrete';
 
-/** Onde o item está no tempo, em relação a hoje */
 export type Momento = 'atrasado' | 'hoje' | 'proximo' | 'passado';
 
 export interface ItemBuscavel {
@@ -16,18 +14,13 @@ export interface ItemBuscavel {
   detalhe: string;
   data: DataISO;
   momento: Momento;
-  /** Ainda por pagar/receber/fazer (lembrete não concluído) */
   pendente: boolean;
-  /** Só lançamentos */
   valor?: Centavos;
   tipo?: Lancamento['tipo'];
-  /** Texto normalizado onde a busca procura */
   texto: string;
-  /** Dias entre a data do item e hoje (negativo = passado) */
   dias: number;
 }
 
-/** Lembrete mínimo que a busca precisa (o painel tem o formato completo) */
 export interface LembreteBuscavel {
   id: string;
   title: string;
@@ -39,24 +32,20 @@ export interface LembreteBuscavel {
 
 const MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
-/** Minúsculas, sem acento e com espaços simples: "Saída  Pix" -> "saida pix" */
 export function normalizar(texto: string): string {
   return texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
-/** Palavras do termo; "R$" e pontuação solta são ignorados */
 export function palavrasDoTermo(termo: string): string[] {
   return normalizar(termo.replace(/r\$/gi, ' ')).split(' ').filter((p) => p && !/^[-–—·.,]+$/.test(p));
 }
 
-// "2026-11-18" -> ["18/11/2026", "18/11", "novembro", "nov", "2026"]
 function sinonimosDaData(iso: DataISO): string[] {
   const [ano, mes, dia] = iso.split('-');
   const nomeMes = MESES[Number(mes) - 1] ?? '';
   return [`${dia}/${mes}/${ano}`, `${dia}/${mes}`, nomeMes, nomeMes.slice(0, 3), ano];
 }
 
-// 1350.5 -> ["1350,50", "1350.50", "1.350,50", "1350"]
 function sinonimosDoValor(centavos: Centavos): string[] {
   const reais = Math.floor(centavos / 100);
   const cent = String(centavos % 100).padStart(2, '0');
@@ -77,7 +66,6 @@ function momentoDe(data: DataISO, hoje: DataISO, realizado: boolean): Momento {
   return realizado ? 'passado' : 'atrasado';
 }
 
-/** Lançamentos (de qualquer data) no formato da busca */
 export function indexarLancamentos(lancamentos: readonly Lancamento[], hoje: DataISO): ItemBuscavel[] {
   return lancamentos.map((l) => {
     const valor = reaisParaCentavos(l.valor);
@@ -105,7 +93,6 @@ export function indexarLancamentos(lancamentos: readonly Lancamento[], hoje: Dat
   });
 }
 
-/** Lembretes no formato da busca (concluídos contam como passado) */
 export function indexarLembretes(lembretes: readonly LembreteBuscavel[], hoje: DataISO): ItemBuscavel[] {
   return lembretes.map((r) => {
     const momento = momentoDe(r.date, hoje, r.completed);
@@ -127,12 +114,10 @@ export function indexarLembretes(lembretes: readonly LembreteBuscavel[], hoje: D
   });
 }
 
-/** true se todas as palavras aparecem no texto (já normalizado) */
 export function casa(texto: string, palavras: readonly string[]): boolean {
   return palavras.every((p) => texto.includes(p));
 }
 
-// Itens que casam com o termo: título que começa com o termo > título que contém > resto.
 export function buscar(itens: readonly ItemBuscavel[], termo: string): ItemBuscavel[] {
   const palavras = palavrasDoTermo(termo);
   if (palavras.length === 0) return [];
@@ -150,7 +135,6 @@ export function buscar(itens: readonly ItemBuscavel[], termo: string): ItemBusca
     .map(({ item }) => item);
 }
 
-/** Compromissos em aberto (atrasados, de hoje e dos próximos `dias`), do mais urgente ao mais distante */
 export function proximosCompromissos(itens: readonly ItemBuscavel[], dias = 7): ItemBuscavel[] {
   return itens
     .filter((i) => i.pendente && i.dias <= dias)
@@ -161,11 +145,9 @@ export interface ResumoDosAchados {
   quantidade: number;
   entradas: Centavos;
   saidas: Centavos;
-  /** Média por lançamento (só quando todos são do mesmo tipo: "quanto custa a energia?") */
   media: Centavos | null;
 }
 
-/** Totais dos lançamentos encontrados: responde "quanto gastei com X?" direto na busca */
 export function resumirAchados(itens: readonly ItemBuscavel[]): ResumoDosAchados {
   const lancs = itens.filter((i) => i.grupo === 'lancamento' && i.valor !== undefined);
   let entradas = 0;

@@ -1,4 +1,3 @@
-// Voz ao vivo (Gemini Live): o navegador manda o microfone e recebe a voz na mesma conexão, sem esperar a frase acabar
 import { contextoDeAudio, fluxoDoMicrofone, ligarMicrofone, vozAoVivo } from './nivel';
 import { MicrofoneBloqueado } from './voz';
 
@@ -15,26 +14,20 @@ export interface ChamadaFerramenta {
 }
 
 export interface EventosAoVivo {
-  /** O que a pessoa está dizendo (vai crescendo durante a fala) */
   aoOuvir: (texto: string) => void;
-  /** O que a IA está dizendo (vai crescendo junto com o áudio) */
   aoFalar: (texto: string) => void;
   aoPensar: () => void;
-  /** A IA terminou de falar e o áudio acabou: volta a ouvir */
   aoEsperar: () => void;
   aoFerramenta: (chamada: ChamadaFerramenta) => Promise<unknown>;
   aoTurno: (troca: { pergunta: string; resposta: string }) => void;
 }
 
-/** Não deu para começar (sem cota, fora do ar): quem chamou usa a voz de antes */
 export class AoVivoIndisponivel extends Error {}
 
 const TAXA_ENVIO = 16_000;
 const TAXA_VOZ = 24_000;
-/** Pedaços de ~100 ms: pouco atraso sem encher a conexão de mensagens */
 const AMOSTRAS_POR_ENVIO = TAXA_ENVIO / 10;
 
-/** Float do microfone (-1 a 1, na taxa do aparelho) para PCM 16 bits na taxa pedida */
 export function paraPcm16(entrada: Float32Array, deTaxa: number, paraTaxa = TAXA_ENVIO): Int16Array {
   const passo = deTaxa / paraTaxa;
   const saida = new Int16Array(Math.floor(entrada.length / passo));
@@ -56,7 +49,6 @@ export function base64DePcm(pcm: Int16Array): string {
   return btoa(texto);
 }
 
-/** PCM 16 bits (little-endian) em base64 para float, pronto para tocar */
 export function floatDeBase64(b64: string): Float32Array<ArrayBuffer> {
   const bin = atob(b64);
   const dados = new DataView(new ArrayBuffer(bin.length));
@@ -66,7 +58,6 @@ export function floatDeBase64(b64: string): Float32Array<ArrayBuffer> {
   return saida;
 }
 
-// Junta o áudio do microfone em blocos e entrega à página (roda fora da thread da tela)
 const PROCESSADOR = `registerProcessor('mintyo-microfone', class extends AudioWorkletProcessor {
   process(entradas) { const canal = entradas[0] && entradas[0][0]; if (canal) this.port.postMessage(canal.slice(0)); return true; }
 });`;
@@ -87,10 +78,6 @@ interface MensagemServidor {
 const lerMensagem = async (dado: unknown): Promise<MensagemServidor> =>
   JSON.parse(typeof dado === 'string' ? dado : await (dado as Blob).text()) as MensagemServidor;
 
-/**
- * Conversa até o sinal ser abortado, a conexão cair ou o provedor pedir para encerrar.
- * Falha antes de a sessão abrir vira AoVivoIndisponivel (a tela cai na voz de antes).
- */
 export async function conversarAoVivo(sessao: SessaoAoVivo, eventos: EventosAoVivo, sinal: AbortSignal, saudacao: string): Promise<void> {
   await ligarMicrofone();
   const microfone = fluxoDoMicrofone();
@@ -101,7 +88,6 @@ export async function conversarAoVivo(sessao: SessaoAoVivo, eventos: EventosAoVi
   const ws = new WebSocket(`${sessao.url}?access_token=${encodeURIComponent(sessao.token)}`);
   const enviar = (m: unknown) => ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify(m));
 
-  // 1) Abre e espera a configuração ser aceita
   await new Promise<void>((resolve, reject) => {
     const desistir = setTimeout(() => reject(new AoVivoIndisponivel('A voz ao vivo demorou para responder')), 8000);
     ws.onopen = () => enviar({ setup: sessao.setup });
@@ -141,7 +127,6 @@ export async function conversarAoVivo(sessao: SessaoAoVivo, eventos: EventosAoVi
     proximo = 0;
   };
 
-  // 3) Microfone: blocos de ~100 ms em PCM 16 kHz
   const url = URL.createObjectURL(new Blob([PROCESSADOR], { type: 'text/javascript' }));
   await ctx.audioWorklet.addModule(url);
   URL.revokeObjectURL(url);
@@ -160,7 +145,6 @@ export async function conversarAoVivo(sessao: SessaoAoVivo, eventos: EventosAoVi
     acumulado = new Int16Array(0);
   };
 
-  // 4) A conversa
   let pergunta = '', resposta = '', saudando = true, encerrar = false;
   await new Promise<void>((resolve) => {
     const fechar = () => resolve();
@@ -199,11 +183,9 @@ export async function conversarAoVivo(sessao: SessaoAoVivo, eventos: EventosAoVi
         if (encerrar) resolve();
       }
     });
-    // Ela começa: a saudação é um pedido, não entra no histórico
     enviar({ clientContent: { turns: [{ role: 'user', parts: [{ text: saudacao }] }], turnComplete: true } });
   });
 
-  // Fim: solta o microfone para a IA, cala a voz e fecha a conexão
   processador.port.onmessage = null;
   fonteMic.disconnect();
   processador.disconnect();

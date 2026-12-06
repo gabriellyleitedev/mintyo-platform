@@ -4,7 +4,6 @@ import { Transform } from 'class-transformer';
 import { IsString, Length } from 'class-validator';
 import { cleanName } from '../text/normalize-name.js';
 
-// Nome de banco ou categoria: sem espaços sobrando, de 1 a 60 letras.
 export const IsName = (example: string) =>
   applyDecorators(
     ApiProperty({ example, minLength: 1, maxLength: 60 }),

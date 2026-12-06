@@ -21,13 +21,11 @@ const INDICE: { id: string; rotulo: string; icone: LucideIcon }[] = [
     { id: "apagar", rotulo: "Apagar dados", icone: ShieldAlert },
 ];
 
-// Configurações: tudo o que dá para ajustar no Mintyo, em seções.
 const AVISO_SALVO = 'Tudo o que você muda aqui é salvo na hora.';
 
 export default function Configuracoes() {
     const [visivel, setVisivel] = useState(INDICE[0].id);
 
-    // Marca no índice a seção que está no meio da tela
     useEffect(() => {
         const observador = new IntersectionObserver(
             (entradas) => {
@@ -58,14 +56,12 @@ export default function Configuracoes() {
             <motion.div className="relative w-full max-w-[1200px] mx-auto flex flex-col" initial="hidden" animate="visible" variants={containerVariants}>
                 <PageHeaderDesktop titulo="Configurações" modulo="geral" variants={itemVariants} fixo subtitulo={AVISO_SALVO} />
 
-                {/* No computador o aviso fica no cabeçalho fixo, junto com o título; no celular, aqui */}
                 <motion.p variants={itemVariants} className="md:hidden mt-1 mb-5 text-sm text-fg-muted">
                     {AVISO_SALVO}
                 </motion.p>
                 <div aria-hidden="true" className="hidden md:block h-6" />
 
                 <div className="grid grid-cols-1 lg:grid-cols-[230px_minmax(0,1fr)] gap-8 xl:gap-12 items-start">
-                    {/* Índice (computador) */}
                     <motion.nav variants={itemVariants} aria-label="Seções" className="hidden lg:flex flex-col gap-1 sticky top-28">
                         {INDICE.map(({ id, rotulo, icone: Icone }) => {
                             const ativo = visivel === id;

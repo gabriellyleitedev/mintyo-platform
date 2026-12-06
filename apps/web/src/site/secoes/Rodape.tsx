@@ -5,18 +5,15 @@ import LogoMintyo from '@/site/componentes/LogoMintyo';
 
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 
-// Rodapé, no fundo claro, com o letreiro da Mintyo no pé.
 export default function Rodape() {
   const semMovimento = useReducedMotion();
   const ano = new Date().getFullYear();
-  // as letras ficam escondidas abaixo da borda
   const folhaRef = useRef<HTMLDivElement>(null);
   const folhaNaTela = useInView(folhaRef, { once: true, amount: 0.45 });
 
   return (
     <footer className="px-3 pt-24 md:px-5 md:pt-40">
       <div ref={folhaRef} className="relative overflow-hidden rounded-t-[32px] border border-b-0 border-black/[0.05] bg-[#f3f5f3] px-4 pt-10 md:rounded-t-[48px] md:px-10 md:pt-16">
-        {/* cartão */}
         <motion.div
           initial={semMovimento ? false : { opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -24,7 +21,6 @@ export default function Rodape() {
           transition={{ duration: 1, ease: SUAVE }}
           className="relative z-10 mx-auto max-w-5xl rounded-[24px] border border-black/[0.06] bg-white p-7 shadow-[0_30px_60px_-30px_rgb(16_21_18/0.18)] max-[380px]:p-6 md:p-10"
         >
-          {/* lado a lado só a partir de 1024px; no iPad em pé, logo em cima e links embaixo */}
           <div className="flex flex-col gap-10 lg:flex-row lg:justify-between">
             <div className="max-w-sm">
               <LogoMintyo fundo="claro" className="text-[26px] text-[#101512]" />
@@ -53,7 +49,6 @@ export default function Rodape() {
           </div>
         </motion.div>
 
-        {/* letreiro gigante no pé da folha, cortado pelo chão da página */}
         <div aria-hidden className="pointer-events-none -mt-6 flex select-none justify-center text-[27vw] font-extrabold leading-[0.9] tracking-[-0.06em] md:-mt-16 md:text-[22vw]" style={{ fontFamily: "'Sora', 'Inter', sans-serif" }}>
           {R.letreiro.split('').map((letra, i) => (
             <motion.span

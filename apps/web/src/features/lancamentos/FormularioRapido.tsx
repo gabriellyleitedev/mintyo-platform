@@ -14,14 +14,10 @@ interface FormularioRapidoProps {
     tipo: TipoLancamento;
     historico: readonly Lancamento[];
     aoConfirmar: (novo: Lancamento) => void;
-    /** Abre o formulário completo (modal) com o que já foi preenchido aqui */
     aoDetalhar: (base: Lancamento) => void;
-    /** A frase indicou outro tipo ("recebi..." com Saída escolhida) */
     aoMudarTipo: (tipo: TipoLancamento) => void;
 }
 
-
-// Formulário compacto, sempre visível ao lado do card: frase rápida, valor e categoria.
 export default function FormularioRapido({ tipo, historico, aoConfirmar, aoDetalhar, aoMudarTipo }: FormularioRapidoProps) {
     const hoje = dataLocalISO();
     const { preferencias } = usePreferencias();
@@ -43,7 +39,6 @@ export default function FormularioRapido({ tipo, historico, aoConfirmar, aoDetal
         if (r.origem.tipo !== "padrao" && r.tipo !== tipo) aoMudarTipo(r.tipo);
     };
 
-    // O que não está nos campos: frase > última vez com a categoria > padrão
     const anterior = ultimoDaCategoria(historico, categoria);
     const data = doFrase?.data ?? hoje;
     const realizado = doFrase ? doFrase.status === "Pago" || doFrase.status === "Executado" : data <= hoje;
@@ -134,7 +129,6 @@ export default function FormularioRapido({ tipo, historico, aoConfirmar, aoDetal
                 />
             </div>
 
-            {/* O que o Mintyo completa sozinho */}
             <p className="text-[11px] text-fg-subtle truncate">
                 {quando} · {metodo} · {conta === "Espécie" ? "Dinheiro em mãos" : conta} · <span className={realizado ? "" : "text-yellow-500"}>{statusLeigo(tipo, status)}</span>
             </p>

@@ -12,7 +12,6 @@ const T = ACESSO.entrar;
 
 type Etapa = 'senha' | 'confirmar' | 'destravar' | 'esqueci';
 
-// Login: e-mail e senha; se a API pedir, confirma o e-mail ou destrava o login com o código.
 export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
   const { entrar, confirmarEmail } = useAuth();
   const [etapa, setEtapa] = useState<Etapa>('senha');
@@ -35,7 +34,6 @@ export default function FormEntrar({ aoEntrar }: { aoEntrar: () => void }) {
       aoEntrar();
     } catch (falha) {
       setEnviando(false);
-      // A confirmação do e-mail ainda usa a senha digitada; nos outros erros ela é apagada
       if (falha instanceof ApiError && falha.status === 403) {
         void reenviarCodigo(normalizarEmail(email)).catch(() => undefined);
         return setEtapa('confirmar');

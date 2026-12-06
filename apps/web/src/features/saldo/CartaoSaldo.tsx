@@ -12,7 +12,6 @@ export const PERIODOS = [
 ] as const;
 export type Periodo = (typeof PERIODOS)[number]['id'];
 
-/** Listras largas da barra escolhida, na cor do texto do cartão invertido */
 const LISTRAS = {
   backgroundColor: 'color-mix(in srgb, var(--inv-texto) 6%, transparent)',
   backgroundImage: 'repeating-linear-gradient(135deg, color-mix(in srgb, var(--inv-texto) 26%, transparent) 0 6px, transparent 6px 13px)',
@@ -20,14 +19,12 @@ const LISTRAS = {
 
 interface Props {
   meses: JourneyMonth[];
-  /** Saldo antes do primeiro mês do período (para dizer quanto cresceu nele) */
   saldoAntes: number;
   escolhido: string;
   aoEscolher: (mes: string) => void;
   className?: string;
 }
 
-/** Cartão em destaque do mosaico (preto no tema claro, branco no escuro), como o "Cash" do modelo */
 export default function CartaoSaldo({ meses, saldoAntes, escolhido, aoEscolher, className = '' }: Props) {
   const maximo = Math.max(0, ...meses.map((m) => m.endBalance));
   const ultimo = meses[meses.length - 1];
@@ -59,7 +56,6 @@ export default function CartaoSaldo({ meses, saldoAntes, escolhido, aoEscolher, 
         {mudou >= 0 ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
       </p>
 
-      {/* Degraus: um por mês */}
       <div
         className="flex-1 min-h-[118px] pt-5 grid items-end gap-1.5 md:gap-2"
         style={{ gridTemplateColumns: `repeat(${meses.length}, minmax(0, 1fr))` }}
@@ -92,7 +88,6 @@ export default function CartaoSaldo({ meses, saldoAntes, escolhido, aoEscolher, 
                     style={LISTRAS}
                   />
                 </div>
-                {/* Só o mês escolhido ganha o ponto com brilho verde (vermelho se o saldo ficou negativo) */}
                 {destaque && (
                   <span
                     aria-hidden="true"

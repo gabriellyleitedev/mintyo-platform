@@ -1,8 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { cn } from '@/site/componentes/cn';
 
-// Horizonte do planeta verde com o sol nascendo, desenhado ao vivo por um shader WebGL.
-
 const VERTEX = `
 attribute vec2 a_pos;
 void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
@@ -29,7 +27,6 @@ void main() {
   float dist = length(q);
   float d = dist - R;               // > 0 acima do planeta, < 0 dentro
 
-  // foco de luz no meio (desliza um pouco com o mouse)
   float cx = (px.x - W * (0.5 + (uMouse - 0.5) * 0.12)) / W;
   float foco = exp(-cx * cx * 7.0);
   float lados = exp(-cx * cx * 1.6);
@@ -37,49 +34,41 @@ void main() {
   vec3 verde = vec3(0.55, 0.81, 0.11);
   vec3 verdeClaro = vec3(0.77, 0.95, 0.42);
   vec3 branco = vec3(1.0, 1.0, 0.94);
-  // respiração: inspira e expira devagar
   float fase = fract(uTime / 6.2);
   float resp = fase < 0.55 ? smoothstep(0.0, 0.55, fase) : 1.0 - smoothstep(0.55, 1.0, fase);
   float luz = (0.45 + 0.55 * uSol) * (0.84 + 0.2 * resp);
   vec3 cor = vec3(0.0);
 
-  // atmosfera acima do horizonte (se expande ao inspirar)
   if (d > 0.0) {
     cor += verde * (exp(-d / (46.0 * (1.0 + 0.35 * resp))) * 1.1 * foco + exp(-d / (170.0 * (1.0 + 0.2 * resp))) * 0.26 * lados) * luz;
   }
 
-  // borda de luz colada na curva
   float borda = exp(-abs(d) / 1.3);
   cor += mix(verdeClaro, branco, foco) * borda * (0.35 + 1.1 * foco) * luz;
   cor += verdeClaro * exp(-abs(d) / 9.0) * 0.55 * foco * luz;
 
-  // reflexo de luz deslizando devagar pela borda, de um lado ao outro
   float gx = W * (0.5 + 0.42 * sin(uTime * 0.22));
   float dr = (px.x - gx) / 70.0;
   float reflexo = exp(-dr * dr) * exp(-abs(d) / 2.2);
   cor += branco * reflexo * 0.9 * uSol;
 
-  // pulso de "sinal": a cada ~7 s, sai do sol e corre pela borda para os dois lados, sumindo aos poucos
   float tp = fract(uTime / 7.0) * 7.0;          // segundos desde o último pulso
   float frente = tp * W * 0.16;                  // distância já percorrida
   float dp = (abs(px.x - W * 0.5) - frente) / 38.0;
   float pulso = exp(-dp * dp) * exp(-abs(d) / 3.0);
   cor += verdeClaro * pulso * 0.85 * exp(-tp * 0.7) * uSol;
 
-  // superfície: clara junto à borda, escurecendo para baixo
   if (d < 0.0) {
     cor += verde * (exp(d / 70.0) * 1.0 * foco + exp(d / 260.0) * 0.2 * lados) * luz;
 
   }
 
-  // sol nascendo no topo da curva
   vec2 sp = vec2(px.x - W * 0.5, px.y - (horizonte - 1.0 - uSol * 5.0));
   vec2 nucleo = sp / vec2(78.0 * (1.0 + 0.12 * resp), 14.0);
   float sol = exp(-dot(nucleo, nucleo)) * 1.8 * smoothstep(-14.0, 3.0, d);
   sol += exp(-length(sp / vec2(1.0, 0.42)) / 110.0) * 0.55;
   cor += mix(verdeClaro, branco, 0.75) * sol * uSol;
 
-  // suaviza (sem estourar) e funde com o fundo do site nas bordas
   cor = 1.0 - exp(-cor * 1.25);
   float fundeTopo = smoothstep(0.0, H * 0.22, px.y);
   float fundeBase = smoothstep(H, H * 0.82, px.y);
@@ -90,7 +79,6 @@ void main() {
 
 interface GloboProps {
   className?: string;
-  /** Altura do horizonte, como fração da altura do globo (0 a 1) */
   horizonte?: number;
 }
 
@@ -125,7 +113,6 @@ export default function Globo({ className, horizonte = 0.66 }: GloboProps) {
     if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) return;
     gl.useProgram(programa);
 
-    // um retângulo cobrindo o canvas inteiro
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
@@ -143,7 +130,6 @@ export default function Globo({ className, horizonte = 0.66 }: GloboProps) {
     };
 
     const semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // limite de resolução: acima de 1.5x a diferença não aparece e pesa
     const toque = window.matchMedia('(pointer: coarse)').matches;
     const dpr = toque ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     let largura = 0;
@@ -157,7 +143,6 @@ export default function Globo({ className, horizonte = 0.66 }: GloboProps) {
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
 
-    // o sol nasce conforme a seção sobe na tela
     const progressoRolagem = () => {
       const caixa = canvas.getBoundingClientRect();
       const visto = (window.innerHeight - caixa.top) / (caixa.height * 0.9);
@@ -187,7 +172,6 @@ export default function Globo({ className, horizonte = 0.66 }: GloboProps) {
     });
     observadorTamanho.observe(canvas);
 
-    // libera os recursos, mas sem descartar o contexto
     const liberar = () => {
       observadorTamanho.disconnect();
       gl.deleteBuffer(buffer);
@@ -206,7 +190,6 @@ export default function Globo({ className, horizonte = 0.66 }: GloboProps) {
     const inicio = performance.now();
 
     const loop = () => {
-      // aproxima devagar dos alvos: movimento suave, sem trancos
       sol += (progressoRolagem() - sol) * 0.06;
       mouse += (mouseAlvo - mouse) * 0.04;
       desenhar((performance.now() - inicio) / 1000);
@@ -234,7 +217,6 @@ export default function Globo({ className, horizonte = 0.66 }: GloboProps) {
       aria-hidden
       className={cn(
         'pointer-events-none',
-        // degradê parado: aparece enquanto o WebGL carrega ou se ele não existir
         'bg-[radial-gradient(60%_40%_at_50%_66%,rgb(140_207_29/0.35),transparent_70%)]',
         className
       )}

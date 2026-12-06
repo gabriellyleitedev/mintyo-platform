@@ -1,9 +1,7 @@
 const moedaBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
-// 1500 -> "R$ 1.500,00"
 export const formatarMoeda = (valor: number | string): string => moedaBRL.format(Number(valor) || 0);
 
-// Valor digitado -> número ("R$ 1.500,50" -> 1500.5; NaN se inválido)
 export function converterValorDigitado(valor: string): number {
   const valorLimpo = valor
     .replace(/R\$/g, "") // Remove o R$ se o cara digitar
@@ -13,7 +11,6 @@ export function converterValorDigitado(valor: string): number {
   return parseFloat(valorLimpo);
 }
 
-// "2026-09-20" ou "20/09/2026" -> "20/09"
 export function formatarDataCurta(data: string): string {
   if (!data) return '';
 
@@ -28,4 +25,3 @@ export function formatarDataCurta(data: string): string {
   return `${dia}/${mes}`;
 }
 
-// Conversão e validação de datas: ver @/domain/datas

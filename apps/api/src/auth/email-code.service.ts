@@ -8,7 +8,6 @@ import { PrismaService } from '../prisma/prisma.service.js';
 export const CODE_TTL_MS = 15 * 60 * 1000;
 export const RESEND_COOLDOWN_MS = 60 * 1000;
 export const MAX_ATTEMPTS = 3;
-// Com 3 tentativas por código, no máximo 30 chutes por dia em 1 milhão de combinações
 export const MAX_CODES_PER_DAY = 10;
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -53,7 +52,6 @@ export class EmailCodeService {
     private readonly mailer: Mailer,
   ) {}
 
-  // Um código por usuário e finalidade: um novo substitui o anterior. Pedidos dentro da espera são ignorados.
   async send(user: Recipient, purpose: EmailCodePurpose): Promise<void> {
     const key = { userId_purpose: { userId: user.id, purpose } };
     const last = await this.prisma.emailCode.findUnique({ where: key, select: { createdAt: true, sentCount: true, windowStart: true } });
@@ -65,7 +63,6 @@ export class EmailCodeService {
     const data = { codeHash: hashCode(user.id, purpose, code), attempts: 0, expiresAt: new Date(Date.now() + CODE_TTL_MS), createdAt: new Date(), sentCount: sameDay ? last.sentCount + 1 : 1, windowStart: sameDay ? last.windowStart : new Date() };
     await this.prisma.emailCode.upsert({ where: key, create: { userId: user.id, purpose, ...data }, update: data });
 
-    // Em segundo plano: a tela não espera o e-mail, e o tempo de resposta não revela se saiu um e-mail
     const { subject, ...message } = MESSAGES[purpose];
     const email = { ...message, firstName: user.firstName, code };
     this.mailer
@@ -73,7 +70,6 @@ export class EmailCodeService {
       .catch((error: unknown) => this.logger.error(`Falha ao enviar o código (${purpose}): ${error instanceof Error ? error.message : String(error)}`));
   }
 
-  /** Confere e gasta o código; lança erro se for inválido, vencido ou sem tentativas. `beforeSpend` pode recusar sem gastá-lo. */
   async consume(userId: string, purpose: EmailCodePurpose, code: string, beforeSpend?: () => void): Promise<void> {
     const pending = await this.prisma.emailCode.findUnique({ where: { userId_purpose: { userId, purpose } } });
     if (!pending) throw invalidCode();

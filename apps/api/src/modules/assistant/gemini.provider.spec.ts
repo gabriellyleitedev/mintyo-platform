@@ -78,7 +78,6 @@ describe('GeminiProvider', () => {
     expect(fetch.mock.calls.map(([url]) => url.split('/').at(-1))).toEqual(['principal:generateContent', 'reserva:generateContent', 'reserva:generateContent']);
   });
 
-  // O Gemini recusa (HTTP 400) opções que não sejam texto: aconteceu com os prazos do Fluxo
   it('as opções (enum) de todas as ferramentas são texto', () => {
     const enums: unknown[] = [];
     const juntar = (v: unknown) => {

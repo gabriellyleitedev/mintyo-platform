@@ -18,7 +18,6 @@ const GRUPOS = [
   { chave: 'later', titulo: 'Mais para a frente' },
 ] as const;
 
-/** "venceu há 3 dias", "vence hoje", "em 5 dias" */
 function prazo(data: string, hoje: string) {
   const dias = diferencaEmDias(hoje, data);
   if (dias < 0) return { texto: dias === -1 ? 'venceu ontem' : `venceu há ${-dias} dias`, atrasada: true };
@@ -137,7 +136,6 @@ function Grupo({ titulo, g, hoje, alerta }: { titulo: string; g: BillGroup<Conta
   );
 }
 
-/** Contas de um lado (a receber ou a pagar), do vencimento mais urgente para o mais distante */
 export default function ListaContas({ lado, hoje, vazio }: { lado: BillSide<Conta>; hoje: string; vazio: string }) {
   if (!lado.total) {
     return (

@@ -9,7 +9,6 @@ const ABAS = [
   { rota: ROUTES.lancamento, rotulo: 'Extrato' },
 ] as const;
 
-/** As visões do Dinheiro: como o saldo andou, o que vem pela frente e o extrato */
 export default function AbasCaixa() {
   return (
     <motion.nav variants={itemVariants} aria-label="Dinheiro" className="relative z-10 flex mt-1 mb-4 md:mb-5">

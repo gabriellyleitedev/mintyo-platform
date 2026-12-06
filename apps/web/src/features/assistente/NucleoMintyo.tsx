@@ -2,11 +2,8 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import type { ModoVoz } from '@/features/assistente/AssistenteContext';
 
-// Núcleo da Mintyo: esfera de espinhos que ondula devagar e se agita quando ela ouve, pensa ou fala
-
 const ESPINHOS = 10000;
 
-/** Quanto a superfície ondula e a velocidade, por modo do Assistente */
 const ENERGIA: Record<ModoVoz, { amplitude: number; velocidade: number }> = {
   parado: { amplitude: 0.13, velocidade: 1 },
   acordando: { amplitude: 0.18, velocidade: 1.6 },
@@ -16,7 +13,6 @@ const ENERGIA: Record<ModoVoz, { amplitude: number; velocidade: number }> = {
   falando: { amplitude: 0.25, velocidade: 2 },
 };
 
-// Simplex noise 3D (Ashima Arts, licença MIT)
 const RUIDO = /* glsl */ `
 vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
 vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
@@ -71,7 +67,6 @@ varying vec3 vVista;
 varying float vProfundidade;
 ${RUIDO}
 
-// Raio da superfície em cada direção: duas camadas de ruído andando em sentidos diferentes
 float raio(vec3 d) {
   float onda = snoise(d * 0.95 + vec3(0.0, uTempo * 0.22, uTempo * 0.13)) * 0.85
              + snoise(d * 1.9 - vec3(uTempo * 0.17)) * 0.15;
@@ -88,12 +83,10 @@ void main() {
   vec3 t2 = cross(d, t1);
   vec3 centro = d * raio(d);
 
-  // Normal da superfície ondulada (diferença finita): o espinho segue a curva, como no tecido
   vec3 dA = normalize(d + t1 * 0.03);
   vec3 dB = normalize(d + t2 * 0.03);
   vec3 n = normalize(cross(dA * raio(dA) - centro, dB * raio(dB) - centro));
   if (dot(n, d) < 0.0) n = -n;
-  // Meio caminho entre o raio e a curva: os espinhos ficam alinhados, como no tecido
   n = normalize(mix(d, n, 0.55));
 
   vec3 b1 = perpendicular(n);
@@ -124,24 +117,20 @@ void main() {
   vec3 v = normalize(vVista);
   vec3 l = normalize(uLuz);
   float difusa = max(dot(n, l), 0.0);
-  // Luz de preenchimento do outro lado: o lado da sombra não apaga
   float preenche = max(dot(n, normalize(vec3(0.7, -0.35, 0.6))), 0.0);
   float brilho = pow(max(dot(reflect(-l, n), v), 0.0), 24.0);
   float borda = pow(1.0 - max(dot(n, v), 0.0), 2.5);
-  // As costas da esfera somem no fundo da página (transparente: serve para o tema claro e o escuro)
   float fundo = smoothstep(3.2, 4.4, vProfundidade);
   vec3 cor = uCor * (uBase + difusa * uDifusa + preenche * uPreenche) + vec3(brilho * uBrilho) + uCor * borda * uBorda;
   gl_FragColor = vec4(cor, 1.0 - fundo * uSome);
 }`;
 
-/** Prata no escuro (como a referência), com mais luz para brilhar sobre o preto; grafite no claro */
 const TEMAS = {
   escuro: { cor: [0.92, 0.95, 0.93], base: 0.05, difusa: 0.85, preenche: 0.1, brilho: 0.75, borda: 0.38, some: 0.88 },
   claro: { cor: [0.2, 0.23, 0.21], base: 0.35, difusa: 0.68, preenche: 0, brilho: 0.18, borda: 0.14, some: 0.92 },
 } as const;
 export type TemaNucleo = keyof typeof TEMAS;
 
-/** Pontos espalhados por igual na esfera (espiral de Fibonacci) */
 function direcoes(total: number): Float32Array {
   const lista = new Float32Array(total * 3);
   const angulo = Math.PI * (3 - Math.sqrt(5));
@@ -229,7 +218,6 @@ export default function NucleoMintyo({ modo, tema = 'escuro' }: { modo: ModoVoz;
       const dt = Math.min((agora - antes) / 1000, 0.05);
       antes = agora;
       const alvo = ENERGIA[modoRef.current];
-      // Muda de energia aos poucos, sem tranco
       uniforms.uAmplitude.value += (alvo.amplitude - uniforms.uAmplitude.value) * Math.min(dt * 2.5, 1);
       velocidade += (alvo.velocidade - velocidade) * Math.min(dt * 2.5, 1);
       tempo += dt * velocidade;
@@ -239,7 +227,6 @@ export default function NucleoMintyo({ modo, tema = 'escuro' }: { modo: ModoVoz;
       if (visivel && !parado) quadro = requestAnimationFrame(desenhar);
     };
 
-    // Fora da tela, para de desenhar (bateria do celular)
     const observaTela = new IntersectionObserver(([entrada]) => {
       visivel = entrada.isIntersecting;
       cancelAnimationFrame(quadro);

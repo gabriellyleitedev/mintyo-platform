@@ -25,7 +25,6 @@ import { ROTAS_ANTIGAS, ROUTES } from '@/constants/navigation';
 import RedirecionarAntiga from '@/components/layout/RedirecionarAntiga';
 import { ROTAS_SITE } from '@/site/rotas';
 
-// O site é carregado à parte: quem abre o painel não baixa o código do site
 const Inicio = lazy(() => import('@/site/paginas/Inicio'));
 const Acesso = lazy(() => import('@/site/paginas/Acesso'));
 
@@ -55,21 +54,18 @@ function App() {
 
       <Analytics />
 
-      {/* Toast global */}
       <Toaster position="top-center" toastOptions={toastOptions} />
     </ThemeProvider>
   );
 }
 
-// Trocou a pessoa: preferências e avisos recomeçam do zero, sem nada da anterior na memória.
 function Rotas() {
   const { usuario } = useAuth();
   return (
     <PreferenciasProvider key={usuario?.id ?? 'sem-sessao'}>
       <NotificationProvider>
         <Routes>
-          {/* Site público */}
-          <Route path={ROTAS_SITE.inicio} element={<Suspense fallback={fundoCarregando}><Inicio /></Suspense>} />
+          <Route path={ROTAS_SITE.inicio} element={usuario ? <Navigate to={ROUTES.visaoGeral} replace /> : <Suspense fallback={fundoCarregando}><Inicio /></Suspense>} />
           <Route path={ROTAS_SITE.entrar} element={<Suspense fallback={fundoCarregando}><Acesso modo="entrar" /></Suspense>} />
           <Route path={ROTAS_SITE.criarConta} element={<Suspense fallback={fundoCarregando}><Acesso modo="criarConta" /></Suspense>} />
 
@@ -77,7 +73,6 @@ function Rotas() {
           <Route path={ROTAS_SITE.privacidade} element={<Suspense fallback={fundoCarregando}><Documento id="privacidade" /></Suspense>} />
           <Route path={ROTAS_SITE.demo} element={<AbrirDemo />} />
 
-          {/* Painel: só abre com sessão */}
           <Route element={<RotaProtegida><LancamentosProvider><AssistenteProvider><Layout /><Presenca /><Imersivo /><ChatAssistente /></AssistenteProvider></LancamentosProvider></RotaProtegida>}>
             <Route path={ROUTES.visaoGeral} element={<Hoje />} />
             <Route path={ROUTES.lancamento} element={<Lancamento />} />
@@ -89,7 +84,6 @@ function Rotas() {
             <Route path={ROUTES.fluxoProjetado} element={<FluxoProjetado />} />
             <Route path={ROUTES.configuracoes} element={<Configuracoes />} />
 
-            {/* Qualquer URL desconhecida volta para a Visão Geral */}
             {Object.entries(ROTAS_ANTIGAS).map(([antiga, nova]) => <Route key={antiga} path={antiga} element={<RedirecionarAntiga para={nova} />} />)}
             <Route path="*" element={<Navigate to={ROUTES.visaoGeral} replace />} />
           </Route>

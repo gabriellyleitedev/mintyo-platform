@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { areaDeRolagem } from '@/features/resultado/rolagem';
 
-/** Esfumado no pé da área que rola */
 export default function EsfumadoInferior() {
   const ref = useRef<HTMLDivElement>(null);
   const [visivel, setVisivel] = useState(false);

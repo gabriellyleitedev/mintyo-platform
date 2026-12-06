@@ -25,18 +25,15 @@ import {
 import { novoIdLancamento } from "@/utils/id";
 import { useContacts } from "@/api/catalog";
 
-// Estado dos campos enquanto o usuário preenche ("" = ainda não escolhido)
 interface FormLancamento {
     data: string;
     dataDisplay: string;
     categoria: string;
-    /** Texto digitado; vira número ao confirmar */
     valor: string;
     status: StatusLancamento | "";
     metodo: MetodoPagamento | "";
     conta: string;
     outroBanco: string;
-    /** Cliente (entrada) ou fornecedor (saída) */
     contato: string;
     descricao: string;
 }
@@ -46,15 +43,10 @@ type CampoFormulario = keyof FormLancamento;
 interface FormularioLancamentoProps {
     tipoSelecionado: TipoLancamento;
     aoConfirmar: (novo: Lancamento) => void;
-    /** Lançamentos já feitos: de onde vêm o autopreenchimento e as sugestões */
     historico: readonly Lancamento[];
-    /** Presente = editando este lançamento */
     editando?: Lancamento | null;
-    /** "Repetir": começa com os dados deste lançamento, com a data de hoje */
     modelo?: Lancamento | null;
-    /** Fecha o formulário (modal) */
     aoCancelar?: () => void;
-    /** A frase rápida indicou outro tipo (ex.: "recebi..." com Saída selecionada) */
     aoMudarTipo?: (tipo: TipoLancamento) => void;
 }
 
@@ -62,18 +54,14 @@ const ESPECIE = { conta: "Espécie", outroBanco: "" };
 
 const realizadoNoStatus = (status: StatusLancamento | "") => status === "Pago" || status === "Executado";
 
-// Formulário de lançamento.
 const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editando, modelo, aoCancelar, aoMudarTipo }: FormularioLancamentoProps) => {
 
-    // Data local: toISOString() usaria UTC e sugeriria "amanhã" após as 21h
     const hojeISO = dataLocalISO();
-    // Bancos e padrões vêm de Configurações; "Outro" permite digitar qualquer um
     const { preferencias } = usePreferencias();
     const BANCOS = [...preferencias.bancos, "Outro"];
     const contaPadrao = preferencias.bancoPadrao || BANCOS[0];
     const padroes = { metodo: preferencias.metodoPadrao, conta: contaPadrao, bancos: preferencias.bancos };
 
-    /** Banco salvo -> campos do select (o que não está na lista vira "Outro") */
     const contaParaCampos = (conta: string) =>
         BANCOS.includes(conta) ? { conta, outroBanco: "" } : { conta: "Outro", outroBanco: conta };
 
@@ -110,12 +98,10 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
     });
 
     const [frase, setFrase] = useState("");
-    // Campos que o usuário escolheu à mão não são sobrescritos pelo histórico
     const [tocados, setTocados] = useState({ status: Boolean(editando), metodo: Boolean(editando), conta: Boolean(editando) });
     const [erros, setErros] = useState<CampoFormulario[]>([]);
     const [shake, setShake] = useState(false);
 
-    // O status muda de vocabulário com o tipo (Pago/Pendente x Executado/Agendado)
     const statusAtual: StatusLancamento | "" = formData.status
         ? statusDoTipo(tipoSelecionado, realizadoNoStatus(formData.status))
         : "";
@@ -134,13 +120,11 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
         setFormData(prev => ({
             ...prev,
             [campo]: valor,
-            // pagamento em dinheiro não tem banco; ao sair do dinheiro, volta a conta usual
             ...(campo === "metodo" && valor === "Dinheiro" ? ESPECIE : {}),
             ...(campo === "metodo" && valor !== "Dinheiro" && prev.metodo === "Dinheiro" ? contaParaCampos(contaPadrao) : {})
         }));
     };
 
-    // Categoria conhecida: traz a forma de pagamento e a conta da última vez
     const escolherCategoria = (categoria: string) => {
         limparErros();
         const anterior = ultimoDaCategoria(historico, categoria);
@@ -162,7 +146,6 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
         const val = mascaraData(e.target.value);
         const iso = brParaDataISO(val);
 
-        // Data incompleta ou inexistente
         setFormData(prev => ({
             ...prev,
             dataDisplay: val,
@@ -172,7 +155,6 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
 
     };
 
-    // Frase rápida: preenche todos os campos de uma vez enquanto o usuário escreve
     const handleFrase = (texto: string) => {
         setFrase(texto);
         limparErros();
@@ -212,13 +194,11 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
         if (!metodo) novosErros.push("metodo");
         if (!bancoFinal.trim()) novosErros.push("conta");
 
-        // status/metodo/valor já estão em novosErros
         if (novosErros.length > 0 || !status || !metodo || !valor.ok) {
 
             setErros(novosErros);
             setShake(true);
 
-            // Mensagem específica quando só um campo tem problema conhecido
             const mensagem =
                 novosErros.length === 1 && novosErros[0] === "dataDisplay"
                     ? "Data errada. Escreva assim: 25/12/2026"
@@ -242,7 +222,6 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
             categoria: formData.categoria.trim(),
             status,
             metodo,
-            // O modelo salvo ainda está em reais; a migração para centavos é a próxima etapa
             valor: valor.centavos / 100,
             conta: bancoFinal,
             outroBanco: formData.conta === "Outro" ? formData.outroBanco : "",
@@ -256,7 +235,6 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
         setFrase("");
         setTocados({ status: false, metodo: false, conta: false });
 
-        // Mantém data, forma de pagamento e conta: o próximo lançamento costuma ser parecido
         setFormData(prev => ({
             ...prev,
             categoria: "",
@@ -268,11 +246,9 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
 
     };
 
-    // Campos preenchidos (fundo sutil, sem borda forte)
     const estiloCampo = (campo?: CampoFormulario) =>
         `w-full h-11 md:h-10 rounded-lg bg-fg/[0.05] border px-3 text-base md:text-[13px] text-fg outline-none transition-colors placeholder:text-fg-subtle focus:border-fg/25 ${campo && erros.includes(campo) ? "border-red-400/70" : "border-fg/[0.07]"}`;
 
-    // Progresso do preenchimento (as barrinhas do topo): valor, categoria, data e pagamento
     const progresso = [
         validarValor(formData.valor).ok,
         formData.categoria.trim() !== "",
@@ -287,7 +263,6 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
             className="relative w-full rounded-[22px] border border-line bg-card p-4 md:p-5"
         >
 
-            {/* Barrinhas: acendem conforme os campos obrigatórios ficam prontos */}
             <div className="grid grid-cols-4 gap-2 mb-4" aria-hidden="true">
                 {progresso.map((ok, i) => (
                     <span key={i} className={`h-[3px] rounded-full transition-colors duration-300 ${ok ? "bg-[#8ccf1d]" : "bg-fg/10"}`} />
@@ -303,7 +278,6 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
                 </p>
             </div>
 
-            {/* Frase rápida: preenche os campos abaixo */}
             {!editando && (
                 <Campo rotulo="Escreva do seu jeito" opcional className="mb-3">
                     <input
@@ -426,7 +400,6 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
                 </Campo>
             </div>
 
-            {/* Categorias mais usadas deste tipo: um toque preenche */}
             {sugestoes.length > 0 && (
                 <div className="flex items-center gap-1 mt-3 text-xs overflow-x-auto no-scrollbar whitespace-nowrap">
                     <span className="text-fg-subtle mr-1 shrink-0">Você já usou:</span>
@@ -445,7 +418,6 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
 
             <div className="grid grid-cols-2 gap-3 mt-5">
 
-                {/* Secundário escuro + principal em verde Mintyo, como na referência */}
                 <button
                     type="button"
                     onClick={aoCancelar}
@@ -471,7 +443,6 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
 
 };
 
-/** Rótulo pequeno acima do campo (o placeholder some ao digitar; o rótulo fica) */
 function Campo({ rotulo, obrigatorio, opcional, className = "", children }: {
     rotulo: string; obrigatorio?: boolean; opcional?: boolean; className?: string; children: ReactNode;
 }) {

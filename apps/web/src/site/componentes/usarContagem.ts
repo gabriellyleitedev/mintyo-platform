@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { animate, useMotionValue, type MotionValue } from 'framer-motion';
 
-// Número que sobe contando até o alvo quando "ativo" liga (e anima de novo quando o alvo muda).
 export function useContagem(alvo: number, ativo: boolean, parado: boolean, duracao = 1.6): MotionValue<number> {
   const valor = useMotionValue(parado ? alvo : 0);
   useEffect(() => {

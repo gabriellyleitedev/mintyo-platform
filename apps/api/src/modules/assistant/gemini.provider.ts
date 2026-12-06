@@ -19,27 +19,23 @@ interface GeminiResponse {
 const PAUSA_DO_PRINCIPAL = 10 * 60_000;
 const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-// Google Gemini pela API REST (sem SDK): a chave vai no cabeçalho, nunca na URL (URL aparece em log).
 export class GeminiProvider extends AiProvider {
   readonly enabled = true;
 
   constructor(
     private readonly apiKey: string,
     private readonly model: string,
-    /** Modelo reserva: na faixa grátis o principal às vezes fica lotado (503) */
     private readonly fallbackModel?: string,
   ) {
     super();
   }
 
-  /** Até quando pular o principal: lotado uma vez, costuma continuar lotado por um tempo */
   private principalPausadoAte = 0;
 
   async generate(request: AiRequest): Promise<AiReply> {
     const reserva = this.fallbackModel && this.fallbackModel !== this.model ? this.fallbackModel : null;
     if (reserva && Date.now() < this.principalPausadoAte) return this.generateWith(reserva, request, 15_000);
     try {
-      // Com reserva, o principal tem pouco tempo: esperar muito trava a conversa por voz
       return await this.generateWith(this.model, request, reserva ? 7_000 : 15_000);
     } catch (error) {
       if (!(error instanceof AiUnavailableError) || !reserva) throw error;
@@ -63,7 +59,6 @@ export class GeminiProvider extends AiProvider {
       throw new AiUnavailableError('A IA não respondeu');
     });
 
-    // 429 = cota grátis acabou; 5xx = Google fora do ar. O corpo do erro não é repassado (pode citar a chave).
     if (response.status === 429 || response.status >= 500) throw new AiUnavailableError(`IA indisponível (HTTP ${response.status})`);
     if (!response.ok) throw new Error(`O Gemini recusou o pedido (HTTP ${response.status})`);
 
@@ -87,7 +82,6 @@ function toContents(turns: readonly AiTurn[]): GeminiContent[] {
       case 'user':
         return { role: 'user', parts: [{ text: turn.text }] };
       case 'model':
-        // Devolve a resposta original: o Gemini 3 confere a assinatura do raciocínio junto das chamadas.
         return (turn.raw as GeminiContent | undefined) ?? {
           role: 'model',
           parts: [

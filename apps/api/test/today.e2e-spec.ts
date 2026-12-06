@@ -70,7 +70,6 @@ describe('Hoje e o dinheiro recuperado', () => {
     expect((await prisma.transaction.findUniqueOrThrow({ where: { id: entradaA } })).completedAt).not.toBeNull();
     expect((await quadro()).recovered).toEqual({ month: 720_000, count: 1, charging: 0 });
 
-    // Paga não se cobra mais
     await http.post('/api/v1/charges').send({ transactionId: entradaA }).expect(404);
   });
 

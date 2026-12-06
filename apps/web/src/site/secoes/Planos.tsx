@@ -11,10 +11,8 @@ import { cn } from '@/site/componentes/cn';
 import { useCelular } from '@/utils/useCelular';
 
 const SUAVE = [0.16, 1, 0.3, 1] as const;
-// atraso até o vidro e as outras colunas saírem de trás da aba da Mintyo
 const DEPOIS = 0.55;
 
-// Seção "Planos": a Mintyo comparada com as alternativas e o plano (um só, sob medida).
 export default function Planos() {
   const semMovimento = useReducedMotion();
   const celular = useCelular();
@@ -31,7 +29,6 @@ export default function Planos() {
 
   return (
     <section id="planos" className="relative isolate overflow-hidden px-4 pb-28 pt-52 sm:px-6 md:pb-40 md:pt-72">
-      {/* brilho verde bem suave atrás da tabela e dos planos */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[70%] bg-[radial-gradient(55%_50%_at_50%_60%,rgb(140_207_29/0.10),transparent_70%)]" />
 
       <motion.div
@@ -49,10 +46,8 @@ export default function Planos() {
         <motion.p variants={sobe} className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-[#59625c]">{P.subtitulo}</motion.p>
       </motion.div>
 
-      {/* no celular, a tabela vira três cartões empilhados (não cabe em 4 colunas) */}
       {celular && <ComparacaoVertical parado={parado} />}
 
-      {/* tabela: rótulos | Mintyo (destacada) | assinatura | planilha (tablet e computador) */}
       {!celular && (
       <div ref={tabelaRef} className="-mx-1 mt-14 md:mx-auto md:mt-20 md:max-w-4xl">
         <div
@@ -62,7 +57,6 @@ export default function Planos() {
           )}
           style={{ gridTemplateRows: celular ? `48px repeat(${linhas}, 60px) 20px` : `56px repeat(${linhas}, 52px) 24px` }}
         >
-          {/* vidro atrás das linhas (largura toda) */}
           <motion.div
             aria-hidden
             className="z-0 rounded-[24px] border border-black/[0.06] bg-[#f3f5f3]"
@@ -71,7 +65,6 @@ export default function Planos() {
             animate={aberto ? (celular ? { opacity: 1, y: 0 } : { clipPath: 'inset(0% 0% 0% 0% round 24px)' }) : undefined}
             transition={{ duration: 1.1, delay: DEPOIS, ease: SUAVE }}
           />
-          {/* luz atrás da coluna da Mintyo (o vidro precisa de algo atrás para aparecer) */}
           <motion.div
             aria-hidden
             className="pointer-events-none z-[5] -mx-10 -my-6 rounded-full bg-[radial-gradient(closest-side,rgb(140_207_29/0.85),rgb(181_236_74/0.35)_60%,transparent)]"
@@ -80,7 +73,6 @@ export default function Planos() {
             animate={aberto ? { opacity: 1 } : undefined}
             transition={{ duration: 0.8, ease: SUAVE }}
           />
-          {/* coluna da Mintyo: cartão de vidro que passa por cima */}
           <motion.div
             aria-hidden
             className="vidro-plano z-10 mx-1 rounded-[20px] border border-white/15 md:mx-2 md:rounded-[22px]"
@@ -90,7 +82,6 @@ export default function Planos() {
             transition={{ duration: 0.8, ease: SUAVE }}
           />
 
-          {/* cabeçalho */}
           <Sai de={1} aberto={aberto} parado={parado} sobe={celular} className="z-20 self-end pb-3 pl-3.5 text-[12px] text-[#8a938d] md:pl-6 md:text-[13px]" style={{ gridColumn: 1, gridRow: 1 }}>O que você recebe</Sai>
           {nomes.map((nome, c) => (
             <Sai
@@ -107,7 +98,6 @@ export default function Planos() {
             </Sai>
           ))}
 
-          {/* linhas */}
           {P.linhas.map((linha, l) => (
             <div key={linha.nome} className="contents">
               <Sai
@@ -150,7 +140,6 @@ export default function Planos() {
       </div>
       )}
 
-      {/* o plano, em vidro fumê sobre manchas de luz (sem nada atrás, o vidro não aparece) */}
       <div className="relative mx-auto mt-14 max-w-4xl">
       <div aria-hidden className="pointer-events-none absolute -inset-x-16 -inset-y-10 -z-10">
         <div className="absolute left-[2%] top-[8%] h-[70%] w-[40%] rounded-full bg-[radial-gradient(closest-side,rgb(140_207_29/0.9),transparent)]" />
@@ -202,11 +191,9 @@ export default function Planos() {
 }
 
 interface SaiProps {
-  /** onde fica a aba em relação à célula */
   de: number;
   aberto: boolean;
   parado: boolean;
-  /** celular: em vez de sair para o lado, a célula sobe de baixo */
   sobe?: boolean;
   atraso?: number;
   className?: string;
@@ -214,7 +201,6 @@ interface SaiProps {
   children: ReactNode;
 }
 
-/** Célula da tabela que "sai de trás" da aba da Mintyo quando a tabela abre */
 function Sai({ de, aberto, parado, sobe, atraso = 0, className, style, children }: SaiProps) {
   const daAba = de === 0;
   const escondida = daAba ? { opacity: 0 } : sobe ? { opacity: 0, y: 24 } : { opacity: 0, x: de * 140 };
@@ -230,8 +216,6 @@ function Sai({ de, aberto, parado, sobe, atraso = 0, className, style, children 
     </motion.div>
   );
 }
-
-// ---------- celular: a comparação em cartões empilhados ----------
 
 const COLUNAS = [
   { indice: 2, destaque: true }, // Mintyo

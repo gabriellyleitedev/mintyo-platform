@@ -1,8 +1,5 @@
 import { pulsar, tocarVoz } from './nivel';
 
-// Voz do Assistente com o que o navegador já tem (grátis): ouvir (reconhecimento de fala) e falar (síntese).
-
-// O TypeScript traz os eventos, mas não a classe (o Chrome ainda usa o nome webkitSpeechRecognition).
 interface Reconhecimento {
   lang: string;
   interimResults: boolean;
@@ -26,7 +23,6 @@ export const ouvirDisponivel = () => typeof window !== 'undefined' && construtor
 
 export class MicrofoneBloqueado extends Error {}
 
-/** Ouve uma frase. Devolve '' se a pessoa não falou nada. */
 export function ouvir(aoParcial: (texto: string) => void, sinal: AbortSignal): Promise<string> {
   const Reconhecimento = construtor();
   if (!Reconhecimento) return Promise.resolve('');
@@ -56,13 +52,11 @@ export function ouvir(aoParcial: (texto: string) => void, sinal: AbortSignal): P
   });
 }
 
-// Só as vozes "Natural" (Edge): as outras do navegador soam robóticas e ela não quer.
 function melhorVoz(): SpeechSynthesisVoice | null {
   const vozes = speechSynthesis.getVoices().filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith('pt-br'));
   return vozes.find((v) => /natural/i.test(v.name) && /francisca|thalita/i.test(v.name)) ?? vozes.find((v) => /natural/i.test(v.name)) ?? null;
 }
 
-/** O navegador tem voz brasileira natural (Edge: Francisca/Thalita)? Ela é instantânea, ilimitada e grátis. */
 export function temVozNatural(): boolean {
   if (!falarDisponivel()) return false;
   return speechSynthesis.getVoices().some((v) => v.lang.replace('_', '-').toLowerCase().startsWith('pt-br') && /natural/i.test(v.name));
@@ -80,7 +74,6 @@ export function vozesProntas(): Promise<void> {
 
 export const falarDisponivel = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
-/** Fala o texto e espera terminar */
 export async function falar(texto: string, sinal: AbortSignal, audio?: Promise<Blob | null>): Promise<void> {
   if (!texto.trim() || sinal.aborted) return;
   const arquivo = audio ? await audio.catch(() => null) : null;
@@ -90,7 +83,7 @@ export async function falar(texto: string, sinal: AbortSignal, audio?: Promise<B
       await tocarVoz(arquivo, sinal);
       return;
     } catch {
-      // Áudio não tocou: segue sem ele
+      // tenta a próxima opção
     }
   }
   if (falarDisponivel()) await vozesProntas();
@@ -106,7 +99,6 @@ export async function falar(texto: string, sinal: AbortSignal, audio?: Promise<B
       fala.lang = 'pt-BR';
       if (voz) fala.voice = voz;
       fala.rate = 1.05;
-      // Cada palavra acende a luz da borda
       fala.onstart = () => pulsar(0.9);
       fala.onboundary = () => pulsar(0.6 + Math.random() * 0.4);
       fala.onend = () => resolve();
@@ -116,7 +108,6 @@ export async function falar(texto: string, sinal: AbortSignal, audio?: Promise<B
   }
 }
 
-/** Resposta longa: separa a primeira frase do resto, que fica pronta antes e a Mintyo já começa a falar */
 export function dividirFala(texto: string): string[] {
   if (texto.length < 180) return [texto];
   const corte = /[.!?](\s|$)/.exec(texto);

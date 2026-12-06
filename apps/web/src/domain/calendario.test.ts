@@ -22,7 +22,6 @@ describe('gradeDoMes', () => {
   const grade = gradeDoMes(lista, '2026-11', HOJE);
 
   it('começa no domingo e fecha semanas inteiras', () => {
-    // 01/11/2026 é domingo; 30/11 é segunda, então vai até sábado 05/12
     expect(grade[0].data).toBe('2026-11-01');
     expect(grade.at(-1)?.data).toBe('2026-12-05');
     expect(grade).toHaveLength(35);

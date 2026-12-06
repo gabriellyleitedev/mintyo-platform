@@ -12,7 +12,6 @@ interface Ponto {
   previsto: boolean;
 }
 
-/** Os 30 dias que já passaram e os previstos, numa linha só */
 const montar = (f: Forecast): Ponto[] => [
   ...f.history.map((h) => ({ data: h.date, entra: 0, sai: 0, saldo: h.balance, previsto: false })),
   ...f.days.map((d) => ({ data: d.date, entra: d.income, sai: d.expenses, saldo: d.balance, previsto: true })),
@@ -20,14 +19,12 @@ const montar = (f: Forecast): Ponto[] => [
 
 const caminho = (xs: number[], ys: number[]) => xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x},${ys[i]}`).join(' ');
 
-/** 1.234.567 centavos -> "R$ 12 mil" (o eixo precisa ser lido de relance) */
 function curto(centavos: number) {
   const reais = Math.abs(centavos) / 100;
   const texto = reais >= 1_000_000 ? `${(reais / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi` : reais >= 1000 ? `${Math.round(reais / 1000)} mil` : String(Math.round(reais));
   return `${centavos < 0 ? '−' : ''}R$ ${texto}`;
 }
 
-/** Três marcas redondas no eixo (ex.: 100, 150, 200 mil) */
 function marcas(piso: number, teto: number): number[] {
   const passoBruto = (teto - piso) / 3;
   const ordem = 10 ** Math.floor(Math.log10(Math.max(passoBruto, 1)));
@@ -37,7 +34,6 @@ function marcas(piso: number, teto: number): number[] {
   return lista;
 }
 
-// O saldo dia a dia: o que já passou em linha cheia, o que vem tracejado, o ponto mais baixo marcado
 export default function Grafico({ f }: { f: Forecast }) {
   const pontos = useMemo(() => montar(f), [f]);
   const inicioPrevisto = Math.max(1, pontos.findIndex((p) => p.previsto));
@@ -84,14 +80,12 @@ export default function Grafico({ f }: { f: Forecast }) {
         onPointerDown={escolherPeloPonteiro}
         onPointerLeave={() => setEscolhido(null)}
       >
-        {/* Escala: poucas linhas, valores redondos */}
         {marcas(piso, teto).map((v) => (
           <div key={v} aria-hidden="true" className={`absolute left-0 right-0 border-t ${v === 0 ? 'border-red-500/50 border-dashed' : 'border-fg/[0.06]'}`} style={{ top: `${y(v)}%` }}>
             <span className={`absolute -left-14 -translate-y-1/2 w-12 text-right text-[10px] tabular-nums ${v === 0 ? 'text-red-400' : 'text-fg-subtle'}`}>{curto(v)}</span>
           </div>
         ))}
 
-        {/* Hoje: à esquerda já aconteceu, à direita é previsão */}
         <div aria-hidden="true" className="absolute top-0 bottom-0 border-l border-dashed border-fg/25" style={{ left: `${x(inicioPrevisto - 1)}%` }}>
           <span className="absolute -top-0.5 left-1.5 text-[10px] font-medium text-fg-muted">hoje</span>
         </div>
@@ -108,7 +102,6 @@ export default function Grafico({ f }: { f: Forecast }) {
           <path d={caminho(xsFuturo, futuro.map((q) => y(q.saldo)))} fill="none" stroke="#8ccf1d" strokeWidth="2.5" strokeDasharray="7 5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </svg>
 
-        {/* O ponto mais baixo fica sempre marcado: é o dia que pede atenção */}
         {menor && (
           <>
             <span
@@ -126,7 +119,6 @@ export default function Grafico({ f }: { f: Forecast }) {
           </>
         )}
 
-        {/* Dia sob o mouse ou o dedo */}
         {p && (
           <>
             <div aria-hidden="true" className="absolute top-0 bottom-0 border-l border-fg/25 pointer-events-none" style={{ left: `${xp}%` }} />

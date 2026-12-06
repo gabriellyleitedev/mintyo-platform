@@ -14,15 +14,11 @@ const montarISO = (ano: number, mes0: number, dia: number) =>
   `${ano}-${String(mes0 + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
 
 interface CalendarPickerProps {
-  /** Data selecionada em ISO (AAAA-MM-DD); se ausente, usa hoje */
   value?: string;
-  /** Recebe a data escolhida em ISO (AAAA-MM-DD) */
   onChange?: (dataISO: string) => void;
-  /** Substitui o botão padrão que abre o calendário */
   customTrigger?: ReactNode;
 }
 
-// Seletor de data.
 export default function CalendarPicker({ value, onChange, customTrigger }: CalendarPickerProps) {
   const hoje = dataLocalISO();
   const selecionada = value && isDataISO(value) ? value : hoje;
@@ -32,7 +28,6 @@ export default function CalendarPicker({ value, onChange, customTrigger }: Calen
   const [ancora, setAncora] = useState<{ top: number; left: number } | null>(null);
   const aberto = ancora !== null;
 
-  // Mês exibido (navegação), independente da data selecionada
   const [mes, setMes] = useState(mesSel - 1);
   const [ano, setAno] = useState(anoSel);
 
@@ -63,7 +58,6 @@ export default function CalendarPicker({ value, onChange, customTrigger }: Calen
     fechar();
   };
 
-  // Data escolhida diferente de hoje: faixa ligando as duas no calendário
   const temFaixa = selecionada !== hoje;
   const [inicioFaixa, fimFaixa] = selecionada < hoje ? [selecionada, hoje] : [hoje, selecionada];
   const distancia = Math.abs(diferencaEmDias(selecionada, hoje));
@@ -95,7 +89,6 @@ export default function CalendarPicker({ value, onChange, customTrigger }: Calen
                 onClick={fechar}
               />
 
-              {/* Celular: centralizado. md+: abaixo do botão (posição calculada ao abrir) */}
               <div className="absolute inset-0 flex items-center justify-center p-4 pointer-events-none md:block md:p-0">
                 <motion.div
                   role="dialog"
@@ -112,7 +105,6 @@ export default function CalendarPicker({ value, onChange, customTrigger }: Calen
                     <button onClick={() => navegar(-1)} aria-label="Mês anterior" className="w-8 h-8 rounded-full flex items-center justify-center text-fg-muted hover:bg-fg/10 transition cursor-pointer">
                       <ChevronLeft size={18} />
                     </button>
-                    {/* Mês em destaque e o ano pequeno embaixo */}
                     <p className="flex flex-col items-center leading-tight">
                       <span className="text-sm font-medium text-fg">{MESES[mes]}</span>
                       <span className="text-[11px] text-fg-subtle tabular-nums">{ano}</span>
@@ -126,20 +118,17 @@ export default function CalendarPicker({ value, onChange, customTrigger }: Calen
                     {DIAS_SEMANA.map((d, i) => <div key={i} className="text-center py-1">{d}</div>)}
                   </div>
 
-                  {/* Sem espaço entre colunas: a faixa entre hoje e a data escolhida fica contínua */}
                   <div className="grid grid-cols-7 gap-y-1">
                     {Array.from({ length: primeiroDiaSemana }).map((_, i) => <div key={`v${i}`} />)}
                     {Array.from({ length: diasNoMes }).map((_, i) => {
                       const dia = i + 1;
                       const iso = montarISO(ano, mes, dia);
-                      // Compara a data inteira: o dia 17 só fica marcado no mês/ano certos
                       const ehSelecionado = iso === selecionada;
                       const ehHoje = iso === hoje;
                       const naFaixa = temFaixa && iso >= inicioFaixa && iso <= fimFaixa;
                       const ehInicio = naFaixa && iso === inicioFaixa;
                       const ehFim = naFaixa && iso === fimFaixa;
                       const semana = (primeiroDiaSemana + i) % 7; // 0 = domingo
-                      // A faixa arredonda nas pontas do intervalo e nas bordas da semana
                       const arredondaEsq = ehInicio || semana === 0 || dia === 1;
                       const arredondaDir = ehFim || semana === 6 || dia === diasNoMes;
                       return (
@@ -159,7 +148,6 @@ export default function CalendarPicker({ value, onChange, customTrigger }: Calen
                                 ? 'bg-[#8ccf1d] text-white font-semibold shadow-[0_4px_14px_rgba(140,207,29,0.4)]'
                                 : ehHoje
                                   ? temFaixa
-                                    // Hoje como a outra ponta da faixa: círculo verde mais suave
                                     ? 'bg-[#8ccf1d]/35 text-fg font-semibold ring-1 ring-[#8ccf1d]/70'
                                     : 'text-marca font-semibold ring-1 ring-[#8ccf1d]/50 hover:bg-fg/10'
                                   : 'text-fg hover:bg-fg/10'

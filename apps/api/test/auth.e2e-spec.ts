@@ -40,7 +40,6 @@ const codigoErrado = (certo: string) => String((Number(certo) + 1) % 1_000_000).
 const usuarioDe = (comEmail: string) => prisma.user.findUniqueOrThrow({ where: { email: comEmail }, include: { emailCodes: true } });
 const codigoPendente = async (comEmail: string) => (await usuarioDe(comEmail)).emailCodes.find((c) => c.purpose === 'VERIFY_EMAIL');
 const hashDoEmail = (comEmail: string) => createHash('sha256').update(comEmail).digest('hex');
-// Simula o tempo passando sem esperar o relógio de verdade
 const envelhecerCodigo = async (comEmail: string, ms: number) => {
   const atual = (await codigoPendente(comEmail))!;
   const atras = (data: Date) => new Date(data.getTime() - ms);

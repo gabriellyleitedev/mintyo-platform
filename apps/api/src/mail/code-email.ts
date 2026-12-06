@@ -1,4 +1,3 @@
-// E-mail de código com a cara da Mintyo
 const LOGO = 'https://mintyo.vercel.app/site/logo-email.png';
 const FONT = "font-family:Inter,'Segoe UI',Arial,sans-serif;";
 
@@ -7,11 +6,9 @@ export interface CodeEmail {
   title: string;
   intro: string;
   code: string;
-  /** Validade e o que fazer se não foi a pessoa */
   notes: string[];
 }
 
-// O nome é digitado no cadastro: sem isto, daria para pôr HTML dentro do e-mail da Mintyo
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 

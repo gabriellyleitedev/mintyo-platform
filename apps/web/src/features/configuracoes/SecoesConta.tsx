@@ -10,8 +10,6 @@ import { MENSAGENS_ERRO_IMAGEM, abrirFoto, carregarImagem } from "@/utils/imagem
 import EditorFoto from "./EditorFoto";
 import { Linha, Secao, Segmentado, estiloBotao, estiloCampo } from "./pecas";
 
-// Perfil, empresa e aparência.
-
 const OPCOES_SAUDACAO: { valor: Saudacao; rotulo: string }[] = [
     { valor: "a", rotulo: "Bem-vinda" },
     { valor: "o", rotulo: "Bem-vindo" },
@@ -37,7 +35,6 @@ export function SecaoPerfil() {
         setEditando(r.img);
     };
 
-    // Reajustar a foto atual (sem escolher outra)
     const ajustarAtual = async () => {
         if (!p.foto) return;
         try { setEditando(await carregarImagem(p.foto)); } catch { toast.error(MENSAGENS_ERRO_IMAGEM["nao-abriu"]); }
@@ -63,7 +60,6 @@ export function SecaoPerfil() {
 
     return (
         <Secao id="perfil" icone={UserRound} titulo="Perfil" descricao="Como o Mintyo te chama nas telas e avisos.">
-            {/* Foto + prévia de como aparece */}
             <div className="py-4 first:pt-0 flex flex-col sm:flex-row sm:items-center gap-4">
                 <div className="flex items-center gap-4 min-w-0 flex-1">
                     <button
@@ -75,7 +71,6 @@ export function SecaoPerfil() {
                         <span className="w-full h-full rounded-full bg-surface flex items-center justify-center text-marca text-xl font-semibold overflow-hidden">
                             <ConteudoAvatar />
                         </span>
-                        {/* Câmera por cima, como nos apps */}
                         <span className="absolute inset-[2.5px] rounded-full bg-black/45 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity">
                             <Camera size={20} />
                         </span>
@@ -95,7 +90,6 @@ export function SecaoPerfil() {
                     <button type="button" onClick={() => galeriaRef.current?.click()} className={estiloBotao}>
                         <ImagePlus size={15} /> {p.foto ? "Trocar foto" : "Escolher foto"}
                     </button>
-                    {/* Só aparece no celular/tablet, onde abre direto a câmera da frente */}
                     <button type="button" onClick={() => cameraRef.current?.click()} className={`${estiloBotao} md:hidden`}>
                         <Camera size={15} /> Tirar foto
                     </button>
@@ -188,7 +182,6 @@ export function SecaoAparencia() {
                             onClick={() => setTema(t)}
                             className={`group text-left rounded-2xl border-2 p-2 transition-colors cursor-pointer ${ativo ? "border-[#8ccf1d]" : "border-line hover:border-fg/20"}`}
                         >
-                            {/* Mini prévia da tela */}
                             <div aria-hidden="true" className={`h-24 rounded-xl ${fundo} p-2.5 flex gap-2 overflow-hidden`}>
                                 <div className={`w-6 rounded-md border ${cartao}`} />
                                 <div className="flex-1 flex flex-col gap-1.5">

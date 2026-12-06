@@ -4,8 +4,6 @@ import { Mic } from 'lucide-react';
 import MarcaMintyo from '@/site/componentes/MarcaMintyo';
 import { CENA_ASSISTENTE as C } from '@/site/textos';
 
-// Cena da seção Produto: a assistente da Mintyo em estilo HUD, sem tela de sistema
-
 type Passo = 'parado' | 'acordando' | 'oi' | 'ouvindo' | 'pensando' | 'mostrando' | 'respondendo' | 'fim';
 
 // Quanto cada passo dura (ms); depois do "fim" recomeça
@@ -17,7 +15,6 @@ const depois = (a: Passo, b: Passo) => ORDEM.indexOf(a) >= ORDEM.indexOf(b);
 
 const BARRAS = 72;
 
-// Larga: números dos lados do reator. Compacta: reator em cima, números lado a lado embaixo, letras maiores.
 const LAYOUT = {
   larga: {
     centro: { x: 600, y: 230 },
@@ -42,7 +39,6 @@ const LAYOUT = {
 function Reator({ vivo, rapido, aceso, centro }: { vivo: boolean; rapido: boolean; aceso: boolean; centro: { x: number; y: number } }) {
   return (
     <div className="absolute" style={{ left: centro.x - 160, top: centro.y - 160, width: 320, height: 320 }}>
-      {/* halo verde atrás, mais forte quando há voz */}
       <motion.div
         className="absolute -inset-24 rounded-full"
         style={{ background: 'radial-gradient(closest-side, rgb(140 207 29 / 0.45), rgb(140 207 29 / 0.12) 55%, transparent)' }}
@@ -53,7 +49,6 @@ function Reator({ vivo, rapido, aceso, centro }: { vivo: boolean; rapido: boolea
         {Array.from({ length: BARRAS }, (_, i) => {
           const a = (i / BARRAS) * Math.PI * 2 - Math.PI / 2;
           const x = 160 + Math.cos(a) * 118, y = 160 + Math.sin(a) * 118;
-          // espelhado: o grave em cima e embaixo, o agudo nas laterais (como a voz de verdade)
           const pico = 1.8 + Math.abs(Math.sin(a)) * 1.6;
           return (
             <motion.line
@@ -73,7 +68,6 @@ function Reator({ vivo, rapido, aceso, centro }: { vivo: boolean; rapido: boolea
       <motion.svg viewBox="0 0 320 320" className="absolute inset-0" animate={{ rotate: -360 }} transition={{ duration: rapido ? 2.2 : 20, repeat: Infinity, ease: 'linear' }}>
         <circle cx="160" cy="160" r="92" fill="none" stroke="#b5ec4a" strokeOpacity={aceso ? 0.4 : 0.15} strokeWidth="1" strokeDasharray="1 5" />
       </motion.svg>
-      {/* núcleo de vidro com a logo verde */}
       <div
         className="absolute left-1/2 top-1/2 grid h-[150px] w-[150px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-white/[0.04] backdrop-blur-xl"
         style={{ boxShadow: 'inset 0 2px 0 rgb(255 255 255 / 0.25), inset 0 -18px 36px -20px rgb(0 0 0 / 0.6), 0 0 60px rgb(140 207 29 / 0.35)' }}
@@ -86,7 +80,6 @@ function Reator({ vivo, rapido, aceso, centro }: { vivo: boolean; rapido: boolea
   );
 }
 
-// Texto que vai aparecendo letra por letra (a fala sendo reconhecida)
 function Digitando({ texto, ms }: { texto: string; ms: number }) {
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -103,7 +96,6 @@ export default function CenaAssistente({ ativo, parado, compacta = false }: { at
   const CENTRO = L.centro;
   const [passo, setPasso] = useState<Passo>(parado ? 'respondendo' : 'parado');
 
-  // Avança sozinha enquanto a seção está na tela; com "reduzir movimento", fica parada no final
   useEffect(() => {
     if (parado || !ativo) return;
     const t = setTimeout(() => setPasso(ORDEM[(ORDEM.indexOf(passo) + 1) % ORDEM.length]), DURACAO[passo]);
@@ -118,7 +110,6 @@ export default function CenaAssistente({ ativo, parado, compacta = false }: { at
 
   return (
     <div className="relative h-full w-full font-sans text-white">
-      {/* clarão de "acordei" quando liga */}
       <AnimatePresence>
         {passo === 'acordando' && (
           <motion.div
@@ -133,7 +124,6 @@ export default function CenaAssistente({ ativo, parado, compacta = false }: { at
 
       <Reator vivo={vivo} rapido={passo === 'pensando'} aceso={aceso} centro={CENTRO} />
 
-      {/* números do HUD, ligados ao reator por linhas finas */}
       <svg className="pointer-events-none absolute inset-0" viewBox={L.vista}>
         {L.numeros.map((pos, i) => {
           return (
@@ -162,7 +152,6 @@ export default function CenaAssistente({ ativo, parado, compacta = false }: { at
         </motion.div>
       ))}
 
-      {/* a conversa, em legendas de vidro */}
       <div className="absolute inset-x-0 flex flex-col items-center gap-3 px-3" style={{ top: L.conversa }}>
         <AnimatePresence mode="popLayout">
           {voce && (
@@ -187,7 +176,6 @@ export default function CenaAssistente({ ativo, parado, compacta = false }: { at
         </AnimatePresence>
       </div>
 
-      {/* o botão que liga tudo */}
       <div className="absolute inset-x-0 bottom-2 flex justify-center">
         <div className="flex items-center">
           <span className={`rounded-l-2xl bg-gradient-to-r from-[#8ccf1d] to-[#5f9e0f] px-5 py-3 ${L.botao} font-medium shadow-[0_0_25px_rgb(140_207_29/0.4)]`}>

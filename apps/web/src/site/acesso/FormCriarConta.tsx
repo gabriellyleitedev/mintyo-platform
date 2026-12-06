@@ -18,7 +18,6 @@ const T = ACESSO.criarConta;
 type Passo = 0 | 1 | 2 | 3;
 interface Dados { nome: string; sobrenome: string; email: string }
 
-// Cadastro em 4 passos
 const PLANO_UNICO = PLANOS.itens.length === 1;
 
 export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {
@@ -27,7 +26,6 @@ export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {
   const [plano, setPlano] = useState<Plano | null>(() => planoDoLink(search) ?? (PLANO_UNICO ? PLANOS.itens[0] : null));
   const [passo, setPasso] = useState<Passo>(plano ? 1 : 0);
   const [dados, setDados] = useState<Dados>({ nome: '', sobrenome: '', email: '' });
-  // Só na memória, até confirmar: é a senha que fica valendo na conta
   const [senha, setSenha] = useState('');
 
   return (
@@ -62,7 +60,6 @@ export default function FormCriarConta({ aoCriar }: { aoCriar: () => void }) {
   );
 }
 
-// Quatro tracinhos: quanto do cadastro já foi
 function Etapas({ passo }: { passo: Passo }) {
   return (
     <div className="mb-6 baixa:mb-4" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={passo + 1} aria-label="Etapas do cadastro">
@@ -90,8 +87,6 @@ function Cabeca({ titulo, subtitulo }: { titulo: string; subtitulo: string }) {
     </>
   );
 }
-
-// ---------- 1. Seu plano ----------
 
 function PassoPlano({ inicial, aoContinuar }: { inicial: Plano | null; aoContinuar: (p: Plano) => void }) {
   const [plano, setPlano] = useState(inicial);
@@ -137,8 +132,6 @@ function PassoPlano({ inicial, aoContinuar }: { inicial: Plano | null; aoContinu
     </form>
   );
 }
-
-// ---------- 2. Seus dados ----------
 
 type CampoDados = keyof Dados;
 const ORDEM: CampoDados[] = ['nome', 'sobrenome', 'email'];
@@ -189,8 +182,6 @@ function PassoDados({ plano, inicial, aoVoltar, aoContinuar }: { plano: Plano; i
   );
 }
 
-// ---------- 3. Sua senha ----------
-
 function PassoSenha({ plano, dados, aoVoltar, aoContinuar }: { plano: Plano; dados: Dados; aoVoltar: () => void; aoContinuar: (senha: string) => void }) {
   const S = T.senha;
   const [senha, setSenha] = useState('');
@@ -217,7 +208,6 @@ function PassoSenha({ plano, dados, aoVoltar, aoContinuar }: { plano: Plano; dad
 
   return (
     <form onSubmit={(e) => void aoEnviar(e)} noValidate>
-      {/* o navegador associa a senha nova a este login (gerenciador de senhas) */}
       <input type="email" name="username" autoComplete="username" value={dados.email} readOnly hidden />
       <Cabeca titulo={S.titulo} subtitulo={S.subtitulo} />
 
@@ -239,7 +229,6 @@ function PassoSenha({ plano, dados, aoVoltar, aoContinuar }: { plano: Plano; dad
           className={cn('mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#8ccf1d]', erro === S.erros.termos && 'outline outline-1 outline-[#ff6b6b]')}
         />
         <span>
-          {/* em outra aba: o cadastro não se perde */}
           {S.termos[0]}<Link to={ROTAS_SITE.termos} target="_blank" className="text-white underline">{S.termos[1]}</Link>
           {S.termos[2]}<Link to={ROTAS_SITE.privacidade} target="_blank" className="text-white underline">{S.termos[3]}</Link>{S.termos[4]}
         </span>

@@ -1,4 +1,3 @@
-/** Ferramenta que a IA pode pedir para a API executar (parâmetros em JSON Schema). */
 export interface AiTool {
   name: string;
   description: string;
@@ -6,7 +5,6 @@ export interface AiTool {
 }
 
 export interface AiToolCall {
-  /** Alguns provedores numeram as chamadas; a resposta volta com o mesmo id */
   id?: string;
   name: string;
   args: Record<string, unknown>;
@@ -14,7 +12,6 @@ export interface AiToolCall {
 
 export type AiTurn =
   | { role: 'user'; text: string }
-  /** `raw` é a resposta do provedor como veio: ele precisa dela de volta igual (ex.: assinatura do raciocínio). */
   | { role: 'model'; text: string; calls: AiToolCall[]; raw?: unknown }
   | { role: 'tool'; results: { id?: string; name: string; value: unknown }[] };
 
@@ -30,7 +27,6 @@ export interface AiReply {
   raw?: unknown;
 }
 
-/** A IA está sem cota ou fora do ar: a tela avisa e a pessoa tenta de novo depois. */
 export class AiUnavailableError extends Error {}
 
 export abstract class AiProvider {

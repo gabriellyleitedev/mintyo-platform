@@ -21,7 +21,6 @@ const NotificationContext = createContext<NotificationContextValue | null>(null)
 
 const NOTIFICACOES_VAZIAS: NotificacoesPorModulo = { geral: [], lancamentos: [], saldo: [], dre: [] };
 
-// Converte uma notificação lida do storage (descarta o que não reconhece).
 function interpretarNotificacao(item: unknown): Notificacao | null {
   if (!isRecord(item)) return null;
   const { id, tipo } = item;

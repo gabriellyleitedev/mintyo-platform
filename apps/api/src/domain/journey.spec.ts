@@ -7,7 +7,6 @@ function e(partial: Partial<JourneyEntry> & Pick<JourneyEntry, 'type' | 'amountC
 
 const HOJE = '2026-11-26';
 
-// Agosto a novembro: aluguel todo dia 5, internet todo dia 10, vendas crescendo
 const entries: JourneyEntry[] = [
   e({ type: 'INCOME', amountCents: 50000, date: '2026-08-03' }),
   e({ type: 'EXPENSE', amountCents: 100000, date: '2026-08-05', category: 'Aluguel' }),
@@ -28,7 +27,6 @@ const entries: JourneyEntry[] = [
   e({ type: 'INCOME', amountCents: 200000, date: '2026-11-15' }),
   e({ type: 'EXPENSE', amountCents: 100000, date: '2026-11-05', category: 'Aluguel' }),
   e({ type: 'EXPENSE', amountCents: 10500, date: '2026-11-10', category: 'Internet' }),
-  // pendente e futuro: não mexem no saldo
   e({ type: 'EXPENSE', amountCents: 77700, date: '2026-11-20', status: 'PENDING' }),
   e({ type: 'INCOME', amountCents: 999900, date: '2026-12-01' }),
 ];
@@ -70,7 +68,6 @@ describe('journey', () => {
   });
 
   it('reserva: custo médio dos 3 últimos meses fechados', () => {
-    // (110000 + 140000 + 200500) / 3 = 150166,67
     expect(j.reserve.monthlyCost).toBe(150167);
     expect(j.reserve.monthsCovered).toBeCloseTo(5.79, 2);
     expect(j.reserve.next).toEqual({ months: 6, missing: 6 * 150167 - 869000 });

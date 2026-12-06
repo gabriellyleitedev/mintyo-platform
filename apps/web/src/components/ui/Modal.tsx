@@ -5,12 +5,10 @@ import { AnimatePresence, motion } from "framer-motion";
 interface ModalProps {
     aberto: boolean;
     aoFechar: () => void;
-    /** Nome do diálogo para leitores de tela */
     rotulo: string;
     children: ReactNode;
 }
 
-// Modal com o fundo desfocado
 export default function Modal({ aberto, aoFechar, rotulo, children }: ModalProps) {
     useEffect(() => {
         if (!aberto) return;

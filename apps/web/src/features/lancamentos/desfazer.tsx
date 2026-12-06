@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import toast from "react-hot-toast";
 
-/** Toast com botão "Desfazer" (lançar, excluir e marcar como pago são reversíveis) */
 export function toastComDesfazer(mensagem: ReactNode, desfazer: () => void) {
     toast(
         (t) => (

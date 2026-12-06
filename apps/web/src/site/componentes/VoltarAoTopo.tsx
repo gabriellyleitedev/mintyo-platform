@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 
-// Botão "voltar ao topo": bolinha escura com a seta verde no canto de baixo, à direita.
 export default function VoltarAoTopo() {
   const [mostra, setMostra] = useState(false);
 

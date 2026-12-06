@@ -8,7 +8,6 @@ const Valor = ({ c, className = '' }: { c: number; className?: string }) => {
   return <span className={className}>{inteiro}<span className="opacity-40">{centavos}</span></span>;
 };
 
-/** Faixa do topo: de quanto você tem hoje para quanto deve ter, e o que entra e sai até lá */
 export function FaixaTopo({ f }: { f: Forecast }) {
   const menor = f.lowest;
   const caiu = menor.balance < f.balance;

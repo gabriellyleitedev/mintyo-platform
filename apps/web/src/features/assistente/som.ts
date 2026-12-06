@@ -1,4 +1,3 @@
-// "Plim" de ligar e desligar o Assistente, gerado na hora (sem arquivo de áudio).
 
 let contexto: AudioContext | null = null;
 
@@ -20,7 +19,7 @@ function tocar(notas: number[]) {
       osc.stop(inicio + 0.3);
     });
   } catch {
-    // Navegador sem Web Audio: segue sem som
+    // sem áudio, segue em silêncio
   }
 }
 

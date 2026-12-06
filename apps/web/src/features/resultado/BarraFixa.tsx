@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { areaDeRolagem } from './rolagem';
 
-/** Barra que gruda logo abaixo do cabeçalho fixo ao rolar */
 export default function BarraFixa({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [grudada, setGrudada] = useState(false);

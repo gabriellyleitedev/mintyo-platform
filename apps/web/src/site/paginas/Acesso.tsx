@@ -19,7 +19,6 @@ const ABAS = [
   { modo: 'criarConta', rota: ROTAS_SITE.criarConta },
 ] as const;
 
-// Telas /entrar e /criar-conta.
 export default function Acesso({ modo }: { modo: Modo }) {
   const navigate = useNavigate();
   const local = useLocation();
@@ -29,7 +28,6 @@ export default function Acesso({ modo }: { modo: Modo }) {
     document.title = `${modo === 'entrar' ? ACESSO.entrar.titulo : ACESSO.criarConta.titulo} · Mintyo`;
   }, [modo]);
 
-  // Volta para a tela do painel que pediu o login (só caminhos internos)
   const abrirPainel = useCallback(() => {
     const destino = typeof state === 'object' && state !== null && 'voltarPara' in state ? state.voltarPara : null;
     const interno = typeof destino === 'string' && destino.startsWith('/') && !destino.startsWith('//');
@@ -39,7 +37,6 @@ export default function Acesso({ modo }: { modo: Modo }) {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative isolate h-svh overflow-y-auto overscroll-none bg-[#0b0e0c] text-white">
-        {/* horizonte da Mintyo nascendo no pé da tela */}
         <Globo className="pointer-events-none fixed inset-0 -z-10" horizonte={0.92} />
 
         <div className="flex min-h-full flex-col items-center justify-center px-5 py-6 baixa:py-4">
@@ -53,7 +50,6 @@ export default function Acesso({ modo }: { modo: Modo }) {
               <LogoMintyo fundo="escuro" className="text-[30px] text-white baixa:text-[24px]" />
             </Link>
 
-            {/* abas: a pílula clara desliza para a aba ativa */}
             <nav aria-label="Acesso" className="mb-7 grid grid-cols-2 rounded-xl border border-white/10 bg-black/40 p-1 baixa:mb-5">
               {ABAS.map((aba) => {
                 const ativa = aba.modo === modo;

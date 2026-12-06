@@ -3,7 +3,6 @@ import type { AuthUser } from './auth-strategy.js';
 import { AuthStrategy } from './auth-strategy.js';
 import { verifyAccessToken } from './jwt.js';
 
-// Login de verdade: "Authorization: Bearer <token de acesso>".
 export class JwtAuthStrategy extends AuthStrategy {
   constructor(private readonly secret: string) {
     super();

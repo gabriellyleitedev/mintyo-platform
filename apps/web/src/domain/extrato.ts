@@ -1,4 +1,3 @@
-// Lista de lançamentos (tela Lançamentos).
 
 import type { Lancamento, TipoLancamento } from '@/types/lancamento';
 import type { DataISO } from './datas';
@@ -9,14 +8,12 @@ import { compararIdsDesc } from '@/utils/id';
 export const PERIODOS = ['mes', 'mes-anterior', '30d', '90d', 'tudo'] as const;
 export type Periodo = (typeof PERIODOS)[number];
 
-/** Último dia do mês da data ("2026-02-10" -> "2026-02-28"). */
 export function fimDoMes(data: DataISO): DataISO {
   const [ano, mes] = data.split('-').map(Number);
   const ultimo = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
   return `${data.slice(0, 8)}${String(ultimo).padStart(2, '0')}`;
 }
 
-// Intervalo de datas (inclusive) do período; null = sem limite.
 export function intervaloDoPeriodo(periodo: Periodo, hoje: DataISO): { inicio: DataISO; fim: DataISO } | null {
   switch (periodo) {
     case 'mes':
@@ -44,7 +41,6 @@ export interface FiltroExtrato {
   termo: string;
 }
 
-/** Mais recente primeiro; no mesmo dia, o cadastrado por último primeiro. */
 export function ordenarRecentes(a: Lancamento, b: Lancamento): number {
   return b.data.localeCompare(a.data) || compararIdsDesc(a.id, b.id);
 }
@@ -54,7 +50,6 @@ export function ordenarPorCadastro(a: Lancamento, b: Lancamento): number {
   return compararIdsDesc(a.id, b.id);
 }
 
-/** Lançamentos que passam em todos os filtros, do mais recente ao mais antigo. */
 export function filtrarExtrato(
   lancamentos: readonly Lancamento[],
   filtro: FiltroExtrato,
@@ -79,13 +74,11 @@ export function filtrarExtrato(
 
 export type Situacao = 'realizado' | 'pendente' | 'atrasado';
 
-/** Pendente com data passada está atrasado. */
 export function situacaoDe(l: Lancamento, hoje: DataISO): Situacao {
   if (isRealizado(l)) return 'realizado';
   return l.data < hoje ? 'atrasado' : 'pendente';
 }
 
-// Categorias mais usadas de um tipo (mais frequentes primeiro; no empate, a usada por último).
 export function categoriasFrequentes(lancamentos: readonly Lancamento[], tipo: TipoLancamento, quantidade = 6): string[] {
   const contagem = new Map<string, { nome: string; vezes: number; ultima: string }>();
   for (const l of lancamentos) {
@@ -105,7 +98,6 @@ export function categoriasFrequentes(lancamentos: readonly Lancamento[], tipo: T
     .map((c) => c.nome);
 }
 
-/** Lançamento mais recente com a mesma categoria (sem diferenciar acento/maiúscula). */
 export function ultimoDaCategoria(lancamentos: readonly Lancamento[], categoria: string): Lancamento | null {
   const chave = normalizar(categoria);
   if (!chave) return null;
@@ -117,7 +109,6 @@ export function ultimoDaCategoria(lancamentos: readonly Lancamento[], categoria:
   return melhor;
 }
 
-/** Conta bancária usada por último (ignora pagamentos em dinheiro). */
 export function contaRecente(lancamentos: readonly Lancamento[]): string | null {
   let melhor: Lancamento | null = null;
   for (const l of lancamentos) {

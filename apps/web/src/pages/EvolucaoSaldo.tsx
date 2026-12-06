@@ -39,10 +39,8 @@ function Jornada({ j }: { j: Journey }) {
   const [escolhido, setEscolhido] = useState<string | null>(null);
 
   const meses = periodo === 0 ? j.months : j.months.slice(-periodo);
-  // O mês escolhido some do gráfico ao encurtar o período: volta para o mês atual
   const mes = meses.find((m) => m.month === escolhido) ?? meses[meses.length - 1];
   const anterior = j.months[j.months.findIndex((m) => m.month === mes.month) - 1];
-  // Saldo no fim do mês anterior ao período (0 quando o período começa no primeiro mês)
   const saldoAntes = j.months[j.months.length - meses.length - 1]?.endBalance ?? 0;
 
   return (
@@ -54,7 +52,6 @@ function Jornada({ j }: { j: Journey }) {
           <div className="flex flex-wrap items-center justify-between gap-3 -mb-1">
             <h2 className="text-lg md:text-xl font-medium text-fg flex items-baseline gap-[0.3em] whitespace-nowrap">
               Sua evolução com
-              {/* A logo no lugar da palavra, na altura das letras da frase */}
               <LogoMintyo className="self-center text-[1em] font-extrabold" />
             </h2>
             <div role="group" aria-label="Período" className="inline-flex p-1 rounded-full bg-card border border-line">
@@ -72,7 +69,6 @@ function Jornada({ j }: { j: Journey }) {
             </div>
           </div>
 
-          {/* Mosaico, como no modelo: o cartão em destaque, o que mexeu ao lado e as peças cinza embaixo */}
           <div className="flex flex-col gap-3 md:gap-4">
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 md:gap-4">
               <CartaoSaldo meses={meses} saldoAntes={saldoAntes} escolhido={mes.month} aoEscolher={setEscolhido} className="xl:col-span-7 min-h-[250px] xl:min-h-[268px]" />
@@ -89,7 +85,6 @@ function Jornada({ j }: { j: Journey }) {
   );
 }
 
-// Evolução do Saldo: a jornada desde o primeiro lançamento até hoje, pronta da API.
 const EvolucaoSaldo = () => {
   const consulta = useJornada();
   const r = consulta.data;
@@ -107,7 +102,6 @@ const EvolucaoSaldo = () => {
 
   return (
     <div className="relative w-full">
-      {/* Celular: luz verde do topo, atrás do cabeçalho */}
       <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[420px]" style={{ background: 'radial-gradient(90% 70% at 50% 0%, rgba(140,207,29,0.36) 0%, rgba(140,207,29,0.1) 45%, transparent 75%)' }} />
       <GlowTopo />
 

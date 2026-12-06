@@ -21,7 +21,6 @@ describe('Assistente (e2e)', () => {
   afterAll(() => app.close());
 
   it('desligado: status diz e a conversa responde 503', async () => {
-    // O nome dado à IA depende das conversas da conta de teste: o e2e da memória cobre esse campo
     const status = (await request(app.getHttpServer()).get('/api/v1/assistant/status').expect(200)).body as Record<string, unknown>;
     expect(status).toMatchObject({ enabled: false, voice: false, fillers: [], name: 'Gabi' });
     await request(app.getHttpServer()).post('/api/v1/assistant/speech').send({ text: 'Oi' }).expect(503);
@@ -117,7 +116,6 @@ describe('Assistente (e2e)', () => {
       const { PrismaService } = await import('../src/prisma/prisma.service.js');
       return app.get(PrismaService);
     };
-    // Cada teste cria as contas de que precisa, no banco e na categoria da própria pessoa
     const criar = async (userId: string, type: 'INCOME' | 'EXPENSE', status: 'PENDING' | 'COMPLETED' = 'PENDING') => {
       const db = await prisma();
       const account = await db.account.findFirstOrThrow({ where: { userId } });
@@ -180,7 +178,6 @@ describe('Assistente (e2e)', () => {
     const saida = await tools.run(GABI_ID, { name: 'show_cards', args: { cards: ['balance', 'inventado', 'pending', 'balance'] } });
     const geral = (await request(app.getHttpServer()).get('/api/v1/dashboard/overview').expect(200)).body as { balance: number };
     expect(saida.action).toMatchObject({ type: 'show', cards: [{ kind: 'balance', balance: geral.balance }, { kind: 'pending' }] });
-    // Para a IA, em reais
     expect(saida.value).toMatchObject({ shown: ['balance', 'pending'], onScreen: [{ balance: geral.balance / 100 }, {}] });
     expect(await tools.run(GABI_ID, { name: 'show_cards', args: { cards: ['nada'] } })).toMatchObject({ value: { error: expect.any(String) as string } });
   });

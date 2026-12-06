@@ -34,12 +34,10 @@ export interface TransactionDraft {
   paymentMethod: PaymentMethod;
   account: string;
   category: string;
-  /** Cliente ou fornecedor; vazio = nenhum */
   contact: string;
   description: string;
 }
 
-/** Conta a pagar ou a receber que a IA quer mexer, como a tela mostra no card de confirmar */
 export interface Bill {
   id: string;
   type: TransactionType;
@@ -61,11 +59,9 @@ export type AssistantAction =
   | { type: 'show'; cards: ScreenCard[] };
 
 const LIST_LIMIT = 30;
-// Campos em centavos nos cards: vão para a IA em reais
 const CENT_FIELDS = new Set(['balance', 'monthChange', 'income', 'expenses', 'result', 'total', 'amount', 'endBalance']);
 const DEFAULT_TIMEZONE = 'America/Sao_Paulo';
 
-// Valores vão para a IA em reais (número com centavos): ela erra menos do que com centavos.
 const reais = (cents: Cents) => cents / 100;
 
 const brief = (t: TransactionResponse) => ({
@@ -227,7 +223,6 @@ const isUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 const oneOf = <T extends string>(v: unknown, values: readonly T[]) => (values.includes(v as T) ? (v as T) : undefined);
 
-// O usuário vem sempre do login, nunca da IA: ela só escolhe a ferramenta e os filtros.
 @Injectable()
 export class AssistantTools {
   constructor(
@@ -272,7 +267,6 @@ export class AssistantTools {
       case 'open_page': {
         const page = oneOf(a.page, PAGES);
         if (!page) return { value: { error: 'Tela desconhecida' } };
-        // Só os pontos da própria tela (forecast.* no Fluxo), sem repetir, no máximo 4
         const steps = [...new Set(Array.isArray(a.steps) ? a.steps : [])]
           .map((t) => oneOf(t, TARGETS))
           .filter((t): t is Target => !!t && t.startsWith(`${page}.`))
@@ -284,7 +278,6 @@ export class AssistantTools {
     }
   }
 
-  /** Resumo de agora, junto da pergunta: a maioria das respostas sai sem ida extra às ferramentas */
   async snapshot(userId: string) {
     const [o, t] = await Promise.all([this.dashboard.overview(userId), this.dashboard.today(userId)]);
     return {
@@ -415,7 +408,6 @@ export class AssistantTools {
     };
   }
 
-  // Os números de cada card vêm da API; para a IA volta um resumo em reais para ela comentar
   private async showCards(userId: string, a: Record<string, unknown>): Promise<ToolOutcome> {
     const kinds = [...new Set(Array.isArray(a.cards) ? a.cards : [])]
       .map((k) => oneOf(k, CARD_KINDS))
@@ -427,7 +419,6 @@ export class AssistantTools {
     return { value: { shown: kinds, onScreen: JSON.parse(JSON.stringify(cards, (k, v: unknown) => (CENT_FIELDS.has(k) && typeof v === 'number' ? reais(v) : v))) as unknown }, action: { type: 'show', cards } };
   }
 
-  // Nomes vão para a conta; anotações viram linhas da memória, sem repetir e sem dados sensíveis
   private async remember(userId: string, a: Record<string, unknown>) {
     const kind = oneOf(a.kind, MEMORY_KINDS);
     const value = str(a.value) ?? '';

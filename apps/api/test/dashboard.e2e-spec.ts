@@ -39,7 +39,6 @@ async function criarUsuario({ id, email }: typeof A, lancamentos: Lancamento[]) 
   await prisma.transaction.createMany({
     data: lancamentos.map((l, i) => ({
       ...l, userId: id, paymentMethod: 'PIX', accountId: conta.id, categoryId: categorias[l.type],
-      // createdAt crescente: desempata "os últimos" de forma previsível
       createdAt: new Date(Date.UTC(2026, 0, 1, 0, 0, i)),
     })),
   });
@@ -54,7 +53,6 @@ let app: INestApplication<Server>;
 let overview: Overview;
 
 beforeAll(async () => {
-  // Mesmos lançamentos de apps/web/src/domain/resumo.test.ts
   await criarUsuario(
     A,
     [
@@ -67,7 +65,6 @@ beforeAll(async () => {
       l('INCOME', 777700, '2026-11-16', { deletedAt: new Date() }), // apagado: não conta
     ],
   );
-  // O B tem valores enormes nos mesmos dias: não pode aparecer nos números da A.
   await criarUsuario(B, [
     l('INCOME', 9_999_999, '2026-11-10'),
     l('EXPENSE', 8_888_888, '2026-11-17', { status: 'PENDING' }),
@@ -113,7 +110,6 @@ describe('GET /dashboard/overview', () => {
   });
 
   it('semana de segunda a domingo e a anterior, sem investimento e sem dados do B', () => {
-    // 17/11 é terça: semana 16 a 22 (nada pago ainda); anterior 9 a 15
     expect(overview.week.current).toMatchObject({ start: '2026-11-16', end: '2026-11-22', income: 0, expenses: 0, plannedExpenses: 0 });
     expect(overview.week.previous).toMatchObject({ start: '2026-11-09', income: 0, expenses: 20025, result: -20025, plannedExpenses: 99900 });
   });
@@ -170,7 +166,6 @@ describe('GET /dashboard/result', () => {
 describe('GET /dashboard/journey', () => {
   it('jornada da A até hoje, sem apagados nem dados do B', async () => {
     const { journey } = (await request(app.getHttpServer()).get('/api/v1/dashboard/journey').expect(200)).body as JourneyResponse;
-    // Saldo: 100000 + 50050 − 20025 − 30000 (pendentes e apagado não contam)
     expect(journey).toMatchObject({ start: '2026-10-30', startBalance: 100000, balance: 100025, growth: 25 });
     expect(journey?.months.slice(0, 2).map((m) => [m.month, m.result, m.endBalance])).toEqual([
       ['2026-10', 100000, 100000],

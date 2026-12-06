@@ -9,7 +9,6 @@ import { cn } from '@/site/componentes/cn';
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 const ICONES = [ShieldCheck, EyeOff, Wallet, KeyRound];
 
-// Seção "Segurança" (parte clara).
 export default function Seguranca() {
   return (
     <section id="seguranca" className="relative px-4 pt-40 sm:px-6 md:pt-56">
@@ -44,7 +43,6 @@ export default function Seguranca() {
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 1, ease: SUAVE }}
         >
-          {/* luz atrás do vidro (sem nada atrás, o vidro não aparece) */}
           <div aria-hidden className="pointer-events-none absolute -inset-10 -z-10">
             <div className="absolute left-[-6%] top-[4%] h-[62%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgb(140_207_29/0.85),transparent)]" />
             <div className="absolute bottom-[0%] right-[-6%] h-[62%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgb(181_236_74/0.8),transparent)]" />
@@ -56,9 +54,6 @@ export default function Seguranca() {
   );
 }
 
-// ---------- cartão: quem vê os seus números ----------
-
-// As linhas entram uma de cada vez (uma vez só) quando o cartão aparece
 function CartaoQuemVe() {
   const ref = useRef<HTMLDivElement>(null);
   const visto = useInView(ref, { once: true, amount: 0.4 });
@@ -67,7 +62,6 @@ function CartaoQuemVe() {
 
   return (
     <div ref={ref} data-cabecalho-escuro className="vidro-plano relative overflow-hidden rounded-[28px] border border-white/15 p-4 text-white sm:p-6 md:p-8">
-      {/* luz verde bem suave no canto */}
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgb(140_207_29/0.18),transparent_70%)]" />
 
       <div className="relative">

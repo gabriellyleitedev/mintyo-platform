@@ -1,4 +1,3 @@
-// Tela Hoje: o veredito do caixa, o dinheiro recuperado e o que fazer agora (com o porquê e o melhor a fazer)
 import { spokenDate } from './bills.js';
 import { addDays, diffInDays, startOfMonth, type IsoDate } from './dates.js';
 import type { Cents } from './money.js';
@@ -10,9 +9,7 @@ export interface TodayEntry extends LedgerEntry {
   category: string;
   contact?: string | null;
   description?: string | null;
-  /** Dia em que virou pago/recebido (null = ainda pendente ou sem registro) */
   completedOn?: IsoDate | null;
-  /** Primeira vez que a Mintyo cobrou esta entrada */
   chargedOn?: IsoDate | null;
 }
 
@@ -33,16 +30,11 @@ export interface ActionItem {
 export interface TodayAction {
   kind: ActionKind;
   tone: 'bad' | 'warn' | 'good';
-  /** O que está acontecendo */
   title: string;
-  /** Por que importa */
   why: string;
-  /** O melhor a fazer */
   todo: string;
-  /** Dinheiro em jogo */
   amount: Cents;
   target: ActionTarget;
-  /** Contas envolvidas (para cobrar ou pagar uma a uma) */
   items: ActionItem[];
 }
 
@@ -64,10 +56,8 @@ const item = (e: TodayEntry): ActionItem => ({
   id: e.id, name: nameOf(e), contact: e.contact?.trim() || null, category: e.category, description: e.description?.trim() || null,   amount: e.amountCents, date: e.date, chargedOn: e.chargedOn ?? null,
 });
 const FEES = /juros|multa|tarifa|iof|encargo|mora/i;
-/** Gasto que subiu: pelo menos 30% e R$ 300 acima da média */
 const SPIKE_RATIO = 1.3;
 const SPIKE_MIN = 30_000;
-/** Aumento de conta fixa: pelo menos 8% e R$ 50 */
 const PRICE_RATIO = 1.08;
 const PRICE_MIN = 5_000;
 
@@ -182,7 +172,6 @@ function payables(entries: readonly TodayEntry[], today: IsoDate): TodayAction[]
   return actions;
 }
 
-// Conta que se repete e ficou mais cara: o mesmo fornecedor (ou categoria) cobrando mais que no mês anterior
 function priceUps(entries: readonly TodayEntry[], month: IsoMonth): TodayAction[] {
   const paid = entries.filter((e) => e.type === 'EXPENSE' && e.status === 'COMPLETED' && monthOf(e.date) >= shiftMonth(month, -2));
   const groups = new Map<string, TodayEntry[]>();
@@ -194,7 +183,6 @@ function priceUps(entries: readonly TodayEntry[], month: IsoMonth): TodayAction[
   for (const list of groups.values()) {
     const byMonth = new Map<IsoMonth, Cents>();
     for (const e of list) byMonth.set(monthOf(e.date), (byMonth.get(monthOf(e.date)) ?? 0) + e.amountCents);
-    // Uma vez por mês, nos dois últimos meses com conta: é conta fixa
     const months = [...byMonth.keys()].sort();
     if (months.length < 2 || list.length !== months.length) continue;
     const [prev, last] = months.slice(-2);
@@ -215,7 +203,6 @@ function priceUps(entries: readonly TodayEntry[], month: IsoMonth): TodayAction[
   return actions;
 }
 
-// Categoria que gastou bem mais que o normal este mês
 function expenseSpikes(entries: readonly TodayEntry[], month: IsoMonth): TodayAction[] {
   const paid = entries.filter((e) => e.type === 'EXPENSE' && e.status === 'COMPLETED');
   const totals = new Map<string, { name: string; now: Cents; past: Cents; top: TodayEntry | null }>();
@@ -281,7 +268,6 @@ export function todayBoard(entries: readonly TodayEntry[], today: IsoDate, lowes
     fees(entries, today),
   ]
     .filter((a): a is TodayAction => a !== null)
-    // O que mais pesa no caixa primeiro; empate, o mais urgente
     .sort((a, b) => (a.tone === 'bad') !== (b.tone === 'bad') ? (a.tone === 'bad' ? -1 : 1) : b.amount - a.amount || RANK[a.kind] - RANK[b.kind]);
 
   const recoveredEntries = entries.filter(

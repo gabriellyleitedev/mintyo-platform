@@ -17,9 +17,7 @@ interface TecladoLancamentoProps {
     tipoInicial: TipoLancamento;
     historico: readonly Lancamento[];
     aoFechar: () => void;
-    /** `origem`: centro do botão de deslizar, de onde a tela de sucesso se expande */
     aoConfirmar: (novo: Lancamento, origem: { x: number; y: number }) => void;
-    /** Abre o formulário completo com o que já foi preenchido */
     aoDetalhar: (base: Lancamento) => void;
 }
 
@@ -34,7 +32,6 @@ const COR_TIPO: Record<TipoLancamento, string> = { Entrada: "#8ccf1d", Saída: "
 const TECLAS: Tecla[] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "apagar"];
 const MOLA = { type: "spring", stiffness: 520, damping: 34 } as const;
 
-// Folha de "novo lançamento" com teclado de calculadora: o valor entra dígito a dígito e aceita contas.
 export default function TecladoLancamento({ tipoInicial, historico, aoFechar, aoConfirmar, aoDetalhar }: TecladoLancamentoProps) {
     const hoje = dataLocalISO();
     const { preferencias } = usePreferencias();
@@ -48,7 +45,6 @@ export default function TecladoLancamento({ tipoInicial, historico, aoFechar, ao
     const resultado = avaliar(expr);
     const conta = temConta(expr);
 
-    // Breve "calculando..." a cada mudança da conta, como no app de referência
     useEffect(() => {
         if (!calculando) return;
         const t = setTimeout(() => setCalculando(false), 320);
@@ -61,7 +57,6 @@ export default function TecladoLancamento({ tipoInicial, historico, aoFechar, ao
         return [...freq, ...extras].slice(0, 8);
     }, [historico, tipo]);
 
-    // O que não é digitado: completa com a última vez da categoria (como o formulário rápido)
     const anterior = ultimoDaCategoria(historico, categoria);
     const metodo = anterior?.metodo ?? preferencias.metodoPadrao;
     const contaBancaria = metodo === "Dinheiro" ? "Espécie" : (anterior && anterior.metodo !== "Dinheiro" ? anterior.conta : preferencias.bancoPadrao);
@@ -91,7 +86,6 @@ export default function TecladoLancamento({ tipoInicial, historico, aoFechar, ao
         setCalculando(true);
     };
 
-    // Toque no "= 286": a conta vira o resultado
     const fecharConta = () => {
         if (conta && resultado !== null && resultado >= 0) setExpr([centavosParaPedaco(resultado)]);
     };
@@ -109,7 +103,6 @@ export default function TecladoLancamento({ tipoInicial, historico, aoFechar, ao
         return true;
     };
 
-    // Teclado físico: números, vírgula/ponto, operadores, Backspace, Enter e Esc
     const confirmarRef = useRef<() => void>(() => {});
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
@@ -126,7 +119,6 @@ export default function TecladoLancamento({ tipoInicial, historico, aoFechar, ao
         return () => window.removeEventListener("keydown", onKey);
     });
 
-    // Fonte do valor diminui conforme a conta cresce
     const tamanho = expr.join("").length;
     const fonte = tamanho > 14 ? "text-[30px]" : tamanho > 10 ? "text-[38px]" : tamanho > 7 ? "text-[46px]" : "text-[56px]";
 
@@ -152,7 +144,6 @@ export default function TecladoLancamento({ tipoInicial, historico, aoFechar, ao
                 transition={{ type: "spring", stiffness: 300, damping: 32 }}
                 className="relative w-full md:w-[400px] h-[94dvh] md:h-[min(780px,94vh)] flex flex-col bg-surface border border-line rounded-t-[32px] md:rounded-[36px] shadow-[0_-20px_60px_rgba(0,0,0,0.5)] overflow-hidden"
             >
-                {/* Alça + tipos (como "Send / Request") */}
                 <div className="relative shrink-0 pt-2.5 px-4">
                     <div aria-hidden="true" className="mx-auto w-10 h-1 rounded-full bg-fg/15" />
                     <button onClick={aoFechar} aria-label="Fechar" className="absolute right-3 top-3 w-8 h-8 rounded-full flex items-center justify-center text-fg-subtle hover:text-fg hover:bg-fg/5 transition cursor-pointer">
@@ -182,11 +173,9 @@ export default function TecladoLancamento({ tipoInicial, historico, aoFechar, ao
                     </button>
                 </div>
 
-                {/* Valor */}
                 <div className="flex-1 min-h-0 flex flex-col items-center justify-center px-5">
                     <div className={`relative font-semibold tracking-tight tabular-nums leading-none ${fonte} transition-[font-size] duration-200`}>
                         <Valor expr={expr} />
-                        {/* Cópia colorida que aparece conforme o botão desliza */}
                         <motion.div aria-hidden="true" style={{ opacity: opacidadeVerde, color: cor }} className="absolute inset-0 pointer-events-none">
                             <Valor expr={expr} estatico />
                         </motion.div>
@@ -222,7 +211,6 @@ export default function TecladoLancamento({ tipoInicial, historico, aoFechar, ao
                     </div>
                 </div>
 
-                {/* Categorias */}
                 <div className="shrink-0 px-4">
                     <div className="flex gap-2 overflow-x-auto no-scrollbar py-1 -mx-4 px-4">
                         {sugestoes.map((s) => {
@@ -259,7 +247,6 @@ export default function TecladoLancamento({ tipoInicial, historico, aoFechar, ao
                     </div>
                 </div>
 
-                {/* Deslizar para confirmar */}
                 <div className="shrink-0 px-4 pt-3">
                     <Deslizar
                         progresso={progresso}
@@ -272,7 +259,6 @@ export default function TecladoLancamento({ tipoInicial, historico, aoFechar, ao
                     />
                 </div>
 
-                {/* Operadores + teclado */}
                 <div className="shrink-0 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
                     <div className="grid grid-cols-4 mb-1">
                         {OPERADORES.map((op) => {
@@ -311,7 +297,6 @@ export default function TecladoLancamento({ tipoInicial, historico, aoFechar, ao
     );
 }
 
-// Valor grande: "R$" pequeno e cada caractere entra subindo e desfocado, começando apagado e ganhando cor
 function Valor({ expr, estatico = false }: { expr: readonly string[]; estatico?: boolean }) {
     const vazio = expr.length === 0;
     return (
@@ -358,7 +343,6 @@ interface DeslizarProps {
     confirmarRef: RefObject<() => void>;
 }
 
-// Trilho com o botão que se arrasta até o fim para confirmar
 function Deslizar({ progresso, cor, dica, pronto, aviso, aoConfirmar, confirmarRef }: DeslizarProps) {
     const trilho = useRef<HTMLDivElement>(null);
     const botao = useRef<HTMLDivElement>(null);
@@ -369,7 +353,6 @@ function Deslizar({ progresso, cor, dica, pronto, aviso, aoConfirmar, confirmarR
     const larguraRastro = useTransform(x, (v) => v + 56);
     const opacidadeRastro = useTransform(progresso, [0, 1], [0.12, 0.35]);
 
-    // Sem valor ou categoria: o trilho sacode quando tentam confirmar
     useEffect(() => {
         if (aviso && trilho.current) void animate(trilho.current, { x: [0, -8, 8, -5, 5, 0] }, { duration: 0.35 });
     }, [aviso]);
@@ -398,7 +381,6 @@ function Deslizar({ progresso, cor, dica, pronto, aviso, aoConfirmar, confirmarR
         else void animate(x, 0, { type: "spring", stiffness: 500, damping: 30 });
     };
 
-    // Enter no teclado físico confirma sem arrastar
     useEffect(() => { confirmarRef.current = finalizar; });
 
     return (
@@ -406,7 +388,6 @@ function Deslizar({ progresso, cor, dica, pronto, aviso, aoConfirmar, confirmarR
             ref={trilho}
             className="relative h-[60px] rounded-full bg-fg/[0.05] border border-line overflow-hidden"
         >
-            {/* Rastro colorido atrás do botão */}
             <motion.div aria-hidden="true" style={{ width: larguraRastro, backgroundColor: cor, opacity: opacidadeRastro }} className="absolute inset-y-0 left-0 rounded-full" />
 
             <motion.p style={{ opacity: opacidadeDica }} className={`absolute inset-0 flex items-center justify-center gap-1 pl-12 text-[13px] pointer-events-none ${pronto ? "text-fg-muted" : "text-fg-subtle"}`}>

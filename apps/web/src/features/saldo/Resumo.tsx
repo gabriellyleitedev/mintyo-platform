@@ -8,7 +8,6 @@ import { comSinal, dataExtensa, mesAno, mesExtenso, partesDoValor, plural } from
 
 const umaCasa = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 
-/** Anel de progresso com o ícone no meio (como no modelo) */
 export function Anel({ fracao, Icone }: { fracao: number; Icone: LucideIcon }) {
   const r = 17;
   const volta = 2 * Math.PI * r;
@@ -51,7 +50,6 @@ const Valor = ({ c }: { c: number }) => {
   return <>{inteiro}<span className="text-fg-subtle">{centavos}</span></>;
 };
 
-/** Os 3 cartões do topo: saldo, reserva e o mês atual */
 export function CartoesTopo({ j }: { j: Journey }) {
   const proxima = j.milestones.find((m) => m.reached === null && m.target !== null);
   const atual = j.months[j.months.length - 1];
@@ -87,7 +85,6 @@ export function CartoesTopo({ j }: { j: Journey }) {
   );
 }
 
-/** Tons de cinza do mosaico, do mais claro ao mais escuro (como no modelo) */
 const TONS = ['bg-fg/[0.13]', 'bg-fg/[0.09]', 'bg-fg/[0.06]', 'bg-fg/[0.04]'];
 
 function Peca({ tom, rotulo, valor, detalhe, className = '', ordem }: { tom: string; rotulo: string; valor: ReactNode | null; detalhe: string; className?: string; ordem: number }) {
@@ -104,7 +101,6 @@ function Peca({ tom, rotulo, valor, detalhe, className = '', ordem }: { tom: str
 
 const AGUARDANDO = 'quando o 1º mês fechar';
 
-/** Linha de baixo do mosaico: as conquistas em peças cinza */
 export function Pecas({ j }: { j: Journey }) {
   const a = j.achievements;
   return (
@@ -118,7 +114,6 @@ export function Pecas({ j }: { j: Journey }) {
         valor={a.closedMonths > 0 ? plural(a.streak, 'mês', 'meses') : null}
         detalhe={a.closedMonths === 0 ? AGUARDANDO : a.recordStreak > a.streak ? `recorde: ${plural(a.recordStreak, 'mês', 'meses')}` : a.streak > 0 ? 'é o seu recorde' : 'o último mês fechou no negativo'}
       />
-      {/* Duas pecinhas empilhadas, como "Income / Outcome" no modelo */}
       <div className="flex flex-col gap-3 md:gap-4 min-w-0">
         <motion.div {...revelarAoRolar(4)} className={`${TONS[3]} rounded-[16px] px-4 py-2.5 flex-1 min-w-0`}>
           <p className="text-[11px] text-fg-muted">Pior mês <span className="text-fg-subtle">· {a.worstMonth ? mesAno(a.worstMonth.month) : 'com 2 meses fechados'}</span></p>

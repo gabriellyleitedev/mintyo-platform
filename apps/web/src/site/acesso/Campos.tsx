@@ -3,17 +3,14 @@ import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { cn } from '@/site/componentes/cn';
 import { ACESSO } from '@/site/textos';
 
-// Peças das telas de acesso
 const ALTURA = 'h-12 baixa:h-11';
 
 interface CampoProps extends InputHTMLAttributes<HTMLInputElement> {
   rotulo: string;
   invalido?: boolean;
-  /** algo à direita, dentro do campo (ex.: olho da senha) */
   direita?: ReactNode;
 }
 
-/** Campo com o rótulo dentro (o leitor de tela lê o aria-label) */
 export function Campo({ rotulo, invalido, direita, className, ...resto }: CampoProps) {
   return (
     <div className={cn('relative min-w-0', className)}>
@@ -34,7 +31,6 @@ export function Campo({ rotulo, invalido, direita, className, ...resto }: CampoP
   );
 }
 
-/** Campo de senha com o olho para mostrar/esconder */
 export function CampoSenha(props: Omit<CampoProps, 'type' | 'direita'>) {
   const [ver, setVer] = useState(false);
   return (
@@ -58,7 +54,6 @@ export function CampoSenha(props: Omit<CampoProps, 'type' | 'direita'>) {
   );
 }
 
-/** Botão verde principal (o mesmo "Comece agora" do site) */
 export function BotaoPrincipal({ children, carregando, className }: { children: ReactNode; carregando?: boolean; className?: string }) {
   return (
     <button
@@ -90,7 +85,6 @@ function Carregando() {
   );
 }
 
-/** Botão discreto (Voltar) */
 export function BotaoSecundario({ children, aoClicar }: { children: ReactNode; aoClicar: () => void }) {
   return (
     <button
@@ -103,7 +97,6 @@ export function BotaoSecundario({ children, aoClicar }: { children: ReactNode; a
   );
 }
 
-/** Linha de erro com altura fixa: o aviso aparece sem empurrar a tela */
 export function LinhaErro({ children, direita }: { children?: string; direita?: ReactNode }) {
   return (
     <div className="flex min-h-5 items-center justify-between gap-4 text-[13px]">

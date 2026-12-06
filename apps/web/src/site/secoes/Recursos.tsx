@@ -11,18 +11,15 @@ import { cn } from '@/site/componentes/cn';
 
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 
-// Grão de foto por cima dos fundos (SVG de ruído, sem baixar imagem)
 const GRAO =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E\")";
 
-// Fundos dos cartões
 const FUNDOS = [
   'radial-gradient(60% 50% at 20% 15%, #7d97a3 0%, transparent 70%), radial-gradient(50% 45% at 85% 35%, #3f5a66 0%, transparent 70%), radial-gradient(70% 60% at 50% 100%, #1d2a30 0%, transparent 75%), radial-gradient(30% 25% at 70% 70%, #a9bcc4 0%, transparent 70%), #151d21',
   'radial-gradient(45% 40% at 25% 25%, #7f8f6a 0%, transparent 70%), radial-gradient(55% 50% at 80% 20%, #4d5e3f 0%, transparent 70%), radial-gradient(60% 55% at 40% 85%, #222b1d 0%, transparent 72%), radial-gradient(30% 30% at 85% 75%, #67784f 0%, transparent 70%), #171d14',
   'radial-gradient(55% 45% at 75% 20%, #b59a7a 0%, transparent 70%), radial-gradient(50% 50% at 20% 40%, #6e5844 0%, transparent 72%), radial-gradient(70% 55% at 55% 100%, #2c241c 0%, transparent 75%), radial-gradient(28% 24% at 30% 80%, #94795c 0%, transparent 70%), #1d1813',
 ];
 
-/** Computador (≥1024px): só nele a seção fica presa na tela */
 function useComputador() {
   const consulta = '(min-width: 1024px)';
   const [sim, setSim] = useState(() => typeof window !== 'undefined' && window.matchMedia(consulta).matches);
@@ -35,19 +32,16 @@ function useComputador() {
   return sim;
 }
 
-// Seção "Controle": três cartões que sobem com a rolagem, cada um com um painel que se monta.
 export default function Recursos() {
   const ref = useRef<HTMLElement>(null);
   const semMovimento = !!useReducedMotion();
   const computador = useComputador();
   const prende = computador && !semMovimento;
-  // 0 quando a seção encosta no topo, 1 quando ela solta
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
 
   return (
     <section id="recursos" ref={ref} className={cn('relative px-6', prende ? 'h-[220vh]' : 'py-28 md:py-36')}>
       <div className={cn('mx-auto max-w-6xl', prende && 'sticky top-0 flex h-svh flex-col pt-[100px]')}>
-        {/* cabeçalho: título à esquerda, texto à direita */}
         <motion.div
           variants={cascata}
           initial="oculto"
@@ -66,7 +60,6 @@ export default function Recursos() {
           </motion.p>
         </motion.div>
 
-        {/* três pilares: texto em cima, cartão embaixo */}
         <div className="mt-12 grid gap-16 lg:mt-8 lg:grid-cols-3 lg:gap-6">
           {R.itens.map((item, i) => (
             <Pilar key={item.titulo} indice={i} titulo={item.titulo} texto={item.texto} progresso={prende ? scrollYProgress : null} parado={semMovimento} />
@@ -81,7 +74,6 @@ interface PilarProps {
   indice: number;
   titulo: string;
   texto: string;
-  /** progresso da seção presa (null = sem prender: anima ao aparecer) */
   progresso: MotionValue<number> | null;
   parado: boolean;
 }
@@ -94,12 +86,10 @@ function Pilar({ indice, titulo, texto, progresso, parado }: PilarProps) {
   const reserva = useMotionValue(1); // usado quando a seção não fica presa
   const p = progresso ?? reserva;
   const y = useTransform(p, [inicio, fim], ['60vh', '0vh']);
-  // "entra em foco" sem animar filter: blur (que travava): o fundo acende aos poucos
   const nitidez = useTransform(p, [inicio, fim + 0.08], [0.35, 1]);
   const zoom = useTransform(p, [inicio, fim + 0.08], [1.3, 1]);
   const textoOpacidade = useTransform(p, [0, 0.12 + indice * 0.06], [0, 1]);
 
-  // o painel de dentro "chega" quando o cartão termina de subir
   const [chegou, setChegou] = useState(parado);
   useMotionValueEvent(p, 'change', (v) => { if (v >= fim - 0.04) setChegou(true); });
   const caixaRef = useRef<HTMLDivElement>(null);
@@ -114,7 +104,6 @@ function Pilar({ indice, titulo, texto, progresso, parado }: PilarProps) {
         <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-[#59625c]">{texto}</p>
       </motion.div>
 
-      {/* cartão: fundo fora de foco que entra em foco; o painel sai pela borda de baixo */}
       <motion.div
         data-cabecalho-escuro
         className="relative mb-12 mt-6 aspect-[4/5] sm:aspect-[4/4.6] md:mt-0 lg:mt-6"
@@ -144,7 +133,6 @@ function Pilar({ indice, titulo, texto, progresso, parado }: PilarProps) {
 
 interface CartaoProps { ativo: boolean; parado: boolean }
 
-/** Painel que sobe de dentro do cartão quando ele chega (o do meio é escuro) */
 function Vidro({ icone, titulo, ativo, parado, escuro, children }: CartaoProps & { icone: ReactNode; titulo: string; escuro?: boolean; children: ReactNode }) {
   return (
     <motion.div
@@ -168,13 +156,11 @@ function Vidro({ icone, titulo, ativo, parado, escuro, children }: CartaoProps &
   );
 }
 
-// [1] entradas e saídas do mês
 function CartaoMes({ ativo, parado }: CartaoProps) {
   const { entradas, saidas, lancamentos, formas } = R.mes;
   const vEntradas = useContagem(entradas, ativo, parado);
   const vSaidas = useContagem(saidas, ativo, parado);
   const vQtd = useContagem(lancamentos, ativo, parado);
-  // valores de empresa em "mil" para caber nas colunas estreitas (R$ 184 mil)
   const inteiro = (v: number) => (v >= 10000 ? `R$ ${Math.round(v / 1000)} mil` : 'R$ ' + Math.round(v).toLocaleString('pt-BR'));
 
   return (
@@ -184,7 +170,6 @@ function CartaoMes({ ativo, parado }: CartaoProps) {
         <Dado rotulo="Saídas"><Contagem valor={vSaidas} formato={inteiro} /></Dado>
         <Dado rotulo="Lançamentos"><Contagem valor={vQtd} formato={(v) => String(Math.round(v))} /></Dado>
       </div>
-      {/* entradas x saídas */}
       <div className="mt-5 space-y-2">
         {[{ v: entradas, cor: 'bg-white/85', icone: ArrowDownLeft }, { v: saidas, cor: 'bg-white/30', icone: ArrowUpRight }].map(({ v, cor, icone: Icone }, i) => (
           <div key={i} className="flex items-center gap-2">
@@ -219,7 +204,6 @@ function CartaoMes({ ativo, parado }: CartaoProps) {
   );
 }
 
-// [2] resultado do mês: margem de lucro
 function CartaoLimite({ ativo, parado }: CartaoProps) {
   const { titulo, margem: usado, legenda, dados } = R.resultado;
   const pct = useContagem(usado, ativo, parado, 2);
@@ -231,7 +215,6 @@ function CartaoLimite({ ativo, parado }: CartaoProps) {
         <ArrowUpRight className="mt-2 h-5 w-5 text-[#a3e635]" />
       </p>
       <p className="mt-2 text-[14px] text-white/70">{legenda}</p>
-      {/* régua: quanto do faturamento virou lucro */}
       <div className="relative mt-5 h-2.5 rounded-full bg-white/10">
         <motion.div
           className="h-full origin-left rounded-full bg-white/85"
@@ -248,11 +231,9 @@ function CartaoLimite({ ativo, parado }: CartaoProps) {
   );
 }
 
-// [3] contas do mês num calendário
 function CartaoContas({ ativo, parado }: CartaoProps) {
   const { aPagar, vencimentos, hoje } = R.contas;
   const valor = useContagem(aPagar, ativo, parado);
-  // novembro de 2026 começa num domingo e tem 30 dias
   const dias = Array.from({ length: 30 }, (_, i) => i + 1);
 
   return (

@@ -5,42 +5,6 @@ import { ROUTES } from "@/constants/navigation";
 import { formatarCentavos, reaisParaCentavos } from "@/domain/dinheiro";
 import { formatarDataCurta } from "@/utils/formatters";
 import type { Lancamento, TipoLancamento } from "@/types/lancamento";
-import type { ResumoFinanceiro } from "./useResumoFinanceiro";
-
-// Seções extras da Visão Geral no celular
-
-const NOME_MES = (iso: string) =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString("pt-BR", { month: "long" });
-
-/** Resultado do mês em destaque e, embaixo, de onde ele veio (entradas e saídas). */
-export function ResumoDoMes({ resumo, hoje }: { resumo: ResumoFinanceiro; hoje: string }) {
-  const { entradas, saidas, resultado } = resumo.mes;
-  const positivo = resultado >= 0;
-
-  return (
-    <section className="flex flex-col gap-3">
-      <TituloSecao chip={NOME_MES(hoje)}>Este mês</TituloSecao>
-      <div className="rounded-[22px] border border-line bg-card">
-        <div className="px-4 pt-3.5 pb-3">
-          <p className="text-[11px] text-fg-subtle">Resultado até hoje</p>
-          <p className={`mt-0.5 text-2xl font-semibold tracking-tight tabular-nums ${positivo ? "text-fg" : "text-red-500"}`}>
-            {positivo ? "+" : "−"}{formatarCentavos(Math.abs(resultado))}
-          </p>
-        </div>
-        <div className="grid grid-cols-2 border-t border-line divide-x divide-line">
-          <div className="px-4 py-3 min-w-0">
-            <p className="text-[11px] text-fg-subtle">Entradas</p>
-            <p className="mt-0.5 text-sm font-medium tabular-nums text-marca truncate">+{formatarCentavos(entradas)}</p>
-          </div>
-          <div className="px-4 py-3 min-w-0">
-            <p className="text-[11px] text-fg-subtle">Saídas</p>
-            <p className="mt-0.5 text-sm font-medium tabular-nums text-fg truncate">−{formatarCentavos(saidas)}</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 const ICONE: Record<TipoLancamento, LucideIcon> = {
   Entrada: ArrowDownLeft,
@@ -48,7 +12,6 @@ const ICONE: Record<TipoLancamento, LucideIcon> = {
   Investimento: TrendingUp,
 };
 
-/** Últimos lançamentos, como um extrato curto. */
 export function MovimentacoesRecentes({ itens }: { itens: readonly Lancamento[] }) {
   return (
     <section className="flex flex-col gap-3">

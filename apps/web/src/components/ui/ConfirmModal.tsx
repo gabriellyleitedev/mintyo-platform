@@ -6,15 +6,12 @@ interface ConfirmModalProps {
     isOpen: boolean;
     title: string;
     message: string;
-    /** Texto do botão de confirmação (padrão "Excluir") */
     confirmLabel?: string;
-    /** Campo extra entre o texto e os botões (ex.: senha) */
     children?: ReactNode;
     onConfirm: () => void;
     onCancel: () => void;
 }
 
-// Confirmação de ação destrutiva
 export default function ConfirmModal({ isOpen, title, message, confirmLabel = "Excluir", children, onConfirm, onCancel }: ConfirmModalProps) {
     useEffect(() => {
         if (!isOpen) return;

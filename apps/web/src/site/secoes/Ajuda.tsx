@@ -8,12 +8,10 @@ import { cn } from '@/site/componentes/cn';
 
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 
-// link do contato: WhatsApp tem preferência; sem nenhum, o bloco não aparece
 const linkContato = CONTATO.whatsapp
   ? `https://wa.me/${CONTATO.whatsapp.replace(/\D/g, '')}`
   : CONTATO.email ? `mailto:${CONTATO.email}` : '';
 
-// Seção "Ajuda" (parte clara, entre Planos e rodapé)
 export default function Ajuda() {
   const [aberta, setAberta] = useState<number | null>(0);
 
@@ -103,7 +101,6 @@ function Pergunta({ pergunta, resposta, aberta, aoClicar }: { pergunta: string; 
   );
 }
 
-// "Não achou? Fale com a gente" (só aparece quando há um contato em CONTATO)
 function Contato() {
   return (
     <div id="contato" className="rounded-[24px] bg-[#f3f5f3] p-6">

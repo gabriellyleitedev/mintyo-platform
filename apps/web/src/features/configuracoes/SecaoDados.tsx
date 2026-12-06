@@ -14,8 +14,6 @@ import { toastComDesfazer } from "@/features/lancamentos/desfazer";
 import ExcluirConta from "./ExcluirConta";
 import { Linha, Secao, estiloBotao, estiloBotaoPerigo } from "./pecas";
 
-// Notificações, cópia de segurança, planilha e apagar dados.
-
 type Confirmacao = "restaurar" | "apagar-lancamentos" | "apagar-tudo";
 
 export function SecaoNotificacoes() {
@@ -52,7 +50,6 @@ export function SecaoDados() {
     const nomeArquivo = (preferencias.nomeNegocio || "mintyo").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "mintyo";
 
     const baixarCopia = () => {
-        // Lançamentos (da API) + o que fica no navegador (lembretes, avisos, preferências)
         const dados = { ...lerDadosLocais(), [STORAGE_KEYS.lancamentos]: lancamentos };
         baixarArquivo(`${nomeArquivo}-copia-${hoje}.json`, JSON.stringify(montarBackup(dados), null, 2), "application/json");
         toast.success("Cópia baixada. Guarde num lugar seguro.");
@@ -73,7 +70,6 @@ export function SecaoDados() {
         pedir("restaurar");
     };
 
-    // Lançamentos vão para a API primeiro: se ela recusar, nada no navegador é apagado
     const trocarERecarregar = async (lista: Parameters<typeof substituirLancamentos>[0], depois: () => void) => {
         const aviso = toast.loading("Salvando...");
         const ok = await substituirLancamentos(lista);

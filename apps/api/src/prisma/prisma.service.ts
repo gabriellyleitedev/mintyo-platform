@@ -10,7 +10,6 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
     super({ adapter: new PrismaPg({ connectionString: config.get('DATABASE_URL', { infer: true }) }) });
   }
 
-  // Conecta na subida: banco fora do ar derruba a API logo no início, não no primeiro pedido.
   async onModuleInit() {
     await this.$connect();
   }

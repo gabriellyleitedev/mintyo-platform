@@ -1,4 +1,3 @@
-// Som de notificação do site: toca o arquivo /site/notificacao.mp3.
 
 const ARQUIVO = '/site/notificacao.mp3';
 const VOLUME = 0.7;
@@ -12,7 +11,6 @@ const EVENTOS = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as 
 function tentarLiberar() {
   if (pronto || !audio) return;
   const el = audio;
-  // toca mudo dentro do gesto: se o navegador aceitar, o áudio está liberado
   el.muted = true;
   el.play()
     .then(() => {
@@ -35,14 +33,12 @@ if (typeof window !== 'undefined') {
   EVENTOS.forEach((e) => window.addEventListener(e, tentarLiberar, { passive: true }));
 }
 
-/** Chama "f" quando o som for liberado (na hora, se já estiver). Devolve o cancelamento. */
 export function aoLiberarSom(f: () => void) {
   if (pronto) { f(); return () => {}; }
   esperando.add(f);
   return () => { esperando.delete(f); };
 }
 
-/** Toca o aviso (se o áudio já foi liberado) */
 export function tocarPlim() {
   if (!pronto || !audio || document.hidden) return;
   audio.currentTime = 0;

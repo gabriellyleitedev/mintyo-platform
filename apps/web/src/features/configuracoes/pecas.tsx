@@ -3,15 +3,12 @@ import { motion } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 import { itemVariants } from "@/utils/animations";
 
-// Peças da tela de Configurações
-
 interface SecaoProps {
     id: string;
     icone: LucideIcon;
     titulo: string;
     descricao?: string;
     children: ReactNode;
-    /** Seção de perigo (apagar dados): borda avermelhada */
     perigo?: boolean;
 }
 
@@ -41,7 +38,6 @@ interface LinhaProps {
     rotulo: string;
     ajuda?: ReactNode;
     children: ReactNode;
-    /** Controle embaixo do texto (campos largos) em vez de ao lado */
     empilhada?: boolean;
     htmlFor?: string;
 }
@@ -100,10 +96,8 @@ interface SegmentadoProps<T extends string> {
     id: string;
 }
 
-// Escolha entre poucas opções, com a pílula deslizando até a escolhida
 export function Segmentado<T extends string>({ valor, opcoes, aoMudar, rotulo, id }: SegmentadoProps<T>) {
     return (
-        // Celular: ocupa a largura toda com as opções do mesmo tamanho (não quebra linha)
         <div
             role="radiogroup"
             aria-label={rotulo}

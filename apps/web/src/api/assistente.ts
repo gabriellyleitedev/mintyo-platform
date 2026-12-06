@@ -12,7 +12,6 @@ export interface RascunhoLancamento {
   paymentMethod: PaymentMethod;
   account: string;
   category: string;
-  /** Cliente ou fornecedor; vazio = nenhum */
   contact: string;
   description: string;
 }
@@ -22,7 +21,6 @@ interface Grupo {
   total: number;
 }
 
-/** Cards que a IA traz para a tela; os números vêm da API (centavos) */
 export type CartaoTela =
   | { kind: 'balance'; balance: number; monthChange: number }
   | { kind: 'month_result'; month: string; income: number; expenses: number; result: number; marginPercent: number | null }
@@ -31,7 +29,6 @@ export type CartaoTela =
   | { kind: 'pending'; overdue: Grupo; next7Days: Grupo; items: { type: TransactionType; category: string; amount: number; date: string }[] }
   | { kind: 'suggestions'; items: { tone: 'bad' | 'warn' | 'good'; title: string; detail: string }[] };
 
-/** Conta pendente que a IA quer marcar como paga, adiar ou cobrar */
 export interface ContaIA {
   id: string;
   type: TransactionType;
@@ -59,7 +56,6 @@ export interface MensagemAssistente {
 export interface RespostaAssistente {
   reply: string;
   actions: AcaoAssistente[];
-  /** Conversa em que a troca ficou salva (nova ou a que continuou) */
   conversationId?: string;
 }
 
@@ -85,19 +81,13 @@ export const apagarConversa = (id: string) => api<void>(`/assistant/conversation
 
 export interface StatusAssistente {
   enabled: boolean;
-  /** Há voz realista no servidor (ElevenLabs ou Gemini); sem ela, a tela usa a do navegador */
   voice?: boolean;
-  /** Voz ao vivo (Gemini Live): conversa sem esperar a frase acabar */
   live?: boolean;
-  /** Frases curtas para quando a resposta demora ("Hum, deixa eu ver.") */
   fillers?: string[];
-  /** Como ela chama a pessoa (apelido da conta) */
   name?: string;
-  /** Como a pessoa chama a IA ("Mi"); vazio = Mintyo */
   assistantName?: string | null;
 }
 
-/** O que a IA sabe sobre a pessoa (GET /assistant/memory) */
 export interface MemoriaAssistente {
   name: string;
   assistantName: string | null;
@@ -113,23 +103,18 @@ export const esquecer = (id: string) => api<void>(`/assistant/memory/${id}`, { m
 
 export const esquecerTudo = () => api<void>('/assistant/memory', { method: 'DELETE' });
 
-// Na demonstração não há IA (ela fala com a API de verdade, que a demo não usa).
 export const statusAssistente = (): Promise<StatusAssistente> =>
   demoAtiva() ? Promise.resolve({ enabled: false, voice: false }) : api<StatusAssistente>('/assistant/status');
 
-/** Áudio da fala (voz realista do servidor). */
 export const sintetizarFala = (text: string, signal?: AbortSignal) =>
   apiArquivo('/assistant/speech', { method: 'POST', body: { text: text.slice(0, 600) }, signal });
 
-/** Voz ao vivo: chave de uso único para a tela conectar direto no provedor */
 export const iniciarAoVivo = (page?: PaginaAssistente, signal?: AbortSignal) =>
   api<{ token: string; url: string; setup: unknown }>('/assistant/live', { method: 'POST', body: { page }, signal });
 
-/** Ferramenta que a IA da voz ao vivo pediu: roda na API com o usuário do login */
 export const rodarFerramenta = (name: string, args: Record<string, unknown> | undefined, signal?: AbortSignal) =>
   api<{ value: unknown; action?: AcaoAssistente }>('/assistant/tool', { method: 'POST', body: { name, args }, signal });
 
-/** Guarda uma troca da voz ao vivo no histórico */
 export const salvarTroca = (question: string, reply: string, conversationId?: string) =>
   api<{ conversationId: string }>('/assistant/turn', { method: 'POST', body: { question: question.slice(0, 2000), reply: reply.slice(0, 4000), conversationId } });
 

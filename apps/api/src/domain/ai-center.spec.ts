@@ -21,7 +21,6 @@ describe('aiCenter: o que a IA fez', () => {
   const entries = [
     e({ type: 'EXPENSE', amountCents: 12000, date: '2026-11-20', category: 'Energia', origin: 'ASSISTANT' }),
     e({ type: 'INCOME', amountCents: 50000, date: '2026-11-25', category: 'Vendas', origin: 'ASSISTANT', createdOn: '2026-11-28' }),
-    // Feito pela IA há mais de 30 dias: só conta no "desde sempre"
     e({ type: 'EXPENSE', amountCents: 9000, date: '2026-09-10', category: 'Energia', origin: 'ASSISTANT' }),
     e({ type: 'INCOME', amountCents: 999900, date: '2026-11-27', category: 'Vendas' }),
   ];
@@ -43,10 +42,8 @@ describe('aiCenter: sugestões', () => {
 
   it('despesa que subiu: últimos 30 dias contra a média dos 3 meses antes', () => {
     const entries = [
-      // R$ 300 por mês de agosto a outubro, R$ 600 em novembro
       ...['2026-08-05', '2026-09-05', '2026-10-05'].map((date) => e({ type: 'EXPENSE', amountCents: 30000, date, category: 'Frete' })),
       e({ type: 'EXPENSE', amountCents: 60000, date: '2026-11-15', category: 'Frete' }),
-      // Subiu pouco: fica de fora
       ...['2026-08-05', '2026-09-05', '2026-10-05'].map((date) => e({ type: 'EXPENSE', amountCents: 10000, date, category: 'Internet' })),
       e({ type: 'EXPENSE', amountCents: 11000, date: '2026-11-15', category: 'Internet' }),
       ...Array.from({ length: 4 }, (_, i) => e({ type: 'INCOME', amountCents: 500000, date: `2026-${String(8 + i).padStart(2, '0')}-01`, category: 'Vendas' })),

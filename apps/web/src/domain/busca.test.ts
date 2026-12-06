@@ -90,7 +90,6 @@ describe('buscar', () => {
 
 describe('proximosCompromissos', () => {
   it('traz o que está em aberto até 7 dias, do mais urgente ao mais distante', () => {
-    // Serviços (hoje) já foi pago; Tesouro está a mais de 7 dias
     expect(proximosCompromissos(todos).map((i) => i.titulo)).toEqual([
       'Contador', 'Renovar domínio', 'Pagar DAS', 'Energia',
     ]);

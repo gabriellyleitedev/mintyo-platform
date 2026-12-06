@@ -27,7 +27,6 @@ describe('textoParaCentavos', () => {
   );
 
   it('não sofre com imprecisão de ponto flutuante', () => {
-    // parseFloat("1.005") * 100 = 100.49999999999999
     expect(textoParaCentavos('1,01')).toBe(101);
     expect(textoParaCentavos('0,29')).toBe(29);
   });
@@ -58,7 +57,6 @@ describe('conversões', () => {
   });
 
   it('formatarCentavos usa o padrão brasileiro', () => {
-    // Intl usa espaço não separável entre "R$" e o número
     expect(formatarCentavos(150050).replace(/\s/g, ' ')).toBe('R$ 1.500,50');
   });
 });

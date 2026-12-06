@@ -7,7 +7,6 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useAuth } from "@/context/AuthContext";
 import { Linha, estiloBotaoPerigo, estiloCampo } from "./pecas";
 
-// Excluir a conta de vez. A API pede a senha de novo: uma sessão aberta sozinha não basta.
 export default function ExcluirConta() {
     const { demo, sair } = useAuth();
     const [aberto, setAberto] = useState(false);
@@ -33,7 +32,6 @@ export default function ExcluirConta() {
             return;
         }
         toast.success("Conta excluída");
-        // A conta não existe mais: só limpa o cookie e o que ficou neste aparelho
         await sair();
     };
 

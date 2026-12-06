@@ -23,7 +23,6 @@ const HORIZONTES: { id: Horizon; rotulo: string }[] = [
   { id: 180, rotulo: '6 meses' },
 ];
 
-// `alvo`: nome do botão para o Assistente tocar nele (data-assistente)
 function Pilulas<T extends string | number>({ opcoes, valor, aoTrocar, rotulo, alvo }: { opcoes: { id: T; rotulo: string }[]; valor: T; aoTrocar: (v: T) => void; rotulo: string; alvo: (id: T) => string }) {
   return (
     <div role="group" aria-label={rotulo} className="inline-flex p-1 rounded-full bg-fg/[0.05] border border-line">
@@ -63,7 +62,6 @@ function SemLancamentos() {
 function Fluxo({ f, horizonte, aoTrocarHorizonte, carregandoOutro }: { f: Forecast; horizonte: Horizon; aoTrocarHorizonte: (h: Horizon) => void; carregandoOutro: boolean }) {
   return (
     <div className={`flex flex-col gap-6 pt-2 transition-opacity ${carregandoOutro ? 'opacity-60' : ''}`}>
-      {/* Nasce quando os dados chegam (a entrada da página já terminou); título à esquerda, como no modelo */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
@@ -96,7 +94,6 @@ function Fluxo({ f, horizonte, aoTrocarHorizonte, carregandoOutro }: { f: Foreca
   );
 }
 
-// Fluxo de Caixa Projetado: o saldo dia a dia daqui até 6 meses, pronto da API
 const FluxoProjetado = () => {
   const [horizonte, setHorizonte] = useState<Horizon>(90);
   const consulta = useFluxo(horizonte);

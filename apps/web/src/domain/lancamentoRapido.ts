@@ -1,4 +1,3 @@
-// Lançamento rápido: a pessoa descreve o lançamento como falaria e o Mintyo preenche o resto.
 
 import {
   BANCOS_SUGERIDOS,
@@ -15,12 +14,10 @@ import { normalizar } from './busca';
 import { somarDias } from './resumo';
 import { contaRecente, ordenarRecentes, ultimoDaCategoria } from './extrato';
 
-/** De onde veio cada informação: dita na frase, aprendida do histórico ou padrão */
 export type Origem = 'frase' | 'historico' | 'padrao';
 
 export interface Rascunho {
   tipo: TipoLancamento;
-  /** null = a frase ainda não tem valor (não dá para salvar) */
   valor: Centavos | null;
   data: DataISO;
   categoria: string;
@@ -36,14 +33,12 @@ interface Token {
   usado: boolean;
 }
 
-// Palavras que indicam o tipo (já normalizadas: sem acento, minúsculas)
 const PALAVRAS_TIPO: Record<TipoLancamento, readonly string[]> = {
   Entrada: ['recebi', 'recebido', 'recebida', 'receber', 'recebimento', 'vendi', 'venda', 'entrou', 'entrada', 'ganhei', 'faturei'],
   Saída: ['paguei', 'pagar', 'pagamento', 'gastei', 'gasto', 'comprei', 'compra', 'saiu', 'saida', 'despesa', 'boleto', 'conta'],
   Investimento: ['investi', 'investir', 'investimento', 'apliquei', 'aplicar', 'aplicacao', 'aporte', 'guardei'],
 };
 
-// Ações já feitas (passado) e futuras/pendentes
 const REALIZADO = ['recebi', 'recebido', 'recebida', 'paguei', 'pago', 'paga', 'gastei', 'comprei', 'vendi', 'entrou', 'saiu', 'investi', 'apliquei', 'guardei', 'faturei', 'ganhei'];
 const PENDENTE = ['pendente', 'receber', 'pagar', 'vence', 'vencimento', 'agendado', 'agendar', 'aplicar', 'investir', 'previsto'];
 
@@ -56,10 +51,8 @@ const METODOS: Record<string, MetodoPagamento> = {
   especie: 'Dinheiro',
 };
 
-// Palavras de ligação removidas das pontas da categoria
 const LIGACAO = new Set(['de', 'do', 'da', 'dos', 'das', 'no', 'na', 'nos', 'nas', 'em', 'com', 'pro', 'pra', 'para', 'o', 'a', 'os', 'as', 'um', 'uma', 'e', 'ao', 'via', 'pelo', 'pela', 'reais', 'real', 'r$', 'valor', 'de']);
 
-// Palavras de banco genéricas demais para identificar a conta sozinhas
 const PALAVRAS_GENERICAS_BANCO = new Set(['banco', 'bank', 'pj', 'conta']);
 
 const NUMERO = /^(?:r\$)?(\d[\d.,]*)(k|mil)?$/;
@@ -79,7 +72,6 @@ function montarData(ano: number, mes: number, dia: number): DataISO | null {
   return isDataValida(ano, mes, dia) ? `${ano}-${doisDigitos(mes)}-${doisDigitos(dia)}` : null;
 }
 
-/** Procura a data na frase e marca as palavras usadas. */
 function extrairData(tokens: Token[], hoje: DataISO): DataISO | null {
   const [anoHoje, mesHoje] = hoje.split('-').map(Number);
 
@@ -87,7 +79,6 @@ function extrairData(tokens: Token[], hoje: DataISO): DataISO | null {
     const t = tokens[i];
     if (t.usado) continue;
 
-    // 25/11 ou 25/11/2026 (ou 25/11/26)
     const barra = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?$/.exec(t.norm);
     if (barra) {
       const ano = barra[3] ? Number(barra[3].length === 2 ? `20${barra[3]}` : barra[3]) : anoHoje;
@@ -99,7 +90,6 @@ function extrairData(tokens: Token[], hoje: DataISO): DataISO | null {
       }
     }
 
-    // "dia 5": dia deste mês
     if (t.norm === 'dia' && /^\d{1,2}$/.test(tokens[i + 1]?.norm ?? '')) {
       const data = montarData(anoHoje, mesHoje, Number(tokens[i + 1].norm));
       if (data) {
@@ -124,7 +114,6 @@ function extrairData(tokens: Token[], hoje: DataISO): DataISO | null {
   return null;
 }
 
-/** Procura o valor ("2.200", "189,90", "R$ 50", "1,5 mil", "2k") e marca as palavras usadas. */
 function extrairValor(tokens: Token[]): Centavos | null {
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
@@ -147,13 +136,11 @@ function extrairValor(tokens: Token[]): Centavos | null {
   return null;
 }
 
-// Marca e devolve o tipo indicado por alguma palavra da frase.
 function extrairTipo(tokens: Token[]): TipoLancamento | null {
   let achado: TipoLancamento | null = null;
   for (const t of tokens) {
     for (const [tipo, palavras] of Object.entries(PALAVRAS_TIPO) as [TipoLancamento, readonly string[]][]) {
       if (!palavras.includes(t.norm)) continue;
-      // "conta" só é palavra de tipo quando nada mais indicou o tipo
       if (t.norm === 'conta' && achado) continue;
       t.usado = true;
       achado ??= tipo;
@@ -162,12 +149,10 @@ function extrairTipo(tokens: Token[]): TipoLancamento | null {
   return achado;
 }
 
-/** true = já aconteceu, false = vai acontecer, null = a frase não diz. */
 function extrairIntencao(tokens: Token[]): boolean | null {
   let intencao: boolean | null = null;
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
-    // "a pagar", "a receber"
     if (t.norm === 'a' && (tokens[i + 1]?.norm === 'pagar' || tokens[i + 1]?.norm === 'receber')) {
       t.usado = true;
       return false;
@@ -192,7 +177,6 @@ function extrairMetodo(tokens: Token[]): MetodoPagamento | null {
   return null;
 }
 
-/** Conta citada na frase ("no nubank", "itaú"), entre as conhecidas. */
 function extrairConta(tokens: Token[], contasConhecidas: readonly string[]): string | null {
   for (const conta of contasConhecidas) {
     const chaves = normalizar(conta).split(' ').filter((p) => p.length >= 2 && !PALAVRAS_GENERICAS_BANCO.has(p));
@@ -205,7 +189,6 @@ function extrairConta(tokens: Token[], contasConhecidas: readonly string[]): str
   return null;
 }
 
-/** O que sobrou da frase, sem as palavras de ligação das pontas. */
 function sobra(tokens: Token[]): string {
   const livres = tokens.filter((t) => !t.usado);
   while (livres.length && LIGACAO.has(livres[0].norm)) livres.shift();
@@ -213,32 +196,27 @@ function sobra(tokens: Token[]): string {
   return livres.map((t) => t.original).join(' ');
 }
 
-/** Casa o texto livre com uma categoria já usada (mesma grafia do histórico). */
 function categoriaConhecida(texto: string, categorias: readonly string[]): string | null {
   const alvo = normalizar(texto);
   if (!alvo) return null;
   const exata = categorias.find((c) => normalizar(c) === alvo);
   if (exata) return exata;
-  // "conta de energia elétrica" -> "Energia" (categoria inteira dentro do texto)
   const contidas = categorias
     .filter((c) => ` ${alvo} `.includes(` ${normalizar(c)} `))
     .sort((a, b) => b.length - a.length);
   if (contidas[0]) return contidas[0];
-  // "alug" -> "Aluguel" (começo de uma categoria, a partir de 4 letras)
   if (alvo.length >= 4) return categorias.find((c) => normalizar(c).startsWith(alvo)) ?? null;
   return null;
 }
 
 const comMaiuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
-/** O que usar quando nem a frase nem o histórico dizem (vem de Configurações) */
 export interface PadroesLancamento {
   metodo: MetodoPagamento;
   conta: string;
   bancos: readonly string[];
 }
 
-/** Interpreta a frase e completa o lançamento com o histórico. */
 export function interpretarFrase(frase: string, hoje: DataISO, historico: readonly Lancamento[], padroes?: PadroesLancamento): Rascunho {
   const tokens = tokenizar(frase);
   const recentes = [...historico].sort(ordenarRecentes);
@@ -259,7 +237,6 @@ export function interpretarFrase(frase: string, hoje: DataISO, historico: readon
   const categoria = categoriaHistorico ?? comMaiuscula(textoLivre);
   const anterior = categoria ? ultimoDaCategoria(historico, categoria) : null;
 
-  // Tipo: frase > histórico da categoria > verbo de recebimento > Saída
   const tipo: TipoLancamento = tipoDaFrase ?? anterior?.tipo ?? (/^cliente\b/.test(normalizar(categoria)) ? 'Entrada' : 'Saída');
   const origemTipo: Origem = tipoDaFrase ? 'frase' : anterior ? 'historico' : 'padrao';
 
@@ -269,7 +246,6 @@ export function interpretarFrase(frase: string, hoje: DataISO, historico: readon
     : contaDaFrase ?? (anterior && anterior.metodo !== 'Dinheiro' ? anterior.conta : null) ?? (padroes ? padroes.conta : contaRecente(historico) ?? BANCOS_SUGERIDOS[0]);
 
   const dataFinal = data ?? hoje;
-  // Sem "paguei"/"a pagar" na frase, a data decide: futuro ainda vai acontecer
   const realizado = intencao ?? dataFinal <= hoje;
 
   return {

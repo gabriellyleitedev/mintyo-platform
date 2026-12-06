@@ -1,4 +1,3 @@
-// Cálculos da Visão Geral. Mesmas regras de apps/web/src/domain/resumo.ts.
 import { addDays, diffInDays, type IsoDate } from './dates.js';
 import type { Cents } from './money.js';
 
@@ -13,10 +12,8 @@ const isCompleted = (entry: LedgerEntry) => entry.status === 'COMPLETED';
 const isPending = (entry: LedgerEntry) => entry.status === 'PENDING';
 const signed = (entry: LedgerEntry): Cents => (entry.type === 'INCOME' ? entry.amountCents : -entry.amountCents);
 
-/** Efeito no caixa de um lançamento realizado: entrada soma, saída e investimento subtraem. */
 export const cashEffect = (entry: LedgerEntry): Cents => (isCompleted(entry) ? signed(entry) : 0);
 
-/** Saldo em caixa ao final do dia `date` (inclusive). */
 export function balanceAt(entries: readonly LedgerEntry[], date: IsoDate): Cents {
   return entries.reduce((sum, entry) => (entry.date <= date ? sum + cashEffect(entry) : sum), 0);
 }
@@ -25,11 +22,9 @@ export interface PeriodTotals {
   income: Cents;
   expenses: Cents;
   investments: Cents;
-  /** entradas − saídas (investimento não é despesa) */
   result: Cents;
 }
 
-/** Totais realizados entre `start` e `end` (inclusive). */
 export function periodTotals(entries: readonly LedgerEntry[], start: IsoDate, end: IsoDate): PeriodTotals {
   const totals = { income: 0, expenses: 0, investments: 0 };
   for (const entry of entries) {
@@ -44,11 +39,9 @@ export function periodTotals(entries: readonly LedgerEntry[], start: IsoDate, en
 export interface BalancePoint {
   date: IsoDate;
   balance: Cents;
-  /** Movimento líquido do dia */
   movement: Cents;
 }
 
-/** Saldo ao final de cada um dos últimos `days` dias, terminando em `today`. */
 export function balanceSeries(entries: readonly LedgerEntry[], today: IsoDate, days: number): BalancePoint[] {
   const start = addDays(today, -(days - 1));
   let balance = balanceAt(entries, addDays(start, -1));
@@ -67,7 +60,6 @@ export function balanceSeries(entries: readonly LedgerEntry[], today: IsoDate, d
   });
 }
 
-/** Saldo daqui a `days` dias: saldo atual + pendências até lá (inclusive as atrasadas). */
 export function projectedBalance(entries: readonly LedgerEntry[], today: IsoDate, days: number): Cents {
   const limit = addDays(today, days);
   const pending = entries.filter((e) => isPending(e) && e.date <= limit).reduce((sum, e) => sum + signed(e), 0);
@@ -82,7 +74,6 @@ export interface PendingGroup<T> {
 export interface PendingByUrgency<T> {
   overdue: PendingGroup<T>;
   dueToday: PendingGroup<T>;
-  /** Vencem nos próximos 7 dias, sem contar hoje */
   next7Days: PendingGroup<T>;
 }
 
@@ -103,33 +94,25 @@ export function pendingByUrgency<T extends LedgerEntry>(entries: readonly T[], t
 
 export interface WeekDay {
   date: IsoDate;
-  /** Entrou e saiu de verdade (pago/recebido) */
   income: Cents;
   expenses: Cents;
-  /** Ainda a receber e a pagar nesse dia */
   plannedIncome: Cents;
   plannedExpenses: Cents;
 }
 
 export interface WeekSummary {
-  /** Segunda-feira da semana */
   start: IsoDate;
-  /** Domingo */
   end: IsoDate;
   income: Cents;
   expenses: Cents;
-  /** entradas − saídas (investimento fica de fora, como no mês) */
   result: Cents;
   plannedIncome: Cents;
   plannedExpenses: Cents;
-  /** Segunda a domingo */
   days: WeekDay[];
 }
 
-/** Segunda-feira da semana de `date` */
 export const weekStart = (date: IsoDate): IsoDate => addDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
 
-/** A semana (segunda a domingo) que contém `date`: o que entrou, saiu e ainda está previsto, dia a dia. */
 export function weekSummary(entries: readonly LedgerEntry[], date: IsoDate): WeekSummary {
   const start = weekStart(date);
   const days: WeekDay[] = Array.from({ length: 7 }, (_, i) => ({ date: addDays(start, i), income: 0, expenses: 0, plannedIncome: 0, plannedExpenses: 0 }));

@@ -24,7 +24,6 @@ interface ThemeProviderProps {
 export function ThemeProvider({ children }: ThemeProviderProps) {
   const [tema, setTema] = useState<Tema>(temaInicial);
 
-  // useLayoutEffect: troca o atributo antes do navegador pintar a tela
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = tema;
     salvarStorage(STORAGE_KEYS.tema, tema);

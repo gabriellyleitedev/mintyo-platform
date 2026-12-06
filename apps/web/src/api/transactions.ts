@@ -1,4 +1,3 @@
-// Ponte entre a API (inglês, centavos, ids de banco/categoria) e o modelo das telas (Lancamento).
 import { dataISOParaBR } from '@/domain/datas';
 import { reaisParaCentavos } from '@/domain/dinheiro';
 import { CONTA_ESPECIE, statusDoTipo, type Lancamento, type MetodoPagamento, type TipoLancamento } from '@/types/lancamento';
@@ -35,8 +34,6 @@ const origemDe = (l: Lancamento) => (l.origem === 'assistente' ? { origin: 'ASSI
 
 const isRealizado = (l: Lancamento) => l.status === 'Pago' || l.status === 'Executado';
 
-// Banco, categoria e contato vêm pelo nome; a API devolve o cadastro que já existe ou cria um novo.
-// Contato e descrição só vão quando a tela sabe deles: um formulário que não os mostra não apaga nada.
 async function toInput(l: Lancamento): Promise<TransactionInput> {
   const especie = l.metodo === 'Dinheiro';
   const contato = l.contato?.trim();
@@ -60,7 +57,6 @@ async function toInput(l: Lancamento): Promise<TransactionInput> {
 
 const PAGE_SIZE = 100;
 
-// Busca todas as páginas: a primeira diz o total, as outras vêm em paralelo.
 export async function fetchAllTransactions(signal?: AbortSignal): Promise<Transaction[]> {
   const page = (n: number) => api<TransactionPage>('/transactions', { query: { page: n, pageSize: PAGE_SIZE }, signal });
   const first = await page(1);
@@ -77,7 +73,6 @@ export async function updateTransaction(l: Lancamento): Promise<Transaction> {
   return api<Transaction>(`/transactions/${l.id}`, { method: 'PATCH', body: await toInput(l) });
 }
 
-// Troca a lista inteira (renomear categoria, apagar todos, restaurar cópia, desfazer). Banco e categoria vão pelo nome.
 export function replaceTransactions(lista: readonly Lancamento[]) {
   const items = lista.map((l) => {
     const especie = l.metodo === 'Dinheiro';

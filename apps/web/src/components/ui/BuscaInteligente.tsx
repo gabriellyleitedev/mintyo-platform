@@ -15,8 +15,6 @@ import {
 import type { Lancamento, TipoLancamento } from "@/types/lancamento";
 import { STORAGE_KEYS, lerStorage, salvarStorage } from "@/utils/storage";
 
-// Busca global (Ctrl+K, lupa do celular, botão da sidebar).
-
 interface BuscaInteligenteProps {
   isOpen: boolean;
   onClose: () => void;
@@ -28,8 +26,6 @@ export default function BuscaInteligente({ isOpen, ...props }: BuscaInteligenteP
   return <AnimatePresence>{isOpen && <PainelBusca {...props} />}</AnimatePresence>;
 }
 
-// ---------------------------------------------------------------------------
-
 type Filtro = "tudo" | "lancamento" | "tela";
 const FILTROS: { id: Filtro; rotulo: string }[] = [
   { id: "tudo", rotulo: "Tudo" },
@@ -37,13 +33,11 @@ const FILTROS: { id: Filtro; rotulo: string }[] = [
   { id: "tela", rotulo: "Telas" },
 ];
 
-/** Uma linha selecionável da lista (tela, atalho, lançamento, lembrete, busca recente) */
 interface Linha {
   chave: string;
   icone: LucideIcon;
   titulo: string;
   detalhe?: string;
-  /** Lado direito: valor ou rótulo curto */
   direita?: ReactNode;
   tom?: "neutro" | "marca";
   aoEscolher: () => void;
@@ -74,13 +68,11 @@ const TITULO_MOMENTO: Record<Momento, string> = {
   passado: "Histórico",
 };
 
-// "2026-11-18" -> "18/11" (no ano atual) ou "18/11/2025"
 function dataCurta(iso: string, anoAtual: string) {
   const [ano, mes, dia] = iso.split("-");
   return ano === anoAtual ? `${dia}/${mes}` : `${dia}/${mes}/${ano}`;
 }
 
-// "há 3 dias", "em 2 dias", "amanhã"...
 function distancia(dias: number) {
   if (dias === 0) return "hoje";
   if (dias === 1) return "amanhã";
@@ -97,7 +89,6 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
   const hoje = dataLocalISO();
   const anoAtual = hoje.slice(0, 4);
 
-  // (o React Compiler memoriza estes cálculos: só refazem quando os dados ou o termo mudam)
   const indice = indexarLancamentos(lancamentos, hoje);
 
   const palavras = palavrasDoTermo(termo);
@@ -105,7 +96,6 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
   const achados = buscar(indice, termo);
   const emAberto = proximosCompromissos(indice).slice(0, 5);
 
-  // ----- ações -----
   const fechar = onClose;
   const ir = (href: string) => { void navigate(href); fechar(); };
   const lembrarTermo = () => {
@@ -145,7 +135,6 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
     chave: `t-${n.href}`, icone: n.icon, titulo: n.name, detalhe: "Tela", aoEscolher: () => { lembrarTermo(); ir(n.href); },
   }));
 
-  // ----- grupos exibidos -----
   const grupos = ((): Grupo[] => {
     if (!temTermo) {
       const g: Grupo[] = [];
@@ -177,7 +166,6 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
     }
     if (filtro !== "tela") {
       const itens = achados.filter((i) => filtro === "tudo" || i.grupo === filtro);
-      // Do mais urgente ao histórico: atrasados, hoje, próximos (do mais perto), histórico (do mais recente)
       for (const momento of ["atrasado", "hoje", "proximo", "passado"] as const) {
         const doMomento = itens.filter((i) => i.momento === momento).sort((a, b) => (momento === "proximo" ? a.dias - b.dias : b.dias - a.dias));
         if (!doMomento.length) continue;
@@ -197,30 +185,25 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
     return g;
   })();
 
-  // "Quanto gastei com energia?": totais do que foi encontrado
   const resumo = resumirAchados(filtro === "tudo" || filtro === "lancamento" ? achados : []);
 
-  // Contagem por filtro (chips)
   const contagem: Record<Filtro, number | undefined> = {
     tudo: undefined,
     lancamento: achados.filter((i) => i.grupo === "lancamento").length,
     tela: telas.filter((t) => casa(normalizar(t.titulo), palavras)).length,
   };
 
-  // Linhas de cada grupo (rodapé incluso) e a posição corrida delas, para o teclado
   const linhasDo = (g: Grupo) => (g.rodape ? [...g.linhas, g.rodape] : g.linhas);
   const todas = grupos.flatMap(linhasDo);
   const inicioDoGrupo = grupos.map((_, gi) => grupos.slice(0, gi).reduce((soma, g) => soma + linhasDo(g).length, 0));
   const indiceAtivo = Math.min(ativo, Math.max(0, todas.length - 1));
 
-  // Novo termo ou filtro: volta para a primeira linha
   const [chaveLista, setChaveLista] = useState(`${termo}|${filtro}`);
   if (chaveLista !== `${termo}|${filtro}`) {
     setChaveLista(`${termo}|${filtro}`);
     setAtivo(0);
   }
 
-  // Mantém a linha ativa visível ao navegar pelo teclado
   useEffect(() => {
     listaRef.current?.querySelector(`[data-indice="${indiceAtivo}"]`)?.scrollIntoView({ block: "nearest" });
   }, [indiceAtivo]);
@@ -239,7 +222,6 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
 
   return (
     <div className="fixed inset-0 z-[9999]">
-      {/* Fundo: a tela continua visível, só desfocada */}
       <motion.div
         aria-hidden="true"
         onClick={fechar}
@@ -260,7 +242,6 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
           md:inset-auto md:top-[12vh] md:left-1/2 md:-translate-x-1/2 md:w-[min(640px,calc(100vw-48px))] md:max-h-[72vh]
           md:rounded-[24px] md:vidro overflow-hidden"
       >
-        {/* CAMPO */}
         <div className="flex items-center gap-3 px-4 md:px-5 h-16 shrink-0 pt-[env(safe-area-inset-top)] md:pt-0 border-b border-line">
           <Search size={18} strokeWidth={1.75} className="text-fg-muted shrink-0" />
           <input
@@ -293,7 +274,6 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
           <kbd className="hidden md:inline-flex items-center h-6 px-1.5 rounded-md border border-line text-[11px] text-fg-subtle font-sans">Esc</kbd>
         </div>
 
-        {/* FILTROS (só com termo) */}
         {temTermo && (
           <div className="flex gap-1.5 px-4 md:px-5 py-2.5 border-b border-line overflow-x-auto shrink-0 [scrollbar-width:none]">
             {FILTROS.map((f) => {
@@ -317,7 +297,6 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
           </div>
         )}
 
-        {/* RESUMO do que foi encontrado (2+ lançamentos) */}
         {temTermo && resumo.quantidade >= 2 && (
           <div className="flex items-center gap-x-5 gap-y-1 flex-wrap px-5 py-2.5 border-b border-line text-[11px] text-fg-subtle shrink-0">
             <span><span className="text-fg font-medium tabular-nums">{resumo.quantidade}</span> lançamentos</span>
@@ -327,7 +306,6 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
           </div>
         )}
 
-        {/* RESULTADOS */}
         <div ref={listaRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 md:px-2.5 py-2">
           {temTermo && todas.length === 0 ? (
             <div className="flex flex-col items-center text-center px-6 py-12">
@@ -401,7 +379,6 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
           )}
         </div>
 
-        {/* RODAPÉ (computador): atalhos do teclado */}
         <div className="hidden md:flex items-center gap-4 px-5 h-10 shrink-0 border-t border-line text-[11px] text-fg-subtle">
           <span className="flex items-center gap-1.5"><Tecla>↑</Tecla><Tecla>↓</Tecla> navegar</span>
           <span className="flex items-center gap-1.5"><Tecla>↵</Tecla> abrir</span>
@@ -417,10 +394,8 @@ function Tecla({ children }: { children: ReactNode }) {
   return <kbd className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded border border-line text-[10px] font-sans text-fg-muted">{children}</kbd>;
 }
 
-/** Realça no texto os trechos que casam com a busca (ignorando acento e maiúscula) */
 function Destaque({ texto, palavras }: { texto: string; palavras: readonly string[] }) {
   if (palavras.length === 0) return <>{texto}</>;
-  // Normaliza letra a letra para manter as posições do texto original
   const base = Array.from(texto).map((c) => normalizar(c) || c).join("");
   if (base.length !== texto.length) return <>{texto}</>;
   const marcado = new Array<boolean>(texto.length).fill(false);

@@ -1,4 +1,3 @@
-// Operações sobre os dados do usuário usadas em Configurações
 
 import { normalizar } from './busca';
 import { isOneOf, isRecord, textoOuVazio as texto, chaveAtual } from '@/utils/storage';
@@ -7,8 +6,6 @@ import { METODOS_PAGAMENTO, STATUS_INVESTIMENTO, STATUS_PAGAMENTO, TIPOS_LANCAME
 import { isDataISO } from './datas';
 import { compararIdsDesc, novoIdLancamento } from '@/utils/id';
 
-// ---------- Cópia de segurança ----------
-
 const MARCA_BACKUP = 'mintyo-backup';
 const MARCA_BACKUP_ANTIGA = 'treeyo-backup';
 
@@ -16,7 +13,6 @@ export interface Backup {
   tipo: typeof MARCA_BACKUP;
   versao: 1;
   criadoEm: string;
-  /** Conteúdo de cada chave do storage, já interpretado como JSON */
   dados: Record<string, unknown>;
 }
 
@@ -24,7 +20,6 @@ export function montarBackup(dados: Record<string, unknown>, agora = new Date())
   return { tipo: MARCA_BACKUP, versao: 1, criadoEm: agora.toISOString(), dados };
 }
 
-/** Lê o arquivo de cópia; null se não for uma cópia do Mintyo. */
 export function lerBackup(texto: string): Backup | null {
   try {
     const obj: unknown = JSON.parse(texto);
@@ -35,13 +30,10 @@ export function lerBackup(texto: string): Backup | null {
   }
 }
 
-// ---------- Lançamentos da cópia ----------
-
 const STATUS_VALIDOS = [...STATUS_PAGAMENTO, ...STATUS_INVESTIMENTO];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const nomeLimpo = (valor: unknown, padrao: string) => texto(valor).replace(/\s+/g, ' ').trim().slice(0, 60) || padrao;
 
-// Cópias antigas (antes da API) têm id numérico (o instante do cadastro) e valor em reais
 function lancamentoDaCopia(item: unknown): Lancamento | null {
   if (!isRecord(item)) return null;
   const { id, tipo, status, metodo, valor } = item;
@@ -64,10 +56,8 @@ function lancamentoDaCopia(item: unknown): Lancamento | null {
   };
 }
 
-/** Lançamentos válidos de uma cópia; itens estragados ou repetidos ficam de fora. */
 export function lancamentosDaCopia(dados: unknown): Lancamento[] {
   if (!Array.isArray(dados)) return [];
-  // Repetido pelo id da cópia (o id antigo ganha um final aleatório ao virar UUID)
   const vistos = new Set<string>();
   const lista: Lancamento[] = [];
   for (const item of dados) {
@@ -81,13 +71,10 @@ export function lancamentosDaCopia(dados: unknown): Lancamento[] {
   return lista;
 }
 
-// ---------- Planilha ----------
-
 const STATUS_PLANILHA: Record<string, string> = { Pago: 'Pago/Recebido', Pendente: 'A pagar/receber', Executado: 'Investido', Agendado: 'Vai investir' };
 
 const celula = (valor: string) => (/[";\n\r]/.test(valor) ? `"${valor.replace(/"/g, '""')}"` : valor);
 
-// Planilha CSV no padrão brasileiro do Excel
 export function lancamentosParaCsv(lancamentos: readonly Lancamento[]): string {
   const cabecalho = ['Data', 'Tipo', 'Descrição', 'Valor (R$)', 'Situação', 'Forma de pagamento', 'Banco'];
   const linhas = [...lancamentos]
@@ -104,15 +91,12 @@ export function lancamentosParaCsv(lancamentos: readonly Lancamento[]): string {
   return '﻿' + [cabecalho.join(';'), ...linhas].join('\r\n');
 }
 
-// ---------- Categorias ----------
-
 export interface CategoriaResumo {
   nome: string;
   tipo: TipoLancamento;
   vezes: number;
 }
 
-/** Categorias de cada tipo com quantas vezes foram usadas (mais usadas primeiro). */
 export function categoriasComContagem(lancamentos: readonly Lancamento[]): CategoriaResumo[] {
   const mapa = new Map<string, CategoriaResumo>();
   for (const l of lancamentos) {
@@ -126,7 +110,6 @@ export function categoriasComContagem(lancamentos: readonly Lancamento[]): Categ
   return [...mapa.values()].sort((a, b) => b.vezes - a.vezes || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
 
-// Troca o nome de uma categoria em todos os lançamentos do tipo (sem diferenciar acento/maiúscula).
 export function renomearCategoria(lancamentos: readonly Lancamento[], tipo: TipoLancamento, de: string, para: string): Lancamento[] {
   const chave = normalizar(de);
   const novo = para.trim();
@@ -134,9 +117,6 @@ export function renomearCategoria(lancamentos: readonly Lancamento[], tipo: Tipo
   return lancamentos.map((l) => (l.tipo === tipo && normalizar(l.categoria) === chave ? { ...l, categoria: novo } : l));
 }
 
-// ---------- Saldo inicial ----------
-
-/** Categoria do lançamento que representa o dinheiro que já existia ao começar */
 export const CATEGORIA_SALDO_INICIAL = 'Saldo inicial';
 
 export function encontrarSaldoInicial(lancamentos: readonly Lancamento[]): Lancamento | null {

@@ -7,7 +7,6 @@ import { cn } from '@/site/componentes/cn';
 import { ACESSO } from '@/site/textos';
 
 const C = ACESSO.codigo;
-// A API manda no máximo um código por minuto
 const ESPERA_REENVIO = 60;
 const vazio = () => Array.from({ length: TAMANHO_CODIGO }, () => '');
 
@@ -21,7 +20,6 @@ interface PassoCodigoProps {
   aoVoltar?: () => void;
 }
 
-// Seis caixas para o código enviado por e-mail (confirmar a conta ou destravar o login).
 export default function PassoCodigo({ email, titulo, subtitulo, botao, aoConfirmar, aoReenviar, aoVoltar }: PassoCodigoProps) {
   const [digitos, setDigitos] = useState(vazio);
   const [erro, setErro] = useState('');

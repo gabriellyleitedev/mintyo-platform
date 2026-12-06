@@ -1,7 +1,5 @@
 import type { Variants } from 'framer-motion';
 
-// Variants do framer-motion usadas na entrada das páginas.
-
 export const containerVariants: Variants = {
   hidden: { opacity: 0 },
   visible: {
@@ -15,7 +13,6 @@ export const itemVariants: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
 };
 
-/** Bloco que surge ao entrar na tela durante a rolagem */
 export function revelarAoRolar(ordem = 0) {
   return {
     initial: { opacity: 0, y: 48, scale: 0.97 },
@@ -25,7 +22,6 @@ export function revelarAoRolar(ordem = 0) {
   };
 }
 
-// Igual ao itemVariants, com deslocamento menor
 export const itemVariantsSutil: Variants = {
   hidden: { opacity: 0, y: 20 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },

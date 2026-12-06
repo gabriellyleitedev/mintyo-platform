@@ -34,25 +34,19 @@ export interface Overview {
   date: IsoDate;
   hasTransactions: boolean;
   balance: Cents;
-  /** Quanto o saldo mudou desde o fim do mês anterior */
   monthChange: Cents;
   month: PeriodTotals;
-  /** Saldo dos últimos 30 dias; os gráficos de 7 e 14 dias são o final desta lista */
   balanceSeries: BalancePoint[];
   pending: PendingByUrgency<TransactionResponse>;
   recent: TransactionResponse[];
-  /** A semana do dia pedido e a anterior (segunda a domingo) */
   week: { current: WeekSummary; previous: WeekSummary };
 }
 
 export interface ResultResponse extends MonthResult {
-  /** Mês de hoje no fuso do usuário (a tela não avança além dele) */
   currentMonth: IsoMonth;
-  /** Mês do lançamento mais antigo; null quando não há nenhum */
   firstMonth: IsoMonth | null;
 }
 
-/** Embrulhado para o "sem lançamentos" chegar como JSON (null puro sairia sem corpo) */
 export interface JourneyResponse {
   journey: Journey | null;
 }
@@ -61,7 +55,6 @@ export interface JourneyResponse {
 export class DashboardService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Lançamentos ativos com categoria, banco e forma de pagamento (jornada e previsão). */
   private async categorizedEntries(userId: string): Promise<JourneyEntry[]> {
     const rows = await this.prisma.transaction.findMany({
       where: { userId, deletedAt: null },
@@ -81,7 +74,6 @@ export class DashboardService {
     }));
   }
 
-  /** Fluxo de caixa projetado: saldo dia a dia até `horizon` dias, com o grau de certeza de cada parte. */
   async forecast(userId: string, horizon: Horizon): Promise<Forecast> {
     const settings = await this.prisma.userSettings.findUnique({
       where: { userId },
@@ -91,7 +83,6 @@ export class DashboardService {
     return forecast(await this.categorizedEntries(userId), today, horizon);
   }
 
-  /** Jornada desde o primeiro lançamento até hoje; null quando ainda não há lançamentos. */
   async journey(userId: string): Promise<JourneyResponse> {
     const settings = await this.prisma.userSettings.findUnique({ where: { userId }, select: { timezone: true } });
     const today = todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
@@ -128,7 +119,6 @@ export class DashboardService {
     return todayBoard(entries, today, forecast(categorized, today, 30).lowest);
   }
 
-  /** Central da IA: o que ela fez, o que sugere e o que espera aprovação. */
   async aiCenter(userId: string): Promise<AiCenter> {
     const settings = await this.prisma.userSettings.findUnique({ where: { userId }, select: { timezone: true } });
     const timezone = settings?.timezone ?? DEFAULT_TIMEZONE;
@@ -160,7 +150,6 @@ export class DashboardService {
     const month = requestedMonth ?? currentMonth;
     const active = { userId, deletedAt: null };
 
-    // O mês pedido e o anterior, só o que já foi pago/recebido
     const [rows, first] = await this.prisma.$transaction([
       this.prisma.transaction.findMany({
         where: {
@@ -197,7 +186,6 @@ export class DashboardService {
     const date = requestedDate ?? todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
     const active = { userId, deletedAt: null };
 
-    // Só as 4 colunas que as contas usam; pendências e últimos vêm completos, mas são poucos.
     const [rows, pendingRows, recentRows] = await this.prisma.$transaction([
       this.prisma.transaction.findMany({ where: active, select: { type: true, status: true, amountCents: true, date: true } }),
       this.prisma.transaction.findMany({

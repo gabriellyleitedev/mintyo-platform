@@ -25,7 +25,6 @@ function Variacao({ valor, bomQuandoSobe, className = '' }: { valor: number | nu
   );
 }
 
-/** Botão ↗ dos cartões: leva até a parte da tela que explica o número */
 function Seta({ alvo, rotulo, escuro = false }: { alvo: string; rotulo: string; escuro?: boolean }) {
   return (
     <button
@@ -43,7 +42,6 @@ function Cartoes({ r }: { r: MonthResult }) {
   const lucro = r.result >= 0;
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {/* Destaque: o lucro, no verde da marca */}
       <motion.section {...revelarAoRolar(0)} aria-label="Lucro do mês" className="relative overflow-hidden rounded-[22px] p-5 flex flex-col gap-3 sm:col-span-2 lg:col-span-1 cartao-invertido shadow-[0_16px_40px_-16px_var(--tema-sombra)]">
         <div className="relative flex items-start justify-between gap-3">
           <p className="text-sm font-medium opacity-60">{lucro ? 'Lucro do mês' : 'Prejuízo do mês'}</p>
@@ -76,7 +74,6 @@ function Cartoes({ r }: { r: MonthResult }) {
   );
 }
 
-
 function Secao({ titulo, secao, corBarra }: { titulo: string; secao: ResultSection; corBarra: string }) {
   return (
     <div>
@@ -88,7 +85,6 @@ function Secao({ titulo, secao, corBarra }: { titulo: string; secao: ResultSecti
         <p className="mt-2 text-xs text-fg-subtle">Nada neste mês.</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-2.5">
-          {/* Como a lista de Lançamentos */}
           {secao.byCategory.map((linha, i) => {
             const fatia = (linha.amount / secao.total) * 100;
             return (
@@ -128,20 +124,17 @@ function Secao({ titulo, secao, corBarra }: { titulo: string; secao: ResultSecti
 function Demonstrativo({ r, folhaRef }: { r: MonthResult; folhaRef: Ref<HTMLElement> }) {
   const lucro = r.result >= 0;
   return (
-    // Folha que sobe por cima do resto, como a lista da tela de Lançamentos (useFolhaSobreposta)
     <section
       ref={folhaRef}
       id="resultado-dre"
       aria-label="Resumo do mês"
       className="relative z-20 rounded-[28px] bg-card border border-line shadow-[0_-24px_48px_-12px_rgba(0,0,0,0.55)] scroll-mt-36 px-5 pb-5 pt-3 md:px-6 md:pb-6 flex flex-col gap-6 min-w-0"
     >
-      {/* Alça, como num bottom sheet */}
       <div aria-hidden="true" className="self-center w-10 h-1 rounded-full bg-fg/15 -mb-2" />
       <div>
         <h2 className="text-[15px] font-medium text-fg">Resumo do mês</h2>
         <p className="text-xs text-fg-subtle mt-0.5">Só o que já foi pago ou recebido.</p>
       </div>
-      {/* Receitas e despesas lado a lado no computador, uma embaixo da outra no celular */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
         <Secao titulo="Receitas" secao={r.income} corBarra="bg-[#8ccf1d]" />
         <Secao titulo="Gastos" secao={r.expenses} corBarra="bg-fg/35" />
@@ -176,10 +169,8 @@ const TIPO: Record<Insight['kind'], { rotulo: string; Icone: typeof Lightbulb }>
   'break-even': { rotulo: 'Para empatar', Icone: Target },
 };
 
-/** Colunas no computador: uma por frase, até 4 (classes fixas para o Tailwind achar) */
 const COLUNAS = ['', 'xl:grid-cols-1', 'xl:grid-cols-2', 'xl:grid-cols-3', 'xl:grid-cols-4'];
 
-// O que mudou: uma faixa de cartõezinhos, um por coisa que a Mintyo percebeu no mês.
 function RaioX({ r }: { r: MonthResult }) {
   if (r.insights.length === 0) return null;
   return (
@@ -211,14 +202,11 @@ function RaioX({ r }: { r: MonthResult }) {
   );
 }
 
-// Aba Análise: cartões no topo, o raio-x logo abaixo
 export default function Analise({ r }: { r: MonthResult }) {
   const { topoRef, folhaRef, estiloTopo, veu, desfocado } = useFolhaSobreposta();
   return (
     <div className="flex flex-col gap-6">
-      {/* Tudo de cima trava no lugar e fica para trás, desfocado, quando o Resumo do mês sobe */}
       <div ref={topoRef} style={estiloTopo} className="z-0">
-        {/* Véu que esconde o de trás conforme a folha sobe; o desfoque liga uma vez só */}
         <motion.div aria-hidden="true" style={{ opacity: veu }} className="pointer-events-none absolute inset-0 z-10 bg-surface rounded-[22px]" />
         <div className={`flex flex-col gap-6 transition-[filter] duration-500 ${desfocado ? 'blur-[4px]' : ''}`}>
           <Cartoes r={r} />

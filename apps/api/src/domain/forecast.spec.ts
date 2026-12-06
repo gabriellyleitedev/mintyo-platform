@@ -9,7 +9,6 @@ function e(partial: Partial<CategorizedEntry> & Pick<CategorizedEntry, 'type' | 
 
 const HOJE = '2026-11-26';
 
-// Agosto a novembro
 const base: CategorizedEntry[] = [
   ...['08', '09', '10', '11'].flatMap((m) => [
     e({ type: 'EXPENSE', amountCents: 100000, date: `2026-${m}-05`, category: 'Aluguel' }),
@@ -19,7 +18,6 @@ const base: CategorizedEntry[] = [
   e({ type: 'EXPENSE', amountCents: 20000, date: '2026-09-03', category: 'Material' }),
   e({ type: 'EXPENSE', amountCents: 40000, date: '2026-10-20', category: 'Material' }),
   e({ type: 'EXPENSE', amountCents: 30000, date: '2026-11-08', category: 'Material' }),
-  // confirmadas: uma atrasada e uma grande em dezembro
   e({ type: 'EXPENSE', amountCents: 5000, date: '2026-11-20', category: 'Gráfica', status: 'PENDING' }),
   e({ type: 'EXPENSE', amountCents: 200000, date: '2026-12-03', category: 'Fornecedor', status: 'PENDING' }),
 ];
@@ -28,7 +26,6 @@ describe('forecast', () => {
   const f = forecast(base, HOJE, 30);
 
   it('saldo de hoje só com o que já aconteceu', () => {
-    // 810000 vendas + 200000 cliente − 400000 aluguel − 90000 material
     expect(f.balance).toBe(520000);
     expect(f.until).toBe('2026-12-26');
     expect(f.days).toHaveLength(30);
@@ -36,7 +33,6 @@ describe('forecast', () => {
 
   it('estimado: média do dia a dia sem as contas fixas, com a faixa de variação', () => {
     expect(f.estimate).toEqual({ incomePerDay: 9000, expensesPerDay: 1000, basedOnDays: 90 });
-    // blocos de 30 dias: 8000, 7666,67 e 8333,33 por dia -> meia amplitude 333
     expect(f.days[9].high - f.days[9].balance).toBe(3330);
   });
 
@@ -80,7 +76,6 @@ describe('forecast', () => {
     expect(negativo).toMatchObject({ date: '2026-12-20', title: 'Saldo fica negativo em 20 dez' });
     expect(negativo.detail).toContain('Máquina');
   });
-
 
   it('placar: o que a previsão teria dito no começo de outubro contra o que aconteceu', () => {
     expect(f.accuracy).toEqual({ month: '2026-10', predicted: 96255, actual: 189000, percent: 72 });

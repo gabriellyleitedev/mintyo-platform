@@ -11,8 +11,6 @@ import { ABA_TIPO } from "@/features/lancamentos/textos";
 import { METODOS_PAGAMENTO, TIPOS_LANCAMENTO, type TipoLancamento } from "@/types/lancamento";
 import { Linha, Secao, Segmentado, estiloBotao, estiloCampo } from "./pecas";
 
-// Padrões dos formulários, bancos e categorias.
-
 const ROTULO_METODO = { Pix: "Pix", Débito: "Cartão de débito", Crédito: "Cartão de crédito", Dinheiro: "Dinheiro vivo" } as const;
 
 export function SecaoPadroes() {
@@ -114,7 +112,6 @@ export function SecaoCategorias() {
     const { lancamentos, substituirLancamentos } = useLancamentos();
     const [tipo, setTipo] = useState<TipoLancamento>("Saída");
     const [editando, setEditando] = useState<{ de: string; para: string } | null>(null);
-    // Mostra as mais usadas; o resto abre num toque (sem rolagem dentro do cartão)
     const [verTodas, setVerTodas] = useState(false);
 
     const todas = useMemo(() => categoriasComContagem(lancamentos), [lancamentos]);

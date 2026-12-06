@@ -8,7 +8,6 @@ import { ResendMailer } from './resend.mailer.js';
 
 type MailEnv = Pick<Env, 'MAIL_PROVIDER' | 'MAIL_FROM' | 'GMAIL_USER' | 'GMAIL_APP_PASSWORD' | 'RESEND_API_KEY' | 'MAIL_SCRIPT_URL' | 'MAIL_SCRIPT_SECRET'>;
 
-// O env já garantiu que o provedor escolhido tem tudo o que precisa (e que produção não usa o terminal).
 export function createMailer(env: MailEnv): Mailer {
   switch (env.MAIL_PROVIDER) {
     case 'google-script':

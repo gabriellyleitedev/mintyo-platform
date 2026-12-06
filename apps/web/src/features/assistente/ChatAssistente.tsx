@@ -10,11 +10,9 @@ import { CartaoRascunho } from './Presenca';
 
 const SUGESTOES = ['Quanto entrou este mês?', 'Tenho conta atrasada?', 'Como fica meu caixa nos próximos 60 dias?', 'Qual foi meu maior gasto do mês?'];
 
-/** Conversa por texto com o Assistente (quem prefere não falar). Aberta pelo campo da Smart IA. */
 export default function ChatAssistente() {
   const { chatAberto, fecharChat, historico, pensandoTexto, enviarTexto, rascunhos, confirmar, descartar, ligado } = useAssistente();
   const [texto, setTexto] = useState('');
-  // Celular: a lista de conversas ocupa a janela no lugar da conversa
   const [verLista, setVerLista] = useState(false);
   const campoRef = useRef<HTMLTextAreaElement>(null);
   const fimRef = useRef<HTMLDivElement>(null);
@@ -30,7 +28,6 @@ export default function ChatAssistente() {
     };
   }, [chatAberto, fecharChat]);
 
-  // Com chaves: no Chrome novo o scrollIntoView devolve uma Promise, e efeito só pode devolver a limpeza
   useEffect(() => {
     fimRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [historico, pensandoTexto, rascunhos]);
@@ -46,7 +43,6 @@ export default function ChatAssistente() {
     <AnimatePresence>
       {chatAberto && (
         <div className="fixed inset-0 z-[90] flex items-end md:items-center justify-center" role="dialog" aria-modal="true" aria-label="Assistente da Mintyo">
-          {/* Fundo escurecido, sem desfoque (desfoque animado travava) */}
           <motion.div className="absolute inset-0 bg-black/10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={fecharChat} />
           <motion.div
             className="vidro-apple relative w-full md:w-[min(980px,calc(100vw-48px))] h-[86dvh] md:h-[min(760px,calc(100dvh-64px))] rounded-t-[32px] md:rounded-[32px] flex overflow-hidden"
@@ -55,7 +51,6 @@ export default function ChatAssistente() {
             exit={{ opacity: 0, y: 30 }}
             transition={{ type: 'spring', stiffness: 320, damping: 32 }}
           >
-            {/* Histórico: coluna à esquerda no computador; no celular, troca de lugar com a conversa */}
             <aside className={`${verLista ? 'flex' : 'hidden'} md:flex w-full md:w-[250px] shrink-0 flex-col border-r border-fg/[0.08]`}>
               <ListaConversas aoEscolher={() => setVerLista(false)} />
             </aside>

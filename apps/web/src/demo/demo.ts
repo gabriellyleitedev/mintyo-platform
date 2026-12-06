@@ -2,7 +2,6 @@ import type { RequestOptions } from '@/api/client';
 import type { Sessao } from '@/api/types';
 import { usarMemoria } from '@/utils/storage';
 
-// Demonstração: painel com dados de exemplo, sem conta e sem API. A marca vale só para esta aba (recarregar continua nela).
 const MARCA = 'mintyo:demo';
 
 export const SESSAO_DEMO: Sessao = {
@@ -28,12 +27,11 @@ export function ligarDemo() {
   if (ativa) return;
   ativa = true;
   servidor = null;
-  // Os dados guardados de quem tem conta neste navegador ficam intocados
   usarMemoria(true);
   try {
     sessionStorage.setItem(MARCA, '1');
   } catch {
-    // bloqueado: a demonstração só não sobrevive a recarregar a página
+    // sem acesso ao armazenamento
   }
 }
 
@@ -44,11 +42,10 @@ export function desligarDemo() {
   try {
     sessionStorage.removeItem(MARCA);
   } catch {
-    // bloqueado: não havia marca
+    // sem acesso ao armazenamento
   }
 }
 
-// O servidor de mentira só é baixado por quem abre a demonstração
 export async function pedirDemo<T>(path: string, options: RequestOptions): Promise<T> {
   servidor ??= import('./servidor').then((m) => m.criarServidorDemo()).catch((erro: unknown) => {
     servidor = null;

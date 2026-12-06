@@ -21,13 +21,10 @@ export type ModoVoz = 'parado' | 'acordando' | 'cumprimentando' | 'ouvindo' | 'p
 export interface Mensagem {
   role: 'user' | 'assistant';
   text: string;
-  /** Aviso de falha: aparece na conversa, mas não volta para a IA */
   erro?: boolean;
-  /** Cards que ela trouxe junto da resposta */
   cartoes?: CartaoTela[];
 }
 
-/** O que a IA preparou e espera a pessoa: lançar, marcar como pago, adiar ou cobrar */
 export type Rascunho = { id: string } & (
   | { kind: 'lancar'; draft: RascunhoLancamento }
   | { kind: 'pagar'; conta: ContaIA }
@@ -42,16 +39,13 @@ export interface Cursor {
 }
 
 interface AssistenteValue {
-  /** undefined enquanto a API não respondeu */
   ligado: boolean | undefined;
   modo: ModoVoz;
-  /** O que está sendo ouvido ou falado agora */
   legenda: string;
   historico: Mensagem[];
   pensandoTexto: boolean;
   chatAberto: boolean;
   abrirChat: (pergunta?: string) => void;
-  /** Conversa salva que está aberta (undefined = nova, ainda sem nada salvo) */
   conversaId: string | undefined;
   novaConversa: () => void;
   abrirConversa: (id: string) => Promise<void>;
@@ -60,15 +54,11 @@ interface AssistenteValue {
   ativarVoz: () => void;
   encerrarVoz: () => void;
   rascunhos: Rascunho[];
-  /** Cards na tela da conversa por voz */
   cartoes: CartaoTela[];
-  /** Voz em tela cheia com o globo: só quando começa na Central da IA e até ela ir mostrar uma página */
   telaCheia: boolean;
   confirmar: (id: string) => void;
   descartar: (id: string) => void;
-  /** Como a pessoa chama a IA ("Mi"); sem nome dado, Mintyo */
   nomeIA: string;
-  /** Como a IA chama a pessoa (apelido da conta) */
   nomePessoa: string;
   cursor: Cursor | null;
   destaque: DOMRect | null;
@@ -86,7 +76,6 @@ const ROTA: Record<PaginaAssistente, Rota> = {
   forecast: ROUTES.fluxoProjetado,
   settings: ROUTES.configuracoes,
 };
-// A Central da IA virou a tela Hoje: o endereço dela é o da Hoje
 const PAGINA = Object.fromEntries(Object.entries(ROTA).filter(([p]) => p !== 'ai_center').map(([p, r]) => [r, p])) as Record<string, PaginaAssistente>;
 
 const TIPO: Record<RascunhoLancamento['type'], TipoLancamento> = { INCOME: 'Entrada', EXPENSE: 'Saída', INVESTMENT: 'Investimento' };
@@ -114,7 +103,6 @@ const esperar = (ms: number, sinal: AbortSignal) =>
     sinal.addEventListener('abort', () => { clearTimeout(t); resolve(); }, { once: true });
   });
 
-// A tela nova pode demorar a montar (dados chegando): procura o ponto por alguns segundos.
 async function esperarElemento(alvo: string, sinal: AbortSignal): Promise<HTMLElement | null> {
   for (let i = 0; i < 40 && !sinal.aborted; i++) {
     const el = document.querySelector<HTMLElement>(`[data-assistente="${CSS.escape(alvo)}"]`);
@@ -171,7 +159,6 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
   const [cursor, setCursor] = useState<Cursor | null>(null);
   const [destaque, setDestaque] = useState<DOMRect | null>(null);
 
-  // A conversa por voz roda num laço longo: lê sempre o valor atual pelas refs
   const historicoRef = useRef<Mensagem[]>([]);
   const conversaIdRef = useRef<string | undefined>(undefined);
   const [conversaId, setConversaId] = useState<string | undefined>(undefined);
@@ -205,7 +192,6 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (r.kind === 'pagar') {
-      // Pagou agora: a data passa a ser hoje, como nas outras telas
       const hoje = dataLocalISO();
       atualizarLancamento({ ...atual, status: statusDoTipo(atual.tipo, true), data: hoje, dataDisplay: dataISOParaBR(hoje) });
       toastComDesfazer(`${atual.categoria} marcado como ${atual.tipo === 'Entrada' ? 'recebido' : 'pago'} hoje`, () => atualizarLancamento(atual));
@@ -216,14 +202,11 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
   }, [adicionarLancamento, atualizarLancamento]);
   const descartar = useCallback((id: string) => setRascunhos((lista) => lista.filter((x) => x.id !== id)), []);
 
-  // Vai até a tela e "usa" como uma pessoa: rola até cada ponto, mostra e toca nos botões.
   const percorrer = useCallback(async (pagina: PaginaAssistente, passos: string[], sinal: AbortSignal) => {
     const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Foi mostrar uma página: a conversa segue na ilha até o fim, com a página à vista
     setTelaCheia(false);
     void navigate(ROTA[pagina]);
     try {
-      // A setinha sai da ilha do topo
       setCursor({ x: window.innerWidth / 2, y: 60, clicando: false });
       for (const passo of passos) {
         const el = await esperarElemento(passo, sinal);
@@ -264,7 +247,6 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
 
   const perguntar = useCallback(async (texto: string, sinal: AbortSignal) => {
     adicionar({ role: 'user', text: texto });
-    // Pergunta nova: os cards da anterior saem; a resposta traz os dela, se precisar
     setCartoes([]);
     const conversa = historicoRef.current
       .filter((m) => !m.erro)
@@ -278,7 +260,6 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
       }
       const mostrar = r.actions.find((a) => a.type === 'show');
       adicionar({ role: 'assistant', text: r.reply, ...(mostrar?.type === 'show' && { cartoes: mostrar.cards }) });
-      // Ela pode ter guardado algo (um nome, uma anotação): nome e memória atualizam na tela
       void queryClient.invalidateQueries({ queryKey: ['assistente'] });
       return { resposta: r.reply, passeio: executar(r.actions, sinal) };
     } catch (erro) {
@@ -293,14 +274,12 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
   const vozDaConversa = useRef<'natural' | 'servidor'>('servidor');
   const vozDoServidor = status.data?.voice === true;
 
-  // Pede a voz do servidor já (enquanto a luz acende ou a resposta aparece); undefined = voz natural do navegador
   const prepararFala = useCallback(
     (texto: string, sinal: AbortSignal) =>
       vozDaConversa.current === 'servidor' && vozDoServidor ? sintetizarFala(texto, sinal).catch(() => null) : undefined,
     [vozDoServidor],
   );
 
-  // Fala em partes
   const falarEmPartes = useCallback(async (texto: string, sinal: AbortSignal, antes: Promise<void> = Promise.resolve()) => {
     const partes = dividirFala(texto);
     const vozes = partes.map((p) => prepararFala(p, sinal));
@@ -308,8 +287,6 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     for (let i = 0; i < partes.length && !sinal.aborted; i++) await falar(partes[i], sinal, vozes[i]);
   }, [prepararFala]);
 
-  // "Hum, deixa eu ver." enquanto a resposta chega, como uma pessoa faria.
-  // Com a voz do servidor, as frases são preparadas ao ligar (o servidor guarda e não gasta cota de novo).
   const fillers = status.data?.fillers;
   const fillersProntos = useRef(new Map<string, Blob>());
   const prepararFillers = useCallback((sinal: AbortSignal) => {
@@ -324,7 +301,6 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
       if (fillers?.length) await falar(fillers[Math.floor(Math.random() * fillers.length)], sinal);
       return;
     }
-    // Voz do servidor: só uma frase que já está pronta (nunca trocar de voz no meio da conversa)
     const prontas = [...fillersProntos.current];
     if (!prontas.length) return;
     const [frase, audio] = prontas[Math.floor(Math.random() * prontas.length)];
@@ -353,7 +329,6 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
   const fecharChat = useCallback(() => setChatAberto(false), []);
   const enviarTexto = useCallback((texto: string) => abrirChat(texto), [abrirChat]);
 
-  // Começa do zero: a próxima pergunta abre uma conversa nova no histórico
   const novaConversa = useCallback(() => {
     chatRef.current?.abort();
     setPensandoTexto(false);
@@ -364,7 +339,6 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     setConversaId(undefined);
   }, []);
 
-  // Volta numa conversa antiga: as mensagens (com os cards) voltam e a próxima pergunta continua nela
   const abrirConversa = useCallback(async (id: string) => {
     chatRef.current?.abort();
     setPensandoTexto(false);
@@ -380,7 +354,6 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Voz ao vivo: ela ouve e fala na mesma conexão. Devolve false se não abriu (sem cota, fora do ar): segue a voz de antes
   const conversarAoVivoAgora = useCallback(async (nome: string, sinal: AbortSignal, acordarAte: number): Promise<boolean> => {
     let sessao;
     try {
@@ -407,7 +380,6 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
       await conversarAoVivo(sessao, {
         aoOuvir: (texto) => {
           mexeu();
-          // Pergunta nova: os cards da anterior saem
           if (turnoNovo) { setCartoes([]); turnoNovo = false; }
           setModo('ouvindo');
           setLegenda(texto);
@@ -467,14 +439,11 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     const controle = new AbortController();
     vozRef.current = controle;
     const sinal = controle.signal;
-    // O apelido da conta (o mesmo que ela usa nas respostas); sem ele, o do navegador
     const nome = status.data?.name || preferencias.apelido;
-    // Conversa nova começa sem os cards da conversa por texto
     setCartoes([]);
     setTelaCheia(false);
     somLigar();
     void ligarMicrofone();
-    // Acorda a API enquanto cumprimenta (a grátis dorme e leva alguns segundos)
     void status.refetch();
 
     void (async () => {
@@ -485,7 +454,6 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
         const acordar = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 1450;
         if (aoVivo && (await conversarAoVivoAgora(nome, sinal, inicio + acordar))) return;
         if (sinal.aborted) return;
-        // Sem a voz ao vivo e sem reconhecimento de fala no navegador: segue por texto
         if (!ouvirDisponivel()) {
           toast('A voz não está disponível agora. Abri a conversa por texto.');
           abrirChat();
@@ -520,7 +488,6 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
             await falar(tchau, sinal, prepararFala(tchau, sinal));
             break;
           }
-          // A cobrança não entra: quem abre o WhatsApp é a pessoa, tocando no card
           const aConfirmar = rascunhosRef.current.filter((r) => r.kind !== 'cobrar');
           if (aConfirmar.length && CONFIRMA.test(texto)) {
             aConfirmar.forEach((r) => confirmar(r.id));
@@ -534,7 +501,6 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
           setModo('pensando');
           setLegenda(texto);
           const pedido = perguntar(texto, sinal);
-          // Demorou mais de 1 s: ela reage ("Hum, deixa eu ver.") enquanto a resposta chega
           const chegou = await Promise.race([pedido.then(() => true), esperar(1000, sinal).then(() => false)]);
           const enrolando = chegou || sinal.aborted ? Promise.resolve() : enrolar(sinal);
           const { resposta, passeio } = await pedido;
@@ -563,7 +529,6 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     })();
   }, [abrirChat, confirmar, conversarAoVivoAgora, encerrarVoz, enrolar, falarEmPartes, perguntar, prepararFala, prepararFillers, preferencias.apelido, status]);
 
-  // Esc desliga a voz; sair do painel também
   useEffect(() => {
     if (modo === 'parado') return;
     const aoTeclar = (e: KeyboardEvent) => e.key === 'Escape' && encerrarVoz();

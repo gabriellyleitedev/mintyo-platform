@@ -3,7 +3,6 @@ import { api } from '@/api/client';
 import { dashboardKey } from '@/api/keys';
 import type { MonthResult } from '@/api/types';
 
-// Resultado do mês pronto da API (GET /dashboard/result)
 export function useResultado(mes: string | null) {
   return useQuery({
     queryKey: [...dashboardKey, 'result', mes],
@@ -12,7 +11,6 @@ export function useResultado(mes: string | null) {
   });
 }
 
-/** "2026-01" − 1 = "2025-12" */
 export function somarMeses(mes: string, delta: number): string {
   const [ano, m] = mes.split('-').map(Number);
   const indice = ano * 12 + (m - 1) + delta;

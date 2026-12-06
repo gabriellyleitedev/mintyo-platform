@@ -1,9 +1,7 @@
-// Resultado do mês (DRE simples): receitas − despesas, separadas por categoria
 import { isValidDate, type IsoDate } from './dates.js';
 import type { Cents } from './money.js';
 import type { LedgerEntry } from './overview.js';
 
-/** Mês de calendário "AAAA-MM" */
 export type IsoMonth = string;
 
 export type PaymentMethod = 'PIX' | 'DEBIT' | 'CREDIT' | 'CASH';
@@ -33,27 +31,21 @@ export interface MonthTotals {
 }
 
 export interface WeekdayTotal {
-  /** 0 = domingo … 6 = sábado */
   weekday: number;
   income: Cents;
-  /** Quantas entradas pagas caíram nesse dia da semana */
   count: number;
 }
 
 export interface PaymentHeatRow {
   method: PaymentMethod;
-  /** Entradas pagas por semana do mês: [dias 1–7, 8–14, 15–21, 22–28, 29+] */
   weeks: Cents[];
   total: Cents;
 }
 
 export interface Insight {
   tone: 'good' | 'bad' | 'neutral';
-  /** O que a frase explica (a tela escolhe o ícone e o rótulo por aqui) */
   kind: 'change' | 'biggest-expense' | 'best-day' | 'break-even';
-  /** Curto, com o número: "Lucro subiu R$ 298,50" */
   title: string;
-  /** Uma linha explicando o título */
   detail: string;
 }
 
@@ -61,20 +53,13 @@ export interface MonthResult {
   month: IsoMonth;
   income: ResultSection;
   expenses: ResultSection;
-  /** Quanto foi investido no mês (fora do lucro) */
   investments: Cents;
-  /** receitas − despesas */
   result: Cents;
-  /** Lucro ÷ receitas, em %. Null quando não houve receita */
   marginPercent: number | null;
   previous: MonthTotals;
-  /** Variação contra o mês anterior, em %. Null quando o mês anterior foi zero */
   change: { income: number | null; expenses: number | null };
-  /** Entradas pagas por dia da semana (domingo a sábado) */
   byWeekday: WeekdayTotal[];
-  /** Entradas pagas por forma de pagamento × semana do mês */
   paymentHeatmap: PaymentHeatRow[];
-  /** Frases prontas que explicam o mês, da mais importante para a menos */
   insights: Insight[];
 }
 
@@ -85,7 +70,6 @@ export function isIsoMonth(value: string): value is IsoMonth {
 
 export const monthOf = (date: IsoDate): IsoMonth => date.slice(0, 7);
 
-/** Soma `delta` meses: shiftMonth('2026-01', -1) = '2025-12' */
 export function shiftMonth(month: IsoMonth, delta: number): IsoMonth {
   const [year, m] = month.split('-').map(Number);
   const index = year * 12 + (m - 1) + delta;
@@ -106,7 +90,6 @@ export function percentChange(previous: Cents, current: Cents): number | null {
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-/** R$ 1.500,00 com espaço comum (o Intl usa um espaço especial) */
 export const money = (cents: Cents) => brl.format(cents / 100).replace(/\s/g, ' ');
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 export const monthName = (month: IsoMonth) => MONTHS[Number(month.slice(5, 7)) - 1];
@@ -149,7 +132,6 @@ interface SectionPair {
 const amountOf = (s: ResultSection, category: string) => s.byCategory.find((l) => l.category === category)?.amount ?? 0;
 const categoriesOf = (a: ResultSection, b: ResultSection) => [...new Set([...a.byCategory, ...b.byCategory].map((l) => l.category))];
 
-/** Por que o lucro mudou: a categoria que mais mexeu no lucro (receita a mais ajuda, despesa a mais atrapalha). */
 function changeInsight(month: IsoMonth, now: SectionPair, before: SectionPair): Insight | null {
   if (before.income.total === 0 && before.expenses.total === 0) return null;
   const diff = now.result - before.result;
@@ -186,7 +168,6 @@ function changeInsight(month: IsoMonth, now: SectionPair, before: SectionPair): 
   return { tone: 'good', kind: 'change', title: `Lucro subiu ${money(diff)}`, detail: `Em relação a ${previousName}.${why}` };
 }
 
-/** Frases do mês: por que o lucro mudou, o que mais pesa, o melhor dia e quanto faltou para empatar. */
 function buildInsights(month: IsoMonth, now: SectionPair, before: SectionPair, weekdays: readonly WeekdayTotal[]): Insight[] {
   if (now.income.total === 0 && now.expenses.total === 0) return [];
   const insights: Insight[] = [];

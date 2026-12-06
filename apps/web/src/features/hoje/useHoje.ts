@@ -12,7 +12,6 @@ export function useHoje() {
   });
 }
 
-/** Registra que a entrada foi cobrada: é o que permite mostrar o dinheiro recuperado */
 export function useRegistrarCobranca() {
   const queryClient = useQueryClient();
   return (transactionId: string) =>

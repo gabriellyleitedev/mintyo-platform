@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { ROTAS_SITE } from '@/site/rotas';
 
-// Faixa no topo do painel: deixa claro que os dados são de exemplo.
 export default function AvisoDemo() {
   const { demo, sair } = useAuth();
   if (!demo) return null;

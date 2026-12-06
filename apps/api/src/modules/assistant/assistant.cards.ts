@@ -1,4 +1,3 @@
-// Cards que a IA pode trazer para a tela durante a conversa. Ela só escolhe quais; os números vêm daqui.
 import type { IsoDate } from '../../domain/dates.js';
 import type { Cents } from '../../domain/money.js';
 import type { IsoMonth } from '../../domain/result.js';
@@ -11,7 +10,6 @@ export const MAX_CARDS = 4;
 const TOP = 5;
 const PENDING_ITEMS = 4;
 const SUGGESTIONS = 3;
-// Pontos do gráfico do caixa (um a cada 3 dias em 30 dias)
 const FORECAST_STEP = 3;
 
 interface Group {

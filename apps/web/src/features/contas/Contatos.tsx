@@ -4,7 +4,6 @@ import type { ContactSummary } from '../../../../api/src/domain/bills';
 import { dataISOParaBR } from '@/domain/datas';
 import { formatarCentavos } from '@/domain/dinheiro';
 
-/** Clientes (quem te paga) ou fornecedores (a quem você paga), com o que está em aberto e o que já foi */
 export default function Contatos({ lista, clientes, aoEscolher }: { lista: ContactSummary[]; clientes: boolean; aoEscolher: (nome: string) => void }) {
   if (!lista.length) {
     return (

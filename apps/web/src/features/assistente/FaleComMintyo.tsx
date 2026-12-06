@@ -1,7 +1,6 @@
 import { Mic } from 'lucide-react';
 import { useAssistente } from '@/features/assistente/AssistenteContext';
 
-/** Botão "Fale com a Mintyo" (verde com o microfone ao lado): liga o Assistente por voz */
 export function BotaoFaleComMintyo({ className = '' }: { className?: string }) {
   const { modo, ativarVoz } = useAssistente();
   const ativo = modo !== 'parado';

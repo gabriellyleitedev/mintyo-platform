@@ -16,7 +16,6 @@ const card = 'rounded-[22px] bg-card border border-line p-5 flex flex-col min-w-
 const METODO: Record<PaymentMethod, MetodoPagamento> = { PIX: 'Pix', DEBIT: 'Débito', CREDIT: 'Crédito', CASH: 'Dinheiro' };
 const TIPO: Record<ForecastItem['type'], TipoLancamento> = { INCOME: 'Entrada', EXPENSE: 'Saída', INVESTMENT: 'Investimento' };
 
-/** Avisos da previsão, do mais grave para o menos; cada um já diz o que fazer */
 export function Avisos({ f }: { f: Forecast }) {
   return (
     <motion.section {...revelarAoRolar(0)} aria-label="Avisos" className={card}>
@@ -61,7 +60,6 @@ export function OQueVem({ f }: { f: Forecast }) {
   const [feitos, setFeitos] = useState<Record<string, { item: ForecastItem; id: string }>>({});
   const [todos, setTodos] = useState(false);
 
-  // Lançados nesta visita viram "confirmado" na API; aqui continuam no lugar, com o Desfazer
   const lista = [...f.items.filter((i) => !feitos[chave(i)]), ...Object.values(feitos).map((x) => x.item)]
     .filter((i, k, l) => l.findIndex((o) => chave(o) === chave(i)) === k)
     .sort((a, b) => a.date.localeCompare(b.date) || b.amount - a.amount);

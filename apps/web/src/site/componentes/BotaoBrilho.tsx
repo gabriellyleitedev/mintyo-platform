@@ -5,16 +5,13 @@ import { cn } from '@/site/componentes/cn';
 interface BotaoBrilhoProps {
   para: string;
   children: string;
-  /** Classes do botão em si (tamanho, padding, texto) */
   className?: string;
-  /** Ocupa a largura toda (menu do celular) */
   bloco?: boolean;
 }
 
 // Tempo que a luz fica parada onde o mouse saiu antes de voltar à ponta direita
 const ESPERA_AO_SAIR = 1200;
 
-// Botão "Seja Mintyo" — mesma animação do site antigo (inspirada no huly.io), nas cores da Mintyo.
 export default function BotaoBrilho({ para, children, className, bloco }: BotaoBrilhoProps) {
   const ref = useRef<HTMLAnchorElement>(null);
   const espera = useRef<number | undefined>(undefined);
@@ -56,7 +53,6 @@ export default function BotaoBrilho({ para, children, className, bloco }: BotaoB
         bloco ? 'flex' : 'inline-flex'
       )}
     >
-      {/* Por fora (como no Huly) */}
       {(['direita', 'esquerda'] as const).map((lado) => (
         <span key={lado} aria-hidden className="pointer-events-none absolute inset-0 -z-10">
           <span
@@ -86,7 +82,6 @@ export default function BotaoBrilho({ para, children, className, bloco }: BotaoB
           className
         )}
       >
-        {/* por dentro: luz grande e difusa, quase branca, com verde só nas bordas */}
         <span
           aria-hidden
           className="pointer-events-none absolute left-1/2 top-1/2 h-[150px] w-[300px] translate-x-(--luz-x) -translate-y-1/2 rounded-full bg-[radial-gradient(43%_44%_at_50%_50%,#fbfff5_0%,#f4fbe2_28%,#d9f2a8_48%,rgb(163_230_53/0.35)_62%,transparent_76%)] blur-[6px] transition-transform duration-300 ease-[cubic-bezier(.4,0,.2,1)] group-data-ativo:ease-out"

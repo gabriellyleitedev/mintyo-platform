@@ -20,12 +20,9 @@ interface LancamentosContextValue {
   erro: Error | null;
   recarregar: () => void;
   adicionarLancamento: (novo: Lancamento) => void;
-  /** Substitui o lançamento de mesmo id (edição, "marcar como pago") */
   atualizarLancamento: (alterado: Lancamento) => void;
   removerLancamento: (id: Lancamento['id']) => void;
-  /** Desfaz uma exclusão */
   restaurarLancamento: (item: Lancamento) => void;
-  /** Troca a lista inteira (renomear categoria, apagar todos, restaurar cópia). Diz se a API confirmou */
   substituirLancamentos: (lista: Lancamento[]) => Promise<boolean>;
 }
 
@@ -33,7 +30,6 @@ const LancamentosContext = createContext<LancamentosContextValue | null>(null);
 
 const mutationKey = ['transactions', 'write'] as const;
 
-// A tela muda na hora (otimista); se a API recusar, volta ao que era e avisa.
 function useEscritaOtimista<T>(
   queryClient: QueryClient,
   enviar: (valor: T) => Promise<unknown>,
@@ -56,7 +52,6 @@ function useEscritaOtimista<T>(
       toast.error(`${falha}: ${erro.message}`);
     },
     onSettled: () => {
-      // Só recarrega quando a fila esvazia, para não atropelar o que ainda está indo
       if (queryClient.isMutating({ mutationKey }) > 1) return;
       void queryClient.invalidateQueries({ queryKey: lancamentosKey });
       void queryClient.invalidateQueries({ queryKey: dashboardKey });
@@ -69,7 +64,6 @@ function useEscritaOtimista<T>(
 
 const trocar = (lista: Lancamento[], item: Lancamento) => lista.map((l) => (l.id === item.id ? item : l));
 
-// Fonte única dos lançamentos do app, vindos da API.
 export function LancamentosProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const consulta = useQuery({
@@ -101,7 +95,6 @@ export function LancamentosProvider({ children }: { children: ReactNode }) {
   const removerLancamento = useCallback((id: string) => mutarRemover(id), [mutarRemover]);
   const restaurarLancamento = useCallback((item: Lancamento) => mutarRestaurar(item), [mutarRestaurar]);
   const recarregar = useCallback(() => void refetch(), [refetch]);
-  // O erro já vira aviso no onError; aqui só diz se deu certo
   const substituirLancamentos = useCallback(
     (lista: Lancamento[]) => mutarSubstituir(lista).then(() => true, () => false),
     [mutarSubstituir],

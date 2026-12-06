@@ -42,7 +42,6 @@ export class AuthService {
     private readonly loginLock: LoginLockService,
   ) {}
 
-  // Mesma resposta e mesmo tempo para e-mail novo e já cadastrado: o cadastro não revela quem tem conta.
   async register({ password, ...data }: RegisterInput): Promise<void> {
     const problem = passwordProblem(password, [data.firstName, data.lastName, data.email]);
     if (problem) throw new BadRequestException(problem);
@@ -61,7 +60,6 @@ export class AuthService {
     await this.emailCodes.send(user, EmailCodePurpose.VERIFY_EMAIL);
   }
 
-  // Só mexe em conta não confirmada; o filtro no banco vale mesmo se ela for confirmada neste instante.
   private async updatePending(userId: string, data: Omit<RegisterInput, 'password'> & { passwordHash: string }): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.user.updateMany({ where: { id: userId, emailVerifiedAt: null }, data: { ...data, termsAcceptedAt: new Date() } });
@@ -75,7 +73,6 @@ export class AuthService {
     if (user && !user.emailVerifiedAt) await this.emailCodes.send(user, EmailCodePurpose.VERIFY_EMAIL);
   }
 
-  // Vale a senha de quem digitou o código: quem cadastrou este e-mail antes, com outra senha, perde o acesso.
   async verifyEmail(email: string, code: string, password: string): Promise<Session> {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user || user.emailVerifiedAt) throw invalidCode();
@@ -84,19 +81,16 @@ export class AuthService {
       if (problem) throw new BadRequestException(problem);
     });
     const passwordHash = await hashPassword(password);
-    // Se um "Esqueci a senha" confirmou a conta no meio do caminho, a senha de lá não é trocada
     const { count } = await this.prisma.user.updateMany({ where: { id: user.id, emailVerifiedAt: null }, data: { passwordHash, emailVerifiedAt: new Date() } });
     if (count === 0) throw invalidCode();
     return this.createSession(await this.prisma.user.findUniqueOrThrow({ where: { id: user.id } }), randomUUID());
   }
 
-  // 3 senhas erradas seguidas travam o e-mail por 15 min, exista a conta ou não; a dona recebe um código para destravar.
   async login(email: string, password: string): Promise<Session> {
     const attempt = await this.loginLock.begin(email);
     if (attempt.blocked) throw locked();
 
     const user = await this.prisma.user.findUnique({ where: { email } });
-    // Sem usuário, confere contra um hash qualquer: a resposta demora o mesmo e não revela o e-mail
     const ok = await verifyPassword(password, user?.passwordHash ?? (await dummyHash()));
     if (!user || !ok) {
       if (attempt.failures < MAX_FAILURES) throw invalid();
@@ -110,7 +104,6 @@ export class AuthService {
     return this.createSession(user, randomUUID());
   }
 
-  // Destrava o login; a senha continua sendo pedida em seguida.
   async unlock(email: string, code: string): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user) throw invalidCode();
@@ -128,7 +121,6 @@ export class AuthService {
     if (user) await this.emailCodes.send(user, EmailCodePurpose.RESET_PASSWORD);
   }
 
-  // O código prova que o e-mail é da pessoa: também confirma a conta, destrava o login e derruba as sessões abertas.
   async resetPassword(email: string, code: string, password: string): Promise<void> {
     const check = (personal: string[]) => {
       const problem = passwordProblem(password, personal);
@@ -149,20 +141,17 @@ export class AuthService {
     await this.loginLock.clear(email);
   }
 
-  // Apaga a conta e tudo dela de vez. Pede a senha (com o mesmo limite do login): sessão roubada não basta.
   async deleteAccount(userId: string, password: string): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw expired();
     const attempt = await this.loginLock.begin(user.email);
     if (attempt.blocked) throw locked();
     if (!(await verifyPassword(password, user.passwordHash))) {
-      // 400 e não 401: 401 faria o site renovar a sessão e tentar de novo, contando dois erros
       if (attempt.failures < MAX_FAILURES) throw new BadRequestException('Senha incorreta');
       await this.loginLock.lock(user.email);
       await this.emailCodes.send(user, EmailCodePurpose.UNLOCK_LOGIN);
       throw locked();
     }
-    // Lançamentos e padrões apontam para os bancos: saem antes; o resto vai junto com o usuário
     await this.prisma.$transaction([
       this.prisma.transaction.deleteMany({ where: { userId } }),
       this.prisma.userSettings.deleteMany({ where: { userId } }),
@@ -171,7 +160,6 @@ export class AuthService {
     await this.loginLock.clear(user.email);
   }
 
-  // Cada refresh troca o token. Token já usado de novo = provável roubo: derruba todo o login (a família).
   async refresh(rawToken: string | undefined): Promise<Session> {
     if (!rawToken) throw expired();
     const token = await this.prisma.refreshToken.findUnique({ where: { tokenHash: sha256(rawToken) }, include: { user: true } });

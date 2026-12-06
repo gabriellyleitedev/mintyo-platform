@@ -5,16 +5,13 @@ import { PREFERENCIAS_PADRAO, iniciaisDe, interpretarPreferencias, limparBancos,
 
 interface PreferenciasContextValue {
   preferencias: Preferencias;
-  /** Iniciais do nome, para o avatar */
   iniciais: string;
-  /** Altera só os campos informados */
   atualizarPreferencias: (mudancas: Partial<Preferencias>) => void;
   restaurarPadrao: () => void;
 }
 
 const PreferenciasContext = createContext<PreferenciasContextValue | null>(null);
 
-// Fonte única das preferências (nome, empresa, padrões dos formulários...).
 export function PreferenciasProvider({ children }: { children: ReactNode }) {
   const { usuario } = useAuth();
   const [salvas, setPreferencias] = useState<Preferencias>(
@@ -25,7 +22,6 @@ export function PreferenciasProvider({ children }: { children: ReactNode }) {
     if (usuario) salvarStorage(STORAGE_KEYS.perfil, salvas);
   }, [salvas, usuario]);
 
-  // Sem nome escolhido em Configurações, usa o da conta
   const preferencias = useMemo(
     () => ({
       ...salvas,
@@ -39,7 +35,6 @@ export function PreferenciasProvider({ children }: { children: ReactNode }) {
     setPreferencias((atual) => {
       const nova = { ...atual, ...mudancas };
       nova.bancos = limparBancos(nova.bancos);
-      // O banco padrão precisa estar na lista
       if (!nova.bancos.includes(nova.bancoPadrao)) nova.bancoPadrao = nova.bancos[0] ?? '';
       return nova;
     });

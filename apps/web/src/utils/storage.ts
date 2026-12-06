@@ -1,4 +1,3 @@
-// Leitura/escrita segura no localStorage
 
 export const STORAGE_KEYS = {
   lancamentos: '@mintyo:lancamentos',
@@ -6,13 +5,10 @@ export const STORAGE_KEYS = {
   perfil: '@mintyo:perfil',
   historicoBusca: 'mintyo-history',
   lembretes: '@mintyo:lembretes',
-  /** Lido também pelo script inline do index.html (manter o mesmo nome) */
   tema: '@mintyo:tema',
-  /** Id de quem gravou os dados acima */
   dono: '@mintyo:dono',
 } as const;
 
-// Chaves da época da Treeyo: copiadas uma vez para as novas, para ninguém perder o que já tinha salvo
 const CHAVES_ANTIGAS: Record<string, string> = {
   '@treeyo:lancamentos': STORAGE_KEYS.lancamentos,
   '@treeyo:notificacoes': STORAGE_KEYS.notificacoes,
@@ -23,7 +19,6 @@ const CHAVES_ANTIGAS: Record<string, string> = {
   '@treeyo:dono': STORAGE_KEYS.dono,
 };
 
-/** Nome novo de uma chave antiga (cópias de segurança antigas usam as chaves da Treeyo) */
 export const chaveAtual = (chave: string): string => CHAVES_ANTIGAS[chave] ?? chave;
 
 try {
@@ -44,16 +39,13 @@ const NA_MEMORIA: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> = {
 };
 let soMemoria = false;
 
-/** Demonstração: lê e grava só na memória, sem tocar no que está salvo no navegador */
 export function usarMemoria(ligar: boolean): void {
   soMemoria = ligar;
   memoria.clear();
 }
 
-/** Onde os dados ficam agora. Pode lançar erro se o navegador bloquear o localStorage */
 export const armazenamento = () => (soMemoria ? NA_MEMORIA : localStorage);
 
-// O storage pode ter sido gravado por uma versão antiga do app ou editado à mão: sempre validar.
 export function lerStorage<T>(chave: ChaveStorage, padrao: T, interpretar: (dados: unknown) => T): T {
   try {
     const salvo = armazenamento().getItem(chave);
@@ -67,22 +59,20 @@ export function salvarStorage(chave: ChaveStorage, valor: unknown): void {
   try {
     armazenamento().setItem(chave, JSON.stringify(valor));
   } catch {
-    // storage cheio ou bloqueado: segue só em memória
+    // sem acesso ao armazenamento
   }
 }
 
-// Lançamentos antigos (de antes da API) e o tema não pertencem a uma conta: ficam.
 const DO_USUARIO: ChaveStorage[] = [STORAGE_KEYS.notificacoes, STORAGE_KEYS.perfil, STORAGE_KEYS.historicoBusca, STORAGE_KEYS.lembretes, STORAGE_KEYS.dono];
 
 export function apagarDadosDoUsuario(): void {
   try {
     DO_USUARIO.forEach((chave) => armazenamento().removeItem(chave));
   } catch {
-    // storage bloqueado: não há o que apagar
+    // sem acesso ao armazenamento
   }
 }
 
-/** Marca o navegador como da pessoa; se era de outra, apaga os dados dela antes. Devolve true se trocou. */
 export function assumirDono(id: string): boolean {
   try {
     const atual = armazenamento().getItem(STORAGE_KEYS.dono);
@@ -90,12 +80,11 @@ export function assumirDono(id: string): boolean {
     apagarDadosDoUsuario();
     armazenamento().setItem(STORAGE_KEYS.dono, id);
   } catch {
-    // storage bloqueado: segue só em memória
+    // sem acesso ao armazenamento
   }
   return true;
 }
 
-// Auxiliares para os interpretadores dos dados lidos
 export function isRecord(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === 'object' && valor !== null && !Array.isArray(valor);
 }

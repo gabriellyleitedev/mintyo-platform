@@ -6,17 +6,14 @@ function entry(partial: Partial<ResultEntry> & Pick<ResultEntry, 'type' | 'amoun
 }
 
 const entries: ResultEntry[] = [
-  // outubro
   entry({ type: 'INCOME', amountCents: 400000, date: '2026-10-10', category: 'Vendas' }),
   entry({ type: 'EXPENSE', amountCents: 100000, date: '2026-10-05', category: 'Aluguel' }),
-  // novembro
   entry({ type: 'INCOME', amountCents: 300000, date: '2026-11-01', category: 'Vendas' }),
   entry({ type: 'INCOME', amountCents: 200000, date: '2026-11-30', category: 'Vendas' }),
   entry({ type: 'INCOME', amountCents: 100000, date: '2026-11-15', category: 'Serviços' }),
   entry({ type: 'EXPENSE', amountCents: 100000, date: '2026-11-05', category: 'Aluguel' }),
   entry({ type: 'EXPENSE', amountCents: 50000, date: '2026-11-08', category: 'Fornecedor' }),
   entry({ type: 'INVESTMENT', amountCents: 20000, date: '2026-11-12', category: 'Reserva' }),
-  // não contam: pendentes e outros meses
   entry({ type: 'INCOME', amountCents: 999900, date: '2026-11-20', category: 'Vendas', status: 'PENDING' }),
   entry({ type: 'EXPENSE', amountCents: 999900, date: '2026-11-21', category: 'Aluguel', status: 'PENDING' }),
   entry({ type: 'INCOME', amountCents: 999900, date: '2026-12-01', category: 'Vendas' }),
@@ -89,7 +86,6 @@ describe('dia da semana, mapa de calor e frases', () => {
   const nov = monthResult(entries, '2026-11');
 
   it('soma as entradas pagas por dia da semana', () => {
-    // 01/11/2026 e 15/11 são domingo; 30/11 é segunda
     expect(nov.byWeekday[0]).toEqual({ weekday: 0, income: 400000, count: 2 });
     expect(nov.byWeekday[1]).toEqual({ weekday: 1, income: 200000, count: 1 });
     expect(nov.byWeekday.slice(2).every((d) => d.income === 0)).toBe(true);

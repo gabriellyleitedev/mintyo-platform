@@ -15,7 +15,6 @@ import { LoginLockService } from './login-lock.service.js';
 export async function createAuthStrategy(config: ConfigService<Env, true>, prisma: PrismaService): Promise<AuthStrategy> {
   if (config.get('AUTH_MODE', { infer: true }) === 'jwt') return new JwtAuthStrategy(config.get('JWT_SECRET', { infer: true }));
 
-  // Import sob demanda: fora do modo dev, o código do usuário de teste nem é carregado.
   const { DevAuthStrategy } = await import('./dev/dev-auth.strategy.js');
   return DevAuthStrategy.create(config.get('NODE_ENV', { infer: true }), config.get('DEV_USER_ID', { infer: true }), prisma);
 }

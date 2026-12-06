@@ -11,16 +11,12 @@ import Revoada from './Revoada';
 import { useAssistente } from '@/features/assistente/AssistenteContext';
 import { origensDoMenuLateral, type OrigemBolinha } from './contasRevoada';
 
-
 const Layout = () => {
   const { lancamentos, carregando, erro, recarregar } = useLancamentos();
-  // Assistente ligado: linha verde em volta do card do painel
   const assistenteLigado = useAssistente().modo !== 'parado';
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  // Modo foco: a página pede para a sidebar sair e o menu subir para o cabeçalho
   const [modoFoco, setModoFoco] = useState(false);
   const modoFocoRef = useRef(false);
-  // Ao entrar no modo foco, os ícones do menu viram bolinhas e voam até a pílula do cabeçalho
   const [revoada, setRevoada] = useState<OrigemBolinha[] | null>(null);
   const mudarModoFoco = useCallback((ativo: boolean) => {
     if (ativo && !modoFocoRef.current && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -33,7 +29,6 @@ const Layout = () => {
   const encerrarRevoada = useCallback(() => setRevoada(null), []);
   const navigate = useNavigate();
 
-  // Atalho CTRL+K ou CMD+K
   useEffect(() => {
     const handleK = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
@@ -50,14 +45,11 @@ const Layout = () => {
     [modoFoco, mudarModoFoco, revoada],
   );
 
-
   return (
     <div className="flex h-screen w-full overflow-hidden bg-canvas">
-      {/* MENU: pílula de vidro flutuante (some no modo foco) */}
       <Sidebar onOpenSearch={() => setIsSearchOpen(true)} oculta={modoFoco} />
 
       <main className="flex-1 min-w-0 transition-all duration-500 flex flex-col h-screen p-0 relative">
-        {/* O PAINEL COM A BORDA QUE VOCÊ QUERIA */}
         <div className={`
           flex-1 bg-surface bg-painel
           rounded-none border-none
@@ -66,9 +58,6 @@ const Layout = () => {
           relative transition-[border-color,box-shadow] duration-500
           ${assistenteLigado ? 'md:!border-[#8ccf1d]/70 md:shadow-[0_0_0_1px_rgba(140,207,29,0.35),0_0_40px_rgba(140,207,29,0.25)]' : ''}
         `}>
-          {/* Espaçamento interno do conteúdo (pb maior no mobile para não ficar atrás da dock) */}
-          {/* overflow-x-clip */}
-          {/* O corte (overflow-x-clip) fica na borda do painel; o limite de largura fica dentro */}
           <div className="px-4 md:px-8 xl:px-10 pt-2 pb-28 md:pb-8 overflow-x-clip">
           <div className="mx-auto w-full max-w-[1600px]">
             <AvisoDemo />
@@ -83,13 +72,11 @@ const Layout = () => {
           </div>
         </div>
 
-        {/* DOCK PARA MOBILE */}
         <MobileDock onOpenSearch={() => setIsSearchOpen(true)}/>
       </main>
 
       {revoada && <Revoada origens={revoada} aoTerminar={encerrarRevoada} />}
 
-      {/* MODAL DE BUSCA */}
       <BuscaInteligente 
         isOpen={isSearchOpen} 
         onClose={() => setIsSearchOpen(false)} 

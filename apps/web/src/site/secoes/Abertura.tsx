@@ -6,14 +6,11 @@ import { ABERTURA, BOTOES } from '@/site/textos';
 import { ROTAS_SITE } from '@/site/rotas';
 import MarcaMintyo from '@/site/componentes/MarcaMintyo';
 
-// Tempo entre uma notificação e outra (na rajada da entrada e depois)
 const INTERVALO_RAJADA = 1000;
-// Quantas notificações chegam com som na entrada (as outras vêm em silêncio)
 const COM_SOM = 3;
 const INTERVALO = 3600;
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 
-// Primeira dobra
 export default function Abertura() {
   return (
     <section id="inicio" className="pb-10 pt-20 md:pt-[88px] lg:pb-0">
@@ -28,18 +25,14 @@ export default function Abertura() {
           />
         </picture>
 
-        {/* tratamento de cor */}
         <div aria-hidden className="absolute inset-0 -z-20 bg-[#1c2a08] opacity-50 mix-blend-multiply" />
         <div aria-hidden className="absolute inset-0 -z-20 bg-[radial-gradient(75%_80%_at_50%_50%,transparent_40%,rgb(4_10_6/0.55)_100%)]" />
-        {/* sombra para ler a frase: embaixo no celular/iPad, à direita no computador */}
         <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(4_8_5/0.92)_0%,rgb(4_8_5/0.5)_40%,transparent_65%)] lg:bg-[linear-gradient(to_left,rgb(4_8_5/0.6)_0%,rgb(4_8_5/0.3)_32%,transparent_55%)]" />
 
         <Notificacoes />
 
-        {/* a frase da marca, entrando pela direita */}
         <div className="animate-entra-direita absolute inset-x-5 bottom-[24%] text-center lg:inset-x-auto lg:bottom-auto lg:right-[3%] lg:top-[43%] lg:text-left">
           <h1 className="text-[33px] font-medium leading-[1.1] tracking-[-0.03em] text-white [text-shadow:0_2px_24px_rgb(0_0_0/0.55)] md:text-[52px] lg:text-[clamp(30px,3.3vw,58px)]">
-            {/* celular e iPad em pé: 3 linhas com quebras fixas; computador: 2 linhas */}
             <span className="lg:hidden">
               {ABERTURA.tituloCelular.map((linha) => <span key={linha} className="block">{linha}</span>)}
             </span>
@@ -61,7 +54,6 @@ export default function Abertura() {
   );
 }
 
-// Notificação da Mintyo ao lado do rapaz: uma de cada vez, a nova entra por cima e a anterior sai por baixo
 function Notificacoes() {
   const semMovimento = useReducedMotion();
   const total = ABERTURA.notificacoes.length;
@@ -90,8 +82,6 @@ function Notificacoes() {
     return () => { timers.forEach(clearTimeout); clearInterval(intervalo); };
   }, [semMovimento, naTela, liberou]);
 
-
-  // só a da vez: a nova entra por cima e a anterior sai por baixo
   const pilha = [0].map((atras) => ({ chave: atual - atras, atras, item: ABERTURA.notificacoes[(((atual - atras) % total) + total) % total] }));
 
   return (

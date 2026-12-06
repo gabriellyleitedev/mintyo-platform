@@ -1,4 +1,3 @@
-// Central da IA: o que a IA fez, o que ela sugere (com o porquê) e o que espera a aprovação da pessoa
 import { addDays, diffInDays, type IsoDate } from './dates.js';
 import { forecast } from './forecast.js';
 import type { Cents } from './money.js';
@@ -8,7 +7,6 @@ import { monthName, monthOf, monthResult, money, shiftMonth } from './result.js'
 export interface CenterEntry extends CategorizedEntry {
   id: string;
   origin: 'MANUAL' | 'ASSISTANT';
-  /** Dia em que foi cadastrado, no fuso da pessoa */
   createdOn: IsoDate;
 }
 
@@ -22,11 +20,9 @@ export interface DoneItem {
 }
 
 export interface Done {
-  /** Lançamentos feitos pela IA nos últimos 30 dias */
   count: number;
   income: Cents;
   expenses: Cents;
-  /** Desde sempre */
   allTime: number;
   recent: DoneItem[];
 }
@@ -34,11 +30,8 @@ export interface Done {
 export interface Suggestion {
   kind: 'cash-negative' | 'cash-low' | 'expense-up' | 'profit-down' | 'profit-up';
   tone: 'bad' | 'warn' | 'good';
-  /** Curto, com o número */
   title: string;
-  /** O porquê e o que fazer */
   detail: string;
-  /** Pergunta pronta para o botão "Perguntar à Mintyo" */
   question: string;
 }
 
@@ -49,7 +42,6 @@ export interface Approval {
   account: string;
   amount: Cents;
   date: IsoDate;
-  /** Dias de atraso (0 quando ainda não venceu) */
   daysLate: number;
 }
 
@@ -65,7 +57,6 @@ const RECENT_DONE = 5;
 const MAX_SUGGESTIONS = 5;
 const MAX_EXPENSE_UP = 2;
 const APPROVAL_DAYS = 7;
-// Gasto que subiu pelo menos 20% e R$ 100: abaixo disso é ruído
 const EXPENSE_UP_PERCENT = 20;
 const EXPENSE_UP_MIN: Cents = 10000;
 
@@ -90,7 +81,6 @@ function done(entries: readonly CenterEntry[], today: IsoDate): Done {
   };
 }
 
-/** Saldo negativo ou baixo nos próximos 30 dias, com o mesmo cálculo do Fluxo Projetado */
 function cashSuggestions(entries: readonly CenterEntry[], today: IsoDate): Suggestion[] {
   return forecast(entries, today, 30).alerts.flatMap((a): Suggestion[] => {
     if (a.kind === 'negative') return [{ kind: 'cash-negative', tone: 'bad', title: a.title, detail: a.detail, question: 'Como eu evito que o saldo fique negativo?' }];
@@ -99,7 +89,6 @@ function cashSuggestions(entries: readonly CenterEntry[], today: IsoDate): Sugge
   });
 }
 
-/** Categoria de despesa que gastou bem mais nos últimos 30 dias do que na média dos 3 meses antes */
 function expenseUp(entries: readonly CenterEntry[], today: IsoDate): Suggestion[] {
   const nowFrom = addDays(today, -(WINDOW - 1));
   const beforeFrom = addDays(nowFrom, -3 * WINDOW);
@@ -128,7 +117,6 @@ function expenseUp(entries: readonly CenterEntry[], today: IsoDate): Suggestion[
     }));
 }
 
-/** O lucro do último mês fechado contra o mês anterior, com a categoria que mais pesou */
 function profitChange(entries: readonly CenterEntry[], today: IsoDate): Suggestion[] {
   const month = shiftMonth(monthOf(today), -1);
   const r = monthResult(entries, month);
@@ -141,7 +129,6 @@ function profitChange(entries: readonly CenterEntry[], today: IsoDate): Suggesti
     : [{ kind: 'profit-up', tone: 'good', title: `Lucro de ${name} subiu ${money(diff)}`, detail: change.detail, question: `O que fez o lucro de ${name} subir?` }];
 }
 
-/** Pendências atrasadas ou que vencem nos próximos 7 dias: as atrasadas primeiro */
 function approvals(entries: readonly CenterEntry[], today: IsoDate): Approval[] {
   const until = addDays(today, APPROVAL_DAYS);
   return entries

@@ -31,7 +31,6 @@ export class AccountsController {
     return this.prisma.account.findMany({ where: { userId: user.id }, select, orderBy: { name: 'asc' } });
   }
 
-  // "Nubank pj" e "Nubank PJ" são o mesmo banco: devolve o que já existe em vez de duplicar.
   @Post()
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'Banco com esse nome (criado se ainda não existia)' })

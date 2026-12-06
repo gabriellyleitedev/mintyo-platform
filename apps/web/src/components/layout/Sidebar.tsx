@@ -7,18 +7,14 @@ import { useAuth } from '@/context/AuthContext';
 import ConteudoAvatar from '@/components/ui/Avatar';
 import MarcaMintyo from '@/site/componentes/MarcaMintyo';
 
-// Menu do desktop
-
 interface SidebarProps {
     onOpenSearch: () => void;
-    /** Modo foco: a pílula sai do fluxo na hora */
     oculta?: boolean;
 }
 
 const GERAL = NAV_ITEMS.filter((item) => item.section === 'Geral');
 const SISTEMA = NAV_ITEMS.filter((item) => item.section === 'Sistema');
 
-// Vidro no mesmo grafite do painel: degradê claro em cima, blur forte e saturação, borda fina e luz na aresta de cima
 const VIDRO =
     'bg-[linear-gradient(180deg,rgba(255,255,255,0.09),rgba(255,255,255,0.02)_45%,rgba(255,255,255,0.04)),linear-gradient(rgba(21,26,22,0.72),rgba(21,26,22,0.72))] ' +
     'backdrop-blur-[28px] backdrop-saturate-[180%] border border-white/[0.1] ' +
@@ -36,19 +32,16 @@ const Sidebar = ({ onOpenSearch, oculta = false }: SidebarProps) => {
             aria-hidden={oculta || undefined}
             inert={oculta || undefined}
         >
-            {/* Luz atrás da pílula: o vidro precisa de algo por trás para aparecer */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
                 <div className="absolute left-1/2 top-[32%] h-56 w-24 -translate-x-1/2 rounded-full bg-white/[0.07] blur-[60px]" />
                 <div className="absolute left-1/2 top-[62%] h-40 w-20 -translate-x-1/2 rounded-full bg-white/[0.08] blur-[50px]" />
             </div>
 
             <nav aria-label="Menu" className={`relative flex flex-col items-center gap-2 rounded-full p-2 ${VIDRO}`}>
-                {/* Símbolo da marca no topo */}
                 <Link to={ROUTES.visaoGeral} aria-label="Mintyo, início" className="grid h-11 w-11 place-items-center rounded-full">
                     <MarcaMintyo className="h-7 w-7 text-brand" />
                 </Link>
 
-                {/* Telas principais, numa cápsula mais clara (como o grupo de cima da referência) */}
                 <ul className="flex flex-col gap-1 rounded-full bg-white/[0.06] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
                     {GERAL.map((item) => (
                         <ItemMenu key={item.href} name={item.name} href={item.href} icon={item.icon} ativo={rotaAtiva(pathname, item)} />
@@ -70,7 +63,6 @@ const Sidebar = ({ onOpenSearch, oculta = false }: SidebarProps) => {
 
                 <span aria-hidden="true" className="my-1 h-px w-8 bg-white/[0.12]" />
 
-                {/* Conta */}
                 <Link
                     to={ROUTES.configuracoes}
                     aria-label="Sua conta"
@@ -91,7 +83,6 @@ const Sidebar = ({ onOpenSearch, oculta = false }: SidebarProps) => {
     );
 };
 
-/** Ficha de vidro fumê com o nome (legível no tema escuro e no claro), para fora da pílula (aparece no hover e no foco do teclado) */
 function Ficha({ children }: { children: string }) {
     return (
         <span
@@ -136,7 +127,6 @@ function ItemMenu({ name, href, icon: Icone, ativo }: ItemMenuProps) {
                     ativo ? 'text-[#101512]' : 'text-neutral-300 hover:bg-white/[0.1] hover:text-white'
                 }`}
             >
-                {/* Bolinha clara do ativo, com volume (luz em cima, sombra embaixo); desliza até o novo item */}
                 {ativo && (
                     <motion.span
                         layoutId="pilula-ativo"

@@ -6,10 +6,8 @@ import helmet from 'helmet';
 import type { Env } from './config/env.js';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 
-// Corpo JSON de até 5 MB: a troca da lista inteira (PUT /transactions) leva milhares de lançamentos.
 export const BODY_LIMIT = '5mb';
 
-// Mesma configuração no servidor e nos testes e2e. A app é criada com bodyParser: false (o parser fica aqui).
 export function configureApp<T extends INestApplication>(app: T): T {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 

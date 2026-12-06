@@ -5,7 +5,6 @@ import type { ResumoFinanceiro } from './useResumoFinanceiro';
 const soma = (itens: readonly Lancamento[], tipo: 'Entrada' | 'Saída') =>
   itens.filter((l) => l.tipo === tipo).reduce((t, l) => t + reaisParaCentavos(l.valor), 0);
 
-/** O que entra e o que sai nos próximos 7 dias */
 export function ProximosDias({ resumo }: { resumo: ResumoFinanceiro }) {
   const { vencemHoje, proximos7Dias } = resumo.pendencias;
   const proximos = [...vencemHoje.itens, ...proximos7Dias.itens];

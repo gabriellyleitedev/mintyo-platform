@@ -34,7 +34,6 @@ function SeletorMes({ r, aoTrocar }: { r: MonthResult; aoTrocar: (mes: string) =
   );
 }
 
-// O mês na tela vira uma planilha para mandar ao contador
 function ExportarContador({ r }: { r: MonthResult }) {
   const { lancamentos } = useLancamentos();
   const exportar = () => {
@@ -70,7 +69,6 @@ function SemLancamentos() {
   );
 }
 
-// Lucro: quanto entrou, saiu e sobrou no mês, o que mudou e a planilha para o contador
 const Resultado = () => {
   const [mes, setMes] = useState<string | null>(null);
   const consulta = useResultado(mes);

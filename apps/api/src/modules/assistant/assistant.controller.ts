@@ -112,7 +112,6 @@ export class AssistantController {
       voice: this.speech.enabled,
       live: this.live.enabled,
       fillers: this.assistant.enabled ? FRASES_DE_ESPERA : [],
-      // Como ela chama a pessoa e como a pessoa chama ela: os mesmos na saudação e nas respostas
       name,
       assistantName,
     };
@@ -140,7 +139,6 @@ export class AssistantController {
     return this.assistant.forgetAll(user.id);
   }
 
-  // Só fala com o Assistente ligado: a voz serve às respostas dele, não a qualquer texto.
   @Post('speech')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: () => Number(process.env.ASSISTANT_RATE_LIMIT_PER_MINUTE ?? 10) * 3, ttl: 60_000 } })
@@ -153,7 +151,6 @@ export class AssistantController {
     return new StreamableFile(audio.data, { type: audio.contentType, length: audio.data.length });
   }
 
-  // Cada pergunta pode virar vários pedidos à IA (que tem cota): limite menor que o do resto da API.
   @Post('chat')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: () => Number(process.env.ASSISTANT_RATE_LIMIT_PER_MINUTE ?? 10), ttl: 60_000 } })
@@ -170,7 +167,6 @@ export class AssistantController {
     return { ...reply, conversationId };
   }
 
-  // Voz ao vivo: a tela recebe uma chave de uso único e conversa direto com o provedor
   @Post('live')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: () => Number(process.env.ASSISTANT_RATE_LIMIT_PER_MINUTE ?? 10), ttl: 60_000 } })
@@ -180,7 +176,6 @@ export class AssistantController {
     return this.live.start(user.id, dto.page);
   }
 
-  // As ferramentas que a IA da voz ao vivo pede: rodam aqui, sempre com o usuário do login
   @Post('tool')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: () => Number(process.env.ASSISTANT_RATE_LIMIT_PER_MINUTE ?? 10) * 6, ttl: 60_000 } })
@@ -190,7 +185,6 @@ export class AssistantController {
     return this.tools.run(user.id, { name: dto.name, args: dto.args ?? {} }).catch(() => ({ value: { error: 'Não deu para consultar agora' } }));
   }
 
-  // Cada troca da voz ao vivo entra no histórico, como as do chat
   @Post('turn')
   @HttpCode(HttpStatus.OK)
   @Throttle({ default: { limit: () => Number(process.env.ASSISTANT_RATE_LIMIT_PER_MINUTE ?? 10) * 3, ttl: 60_000 } })

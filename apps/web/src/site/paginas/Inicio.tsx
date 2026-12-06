@@ -14,16 +14,12 @@ import Planos from '@/site/secoes/Planos';
 import Ajuda from '@/site/secoes/Ajuda';
 import Rodape from '@/site/secoes/Rodape';
 
-// Página inicial do site (rota "/")
 export default function Inicio() {
-  // links do menu e do rodapé deslizam até a seção (sem pular de uma vez)
   useRolagemSuave();
-  // A LP é longa: mostra uma barra de rolagem fina (o resto do site continua sem)
   useEffect(() => {
     document.documentElement.classList.add('rolagem-visivel');
     return () => document.documentElement.classList.remove('rolagem-visivel');
   }, []);
-  // reducedMotion="user"
   return (
     <MotionConfig reducedMotion="user">
     <div className="min-h-svh bg-[#0b0e0c] text-white">
@@ -33,7 +29,6 @@ export default function Inicio() {
         <Abertura />
         <Crescimento />
         <Solucoes />
-        {/* Recursos sobe por cima do Produto como uma cortina */}
         <Cortina fundo={<Produto />}>
           <Recursos />
           <Seguranca />
@@ -41,7 +36,6 @@ export default function Inicio() {
           <Ajuda />
           <Rodape />
         </Cortina>
-        {/* Próximas seções: a definir (as versões de Segurança, Benefícios, Planos, Ajuda e Rodapé foram descartadas) */}
       </main>
     </div>
     </MotionConfig>

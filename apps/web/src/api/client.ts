@@ -1,7 +1,6 @@
 import { demoAtiva, pedirDemo } from '@/demo/demo';
 import type { Sessao } from './types';
 
-// Em desenvolvimento o Vite repassa /api para localhost:3000 (vite.config.ts).
 const BASE_URL = import.meta.env.VITE_API_URL ?? '/api/v1';
 
 export class ApiError extends Error {
@@ -26,7 +25,6 @@ export interface RequestOptions {
 // A API grátis dorme sem uso e leva até 1 min para acordar; depois disso, desiste com uma mensagem clara.
 const LIMITE_ESPERA = 90_000;
 
-// O token de acesso vive só na memória: some ao fechar a aba e nenhum script lê do navegador.
 let tokenDeAcesso: string | null = null;
 let aoMudarSessao: (sessao: Sessao | null) => void = () => {};
 let renovando: Promise<Sessao | null> | null = null;
@@ -49,7 +47,6 @@ function buildUrl(path: string, query?: Query): string {
   return `${BASE_URL}${path}${search ? `?${search}` : ''}`;
 }
 
-// A API devolve { message } em todo erro; vira um ApiError com a mensagem pronta para mostrar.
 async function errorFrom(response: Response): Promise<ApiError> {
   const body: unknown = await response.json().catch(() => null);
   const message = typeof body === 'object' && body !== null && 'message' in body ? body.message : null;
@@ -82,13 +79,11 @@ async function enviar(path: string, { method = 'GET', body, query, signal }: Req
 const comTrava = <T>(tarefa: () => Promise<T>): Promise<T> =>
   'locks' in navigator ? navigator.locks.request('mintyo-sessao', tarefa) : tarefa();
 
-// Só o 401 encerra a sessão
 export function renovarSessao(): Promise<Sessao | null> {
   renovando ??= comTrava(async () => {
     const response = await enviar('/auth/refresh', { method: 'POST' });
     if (!response.ok && response.status !== 401) throw await errorFrom(response);
     const sessao = response.ok ? ((await response.json()) as Sessao) : null;
-    // Abriu a demonstração enquanto isso: a renovação não toma o lugar dela
     if (!demoAtiva()) definirSessao(sessao);
     return sessao;
   }).finally(() => {
@@ -109,7 +104,6 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   return (await response.json()) as T;
 }
 
-/** Igual ao api(), mas devolve o corpo como arquivo (ex.: o áudio da voz do Assistente). */
 export async function apiArquivo(path: string, options: RequestOptions = {}): Promise<Blob> {
   let response = await enviar(path, options);
   if (response.status === 401 && tokenDeAcesso && !path.startsWith('/auth/')) {

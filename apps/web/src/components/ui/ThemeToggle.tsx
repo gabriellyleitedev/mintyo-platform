@@ -7,7 +7,6 @@ const OPCOES: { tema: Tema; icon: typeof Sun; label: string }[] = [
   { tema: 'dark', icon: Moon, label: 'Tema escuro' },
 ];
 
-// Controle segmentado claro/escuro em vidro
 export default function ThemeToggle() {
   const { tema, setTema } = useTheme();
 
@@ -35,7 +34,6 @@ export default function ThemeToggle() {
                 className="absolute inset-0 rounded-full border border-white/15 bg-gradient-to-b from-fg/[0.22] via-fg/[0.10] to-fg/[0.04] backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-2px_3px_rgba(0,0,0,0.25),0_3px_8px_rgba(0,0,0,0.45),0_1px_2px_rgba(0,0,0,0.3)]"
                 transition={{ type: 'spring', stiffness: 500, damping: 38 }}
               >
-                {/* Reflexo de vidro na metade de cima */}
                 <span className="absolute inset-x-1 top-0.5 h-1/2 rounded-full bg-gradient-to-b from-white/25 to-transparent pointer-events-none" />
               </motion.span>
             )}

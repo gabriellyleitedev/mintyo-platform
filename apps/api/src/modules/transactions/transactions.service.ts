@@ -87,14 +87,12 @@ export class TransactionsService {
         include,
       })
       .catch((error: unknown) => {
-        // Apagado entre a leitura e a gravação (P2025 = registro não encontrado)
         if ((error as { code?: string }).code === 'P2025') throw new NotFoundException('Lançamento não encontrado');
         throw error;
       });
     return toResponse(updated);
   }
 
-  // Exclusão lógica: o lançamento some das listas, mas fica no banco para auditoria.
   async remove(userId: string, id: string): Promise<void> {
     const { count } = await this.prisma.transaction.updateMany({
       where: { id, userId, deletedAt: null },
@@ -103,7 +101,6 @@ export class TransactionsService {
     if (count === 0) throw new NotFoundException('Lançamento não encontrado');
   }
 
-  // Desfaz a exclusão lógica.
   async restore(userId: string, id: string): Promise<TransactionResponse> {
     const { count } = await this.prisma.transaction.updateMany({
       where: { id, userId, deletedAt: { not: null } },
@@ -113,7 +110,6 @@ export class TransactionsService {
     return this.findOne(userId, id);
   }
 
-  // Troca a lista inteira de uma vez (renomear categoria, apagar todos, restaurar cópia, desfazer)
   async replaceAll(userId: string, items: ReplaceTransactionItemDto[]): Promise<{ total: number }> {
     const ids = items.map((item) => item.id);
     if (new Set(ids).size !== ids.length) throw new BadRequestException('A lista tem lançamentos repetidos');
@@ -126,7 +122,6 @@ export class TransactionsService {
         const accounts = await ensureAccounts(tx, userId, items);
         const categories = await ensureCategories(tx, userId, items);
         const contacts = await ensureContacts(tx, userId, items);
-        // Lista vazia = "apagar todos": sai do banco de vez (o desfazer manda a lista inteira de novo)
         if (!ids.length) await tx.transaction.deleteMany({ where: { userId } });
         else await tx.transaction.updateMany({ where: { userId, deletedAt: null, id: { notIn: ids } }, data: { deletedAt: new Date() } });
 
@@ -146,7 +141,6 @@ export class TransactionsService {
           };
           const current = byId.get(item.id);
           if (!current) toCreate.push({ id: item.id, userId, origin: item.origin, ...data, completedAt: completedAt(item.status) });
-          // Só regrava o que mudou: renomear uma categoria não reescreve os outros milhares de lançamentos
           else if (current.deletedAt || changed(current, data)) await tx.transaction.update({
             where: { id: item.id },
             data: { ...data, deletedAt: null, ...(current.status !== item.status && { completedAt: completedAt(item.status) }) },
@@ -154,7 +148,6 @@ export class TransactionsService {
         }
         if (toCreate.length) await tx.transaction.createMany({ data: toCreate });
 
-        // Bancos e categorias que ficaram sem nenhum lançamento (nem apagado) saem
         await tx.category.deleteMany({ where: { userId, transactions: { none: {} } } });
         await tx.account.deleteMany({ where: { userId, transactions: { none: {} }, defaultFor: { none: {} } } });
         await tx.contact.deleteMany({ where: { userId, transactions: { none: {} } } });
@@ -164,7 +157,6 @@ export class TransactionsService {
     );
   }
 
-  // Lançamento de outro usuário responde 404, igual a um que não existe: não revela que ele existe.
   private async findOwned(userId: string, id: string): Promise<TransactionWithRefs> {
     const transaction = await this.prisma.transaction.findFirst({ where: { id, userId, deletedAt: null }, include });
     if (!transaction) throw new NotFoundException('Lançamento não encontrado');
@@ -186,7 +178,6 @@ export class TransactionsService {
 
 type Tx = Prisma.TransactionClient;
 
-/** Virou pago/recebido agora; voltou a pendente, apaga */
 const completedAt = (status: TransactionStatus) => (status === 'COMPLETED' ? new Date() : null);
 type TransactionData = Omit<Prisma.TransactionUncheckedCreateInput, 'userId'>;
 
@@ -220,7 +211,6 @@ async function ensureAccounts(tx: Tx, userId: string, items: ReplaceTransactionI
 }
 
 async function ensureContacts(tx: Tx, userId: string, items: ReplaceTransactionItemDto[]) {
-  // A primeira grafia de cada nome é a que fica
   const unique = new Map<string, string>();
   for (const { contactName } of items) if (contactName && !unique.has(normalizeName(contactName))) unique.set(normalizeName(contactName), contactName);
   const ids = new Map<string, string>();
@@ -244,7 +234,6 @@ async function ensureCategories(tx: Tx, userId: string, items: ReplaceTransactio
     const category = await tx.category.upsert({
       where: { userId_type_normalizedName: { userId, type: item.type, normalizedName } },
       create: { userId, type: item.type, name: item.categoryName, normalizedName },
-      // Renomear com outra grafia ("aluguel" → "Aluguel") atualiza o nome exibido
       update: { name: item.categoryName },
       select: { id: true },
     });

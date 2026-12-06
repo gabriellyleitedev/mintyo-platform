@@ -1,24 +1,18 @@
-// Preferências do usuário, editadas em Configurações e lidas pelo app todo
 
 import { isOneOf, isRecord } from '@/utils/storage';
 import { BANCOS_SUGERIDOS, METODOS_PAGAMENTO, type MetodoPagamento } from '@/types/lancamento';
 
 export const SAUDACOES = ['a', 'o', 'neutro'] as const;
-/** Como o app se dirige à pessoa: "Bem-vinda", "Bem-vindo" ou "Boas-vindas" */
 export type Saudacao = (typeof SAUDACOES)[number];
 
 export interface Preferencias {
   nomeCompleto: string;
-  /** Como quer ser chamado(a) */
   apelido: string;
   saudacao: Saudacao;
-  /** Foto de perfil como data URL (JPEG pequeno); vazio = mostra as iniciais */
   foto: string;
   nomeNegocio: string;
-  /** Usados quando o Mintyo não sabe (categoria nova, primeiro lançamento) */
   metodoPadrao: MetodoPagamento;
   bancoPadrao: string;
-  /** Bancos que aparecem nos formulários */
   bancos: string[];
 }
 
@@ -35,7 +29,6 @@ export const PREFERENCIAS_PADRAO: Preferencias = {
 
 const texto = (v: unknown, padrao: string) => (typeof v === 'string' ? v : padrao);
 
-/** Lista de bancos sem vazios nem repetidos (sem diferenciar maiúsculas) */
 export function limparBancos(bancos: readonly unknown[]): string[] {
   const vistos = new Set<string>();
   const resultado: string[] = [];
@@ -49,7 +42,6 @@ export function limparBancos(bancos: readonly unknown[]): string[] {
   return resultado;
 }
 
-// Lê o que estiver salvo, campo a campo; o que faltar ou vier errado usa o padrão.
 export function interpretarPreferencias(dados: unknown): Preferencias {
   const p = PREFERENCIAS_PADRAO;
   if (!isRecord(dados)) return p;
@@ -60,7 +52,6 @@ export function interpretarPreferencias(dados: unknown): Preferencias {
     nomeCompleto: texto(dados.nomeCompleto, p.nomeCompleto),
     apelido: texto(dados.apelido, texto(dados.nome, p.apelido)),
     saudacao: isOneOf(SAUDACOES, dados.saudacao) ? dados.saudacao : p.saudacao,
-    // Só aceita imagem embutida (nunca um link externo)
     foto: typeof dados.foto === 'string' && dados.foto.startsWith('data:image/') ? dados.foto : '',
     nomeNegocio: texto(dados.nomeNegocio, p.nomeNegocio),
     metodoPadrao: isOneOf(METODOS_PAGAMENTO, dados.metodoPadrao) ? dados.metodoPadrao : p.metodoPadrao,
@@ -69,7 +60,6 @@ export function interpretarPreferencias(dados: unknown): Preferencias {
   };
 }
 
-/** Iniciais para o avatar: "Ana Souza" -> "AS" */
 export function iniciaisDe(nome: string): string {
   const partes = nome.trim().split(/\s+/).filter(Boolean);
   if (partes.length === 0) return '?';
@@ -77,7 +67,6 @@ export function iniciaisDe(nome: string): string {
   return (partes[0][0] + ultima).toUpperCase();
 }
 
-/** "Bem-vinda", "Bem-vindo" ou "Boas-vindas" */
 export function boasVindas(saudacao: Saudacao): string {
   return saudacao === 'a' ? 'Bem-vinda' : saudacao === 'o' ? 'Bem-vindo' : 'Boas-vindas';
 }

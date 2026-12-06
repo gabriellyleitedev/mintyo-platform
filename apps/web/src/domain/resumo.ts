@@ -1,22 +1,18 @@
-// Cálculos do resumo financeiro (Visão Geral).
 
 import { reaisParaCentavos, type Centavos } from './dinheiro';
 import { diferencaEmDias, type DataISO } from './datas';
 import type { Lancamento } from '@/types/lancamento';
 
-/** Valor em centavos (o modelo salvo ainda está em reais) */
 const centavos = (l: Lancamento): Centavos => reaisParaCentavos(l.valor);
 
 export const isRealizado = (l: Lancamento): boolean => l.status === 'Pago' || l.status === 'Executado';
 export const isPendente = (l: Lancamento): boolean => l.status === 'Pendente' || l.status === 'Agendado';
 
-/** Efeito de um lançamento realizado no caixa (positivo entra, negativo sai). */
 export function efeitoNoCaixa(l: Lancamento): Centavos {
   if (!isRealizado(l)) return 0;
   return l.tipo === 'Entrada' ? centavos(l) : -centavos(l);
 }
 
-/** Saldo em caixa ao final do dia `ate` (inclusive). */
 export function saldoAte(lancamentos: readonly Lancamento[], ate: DataISO): Centavos {
   return lancamentos.reduce((soma, l) => (l.data <= ate ? soma + efeitoNoCaixa(l) : soma), 0);
 }
@@ -25,11 +21,9 @@ export interface TotaisPeriodo {
   entradas: Centavos;
   saidas: Centavos;
   investimentos: Centavos;
-  /** entradas − saídas (investimento não é despesa) */
   resultado: Centavos;
 }
 
-/** Totais realizados entre `inicio` e `fim` (inclusive). */
 export function totaisDoPeriodo(lancamentos: readonly Lancamento[], inicio: DataISO, fim: DataISO): TotaisPeriodo {
   const totais = { entradas: 0, saidas: 0, investimentos: 0 };
   for (const l of lancamentos) {
@@ -41,10 +35,8 @@ export function totaisDoPeriodo(lancamentos: readonly Lancamento[], inicio: Data
   return { ...totais, resultado: totais.entradas - totais.saidas };
 }
 
-/** Primeiro dia do mês da data ("2026-11-17" -> "2026-11-01"). */
 export const inicioDoMes = (data: DataISO): DataISO => `${data.slice(0, 8)}01`;
 
-/** Soma `dias` a uma data de calendário. */
 export function somarDias(data: DataISO, dias: number): DataISO {
   const [ano, mes, dia] = data.split('-').map(Number);
   const d = new Date(Date.UTC(ano, mes - 1, dia + dias));
@@ -54,11 +46,9 @@ export function somarDias(data: DataISO, dias: number): DataISO {
 export interface PontoSerie {
   data: DataISO;
   saldo: Centavos;
-  /** Movimento líquido do dia */
   movimento: Centavos;
 }
 
-/** Saldo ao final de cada um dos últimos `dias` dias, terminando em `hoje`. */
 export function serieDeSaldo(lancamentos: readonly Lancamento[], hoje: DataISO, dias: number): PontoSerie[] {
   const inicio = somarDias(hoje, -(dias - 1));
   let saldo = saldoAte(lancamentos, somarDias(inicio, -1));
@@ -77,7 +67,6 @@ export function serieDeSaldo(lancamentos: readonly Lancamento[], hoje: DataISO, 
   });
 }
 
-// Saldo previsto daqui a `dias` dias
 export function saldoPrevisto(lancamentos: readonly Lancamento[], hoje: DataISO, dias: number): Centavos {
   const limite = somarDias(hoje, dias);
   const pendente = lancamentos
@@ -94,11 +83,9 @@ export interface GrupoPendencia {
 export interface Pendencias {
   atrasadas: GrupoPendencia;
   vencemHoje: GrupoPendencia;
-  /** Vencem nos próximos 7 dias (sem contar hoje) */
   proximos7Dias: GrupoPendencia;
 }
 
-/** Pendências (contas a pagar/receber) organizadas por urgência. */
 export function pendencias(lancamentos: readonly Lancamento[], hoje: DataISO): Pendencias {
   const grupo = (filtro: (dias: number) => boolean): GrupoPendencia => {
     const itens = lancamentos

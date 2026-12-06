@@ -20,16 +20,13 @@ export interface TransactionResponse {
   origin: TransactionWithRefs['origin'];
   account: { id: string; name: string };
   category: { id: string; name: string };
-  /** Cliente (entrada) ou fornecedor (saída) */
   contact: { id: string; name: string } | null;
   createdAt: Date;
   updatedAt: Date;
 }
 
-// A coluna é DATE: meia-noite UTC representa o dia do calendário, sem fuso.
 export const toDbDate = (date: string) => new Date(`${date}T00:00:00Z`);
 
-// Lista explícita do que sai: coluna nova no banco não vaza para a API sem querer.
 export function toTransactionResponse(t: TransactionWithRefs): TransactionResponse {
   return {
     id: t.id,

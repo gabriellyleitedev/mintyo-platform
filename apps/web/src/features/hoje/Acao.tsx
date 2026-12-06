@@ -18,7 +18,6 @@ const DESTINO: Record<TodayAction['target'], { rota: string; rotulo: string }> =
   statement: { rota: ROUTES.lancamento, rotulo: 'Ver no extrato' },
 };
 
-/** Uma conta da ação: cobrar no WhatsApp ou dar baixa sem sair da tela */
 function Conta({ i, hoje, receber }: { i: ActionItem; hoje: string; receber: boolean }) {
   const { lancamentos, atualizarLancamento } = useLancamentos();
   const registrar = useRegistrarCobranca();
@@ -63,7 +62,6 @@ function Conta({ i, hoje, receber }: { i: ActionItem; hoje: string; receber: boo
   );
 }
 
-// Cada ação responde três perguntas: o que está acontecendo, por que importa e o melhor a fazer
 export default function Acao({ a, hoje, ordem }: { a: TodayAction; hoje: string; ordem: number }) {
   const ruim = a.tone === 'bad';
   const Icone = ruim ? AlertTriangle : TrendingDown;

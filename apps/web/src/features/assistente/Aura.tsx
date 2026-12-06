@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import type { ModoVoz } from './AssistenteContext';
 import { lerFaixas, lerNivel } from './nivel';
 
-// Neon vivo do Assistente
 const TOPO =
   'linear-gradient(to bottom, #000, transparent var(--aura)),' +
   'radial-gradient(45px 190px at 0 0, #000, transparent), radial-gradient(45px 190px at 100% 0, #000, transparent)';
@@ -12,7 +11,6 @@ const CORES = 'conic-gradient(from 0deg, #8ccf1d, #b5ec4a, #d9f99d, #a3e635, #5f
 
 export const FAIXAS = 9;
 
-// Onde nasce cada onda (x, y em % da tela) e qual faixa de tom ela segue: espelhada a partir do meio do topo
 const ONDAS: { x: number; y: number; faixa: number }[] = [
   { x: 50, y: 0, faixa: 0 },
   ...[1, -1].flatMap((lado) => [
@@ -39,12 +37,10 @@ export default function Aura({ modo }: { modo: ModoVoz }) {
     return () => animacao.current?.cancel();
   }, [calmo]);
 
-  // Pensando: gira mais rápido
   useEffect(() => {
     if (animacao.current) animacao.current.playbackRate = modo === 'pensando' ? 3.2 : 1;
   }, [modo]);
 
-  // A cada quadro: lê a voz e mexe a luz (sem re-render)
   useEffect(() => {
     let quadro = 0;
     let suave = 0;
@@ -53,7 +49,6 @@ export default function Aura({ modo }: { modo: ModoVoz }) {
     const loop = (t: number) => {
       const nivel = lerNivel();
       const faixas = lerFaixas(FAIXAS, modo === 'ouvindo');
-      // Algumas vozes não avisam cada palavra: um ritmo de fala de fundo garante o movimento
       const ritmo = falando ? 0.18 * Math.abs(Math.sin(t / 170) * Math.sin(t / 530)) : 0;
       const respira = modo === 'pensando' ? 0.08 * Math.sin(t / 260) : 0.04 * Math.sin(t / 900);
       suave += (Math.min(0.6, 0.28 + respira + ritmo * 0.55 + nivel * 0.3) - suave) * 0.18;
@@ -61,7 +56,6 @@ export default function Aura({ modo }: { modo: ModoVoz }) {
 
       for (let f = 0; f < FAIXAS; f++) {
         const fundo = falando ? ritmo * Math.abs(Math.sin(t / 240 + f * 0.9)) : modo === 'pensando' ? 0.15 + 0.15 * Math.sin(t / 220 - f * 0.7) : 0;
-        // Sobe rápido e desce devagar, como um medidor de som
         const alvo = Math.min(1, faixas[f] + fundo);
         suaves[f] += (alvo - suaves[f]) * (alvo > suaves[f] ? 0.45 : 0.08);
       }
@@ -87,7 +81,6 @@ export default function Aura({ modo }: { modo: ModoVoz }) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4 }}
     >
-      {/* Acordando: a borda acende e a luz sobe pelas laterais até o topo */}
       {!calmo && (
         <>
           <motion.div
@@ -111,7 +104,6 @@ export default function Aura({ modo }: { modo: ModoVoz }) {
         </>
       )}
 
-      {/* A luz do topo, que fica enquanto o Assistente está ligado */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: calmo ? 0 : 1, duration: 0.7 }} className="absolute inset-0">
         <div ref={luz} className="absolute inset-0 overflow-hidden" style={{ maskImage: TOPO, WebkitMaskImage: TOPO, opacity: 0 }}>
           <div
@@ -120,7 +112,6 @@ export default function Aura({ modo }: { modo: ModoVoz }) {
             style={{ background: CORES, filter: 'blur(36px) saturate(1.3)', transform: 'translate(-50%, -50%)' }}
           />
         </div>
-        {/* Ondas: grave = verde, agudo = limão */}
         {ONDAS.map((o, i) => (
           <div
             key={i}

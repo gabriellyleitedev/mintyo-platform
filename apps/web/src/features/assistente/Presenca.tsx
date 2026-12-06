@@ -26,7 +26,6 @@ function Descartar({ aoDescartar }: { aoDescartar: () => void }) {
   );
 }
 
-/** Título e detalhe de cada coisa que espera o Confirmar */
 function textos(r: Exclude<Rascunho, { kind: 'cobrar' }>): [string, string] {
   if (r.kind === 'lancar') {
     const d = r.draft;
@@ -39,7 +38,6 @@ function textos(r: Exclude<Rascunho, { kind: 'cobrar' }>): [string, string] {
   return [`Adiar ${c.contact || c.category} de ${formatarCentavos(c.amountCents)}`, `De ${dataISOParaBR(c.date)} para ${dataISOParaBR(r.data)}`];
 }
 
-// Cobrança: a mensagem pronta para revisar, copiar ou abrir no WhatsApp (a pessoa escolhe o contato lá)
 function CartaoCobranca({ r, aoDescartar }: { r: Extract<Rascunho, { kind: 'cobrar' }>; aoDescartar: () => void }) {
   const registrar = useRegistrarCobranca();
   const copiar = () => {
@@ -86,7 +84,6 @@ export function CartaoRascunho({ r, aoConfirmar, aoDescartar }: { r: Rascunho; a
 
 const BARRAS = 36;
 
-// Reator estilo HUD: barras em volta do círculo dançam com o tom da voz e um anel tracejado gira.
 function Orbe({ modo }: { modo: ModoVoz }) {
   const barras = useRef<(SVGLineElement | null)[]>([]);
 
@@ -96,7 +93,6 @@ function Orbe({ modo }: { modo: ModoVoz }) {
     const loop = (t: number) => {
       const faixas = lerFaixas(FAIXAS, modo === 'ouvindo');
       for (let i = 0; i < BARRAS; i++) {
-        // Espelhado: o grave em cima e embaixo, o agudo nas laterais
         const angulo = (i / BARRAS) * 2;
         const f = Math.round(Math.abs(Math.sin(angulo * Math.PI)) * (FAIXAS - 1));
         const vivo = modo === 'pensando' ? 0.3 + 0.3 * Math.sin(t / 160 - i * 0.5) : 0.08 + 0.06 * Math.sin(t / 400 + i);
@@ -141,20 +137,16 @@ function Orbe({ modo }: { modo: ModoVoz }) {
   );
 }
 
-/** Assistente por voz em cima da página: luz verde na borda, a ilha com a legenda, a setinha, os cards e o que espera o Confirmar. */
 export default function Presenca() {
   const { modo, legenda, encerrarVoz, rascunhos, confirmar, descartar, cursor, destaque, chatAberto, telaCheia, cartoes, nomeIA } = useAssistente();
   const { tema } = useTheme();
-  // Na Central da IA a voz começa em tela cheia (Imersivo); no resto, fica aqui por cima da página
   const ativo = modo !== 'parado' && !telaCheia;
   const imersivo = modo !== 'parado' && telaCheia;
 
   return createPortal(
     <>
-      {/* A luz: neon vivo em volta da tela inteira */}
       <AnimatePresence>{ativo && <Aura key="aura" modo={modo} />}</AnimatePresence>
 
-      {/* Ponto que o Assistente está mostrando */}
       <AnimatePresence>
         {destaque && (
           <motion.div
@@ -170,7 +162,6 @@ export default function Presenca() {
         )}
       </AnimatePresence>
 
-      {/* A setinha que "usa" o sistema */}
       <AnimatePresence>
         {cursor && (
           <motion.div
@@ -192,7 +183,6 @@ export default function Presenca() {
         )}
       </AnimatePresence>
 
-      {/* Cards que ela trouxe: numa coluna à direita, sem cobrir a página */}
       <div className="fixed z-[96] right-4 top-24 bottom-4 hidden md:flex flex-col gap-3 w-[300px] overflow-y-auto pointer-events-none">
         <AnimatePresence>
           {ativo && cartoes.map((c, i) => (
@@ -203,7 +193,6 @@ export default function Presenca() {
         </AnimatePresence>
       </div>
 
-      {/* Ilha no topo: o reator e a legenda; os lançamentos para confirmar ficam logo abaixo */}
       <div className="fixed z-[98] left-1/2 -translate-x-1/2 top-3 md:top-4 w-[min(560px,calc(100vw-24px))] flex flex-col gap-2 pointer-events-none">
         <AnimatePresence>
           {ativo && modo !== 'acordando' && (
@@ -212,7 +201,6 @@ export default function Presenca() {
               role="status"
               aria-live="polite"
               className="vidro-apple vidro-claro pointer-events-auto rounded-full pl-2 pr-2 py-2 flex items-center gap-3"
-              // Nasce pequena, como se a luz que subiu se juntasse nela
               initial={{ opacity: 0, scale: 0.4, y: -10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.6, y: -12 }}

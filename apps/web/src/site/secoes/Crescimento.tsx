@@ -21,9 +21,7 @@ const desce: Variants = {
   visivel: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } },
 };
 
-// Seção "Crescimento"
 export default function Crescimento() {
-  // no celular o texto ocupa mais altura: o horizonte desce para não ficar atrás das frases e dos botões
   const celular = useCelular();
   return (
     <section id="crescimento" className="relative isolate overflow-hidden">
@@ -51,7 +49,6 @@ export default function Crescimento() {
             typeof parte === 'string' ? (
               parte
             ) : (
-              // brilho que corre pela palavra em destaque
               <span
                 key={i}
                 className="animate-brilho-texto bg-[linear-gradient(100deg,#8ccf1d_35%,#e4f7c4_50%,#8ccf1d_65%)] bg-[length:250%_100%] bg-clip-text text-transparent [text-shadow:none] drop-shadow-[0_0_14px_rgb(140_207_29/0.45)]"

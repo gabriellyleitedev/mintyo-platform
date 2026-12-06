@@ -6,12 +6,10 @@ import ConfirmModal from "@/components/ui/ConfirmModal";
 import { buscarMemoria, esquecer, esquecerTudo, memoriaKey } from "@/api/assistente";
 import { Linha, Secao, estiloBotaoPerigo } from "./pecas";
 
-// O que a Mintyo sabe sobre você: os nomes e as anotações que ela guardou nas conversas. Tudo visível e apagável.
 export function SecaoMemoria() {
     const queryClient = useQueryClient();
     const { data } = useQuery({ queryKey: memoriaKey, queryFn: buscarMemoria });
     const [confirmando, setConfirmando] = useState(false);
-    // Status também muda (o nome dela some ao esquecer tudo)
     const atualizar = () => queryClient.invalidateQueries({ queryKey: ["assistente"] });
 
     const apagarUma = useMutation({

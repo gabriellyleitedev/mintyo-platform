@@ -1,4 +1,3 @@
-// Evolução do Saldo: a jornada desde o primeiro lançamento até hoje
 import { diffInDays, type IsoDate } from './dates.js';
 import type { Cents } from './money.js';
 import { cashEffect } from './overview.js';
@@ -7,11 +6,9 @@ import { monthOf, shiftMonth, type IsoMonth, type PaymentMethod } from './result
 
 export type JourneyEntry = CategorizedEntry;
 
-/** Categoria que mais mexeu no resultado do mês, contra o mês anterior */
 export interface Driver {
   category: string;
   kind: 'income' | 'expense';
-  /** Efeito no resultado: positivo ajudou, negativo atrapalhou */
   effect: Cents;
   now: Cents;
   before: Cents;
@@ -22,15 +19,10 @@ export interface JourneyMonth {
   income: Cents;
   expenses: Cents;
   investments: Cents;
-  /** entradas − saídas */
   result: Cents;
-  /** Saldo no fim do mês (no mês atual, o saldo de hoje) */
   endBalance: Cents;
-  /** O mês já terminou */
   closed: boolean;
-  /** Lançamentos com data no mês (até hoje), de qualquer status */
   count: number;
-  /** Até 3 categorias que mais mexeram no resultado, da maior para a menor */
   drivers: Driver[];
 }
 
@@ -38,48 +30,35 @@ export type MilestoneKind = 'start' | 'first-positive' | 'reserve-1' | 'reserve-
 
 export interface Milestone {
   kind: MilestoneKind;
-  /** Mês em que foi alcançado; null = ainda não */
   reached: IsoMonth | null;
-  /** Saldo que a reserva pede; null para os outros marcos (ou sem custo mensal) */
   target: Cents | null;
 }
 
 export interface Reserve {
-  /** Custo de um mês: média das saídas dos últimos 3 meses fechados (sem mês fechado, o mês atual) */
   monthlyCost: Cents;
-  /** Quantos meses o saldo de hoje cobre; null quando não há custo */
   monthsCovered: number | null;
-  /** Próxima meta (1, 3 ou 6 meses) e quanto falta; null quando já passou de 6 ou não há custo */
   next: { months: number; missing: Cents } | null;
 }
 
 export interface Projection {
-  /** Média do resultado dos últimos 3 meses fechados */
   monthlyResult: Cents;
-  /** Saldo estimado no fim de cada um dos próximos 6 meses */
   points: { month: IsoMonth; balance: Cents }[];
 }
 
-/** Saída que se repete todo mês: a Mintyo pode lançar a próxima como pendente */
 export interface Recurring {
   category: string;
   account: string;
   paymentMethod: PaymentMethod;
-  /** Valor da última vez */
   amount: Cents;
-  /** Data da próxima, no mesmo dia do mês da última */
   date: IsoDate;
-  /** Meses seguidos em que apareceu */
   months: number;
 }
 
 export interface Achievements {
   closedMonths: number;
   bestMonth: { month: IsoMonth; result: Cents } | null;
-  /** Só com dois meses fechados */
   worstMonth: { month: IsoMonth; result: Cents } | null;
   averageResult: Cents | null;
-  /** Meses positivos seguidos até o último mês fechado */
   streak: number;
   recordStreak: number;
   weeksWithEntries: number;
@@ -88,16 +67,11 @@ export interface Achievements {
 
 export interface Journey {
   today: IsoDate;
-  /** Dia do primeiro lançamento */
   start: IsoDate;
-  /** Dias desde o início, contando o primeiro e hoje */
   days: number;
-  /** Saldo no fim do primeiro dia */
   startBalance: Cents;
   balance: Cents;
-  /** balance − startBalance */
   growth: Cents;
-  /** Crescimento em %; null quando o primeiro dia não terminou positivo */
   growthPercent: number | null;
   months: JourneyMonth[];
   milestones: Milestone[];
@@ -132,7 +106,6 @@ function driversOf(now: readonly JourneyEntry[], before: readonly JourneyEntry[]
     .slice(0, 3);
 }
 
-/** Saídas fixas ainda ativas (neste mês ou no anterior): a próxima, no mesmo dia do mês */
 function recurringOf(entries: readonly JourneyEntry[], currentMonth: IsoMonth): Recurring[] {
   return detectRecurring(entries, ['EXPENSE'])
     .filter((p) => p.lastMonth >= shiftMonth(currentMonth, -1) && p.lastMonth <= currentMonth)
@@ -147,7 +120,6 @@ function recurringOf(entries: readonly JourneyEntry[], currentMonth: IsoMonth): 
     .sort((a, b) => a.date.localeCompare(b.date) || b.amount - a.amount);
 }
 
-/** Jornada até `today`; null quando ainda não há nenhum lançamento até hoje. */
 export function journey(entries: readonly JourneyEntry[], today: IsoDate): Journey | null {
   const past = entries.filter((e) => e.date <= today);
   if (past.length === 0) return null;
@@ -184,7 +156,6 @@ export function journey(entries: readonly JourneyEntry[], today: IsoDate): Journ
   const closed = months.filter((m) => m.closed);
   const lastClosed = closed.slice(-3);
 
-  // Reserva: quantos meses de custo o saldo de hoje cobre
   const monthlyCost = lastClosed.length > 0 ? average(lastClosed.map((m) => m.expenses)) : months.at(-1)!.expenses;
   const monthsCovered = monthlyCost > 0 ? Math.max(balance, 0) / monthlyCost : null;
   const nextGoal = monthsCovered === null ? undefined : RESERVE_GOALS.find((g) => g > monthsCovered);
@@ -198,7 +169,6 @@ export function journey(entries: readonly JourneyEntry[], today: IsoDate): Journ
     };
   };
 
-  // Sequências de meses positivos (só fechados)
   let streak = 0;
   let recordStreak = 0;
   for (const m of closed) {

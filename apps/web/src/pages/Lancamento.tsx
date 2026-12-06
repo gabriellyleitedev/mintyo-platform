@@ -23,42 +23,35 @@ import { TIPOS_LANCAMENTO, statusDoTipo, type Lancamento as LancamentoItem, type
 import type { TipoNotificacao } from '@/types/notificacao';
 import { novoIdLancamento } from '@/utils/id';
 
-// Colunas da lista: celular (info | valor | excluir), md (6 colunas), lg (8 colunas)
 const COLUNAS_LISTA = "grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 md:grid-cols-[3.5rem_6.5rem_8rem_minmax(0,1fr)_5.5rem_2rem] lg:grid-cols-[3.5rem_6.5rem_8rem_minmax(0,1fr)_5rem_minmax(0,1fr)_5.5rem_2rem] lg:gap-x-6";
 
 const TIPO_NOTIFICACAO: Record<TipoLancamento, TipoNotificacao> = { "Entrada": "sucesso", "Saída": "aviso", "Investimento": "info" };
 
 const Lancamento = () => {
     const hoje = dataLocalISO();
-    // Formulário completo no modal: editando, repetindo ou "Mais opções"
     const [modal, setModal] = useState<{ tipo: TipoLancamento; editando?: LancamentoItem; modelo?: LancamentoItem } | null>(null);
     const fecharModal = useCallback(() => setModal(null), []);
     const { ref: refTopo, top: topoTop } = useTopoTravado<HTMLDivElement>();
 
-    // Os atalhos (Visão Geral, menu do celular) abrem esta tela com ?tipo=Entrada|Saída|Investimento
     const [searchParams] = useSearchParams();
     const location = useLocation();
     const tipoDaUrl = TIPOS_LANCAMENTO.find((t) => t === searchParams.get("tipo")) ?? null;
 
-    // Teclado de novo lançamento, tela de sucesso e item recém-criado em destaque na lista
     const [teclado, setTeclado] = useState<TipoLancamento | null>(tipoDaUrl);
     const [sucesso, setSucesso] = useState<{ lancamento: LancamentoItem; origem?: { x: number; y: number } } | null>(null);
     const [destaque, setDestaque] = useState<string | null>(null);
     const [tipoAtivo, setTipoAtivo] = useState<TipoLancamento>(tipoDaUrl ?? "Entrada");
 
-    // Atalho tocado já estando nesta tela: a página não remonta, então reabre aqui
     const [chaveAnterior, setChaveAnterior] = useState(location.key);
     if (chaveAnterior !== location.key) {
         setChaveAnterior(location.key);
         if (tipoDaUrl) { setTeclado(tipoDaUrl); setTipoAtivo(tipoDaUrl); }
     }
-    // A busca global (Ctrl+K) abre esta tela já filtrada com ?busca=termo
     const [busca, setBusca] = useState(() => searchParams.get("busca") ?? ""); // Guarda o que o usuário esta digitando no campo de pesquisa
 
     const { lancamentos: lista, adicionarLancamento, atualizarLancamento, removerLancamento, restaurarLancamento } = useLancamentos();
     const { adicionarNotificacao } = useNotifications();
 
-    // Busca com o mesmo índice da busca global
     const listaGeral = useMemo(
         // Ordem de chegada: o último cadastrado aparece primeiro
         () => filtrarExtrato(lista, { periodo: "tudo", tipo: "todos", situacao: "todas", termo: busca }, hoje).sort(ordenarPorCadastro),
@@ -67,7 +60,6 @@ const Lancamento = () => {
 
     const editar = (item: LancamentoItem) => { setTipoAtivo(item.tipo); setModal({ tipo: item.tipo, editando: item }); };
 
-    // Repetir: o formulário vem com os mesmos dados e a data de hoje (novo lançamento)
     const repetir = (item: LancamentoItem) =>
         setModal({ tipo: item.tipo, modelo: { ...item, id: novoIdLancamento(), data: hoje, status: statusDoTipo(item.tipo, true) } });
 
@@ -84,7 +76,6 @@ const Lancamento = () => {
         registrar(novo);
     };
 
-    // Novo lançamento (de qualquer formulário): grava, avisa e abre a tela de sucesso
     const registrar = (novo: LancamentoItem, origem?: { x: number; y: number }) => {
         adicionarLancamento(novo);
         setTipoAtivo(novo.tipo);
@@ -97,7 +88,6 @@ const Lancamento = () => {
         setSucesso({ lancamento: novo, origem });
     };
 
-    // Ao fechar o sucesso
     const fecharSucesso = useCallback(() => {
         const novo = sucesso?.lancamento;
         setSucesso(null);
@@ -110,14 +100,12 @@ const Lancamento = () => {
         toastComDesfazer(`${novo.tipo} registrada: ${novo.categoria} · ${formatarMoeda(novo.valor)}`, () => removerLancamento(novo.id));
     }, [sucesso, removerLancamento]);
 
-    // Pagou/recebeu agora: a data passa a ser a do pagamento (hoje)
     const concluir = (item: LancamentoItem) => {
         atualizarLancamento({ ...item, status: statusDoTipo(item.tipo, true), data: hoje, dataDisplay: dataISOParaBR(hoje) });
         const verbo = item.tipo === "Entrada" ? "recebido" : item.tipo === "Saída" ? "pago" : "aplicado";
         toastComDesfazer(`${item.categoria || item.tipo} marcado como ${verbo} hoje`, () => atualizarLancamento(item));
     };
 
-    // Exclui na hora e oferece desfazer (em vez de perguntar antes)
     const excluir = (item: LancamentoItem) => {
         removerLancamento(item.id);
         adicionarNotificacao({
@@ -135,7 +123,6 @@ const Lancamento = () => {
         return { barra: barra[tipo], fundo: "border-fg/20 bg-fg/[0.05]" };
     };
 
-    // Legenda do card: data de hoje e quantos lançamentos do tipo no mês
     const legenda = useMemo(() => {
         const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
         const [ano, mes, dia] = hoje.split("-");
@@ -144,7 +131,6 @@ const Lancamento = () => {
         return `${Number(dia)} ${MESES[Number(mes) - 1]} ${ano}  |  ${doMes} ${doMes === 1 ? nome[0] : nome[1]} este mês`;
     }, [lista, tipoAtivo, hoje]);
 
-    // Último lançamento cadastrado de cada tipo (card do meio; ignora a busca)
     const ultimos = useMemo(() => {
         const ordenados = [...lista].sort(ordenarPorCadastro);
         return Object.fromEntries(TIPOS_LANCAMENTO.map((t) => [t, ordenados.find((l) => l.tipo === t) ?? null])) as Record<TipoLancamento, LancamentoItem | null>;
@@ -178,7 +164,6 @@ const Lancamento = () => {
 
                 <motion.div variants={itemVariants} className="w-full bg-gradient-to-r from-transparent via-fg/15 to-transparent mt-6 mb-6 md:mt-3 md:mb-5 h-px shrink-0" />
 
-                {/* celular: tipos > formulário > card · md: card | formulário · xl: tipos | card | formulário */}
                 <motion.div
                     variants={itemVariants}
                     className="relative z-20 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[9rem_332px_minmax(0,26rem)] xl:justify-center gap-6 md:gap-8 xl:gap-x-20 2xl:gap-x-28 items-center"
@@ -227,12 +212,10 @@ const Lancamento = () => {
                 </motion.div>
                 </div>
 
-                {/* ÚLTIMOS LANÇAMENTOS */}
                 <motion.div
                     variants={itemVariantsSutil}
                     className="folha-lista relative z-30 flex flex-col mt-8 md:mt-12 -mx-4 md:-mx-8 xl:-mx-10 px-4 md:px-8 xl:px-10 pt-3 -mb-28 pb-28 md:-mb-8 md:pb-8 min-h-[100dvh] md:min-h-[calc(100vh-1.5rem)] rounded-t-[32px] md:rounded-t-[40px] bg-surface border-t border-line shadow-[0_-24px_48px_-12px_rgba(0,0,0,0.55)]"
                 >
-                    {/* Alça, como num bottom sheet */}
                     <div aria-hidden="true" className="self-center w-10 h-1 rounded-full bg-fg/15 mb-5 md:mb-6" />
 
                     <div className="flex items-baseline justify-between gap-4 mb-4">
@@ -247,7 +230,6 @@ const Lancamento = () => {
                         )}
                     </div>
 
-                    {/* Cabeçalho da tabela (tablet/desktop) */}
                     {listaGeral.length > 0 && (
                         <div className={`hidden md:grid ${COLUNAS_LISTA} px-4 lg:px-6 pb-2 border-b border-line text-[11px] uppercase tracking-wider text-fg-subtle`}>
                             <span>Data</span>
@@ -280,7 +262,6 @@ const Lancamento = () => {
                                             onClick={() => editar(item)}
                                             className={`group grid ${COLUNAS_LISTA} items-center text-[13px] text-fg py-3 md:py-2.5 px-2 md:px-4 lg:px-6 hover:bg-fg/[0.04] transition-all duration-400 border-b border-line cursor-pointer ${modal?.editando?.id === item.id ? "bg-fg/[0.05]" : ""} ${destaque === item.id ? `destaque-novo destaque-${item.tipo === "Entrada" ? "entrada" : item.tipo === "Saída" ? "saida" : "investimento"}` : ""}`}
                                         >
-                                            {/* CELULAR: categoria + detalhes numa célula só */}
                                             <div className="md:hidden min-w-0">
                                                 <p className="text-fg truncate">{item.categoria || "-"}</p>
                                                 <p className={`text-xs truncate ${situacao === "atrasado" ? "text-red-400" : "text-fg-subtle"}`}>
@@ -291,7 +272,6 @@ const Lancamento = () => {
                                             <span className="hidden md:block text-fg-subtle">{formatarDataCurta(item.data)}</span>
                                             <span className="hidden md:block text-fg">{item.tipo}</span>
 
-                                            {/* VALOR */}
                                             <span className={`font-semibold whitespace-nowrap ${isEntrada ? 'text-marca' : isSaida ? 'text-red-500/80' : 'text-blue-500'}`}>
                                                 {isEntrada ? '+ ' : isSaida ? '- ' : ''}
                                                 {formatarMoeda(item.valor)}

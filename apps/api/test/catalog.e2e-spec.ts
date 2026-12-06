@@ -20,7 +20,6 @@ beforeAll(async () => {
   for (const u of [A, B]) {
     await prisma.user.create({ data: { ...u, passwordHash: '!', firstName: 'Teste', lastName: 'Cadastros' } });
   }
-  // O B já tem um banco e uma categoria com os mesmos nomes que a A vai usar
   await prisma.account.create({ data: { userId: B.id, name: 'Nubank PJ', normalizedName: 'nubank pj' } });
   await prisma.category.create({ data: { userId: B.id, type: 'EXPENSE', name: 'Aluguel', normalizedName: 'aluguel' } });
 

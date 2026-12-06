@@ -34,7 +34,6 @@ describe('addDays, startOfMonth e startOfYear', () => {
 
 describe('todayIn', () => {
   it('usa o fuso do usuário, não o do servidor (bug das 21h)', () => {
-    // 22/11 às 01:30 em UTC ainda é 21/11 às 22:30 em São Paulo
     const madrugadaUtc = new Date('2026-11-22T01:30:00Z');
     expect(todayIn('America/Sao_Paulo', madrugadaUtc)).toBe('2026-11-21');
     expect(todayIn('UTC', madrugadaUtc)).toBe('2026-11-22');

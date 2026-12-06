@@ -14,9 +14,7 @@ import ConteudoAvatar from '@/components/ui/Avatar';
 import { boasVindas } from '@/domain/preferencias';
 import { useLayout } from './contextoLayout';
 
-// Cabeçalho do celular.
 interface HeaderMobileProps {
-  /** Data de referência do painel (AAAA-MM-DD) */
   data: string;
   onDataChange: (dataISO: string) => void;
 }
@@ -47,7 +45,6 @@ export default function HeaderMobile({ data, onDataChange }: HeaderMobileProps) 
       <div ref={sentinelaRef} aria-hidden="true" className="md:hidden h-px -mb-px" />
 
       <div className="md:hidden sticky top-0 z-50 -mx-4 px-2.5 pt-2">
-        {/* Ao rolar: faixa de vidro colada no topo da tela, atrás da cápsula */}
         <motion.span
           aria-hidden="true"
           initial={false}
@@ -70,7 +67,6 @@ export default function HeaderMobile({ data, onDataChange }: HeaderMobileProps) 
             rolou ? 'vidro-forte' : 'border-transparent'
           }`}
         >
-          {/* PERFIL */}
           <button
             ref={avatarRef}
             type="button"
@@ -111,9 +107,7 @@ export default function HeaderMobile({ data, onDataChange }: HeaderMobileProps) 
             </span>
           </button>
 
-          {/* CALENDÁRIO + BUSCA + SINO */}
           <div className={`flex items-center gap-0.5 p-1 rounded-full transition-all duration-300 ${rolou ? 'bg-fg/[0.04]' : 'vidro'}`}>
-            {/* Calendário: ver o painel de outro dia. Fora de hoje, ganha um ponto verde */}
             <CalendarPicker
               value={data}
               onChange={onDataChange}
@@ -152,7 +146,6 @@ interface MenuPerfilProps {
   onFechar: () => void;
 }
 
-// Menu do perfil: painel de vidro sobre a tela desfocada (mesmo padrão das notificações e do calendário)
 function MenuPerfil({ posicao, onFechar }: MenuPerfilProps) {
   const { sair } = useAuth();
   const { preferencias } = usePreferencias();
@@ -182,7 +175,6 @@ function MenuPerfil({ posicao, onFechar }: MenuPerfilProps) {
         style={{ top: posicao.top, left: Math.max(12, posicao.left) }}
         className="absolute w-[min(300px,calc(100vw-24px))] origin-top-left rounded-3xl vidro p-2"
       >
-        {/* Cartão do usuário */}
         <div className="flex items-center gap-3 p-3 rounded-2xl bg-fg/[0.04]">
           <span className="w-11 h-11 rounded-full p-[2px] bg-gradient-to-br from-[#a3e635] to-[#3f6b0a] shrink-0">
             <span className="w-full h-full rounded-full bg-surface flex items-center justify-center text-marca text-sm font-semibold">
@@ -195,7 +187,6 @@ function MenuPerfil({ posicao, onFechar }: MenuPerfilProps) {
           </div>
         </div>
 
-        {/* Aparência */}
         <div className="flex items-center justify-between px-3 py-3">
           <span className="text-sm text-fg-muted">Aparência</span>
           <ThemeToggle />

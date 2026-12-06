@@ -3,7 +3,6 @@ import { brParaDataISO, dataISOParaBR, dataLocalISO, diferencaEmDias, isDataISO 
 
 describe('dataLocalISO', () => {
   it('usa a data local, não UTC (bug das 21h no Brasil)', () => {
-    // 17/11/2026 às 23:30 no horário local
     const noite = new Date(2026, 10, 17, 23, 30);
     expect(dataLocalISO(noite)).toBe('2026-11-17');
   });

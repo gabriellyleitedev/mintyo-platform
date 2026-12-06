@@ -1,13 +1,11 @@
 import { useEffect } from 'react';
 
-// Links internos do site (#ajuda, #seguranca, "Fale conosco"...) deslizam até a seção em vez de pular
 export function useRolagemSuave(folga = 88) {
   useEffect(() => {
     const parado = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let quadro = 0;
     const cancelar = () => { cancelAnimationFrame(quadro); quadro = 0; };
 
-    // acelera e desacelera (ease-in-out cúbico)
     const suave = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 
     const aoClicar = (e: MouseEvent) => {

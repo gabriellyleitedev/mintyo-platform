@@ -3,7 +3,6 @@ import { todayIn } from '../../domain/dates.js';
 import { AssistantService, systemPrompt } from './assistant.service.js';
 import { AssistantTools, TOOLS, type Page } from './assistant.tools.js';
 
-/** Configuração da sessão de voz ao vivo: a mesma que vai travada na chave e que a tela manda ao conectar */
 export interface LiveSetup {
   model: string;
   generationConfig: { responseModalities: ['AUDIO']; speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: string } } } };
@@ -15,7 +14,6 @@ export interface LiveSetup {
 }
 
 export interface LiveSession {
-  /** Chave de uso único: a tela conecta direto no provedor com ela, sem ver a chave da API */
   token: string;
   setup: LiveSetup;
   url: string;
@@ -42,7 +40,6 @@ const LIVE_URL = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativ
 const START_WINDOW = 60_000;
 const SESSION_WINDOW = 30 * 60_000;
 
-// Gemini Live: a chave da API fica aqui; a tela recebe uma chave temporária travada nesta configuração.
 export class GeminiLive extends LiveProvider {
   readonly enabled = true;
 
@@ -94,7 +91,6 @@ export class LiveService {
     return this.live.enabled && this.assistant.enabled;
   }
 
-  /** Sessão nova com o que a IA precisa saber da pessoa agora (o mesmo do chat por texto) */
   async start(userId: string, page?: Page): Promise<LiveSession> {
     if (!this.enabled) throw new ServiceUnavailableException('Voz ao vivo desligada');
     const profile = await this.assistant.profile(userId);
@@ -112,7 +108,6 @@ export class LiveService {
     try {
       return await this.live.session(setup);
     } catch (error) {
-      // Sem cota ou fora do ar: a tela segue com a voz de antes
       this.logger.warn(`Voz ao vivo indisponível: ${(error as Error).message}`);
       throw new ServiceUnavailableException('Voz ao vivo indisponível agora');
     }

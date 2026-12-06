@@ -11,7 +11,6 @@ import { CartaoRascunho } from './Presenca';
 
 const NucleoMintyo = lazy(() => import('./NucleoMintyo'));
 
-// Vidro que segue o tema: o painel aparece desfocado atrás e o centro ganha contraste para o globo e a legenda
 const VIDRO = {
   escuro: {
     fundo: 'bg-[#030404]/50',
@@ -37,8 +36,6 @@ function Coluna({ cartoes, inicio, estilo }: { cartoes: CartaoTela[]; inicio: nu
   );
 }
 
-// Conversa por voz em tela cheia: o núcleo no centro, a legenda embaixo e os cards que ela traz em volta.
-// Só quando a voz começa na Central da IA; ao ir mostrar uma página, a conversa passa para a ilha do topo.
 export default function Imersivo() {
   const { modo, legenda, encerrarVoz, cartoes, telaCheia, rascunhos, confirmar, descartar, nomeIA } = useAssistente();
   const { tema } = useTheme();
@@ -99,7 +96,6 @@ export default function Imersivo() {
 
             <Coluna cartoes={direita} inicio={1} estilo={vidro.cartao} />
 
-            {/* Celular e tablet: os cards descem para baixo do núcleo */}
             {cartoes.length > 0 && (
               <div className="lg:hidden w-full max-w-xl grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <AnimatePresence>

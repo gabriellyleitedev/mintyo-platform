@@ -1,4 +1,3 @@
-// Servidor de mentira da demonstração: responde às rotas da API na memória da aba, sem rede e sem gravar nada
 import { aiCenter } from '../../../api/src/domain/ai-center';
 import { addDays, startOfMonth } from '../../../api/src/domain/dates';
 import { forecast, type Horizon } from '../../../api/src/domain/forecast';
@@ -28,7 +27,6 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
   let contatos: Contact[] = [];
   let lancamentos: Transaction[] = [];
   const apagados = new Map<string, Transaction>();
-  // Cobranças feitas (id da entrada -> dia) e o dia em que cada conta virou paga
   const cobrancas = new Map<string, DataISO>();
   const pagoEm = new Map<string, DataISO>();
 
@@ -54,7 +52,6 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
       description: dados.description ?? null, origin: dados.origin ?? 'MANUAL', account: { id: c.id, name: c.name }, category: { id: k.id, name: k.name }, contact: p && { id: p.id, name: p.name }, createdAt: agora, updatedAt: agora,
     };
   };
-  // Contato e descrição que não vieram ficam como estavam (igual ao PATCH da API)
   const montarPorId = (id: string, dados: TransactionInput, atual?: Transaction) => {
     const c = contas.find((x) => x.id === dados.accountId);
     const k = categorias.find((x) => x.id === dados.categoryId);
@@ -100,7 +97,6 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
 
   const comNomes = () => lancamentos.map((l) => ({ ...l, category: l.category.name, account: l.account.name }));
   const jornada = (): JourneyResponse => ({ journey: journey(comNomes(), hoje) });
-  // Sem data de cadastro de verdade: o que a IA lançou conta como feito no próprio dia
   const central = (): AiCenter => aiCenter(comNomes().map((l) => ({ ...l, createdOn: l.date < hoje ? l.date : hoje })), hoje);
   const previsao = (dias: number): Forecast => forecast(comNomes(), hoje, ([30, 60, 90, 180].includes(dias) ? dias : 90) as Horizon);
 
@@ -191,13 +187,9 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
     throw new ApiError(404, 'Isso não faz parte da demonstração');
   };
 
-  // Cópia na saída: a tela nunca mexe nos dados daqui por engano
   return <T>(path: string, options: RequestOptions = {}): T => structuredClone(rotear(path, options)) as T;
 }
 
-// ---------- dados de exemplo ----------
-
-// Seis meses de uma pequena empresa de serviços inventada, sempre até hoje. Semente fixa: todo mundo vê os mesmos valores.
 function exemplos(hoje: DataISO): ItemTroca[] {
   let s = 42;
   const sorteio = () => {
@@ -217,7 +209,6 @@ function exemplos(hoje: DataISO): ItemTroca[] {
       status: date <= hoje ? 'COMPLETED' : 'PENDING', paymentMethod: 'PIX', accountName: um(['Nubank PJ', 'Itaú']), accountKind: 'BANK', ...extra,
     });
 
-  // Pela posição, não pelo sorteio: os valores da demonstração continuam os mesmos
   const CLIENTES = ['Clínica Sorriso', 'Loja Bela Vista', 'Studio Arte', 'Escola Aprender', 'Padaria Pão Quente'];
   const FORNECEDORES = ['Gráfica Sol', 'Distribuidora Norte'];
   const cliente = () => CLIENTES[itens.length % CLIENTES.length];
@@ -242,7 +233,6 @@ function exemplos(hoje: DataISO): ItemTroca[] {
     por('INVESTMENT', dia(15), 5000, 'Reserva', { accountName: 'Nubank PJ' });
   }
 
-  // Para a Fila Inteligente ter o que mostrar em qualquer dia do mês
   por('EXPENSE', addDays(hoje, -3), 2865, 'Fornecedores', { status: 'PENDING', contactName: 'Gráfica Sol', description: 'Cartões e folders' });
   por('EXPENSE', hoje, 1200, 'Ferramentas', { status: 'PENDING' });
   por('INCOME', addDays(hoje, 3), 12500, 'Projetos', { contactName: 'Studio Arte', description: 'Site novo' });
@@ -250,7 +240,6 @@ function exemplos(hoje: DataISO): ItemTroca[] {
   por('INCOME', addDays(hoje, 12), 4300, 'Contratos mensais', { contactName: 'Escola Aprender' });
   por('EXPENSE', addDays(hoje, 9), 1450, 'Fornecedores', { contactName: 'Distribuidora Norte' });
 
-  // O que a IA lançou (aparece na Central da IA)
   por('EXPENSE', addDays(hoje, -2), 640, 'Energia', { origin: 'ASSISTANT' });
   por('EXPENSE', addDays(hoje, -4), 9000, 'Marketing', { origin: 'ASSISTANT' });
   por('INCOME', addDays(hoje, -6), 4800, 'Projetos', { origin: 'ASSISTANT' });

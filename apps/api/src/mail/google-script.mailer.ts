@@ -1,6 +1,5 @@
 import { Mailer, type MailMessage } from './mailer.js';
 
-// Envia pelo Gmail da Mintyo através de um Google Apps Script (google-script/enviar-email.gs), por HTTPS.
 export class GoogleScriptMailer extends Mailer {
   constructor(
     private readonly url: string,

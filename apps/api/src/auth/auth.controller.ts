@@ -80,7 +80,6 @@ export class ResetPasswordDto extends EmailCodeDto {
   password!: string;
 }
 
-// O refresh token fica num cookie que o JavaScript da página não lê (httpOnly) e só vai para /auth.
 const COOKIE = 'mintyo_refresh';
 const COOKIE_PATH = '/api/v1/auth';
 const CODE_SENT = 'Se o e-mail puder ser usado, enviamos um código para ele.';
@@ -93,7 +92,6 @@ const readCookie = (request: Request) =>
 
 @ApiTags('auth')
 @Public()
-// Mais rígido que o resto da API: freia quem tenta adivinhar senhas (padrão 10 por minuto por IP)
 @Throttle({ default: { limit: () => Number(process.env.AUTH_RATE_LIMIT_PER_MINUTE ?? 10), ttl: 60_000 } })
 @Controller('auth')
 export class AuthController {
@@ -176,7 +174,6 @@ export class AuthController {
     try {
       return this.respond(response, await this.auth.refresh(readCookie(request)));
     } catch (error) {
-      // Falha passageira (banco fora, por exemplo) não apaga o login
       if (error instanceof UnauthorizedException) response.clearCookie(COOKIE, { path: COOKIE_PATH });
       throw error;
     }

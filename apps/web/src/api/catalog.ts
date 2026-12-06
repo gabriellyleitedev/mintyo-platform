@@ -17,7 +17,6 @@ export const useCategories = () =>
 export const useContacts = () =>
   useQuery({ queryKey: catalogKeys.contacts, queryFn: ({ signal }) => api<Contact[]>('/contacts', { signal }) });
 
-// A API devolve o cadastro que já existe com esse nome, ou cria um novo.
 export const ensureAccount = (name: string, kind?: AccountKind) =>
   api<Account>('/accounts', { method: 'POST', body: { name, kind } });
 

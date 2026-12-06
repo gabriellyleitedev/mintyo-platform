@@ -1,7 +1,5 @@
 import { CONTATO } from '@/site/textos';
 
-// Termos de uso e Política de privacidade. Descrevem o que o sistema faz hoje: mudou o sistema, muda aqui.
-
 interface Documento {
   titulo: string;
   atualizado: string;

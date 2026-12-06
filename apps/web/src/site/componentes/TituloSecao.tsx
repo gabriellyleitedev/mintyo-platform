@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { cascata, sobe } from '@/site/componentes/animacoes';
 import { cn } from '@/site/componentes/cn';
 
-/** Pílula verde com o nome da seção (CRESCIMENTO, SOLUÇÕES...) */
 export function Etiqueta({ children, claro }: { children: ReactNode; claro?: boolean }) {
   return (
     <span
@@ -19,21 +18,18 @@ export function Etiqueta({ children, claro }: { children: ReactNode; claro?: boo
   );
 }
 
-/** Texto em degradê verde (parte em destaque dos títulos) */
 export function Destaque({ children }: { children: ReactNode }) {
   return <span className="bg-[linear-gradient(90deg,#8ccf1d,#dcf5b0)] bg-clip-text text-transparent">{children}</span>;
 }
 
 interface TituloSecaoProps {
   etiqueta: string;
-  /** conteúdo do título (use <Destaque> na parte verde) */
   children: ReactNode;
   subtitulo?: string;
   alinhamento?: 'centro' | 'esquerda';
   className?: string;
 }
 
-// Cabeçalho padrão das seções do site: etiqueta, título e subtítulo
 export default function TituloSecao({ etiqueta, children, subtitulo, alinhamento = 'centro', className }: TituloSecaoProps) {
   const centro = alinhamento === 'centro';
   return (

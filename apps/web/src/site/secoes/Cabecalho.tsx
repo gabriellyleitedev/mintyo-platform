@@ -8,9 +8,6 @@ import { cn } from '@/site/componentes/cn';
 import { BOTOES, MENU } from '@/site/textos';
 import { ROTAS_SITE } from '@/site/rotas';
 
-
-
-// Cabeçalho fixo do site.
 export default function Cabecalho() {
   const [rolou, setRolou] = useState(false);
   const [claro, setClaro] = useState(false);
@@ -18,7 +15,6 @@ export default function Cabecalho() {
 
   useEffect(() => {
     const folha = document.querySelector('[data-fundo-claro]');
-    // o que está na tela, logo abaixo do cabeçalho, no ponto x?
     const cartaoEscuroEm = (x: number) => {
       const el = document.elementsFromPoint(x, 44).find((e) => !e.closest('header'));
       return !!el?.closest('[data-cabecalho-escuro]');
@@ -27,21 +23,17 @@ export default function Cabecalho() {
     const medir = () => {
       quadro = 0;
       setRolou(window.scrollY > 24);
-      // a folha clara já chegou na altura do meio do cabeçalho?
       const naFolha = !!folha && folha.getBoundingClientRect().top <= 44;
-      // cartão escuro embaixo de boa parte do cabeçalho (2 de 3 pontos)?
       const W = window.innerWidth;
       const escuros = naFolha ? [0.25, 0.5, 0.75].filter((f) => cartaoEscuroEm(W * f)).length : 0;
       setClaro(naFolha && escuros < 2);
     };
-    // no máximo uma medida por quadro (o scroll dispara várias vezes por quadro)
     const aoRolar = () => { if (!quadro) quadro = requestAnimationFrame(medir); };
     medir();
     window.addEventListener('scroll', aoRolar, { passive: true });
     return () => { window.removeEventListener('scroll', aoRolar); cancelAnimationFrame(quadro); };
   }, []);
 
-  // Menu do celular aberto: trava a rolagem da página e fecha com Esc
   useEffect(() => {
     if (!menuAberto) return;
     document.body.style.overflow = 'hidden';
@@ -108,7 +100,6 @@ export default function Cabecalho() {
   );
 }
 
-// Menu do meio (computador): pílula de vidro; ao passar o mouse, um contorno desliza até o item
 function MenuComputador({ claro }: { claro: boolean }) {
   const [emFoco, setEmFoco] = useState<string | null>(null);
 
@@ -154,13 +145,11 @@ function MenuComputador({ claro }: { claro: boolean }) {
 
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 
-// Menu do celular: folha de vidro que desce do topo até o tamanho do conteúdo.
 function MenuCelular({ aoFechar, claro }: { aoFechar: () => void; claro: boolean }) {
   const itens = [...MENU, { rotulo: BOTOES.entrar, ancora: '' }];
   const corItem = cn('block py-3 text-[19px] font-medium transition-colors duration-300 hover:text-[#8ccf1d]', claro ? 'text-[#101512]/90' : 'text-white/90');
   return (
     <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-      {/* toque fora fecha (sem escurecer o site: só o vidro do menu) */}
       <motion.button
         type="button"
         aria-label="Fechar menu"
@@ -185,7 +174,6 @@ function MenuCelular({ aoFechar, claro }: { aoFechar: () => void; claro: boolean
         exit={{ clipPath: 'inset(0 0 100% 0 round 0 0 28px 28px)', transition: { duration: 0.45, ease: [0.7, 0, 0.84, 0] } }}
         transition={{ duration: 0.7, ease: SUAVE }}
       >
-        {/* mesma posição da logo e do botão do cabeçalho: abrir não dá "pulo" */}
         <div className="relative flex h-16 items-center justify-between pl-4 pr-2">
           <LogoMintyo fundo={claro ? 'claro' : 'escuro'} className={`text-[26px] ${claro ? 'text-[#101512]' : 'text-white'}`} />
           <motion.button

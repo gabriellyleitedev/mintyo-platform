@@ -1,8 +1,6 @@
 import type { ConversaResumo } from '@/api/assistente';
 import { dataLocalISO, diferencaEmDias } from '@/domain/datas';
 
-// Lista do histórico agrupada por quando foi a última mensagem, como nos apps de conversa
-
 export interface GrupoConversas {
   rotulo: 'Hoje' | 'Ontem' | 'Últimos 7 dias' | 'Mais antigas';
   conversas: ConversaResumo[];

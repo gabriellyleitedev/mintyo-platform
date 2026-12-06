@@ -6,7 +6,6 @@ import ConteudoAvatar from '@/components/ui/Avatar';
 import { usePreferencias } from '@/context/PreferenciasContext';
 import { NAV_ITEMS, ROUTES, rotaAtiva, type Rota } from '@/constants/navigation';
 
-// Dock presa ao rodapé, com entalhe "líquido"
 interface AtalhoDock {
     href: Rota;
     icon: LucideIcon;
@@ -26,7 +25,6 @@ const ATALHOS = [
     atalho(ROUTES.resultado),
 ];
 
-// Geometria da barra (px)
 const ALTURA = 66;           // faixa das abas (a área segura do iPhone soma embaixo)
 const RAIO = 28;             // cantos de cima da barra
 const BOLHA = 52;            // diâmetro do círculo ativo
@@ -36,7 +34,6 @@ const OMBRO = 18;            // largura da curva que leva a borda para dentro do
 const RESPIRO = 22;          // margem lateral mínima das abas: o entalhe não invade o canto
 const LARGURA_ABAS = 480;    // no iPad a barra vai de ponta a ponta, mas as abas ficam no centro
 
-// Contorno da barra
 function contorno(largura: number, h: number, cx: number): string {
     const w = largura;
     const r = RAIO;
@@ -73,14 +70,12 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
     // Aba tocada, antes de a rota mudar: a bolha já vai para lá no toque
     const [destino, setDestino] = useState<number | null>(null);
 
-    // Fecha a folha ao navegar (ajuste de estado durante o render, sem efeito)
     if (rotaAnterior !== pathname) {
         setRotaAnterior(pathname);
         setMaisAberto(false);
         setDestino(null);
     }
 
-    // Montar a tela nova congela a página por alguns instantes; se isso cair no meio da mola, a bolha "trava"
     const irPara = (e: MouseEvent<HTMLAnchorElement>, i: number, href: string) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // nova aba etc.
         e.preventDefault();
@@ -96,12 +91,10 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
         return () => window.removeEventListener('keydown', onKey);
     }, [maisAberto]);
 
-    // "Mais" fica ativo quando aberto ou quando a tela atual não tem atalho na dock
     const indiceRota = ATALHOS.findIndex((a) => a.href === pathname);
     const ativo = destino ?? (maisAberto || indiceRota === -1 ? ATALHOS.length : indiceRota);
     const totalAbas = ATALHOS.length + 1;
 
-    // Largura medida da barra: o entalhe é desenhado em px
     const barraRef = useRef<HTMLDivElement>(null);
     const [{ largura, altura }, setMedidas] = useState({ largura: 0, altura: ALTURA });
     useEffect(() => {
@@ -112,7 +105,6 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
         return () => observador.disconnect();
     }, []);
 
-    // Centro do entalhe: mola até a aba ativa; contorno, recorte e bolha seguem a mola
     const margem = Math.max(RESPIRO, (largura - LARGURA_ABAS) / 2);
     const centroAlvo = largura > 0 ? margem + ((largura - 2 * margem) / totalAbas) * (ativo + 0.5) : 0;
     const centro = useSpring(centroAlvo, reduzir ? { duration: 0 } : { stiffness: 380, damping: 30, mass: 0.9 });
@@ -127,13 +119,10 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
         <>
             <div className="md:hidden fixed bottom-0 inset-x-0 z-[100] pointer-events-none">
                 <nav aria-label="Navegação principal" className="relative pointer-events-auto">
-                    {/* A base desce até a borda da tela; a área segura (barra de gestos) entra na altura */}
                     <div ref={barraRef} className="relative pb-[env(safe-area-inset-bottom)]">
                         {largura > 0 && (
                             <>
-                                {/* Sombra suave acima: a barra "flutua" sobre o conteúdo (sem fundo opaco, que vazaria pelo vidro) */}
                                 <div aria-hidden="true" className="absolute inset-x-0 -top-8 h-8 bg-gradient-to-t from-black/25 to-transparent pointer-events-none" />
-                                {/* Vidro (estilo Apple) recortado no formato da barra, com o entalhe */}
                                 <motion.div
                                     aria-hidden="true"
                                     className="vidro-dock absolute inset-0"
@@ -142,7 +131,6 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
                                     <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-white/[0.14] to-transparent" />
                                     <div className="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-t from-white/[0.05] to-transparent" />
                                 </motion.div>
-                                {/* Contorno fino, claro no topo e sumindo para baixo: o acabamento */}
                                 <svg aria-hidden="true" className="absolute inset-0 overflow-visible pointer-events-none" width={largura} height={altura}>
                                     <defs>
                                         <linearGradient id="dock-borda" x1="0" y1="0" x2="0" y2="1">
@@ -154,7 +142,6 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
                                     <motion.path d={caminho} fill="none" stroke="url(#dock-borda)" strokeWidth={1.25} />
                                 </svg>
 
-                                {/* Bolha ativa: encaixada no arco do entalhe, só desliza com ele */}
                                 <motion.div
                                     aria-hidden="true"
                                     className="absolute top-0 left-0 pointer-events-none"
@@ -169,7 +156,6 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
                             </>
                         )}
 
-                        {/* Abas: área de toque cheia; o ícone da ativa some (está na bolha) */}
                         <div className="relative grid" style={{ height: ALTURA, gridTemplateColumns: `repeat(${totalAbas}, 1fr)`, paddingInline: margem }}>
                             {ATALHOS.map(({ href, icon: Icone, label }, i) => (
                                 <Link
@@ -198,7 +184,6 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
                 </nav>
             </div>
 
-            {/* FOLHA "MAIS" */}
             <AnimatePresence>
                 {maisAberto && (
                     <>
@@ -229,7 +214,6 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
     );
 };
 
-// Atalhos de novo lançamento: abrem a tela de Lançamentos já com o teclado
 const ACOES_RAPIDAS = [
     { tipo: 'Entrada', rotulo: 'Recebi', icone: ArrowDownLeft, cor: 'text-[#8ccf1d] bg-[#8ccf1d]/12' },
     { tipo: 'Saída', rotulo: 'Gastei', icone: ArrowUpRight, cor: 'text-red-400 bg-red-500/12' },
@@ -238,7 +222,6 @@ const ACOES_RAPIDAS = [
 
 const TELAS = NAV_ITEMS.filter((i) => i.section === 'Geral');
 
-// Cor do ícone de cada tela (o quadradinho colorido do menu)
 const COR_TELA: Partial<Record<Rota, string>> = {
     [ROUTES.visaoGeral]: 'text-[#8ccf1d] bg-[#8ccf1d]/12',
     [ROUTES.lancamento]: 'text-sky-400 bg-sky-500/12',
@@ -261,13 +244,11 @@ interface FolhaMenuProps {
     aoBuscar: () => void;
 }
 
-// Conteúdo da folha "Mais": perfil, busca, atalhos de lançamento e as telas
 function FolhaMenu({ pathname, aoFechar, aoBuscar }: FolhaMenuProps) {
     const { preferencias } = usePreferencias();
 
     return (
         <>
-            {/* Perfil: leva para Configurações */}
             <motion.div {...surgir(0)} className="flex items-center gap-2 mb-4">
                 <Link
                     to={ROUTES.configuracoes}
@@ -307,7 +288,6 @@ function FolhaMenu({ pathname, aoFechar, aoBuscar }: FolhaMenuProps) {
                 Buscar telas e lançamentos
             </motion.button>
 
-            {/* Novo lançamento */}
             <motion.p {...surgir(2)} className="px-1 mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-fg-subtle">Anotar agora</motion.p>
             <div className="grid grid-cols-3 gap-2 mb-6">
                 {ACOES_RAPIDAS.map(({ tipo, rotulo, icone: Icone, cor }, i) => (
@@ -324,7 +304,6 @@ function FolhaMenu({ pathname, aoFechar, aoBuscar }: FolhaMenuProps) {
                 ))}
             </div>
 
-            {/* Telas */}
             <motion.p {...surgir(6)} className="px-1 mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-fg-subtle">Telas</motion.p>
             <ul className="rounded-3xl bg-fg/[0.03] border border-line overflow-hidden divide-y divide-line">
                 {TELAS.map((item, i) => {
@@ -359,7 +338,6 @@ function FolhaMenu({ pathname, aoFechar, aoBuscar }: FolhaMenuProps) {
     );
 }
 
-// Ícone da aba na barra. O da aba ativa afunda e some: ele aparece na bolha.
 function IconeAba({ ativo, children }: { ativo: boolean; children: ReactNode }) {
     return (
         <motion.span

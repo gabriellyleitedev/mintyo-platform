@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { DOCUMENTOS, type DocumentoId } from '@/site/documentos';
 import { ROTAS_SITE } from '@/site/rotas';
 
-// Páginas /termos e /privacidade.
 export default function Documento({ id }: { id: DocumentoId }) {
   const doc = DOCUMENTOS[id];
 

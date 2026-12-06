@@ -18,13 +18,11 @@ const semana = (s: WeekSummary) => ({
   dias: s.days.map((d) => ({ data: d.date, entrou: d.income, saiu: d.expenses, aReceber: d.plannedIncome, aPagar: d.plannedExpenses })),
 });
 
-// Converte a Visão Geral da API para o formato que os cartões já usam (centavos, nomes em português).
 export function paraResumo(o: Overview) {
   const serie30 = o.balanceSeries.map(ponto);
   return {
     temLancamentos: o.hasTransactions,
     saldo: o.balance,
-    /** Quanto o saldo mudou desde o fim do mês anterior */
     variacaoMes: o.monthChange,
     mes: { entradas: o.month.income, saidas: o.month.expenses, investimentos: o.month.investments, resultado: o.month.result },
     serie14: serie30.slice(-14),
@@ -37,7 +35,6 @@ export function paraResumo(o: Overview) {
 
 export type ResumoFinanceiro = ReturnType<typeof paraResumo>;
 
-// Os números vêm prontos da API (GET /dashboard/overview). Ao trocar de dia, mostra o anterior até chegar o novo.
 export function useResumoFinanceiro(hoje: DataISO) {
   return useQuery({
     queryKey: [...dashboardKey, 'overview', hoje],

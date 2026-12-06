@@ -61,7 +61,6 @@ describe('Memória da IA (e2e)', () => {
     const minha = (await request(app.getHttpServer()).get('/api/v1/assistant/memory').expect(200)).body as { memories: { content: string }[] };
     expect(minha.memories.map((m) => m.content)).toEqual(['O maior cliente é a Loja Bela Vista']);
 
-    // A pede para apagar a anotação do B: não existe para ela
     await request(app.getHttpServer()).delete(`/api/v1/assistant/memory/${daB.id}`).expect(404);
     expect((await tools.run(A.id, { name: 'forget', args: { id: daB.id } })).value).toEqual({ error: 'Anotação não encontrada' });
     expect(await prisma.assistantMemory.count({ where: { userId: B.id } })).toBe(1);
@@ -74,7 +73,6 @@ describe('Memória da IA (e2e)', () => {
 
     await request(app.getHttpServer()).delete('/api/v1/assistant/memory').expect(204);
     const depois = (await request(app.getHttpServer()).get('/api/v1/assistant/memory').expect(200)).body as Record<string, unknown>;
-    // O apelido continua (é da conta); o nome dado à IA e as anotações saem
     expect(depois).toEqual({ name: 'Gabi', assistantName: null, memories: [] });
     expect(await prisma.assistantMemory.count({ where: { userId: B.id } })).toBe(1);
   });

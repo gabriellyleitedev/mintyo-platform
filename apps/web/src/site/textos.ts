@@ -1,4 +1,3 @@
-// Todos os textos do site num lugar só
 
 export const MENU = [
   { rotulo: 'Mintyo', ancora: '#inicio' },
@@ -16,10 +15,8 @@ export const BOTOES = {
 } as const;
 
 export const ABERTURA = {
-  // uma linha por item (no computador a frase fica em 2 linhas)
   titulo: ['Somos o solo fértil para a sua', 'empresa crescer.'],
   tituloCelular: ['Somos o solo fértil', 'para a sua empresa', 'crescer.'],
-  // notificações da Mintyo que chegam ao lado da foto (em loop)
   notificacoes: [
     { titulo: 'Chegou uma entrada', texto: '+R$ 12.500,00 no Pix · Studio Vila', quando: 'agora' },
     { titulo: 'A IA lançou 23 movimentações', texto: 'Tudo categorizado. Nada para você fazer.', quando: 'agora' },
@@ -31,19 +28,16 @@ export const ABERTURA = {
 
 export const CRESCIMENTO = {
   etiqueta: 'Crescimento',
-  // partes em destaque (verde) marcadas como { destaque }
   titulo: ['A IA não só mostra o ', { destaque: 'número' }, '. Ela explica, sugere e ', { destaque: 'faz' }, '.'],
   subtitulo: 'Sem sistema para aprender, sem planilha para alimentar. A Mintyo entende por que o dinheiro entrou ou saiu, te diz o que fazer e já deixa feito.',
 } as const;
 
 export const SOLUCOES = {
   etiqueta: 'Soluções',
-  // \u00a0 = espaço que não quebra: "do que" nunca se separa (no celular: "Mais do que / notificações:")
   tituloDestaque: 'Ela não deixa você',
   titulo: 'perder dinheiro.',
   subtitulo: 'A IA da Mintyo confere cada Pix, boleto e cartão no minuto em que cai. Cobrança em dobro, juros por atraso, cliente que esqueceu de pagar: ela te avisa, explica o porquê e já corre atrás para recuperar.',
   notificacao: 'Chegou uma entrada.',
-  // notificações que vão chegando no celular, uma de cada vez (em loop)
   notificacoes: [
     { titulo: 'Chegou uma entrada.', texto: '+R$ 12.500,00 no Pix · Cliente Studio Vila' },
     { titulo: 'Cobrança em dobro encontrada', texto: 'Fornecedor · R$ 1.240,00 · a IA já pediu o estorno' },
@@ -65,12 +59,10 @@ export const PRODUTO = {
   ],
 } as const;
 
-// Cena da seção Produto: a assistente em estilo HUD (dados de exemplo).
 export const CENA_ASSISTENTE = {
   oi: 'Oi, Gabi. Como posso te ajudar?',
   pedido: 'Vai no fluxo e me mostra os próximos 60 dias',
   resposta: 'Olha, nos próximos 60 dias o caixa fica tranquilo. O dia mais apertado é 10 de dezembro, viu?',
-  // Números que surgem em volta do reator, como num HUD
   numeros: [
     { rotulo: 'Em 25 de janeiro', valor: 'R$ 248.300,00' },
     { rotulo: 'Dia mais apertado', valor: '10 de dezembro' },
@@ -97,7 +89,6 @@ export const RECURSOS = {
       texto: 'Folha, fornecedores e o Simples organizados por vencimento, com aviso antes do prazo. Multa por esquecimento, nunca mais.',
     },
   ],
-  // dados dos cartões (exemplo)
   mes: {
     entradas: 184200, saidas: 121500, lancamentos: 312,
     formas: [
@@ -106,7 +97,6 @@ export const RECURSOS = {
       { nome: 'Boleto', valor: 36500 },
     ],
   },
-  // cartão do resultado do mês (DRE): margem de lucro e o resumo
   resultado: {
     titulo: 'Resultado do mês',
     margem: 34,
@@ -119,7 +109,6 @@ export const RECURSOS = {
   },
   contas: {
     aPagar: 38760.4,
-    // dias de novembro com vencimento (e se já foi pago)
     vencimentos: [
       { dia: 5, pago: true }, { dia: 10, pago: true }, { dia: 16, pago: false }, { dia: 18, pago: false },
       { dia: 20, pago: false }, { dia: 23, pago: false }, { dia: 26, pago: false },
@@ -128,7 +117,6 @@ export const RECURSOS = {
   },
 } as const;
 
-// Seção Segurança
 export const SEGURANCA = {
   etiqueta: 'Segurança',
   titulo: 'Seus números,',
@@ -140,7 +128,6 @@ export const SEGURANCA = {
     { titulo: 'A Mintyo não mexe no seu dinheiro', texto: 'Não pedimos a senha do banco nem fazemos pagamentos. A gente organiza e prepara; quem paga é você.' },
     { titulo: 'Seus dados, suas regras', texto: 'Baixe uma cópia ou exclua a sua conta de vez quando quiser, como manda a LGPD.' },
   ],
-  // cartão "Quem vê os seus números" (responde a dúvida real de quem tem empresa)
   cartao: {
     titulo: 'Quem vê os seus números',
     linhas: [
@@ -153,16 +140,13 @@ export const SEGURANCA = {
   },
 } as const;
 
-// Seção Planos: comparação com as alternativas e os 3 planos (valores ainda não definidos)
 export const PLANOS = {
   etiqueta: 'Planos',
   titulo: 'Um pacote sob medida.',
   tituloSegundaLinha: 'Depois, a gente cuida de tudo.',
   subtitulo: 'Primeiro, a implantação: a gente organiza a casa e monta o financeiro do jeito da sua empresa. Depois, a mensalidade: a IA e a nossa equipe cuidam do dia a dia. Você só acompanha.',
   colunas: ['Planilha', 'Sistema por assinatura', 'Mintyo'],
-  // no celular a tabela é estreita: nomes curtos
   colunasCurtas: ['Planilha', 'Sistema', 'Mintyo'],
-  // [planilha, assinatura, mintyo]: true = tem, false = não tem
   linhas: [
     { nome: 'Entradas e saídas organizadas', valores: [true, true, true] },
     { nome: 'Lucro do mês (DRE)', valores: [false, true, true] },
@@ -174,7 +158,6 @@ export const PLANOS = {
   preco: 'Implantação + mensalidade, de acordo com o tamanho da sua empresa · valores em breve',
   botao: 'Quero a',
   destaque: 'Tudo incluso',
-  // Um plano só (o modelo é sob medida). No banco ele continua sendo o TREE, o plano completo.
   itens: [
     {
       id: 'TREE', slug: 'mintyo', nome: 'Mintyo', resumo: 'O financeiro da sua empresa, cuidado de ponta a ponta.',
@@ -192,13 +175,11 @@ export const PLANOS = {
   ],
 } as const;
 
-// Canais de contato do bloco "Fale com a gente" (seção Ajuda).
 export const CONTATO: { whatsapp: string; email: string } = {
   whatsapp: '',
   email: 'treeyo.app@gmail.com',
 };
 
-// Seção Ajuda: perguntas frequentes, em linguagem simples
 export const AJUDA = {
   etiqueta: 'Ajuda',
   titulo: 'Ficou alguma dúvida?',
@@ -248,7 +229,6 @@ export const AJUDA = {
   },
 } as const;
 
-// Rodapé
 export const RODAPE = {
   descricao: 'A Mintyo cuida do financeiro da sua empresa com IA: explica os números, sugere o próximo passo e não deixa você perder dinheiro.',
   colunas: [
@@ -258,7 +238,6 @@ export const RODAPE = {
       { rotulo: 'Controle', href: '#recursos' },
       { rotulo: 'Planos', href: '#planos' },
     ] },
-    // só links que levam a algum lugar
     { titulo: 'Ajuda', links: [
       { rotulo: 'Perguntas frequentes', href: '#ajuda' },
       { rotulo: 'Fale conosco', href: '#contato' },
@@ -272,7 +251,6 @@ export const RODAPE = {
   letreiro: 'Mintyo',
 } as const;
 
-// Telas de acesso (/entrar e /criar-conta)
 export const ACESSO = {
   abas: { entrar: 'Entrar', criarConta: 'Criar conta' },
   servidorLigando: 'Ligando o servidor, só um instante…',
@@ -349,7 +327,6 @@ export const ACESSO = {
       confirmar: 'Repita a senha',
       dica: 'Use 8 ou mais caracteres, com letras, números e símbolos',
       forca: ['', 'Senha fraca', 'Senha razoável', 'Senha boa', 'Senha forte'],
-      // aparece uma por vez, a primeira que falta
       regras: {
         tamanho: 'Use 8 caracteres ou mais',
         maiuscula: 'Falta uma letra maiúscula',

@@ -2,22 +2,18 @@ import { diffInDays, isIsoDate, type IsoDate } from './dates.js';
 import type { Cents } from './money.js';
 import type { LedgerEntry } from './overview.js';
 
-/** Até quando dá para adiar uma conta de uma vez */
 export const MAX_RESCHEDULE_DAYS = 365;
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
-/** 123456 -> "R$ 1.234,56" (espaço comum, que o WhatsApp não quebra estranho) */
 export const formatBrl = (cents: Cents) => brl.format(cents / 100).replace(/\s/g, ' ');
 
-/** "2026-12-10" -> "10 de dezembro" */
 export function spokenDate(date: IsoDate): string {
   const [, m, d] = date.split('-').map(Number);
   return `${d} de ${MONTHS[m - 1]}`;
 }
 
-/** Motivo para não adiar a conta para essa data, ou null se pode */
 export function rescheduleProblem(current: IsoDate, next: string, today: IsoDate): string | null {
   if (!isIsoDate(next)) return 'Data inválida, use AAAA-MM-DD';
   if (next === current) return 'A conta já vence nesse dia';
@@ -30,14 +26,11 @@ export interface ChargeInput {
   amount: Cents;
   dueDate: IsoDate;
   today: IsoDate;
-  /** Do que é a cobrança: a descrição do lançamento ou a categoria */
   reference: string;
   businessName?: string | null;
-  /** Para quem vai a mensagem */
   contact?: string | null;
 }
 
-/** Mensagem de cobrança educada para o WhatsApp; o tom muda se já venceu */
 export function chargeMessage({ amount, dueDate, today, reference, businessName, contact }: ChargeInput): string {
   const from = businessName?.trim() ? ` Aqui é da ${businessName.trim()}.` : '';
   const what = `${formatBrl(amount)} referente a ${reference.trim()}`;
@@ -54,7 +47,6 @@ export function chargeMessage({ amount, dueDate, today, reference, businessName,
 
 export interface BillEntry extends LedgerEntry {
   id: string;
-  /** Cliente (entrada) ou fornecedor (saída), se a pessoa disse */
   contact?: string | null;
 }
 
@@ -73,15 +65,11 @@ export interface BillSide<T> {
 
 export interface ContactSummary {
   name: string;
-  /** Em aberto: ainda a receber dele e a pagar a ele */
   receivable: Cents;
   payable: Cents;
-  /** Parte do que está em aberto que já venceu */
   overdue: Cents;
-  /** Já recebido dele e já pago a ele */
   received: Cents;
   paid: Cents;
-  /** Último recebimento dele ou pagamento a ele (null = ainda nenhum) */
   lastDate: IsoDate | null;
 }
 
@@ -108,7 +96,6 @@ function side<T extends BillEntry>(entries: readonly T[], today: IsoDate): BillS
   };
 }
 
-/** Tela Contas: o que falta receber e pagar, por vencimento, e o resumo de cada cliente e fornecedor */
 export function billsBoard<T extends BillEntry>(entries: readonly T[], today: IsoDate): BillsBoard<T> {
   const pending = entries.filter((e) => e.status === 'PENDING');
   const contacts = new Map<string, ContactSummary>();
@@ -132,7 +119,6 @@ export function billsBoard<T extends BillEntry>(entries: readonly T[], today: Is
   return {
     receivable: side(pending.filter((e) => e.type === 'INCOME'), today),
     payable: side(pending.filter((e) => e.type === 'EXPENSE'), today),
-    // Quem tem mais em aberto primeiro; depois, quem pagou ou recebeu por último
     contacts: [...contacts.values()].sort(
       (a, b) => b.receivable + b.payable - (a.receivable + a.payable) || (b.lastDate ?? '').localeCompare(a.lastDate ?? '') || a.name.localeCompare(b.name, 'pt-BR'),
     ),

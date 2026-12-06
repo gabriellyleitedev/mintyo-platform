@@ -16,7 +16,6 @@ interface EsqueciSenhaProps {
   aoTrocar: (email: string) => void;
 }
 
-// Esqueci a senha: e-mail (a API manda o código), senha nova e código. A API só troca a senha com o código certo.
 export default function EsqueciSenha({ emailInicial, aoVoltar, aoTrocar }: EsqueciSenhaProps) {
   const [etapa, setEtapa] = useState<'email' | 'senha' | 'codigo'>('email');
   const [email, setEmail] = useState(emailInicial);

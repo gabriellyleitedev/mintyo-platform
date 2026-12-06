@@ -1,6 +1,5 @@
 import { useId } from 'react';
 
-// Símbolo do Mintyo
 export default function MarcaMintyo({ className }: { className?: string }) {
   const mascara = `mintyo-folha-${useId().replace(/:/g, '')}`;
   return (

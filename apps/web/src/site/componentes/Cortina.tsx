@@ -2,13 +2,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { FundoCobertoContexto } from '@/site/componentes/fundoCoberto';
 
-// Efeito "cortina": a seção de trás (fundo) fica parada na tela quando o fim dela chega embaixo.
 export default function Cortina({ fundo, children }: { fundo: ReactNode; children: ReactNode }) {
   const fundoRef = useRef<HTMLDivElement>(null);
   const folhaRef = useRef<HTMLDivElement>(null);
   const semMovimento = useReducedMotion();
 
-  // o fundo prende com o FIM dele no fim da tela (ele é mais alto que a tela)
   const [topo, setTopo] = useState(0);
   useEffect(() => {
     const el = fundoRef.current;
@@ -21,11 +19,9 @@ export default function Cortina({ fundo, children }: { fundo: ReactNode; childre
     return () => { obs.disconnect(); window.removeEventListener('resize', medir); };
   }, []);
 
-  // 0 quando a folha aparece embaixo, 1 quando ela chega ao topo
   const { scrollYProgress } = useScroll({ target: folhaRef, offset: ['start end', 'start start'] });
   const escala = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
   const sombra = useTransform(scrollYProgress, [0, 1], [0, 0.75]);
-  // folha chegou ao topo: o fundo está todo escondido atrás dela
   const [coberto, setCoberto] = useState(false);
   useMotionValueEvent(scrollYProgress, 'change', (v) => setCoberto(v >= 0.999));
 
@@ -37,7 +33,6 @@ export default function Cortina({ fundo, children }: { fundo: ReactNode; childre
             {fundo}
           </motion.div>
         </FundoCobertoContexto.Provider>
-        {/* só escurece: o desfoque da tela inteira (backdrop-blur) travava a rolagem */}
         {!semMovimento && (
           <motion.div aria-hidden style={{ opacity: sombra }} className="pointer-events-none absolute inset-0 bg-black" />
         )}
@@ -46,7 +41,6 @@ export default function Cortina({ fundo, children }: { fundo: ReactNode; childre
       {/* pausa: o fundo fica inteiro na tela por um trecho antes de a folha subir */}
       <div aria-hidden className="h-[45svh]" />
 
-      {/* a folha que sobe por cima */}
       <div
         ref={folhaRef}
         data-fundo-claro

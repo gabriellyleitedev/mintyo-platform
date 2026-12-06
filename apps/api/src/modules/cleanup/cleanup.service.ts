@@ -7,7 +7,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const TRASH_DAYS = 7;
 const EVERY_MS = 6 * 60 * 60 * 1000;
 
-// Apaga de vez o que não serve mais. Roda ao subir (a API grátis reinicia sempre) e a cada 6 h.
 @Injectable()
 export class CleanupService implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger(CleanupService.name);

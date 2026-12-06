@@ -6,7 +6,6 @@ import type { Lancamento, TipoLancamento } from "@/types/lancamento";
 
 interface SucessoLancamentoProps {
     lancamento: Lancamento;
-    /** Ponto de onde a cor se expande (o botão de deslizar); sem ele, o centro */
     origem?: { x: number; y: number };
     aoFechar: () => void;
 }
@@ -15,7 +14,6 @@ const FUNDO: Record<TipoLancamento, string> = { Entrada: "#8ccf1d", Saída: "#ef
 const FRASE: Record<TipoLancamento, string> = { Entrada: "Pronto! Entrada salva", Saída: "Pronto! Gasto salvo", Investimento: "Pronto! Investimento salvo" };
 const DURACAO_MS = 2400;
 
-// Tela cheia de confirmação
 export default function SucessoLancamento({ lancamento, origem, aoFechar }: SucessoLancamentoProps) {
     const reduzir = useReducedMotion();
     const [valor, setValor] = useState(reduzir ? lancamento.valor : 0);

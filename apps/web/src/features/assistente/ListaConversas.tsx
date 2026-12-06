@@ -5,7 +5,6 @@ import { apagarConversa, conversasKey, listarConversas } from '@/api/assistente'
 import { useAssistente } from './AssistenteContext';
 import { agruparConversas } from './conversas';
 
-// Histórico do chat: nova conversa no topo e as antigas por data. Tocar numa abre de novo.
 export default function ListaConversas({ aoEscolher }: { aoEscolher: () => void }) {
   const queryClient = useQueryClient();
   const { conversaId, novaConversa, abrirConversa } = useAssistente();

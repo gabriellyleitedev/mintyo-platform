@@ -41,7 +41,6 @@ export class CategoriesController {
     });
   }
 
-  // "Aluguél" e "aluguel" são a mesma categoria do mesmo tipo: devolve a que já existe em vez de duplicar.
   @Post()
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ description: 'Categoria com esse nome e tipo (criada se ainda não existia)' })

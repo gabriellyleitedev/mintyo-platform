@@ -4,9 +4,6 @@ import { formatarCentavos } from '@/domain/dinheiro';
 import { mesExtenso } from '@/features/saldo/formato';
 import { formatarDataCurta } from '@/utils/formatters';
 
-// Cards que a Mintyo traz para a tela enquanto conversa.
-// HUD: vidro sobre o escuro (tela cheia). Vidro claro: tela cheia no tema claro. Painel: dentro do chat.
-
 type Estilo = 'hud' | 'vidroClaro' | 'painel';
 
 const ESTILO: Record<Estilo, { caixa: string; rotulo: string; fraco: string; trilho: string }> = {
@@ -35,7 +32,6 @@ const porcentagem = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
 const mes = (m: string) => mesExtenso(m).split(' ')[0];
 const sinal = (v: number) => `${v >= 0 ? '+' : '−'}${formatarCentavos(Math.abs(v))}`;
 
-/** Linha do saldo dos próximos 30 dias */
 function Linha({ pontos, cor }: { pontos: number[]; cor: string }) {
   const min = Math.min(...pontos);
   const max = Math.max(...pontos);

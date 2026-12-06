@@ -3,7 +3,6 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { ScreenCard } from './assistant.cards.js';
 
-// Histórico das conversas com a IA: cada pergunta e resposta ficam salvas, só para a dona da conta
 export const MAX_CONVERSATIONS = 100;
 const LIST_LIMIT = 50;
 const TITLE_LENGTH = 60;
@@ -20,7 +19,6 @@ export interface SavedMessage {
   cards?: ScreenCard[];
 }
 
-/** Título da conversa: a primeira pergunta, curta */
 export function titleOf(question: string): string {
   const text = question.replace(/\s+/g, ' ').trim();
   return text.length <= TITLE_LENGTH ? text : `${text.slice(0, TITLE_LENGTH - 1).trimEnd()}…`;
@@ -59,12 +57,10 @@ export class ConversationsService {
     };
   }
 
-  /** Conversa de outra pessoa responde 404, igual a uma que não existe */
   async assertOwner(userId: string, id: string): Promise<void> {
     if (!(await this.prisma.conversation.count({ where: { id, userId } }))) throw new NotFoundException('Conversa não encontrada');
   }
 
-  /** Guarda a pergunta e a resposta; sem id, começa uma conversa nova. Devolve o id. */
   async save(userId: string, id: string | undefined, question: string, reply: string, cards?: ScreenCard[]): Promise<string> {
     const messages: Prisma.ConversationMessageCreateWithoutConversationInput[] = [
       { role: 'user', text: question },
@@ -78,7 +74,6 @@ export class ConversationsService {
       data: { userId, title: titleOf(question), messages: { create: messages } },
       select: { id: true },
     });
-    // Só as 100 mais recentes ficam
     const old = await this.prisma.conversation.findMany({
       where: { userId },
       select: { id: true },

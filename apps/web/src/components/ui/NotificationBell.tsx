@@ -5,7 +5,6 @@ import { Bell, BellOff, X } from "lucide-react";
 import { useNotifications } from '@/context/NotificationContext';
 import type { ModuloNotificacao, TipoNotificacao } from "@/types/notificacao";
 
-// Cor do marcador por tipo; tipos sem cor usam o cinza padrão
 const corTipo: Partial<Record<TipoNotificacao, string>> = {
   sucesso: "bg-[#8ccf1d]",
   erro: "bg-red-500",
@@ -24,11 +23,9 @@ function formatarData(data: string): string {
 
 interface NotificationBellProps {
   modulo?: ModuloNotificacao;
-  /** Sem borda/fundo próprios (quando fica dentro de uma cápsula) */
   discreto?: boolean;
 }
 
-// Sino + painel de notificações.
 const NotificationBell = ({ modulo = "geral", discreto = false }: NotificationBellProps) => {
   const { notificacoes, limparNotificacoes, marcarTodasComoLidas } = useNotifications();
   const lista = notificacoes[modulo] || [];
@@ -44,7 +41,6 @@ const NotificationBell = ({ modulo = "geral", discreto = false }: NotificationBe
     setPosicao({ top: r.bottom + 10, right: Math.max(12, window.innerWidth - r.right) });
   };
 
-  // Marca como lidas ao FECHAR: o destaque de "nova" continua visível enquanto o usuário está lendo
   const fechar = () => {
     setPosicao(null);
     if (naoLidas > 0) marcarTodasComoLidas(modulo);

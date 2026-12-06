@@ -101,7 +101,6 @@ describe('Voz do Assistente', () => {
     expect(nomes(createSpeech({ ...base, AI_PROVIDER: 'gemini', GEMINI_API_KEY: CHAVE, ELEVENLABS_API_KEY: CHAVE }))).toEqual(['Gemini (t)', 'Gemini (t-lite)', 'ElevenLabs']);
     expect(nomes(createSpeech({ ...base, AI_PROVIDER: 'gemini', GEMINI_API_KEY: CHAVE }))).toEqual(['Gemini (t)', 'Gemini (t-lite)']);
     expect(nomes(createSpeech({ ...base, AI_PROVIDER: 'none' }))).toEqual([]);
-    // Chave sem voz brasileira escolhida: a ElevenLabs fica de fora
     expect(nomes(createSpeech({ ...base, ELEVENLABS_VOICE_ID: undefined, AI_PROVIDER: 'gemini', GEMINI_API_KEY: CHAVE, ELEVENLABS_API_KEY: CHAVE }))).toEqual(['Gemini (t)', 'Gemini (t-lite)']);
   });
 });

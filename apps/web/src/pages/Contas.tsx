@@ -34,10 +34,8 @@ function Numero({ rotulo, valor, detalhe, tom, detalheAlerta = false }: { rotulo
   );
 }
 
-// Contas: o que falta receber e pagar, por vencimento, e quem são os clientes e fornecedores
 export default function Contas() {
   const { lancamentos } = useLancamentos();
-  // ?aba=pagar abre direto na aba (atalhos da tela Hoje)
   const [params] = useSearchParams();
   const [aba, setAba] = useState<Aba>(() => ABAS.find((a) => a.id === params.get('aba'))?.id ?? 'receber');
   const [contato, setContato] = useState<string | null>(null);
@@ -67,7 +65,7 @@ export default function Contas() {
       <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col gap-5 pb-10" initial="hidden" animate="visible" variants={containerVariants}>
         <PageHeaderDesktop titulo="Contas" subtitulo="O que falta receber e pagar, e de quem" modulo="geral" variants={itemVariants} />
 
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 max-w-5xl">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
           <Numero
             rotulo="A receber"
             valor={formatarCentavos(receber.total)}
@@ -125,7 +123,7 @@ export default function Contas() {
           )}
         </motion.div>
 
-        <motion.div variants={itemVariants} key={`${aba}-${contato ?? ''}`} className="max-w-5xl">
+        <motion.div variants={itemVariants} key={`${aba}-${contato ?? ''}`}>
           {aba === 'receber' && (
             <ListaContas lado={doContato.receivable} hoje={hoje} vazio={contato ? `Nada a receber de ${contato}.` : 'Nada a receber agora. Tudo em dia.'} />
           )}

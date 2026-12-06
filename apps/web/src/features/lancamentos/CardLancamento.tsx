@@ -5,10 +5,8 @@ import type { Lancamento, TipoLancamento } from "@/types/lancamento";
 
 interface CardLancamentoProps {
     tipo: TipoLancamento;
-    /** Último lançamento do tipo (null = nenhum ainda) */
     lancamento: Lancamento | null;
     hoje: string;
-    /** Legenda da camada de trás (ex.: "18 NOV 2026 | 26 ENTRADAS ESTE MÊS") */
     legenda: string;
     aoNovo: (tipo: TipoLancamento) => void;
     aoConcluir: (l: Lancamento) => void;
@@ -21,13 +19,11 @@ const NOVO: Record<TipoLancamento, string> = { Entrada: "Nova entrada", Saída: 
 const SINAL: Record<TipoLancamento, string> = { Entrada: "+", Saída: "−", Investimento: "" };
 const CONCLUIR: Record<TipoLancamento, string> = { Entrada: "Recebi", Saída: "Paguei", Investimento: "Apliquei" };
 
-// Um card por tipo, compacto como um card de saldo
 const CardLancamento = ({ tipo, lancamento, hoje, legenda, aoNovo, aoConcluir, aoRepetir, aoEditar }: CardLancamentoProps) => {
     const pendente = lancamento?.status === "Pendente" || lancamento?.status === "Agendado";
     const atrasado = Boolean(lancamento && pendente && lancamento.data < hoje);
 
     return (
-        // Camada de trás: aparece embaixo do card da frente, com a legenda
         <div className="relative w-full rounded-[32px] p-1.5 pb-9 bg-[var(--vidro-camada)] border border-white/[0.06]">
         <div className="vidro-escuro relative w-full flex flex-col gap-3 p-4 rounded-[26px] shadow-[0_14px_30px_rgba(0,0,0,0.45)]">
             <div className="flex items-start justify-between gap-3">
@@ -58,7 +54,6 @@ const CardLancamento = ({ tipo, lancamento, hoje, legenda, aoNovo, aoConcluir, a
                 )}
             </div>
 
-            {/* Situação numa pílula; pendente ganha o "Paguei/Recebi" ao lado */}
             <div className="flex items-center gap-2 min-w-0 h-6">
                 {lancamento ? (
                     <>

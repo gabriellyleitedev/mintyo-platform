@@ -1,4 +1,3 @@
-// Fluxo de Caixa Projetado: o saldo dia a dia daqui até 6 meses
 import { addDays, diffInDays, type IsoDate } from './dates.js';
 import type { Cents } from './money.js';
 import { balanceAt, periodTotals } from './overview.js';
@@ -18,17 +17,14 @@ export interface ForecastItem {
   paymentMethod: PaymentMethod;
   amount: Cents;
   certainty: Certainty;
-  /** Pendência com data que já passou: no saldo, entra amanhã */
   overdue: boolean;
 }
 
 export interface ForecastDay {
   date: IsoDate;
-  /** Tudo o que entra no dia (confirmado + provável + estimado) */
   income: Cents;
   expenses: Cents;
   balance: Cents;
-  /** Faixa do "pode variar" */
   low: Cents;
   high: Cents;
 }
@@ -43,20 +39,15 @@ export interface CertaintyTotals {
 export interface ForecastAlert {
   kind: 'negative' | 'low' | 'overdue';
   tone: 'bad' | 'warn';
-  /** Dia em que acontece (null para as atrasadas) */
   date: IsoDate | null;
-  /** Curto, com o número */
   title: string;
-  /** O que fazer */
   detail: string;
 }
 
 export interface Accuracy {
   month: IsoMonth;
-  /** Resultado (entradas − saídas) que a previsão teria dado no começo do mês */
   predicted: Cents;
   actual: Cents;
-  /** 0 a 100 */
   percent: number;
 }
 
@@ -69,9 +60,7 @@ export interface Forecast {
   income: CertaintyTotals;
   expenses: CertaintyTotals;
   lowest: { date: IsoDate; balance: Cents };
-  /** Quanto do que se move é confirmado ou provável (0 a 100) */
   confidence: number;
-  /** Média do dia a dia usada no estimado; null com menos de 14 dias de histórico */
   estimate: { incomePerDay: Cents; expensesPerDay: Cents; basedOnDays: number } | null;
   /** Saldo dos últimos 30 dias, para a linha do "real" antes de hoje */
   history: { date: IsoDate; balance: Cents }[];
@@ -92,12 +81,10 @@ const keyOf = (type: string, category: string) => `${type}:${normalize(category)
 interface Estimate {
   incomePerDay: Cents;
   expensesPerDay: Cents;
-  /** Quanto o resultado por dia costuma variar (meia amplitude entre blocos de 30 dias) */
   spreadPerDay: Cents;
   basedOnDays: number;
 }
 
-/** Média do dia a dia (sem as contas fixas) nos últimos 90 dias até `cutoff`. */
 function estimateOf(entries: readonly CategorizedEntry[], cutoff: IsoDate, fixed: ReadonlySet<string>): Estimate | null {
   const done = entries.filter((e) => e.status === 'COMPLETED' && e.date <= cutoff);
   if (done.length === 0) return null;
@@ -110,7 +97,6 @@ function estimateOf(entries: readonly CategorizedEntry[], cutoff: IsoDate, fixed
   const incomeOf = (list: readonly CategorizedEntry[]) => sum(list.filter((e) => e.type === 'INCOME').map((e) => e.amountCents));
   const expensesOf = (list: readonly CategorizedEntry[]) => sum(list.filter((e) => e.type === 'EXPENSE').map((e) => e.amountCents));
 
-  // Variação: o resultado por dia em blocos de 30 dias; com um bloco só, 25% do resultado diário
   const blocks: number[] = [];
   for (let end = cutoff; diffInDays(start, end) >= 29; end = addDays(end, -30)) {
     const from = addDays(end, -29);
@@ -126,12 +112,10 @@ function estimateOf(entries: readonly CategorizedEntry[], cutoff: IsoDate, fixed
   return { incomePerDay, expensesPerDay, spreadPerDay, basedOnDays: days };
 }
 
-/** Próximas ocorrências das contas fixas até `until`, nos meses em que ainda não foram lançadas. */
 function probableItems(entries: readonly CategorizedEntry[], patterns: readonly RecurringPattern[], today: IsoDate, until: IsoDate): ForecastItem[] {
   const launched = new Set(entries.map((e) => `${keyOf(e.type, e.category)}@${monthOf(e.date)}`));
   const items: ForecastItem[] = [];
   for (const p of patterns) {
-    // Parada há mais de um mês: não conta mais como fixa
     if (p.lastMonth < shiftMonth(monthOf(today), -1)) continue;
     for (let m = monthOf(today); m <= monthOf(until); m = shiftMonth(m, 1)) {
       const date = sameDayIn(m, p.day);
@@ -144,7 +128,6 @@ function probableItems(entries: readonly CategorizedEntry[], patterns: readonly 
 
 const signed = (i: Pick<ForecastItem, 'type' | 'amount'>) => (i.type === 'INCOME' ? i.amount : -i.amount);
 
-/** Quanto a previsão teria acertado no último mês fechado (feita só com o que se sabia no começo dele). */
 function accuracyOf(entries: readonly CategorizedEntry[], today: IsoDate): Accuracy | null {
   const month = shiftMonth(monthOf(today), -1);
   const cutoff = addDays(firstDayOf(month), -1);
@@ -181,7 +164,6 @@ export function forecast(entries: readonly CategorizedEntry[], today: IsoDate, h
   const items = [...confirmed, ...probableItems(entries, patterns, today, until)]
     .sort((a, b) => a.date.localeCompare(b.date) || b.amount - a.amount);
 
-  // Dia a dia: atrasadas entram amanhã
   const byDay = new Map<IsoDate, ForecastItem[]>();
   for (const i of items) {
     const day = i.overdue ? tomorrow : i.date;
@@ -246,7 +228,6 @@ interface AlertInput {
   patterns: readonly RecurringPattern[];
 }
 
-/** Avisos, do mais grave para o menos, cada um já dizendo o que fazer */
 function alertsOf({ days, items, expensesPerDay, patterns }: AlertInput): ForecastAlert[] {
   const alerts: ForecastAlert[] = [];
 
@@ -265,7 +246,6 @@ function alertsOf({ days, items, expensesPerDay, patterns }: AlertInput): Foreca
 
   const negative = days.find((d) => d.balance < 0);
   if (negative) {
-    // A maior saída na semana que leva ao negativo: é a candidata a mudar de data
     const from = addDays(negative.date, -6);
     const biggest = items
       .filter((i) => i.type !== 'INCOME' && !i.overdue && i.date >= from && i.date <= negative.date)
@@ -280,7 +260,6 @@ function alertsOf({ days, items, expensesPerDay, patterns }: AlertInput): Foreca
         : `Faltam ${money(-negative.balance)}. Antecipar um recebimento ou adiar uma conta resolve.`,
     });
   } else {
-    // Abaixo de um mês de custos (dia a dia + contas fixas de saída)
     const monthlyCost = expensesPerDay * 30 + sum(patterns.filter((p) => p.type === 'EXPENSE').map((p) => p.amount));
     const lowest = days.reduce<ForecastDay | null>((low, d) => (low === null || d.balance < low.balance ? d : low), null);
     if (lowest && monthlyCost > 0 && lowest.balance < monthlyCost) {

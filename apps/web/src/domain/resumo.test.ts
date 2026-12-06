@@ -24,14 +24,12 @@ const base: Lancamento[] = [
   lanc({ tipo: 'Entrada', valor: 500.5, data: '2026-11-05' }),
   lanc({ tipo: 'Saída', valor: 200.25, data: '2026-11-10' }),
   lanc({ tipo: 'Investimento', valor: 300, data: '2026-11-12' }),
-  // não realizados: não afetam saldo nem totais
   lanc({ tipo: 'Saída', valor: 999, data: '2026-11-15', status: 'Pendente' }),
   lanc({ tipo: 'Investimento', valor: 50, data: '2026-11-20', status: 'Agendado' }),
 ];
 
 describe('saldoAte', () => {
   it('soma só o realizado até a data, investimento saindo do caixa', () => {
-    // 1000 + 500,50 − 200,25 − 300 = 1000,25
     expect(saldoAte(base, HOJE)).toBe(100025);
   });
 
@@ -75,9 +73,7 @@ describe('serieDeSaldo', () => {
 
 describe('saldoPrevisto', () => {
   it('soma ao saldo as pendências até o limite, inclusive atrasadas', () => {
-    // saldo 1000,25 − 999 (pendente atrasada) − 50 (agendado em 3 dias) = −48,75
     expect(saldoPrevisto(base, HOJE, 7)).toBe(-4875);
-    // limite de 2 dias não alcança o agendado do dia 20
     expect(saldoPrevisto(base, HOJE, 2)).toBe(100025 - 99900);
   });
 });

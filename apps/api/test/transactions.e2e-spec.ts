@@ -13,7 +13,6 @@ import { ORIGEM_LIBERADA, carregarApp } from './support/app.js';
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
 const URL = '/api/v1/transactions';
 
-// A é quem está logado; B é o "vizinho" cujos dados A nunca pode ver nem mexer.
 const sufixo = randomUUID().slice(0, 8);
 const A = { id: randomUUID(), email: `a-${sufixo}@teste.dev` };
 const B = { id: randomUUID(), email: `b-${sufixo}@teste.dev` };
@@ -70,7 +69,6 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-// Confere que o lançamento do B continua exatamente como estava.
 async function lancamentoBIntacto() {
   const atual = await prisma.transaction.findUniqueOrThrow({ where: { id: lancamentoB.id } });
   expect(atual).toMatchObject({ amountCents: 99_900n, description: 'do B', deletedAt: null, updatedAt: lancamentoB.updatedAt });
@@ -265,7 +263,6 @@ describe('DELETE /transactions/:id', () => {
     await http.delete(`${URL}/${criado.id}`).expect(204);
     await http.post(`${URL}/${criado.id}/restore`).expect(200);
     await http.get(`${URL}/${criado.id}`).expect(200);
-    // Só restaura o que está apagado
     await http.post(`${URL}/${criado.id}/restore`).expect(404);
   });
 

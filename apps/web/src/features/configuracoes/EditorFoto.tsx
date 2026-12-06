@@ -11,17 +11,14 @@ interface EditorFotoProps {
 }
 
 const JANELA = 240;
-/** Moldura em volta do círculo, onde a parte que fica de fora aparece escurecida */
 const MARGEM = 28;
 const ZOOM_MAX = 4;
 
-// Editor da foto de perfil
 export default function EditorFoto({ img, aoSalvar, aoCancelar }: EditorFotoProps) {
     const [zoom, setZoom] = useState(1);
     const [pos, setPos] = useState({ x: 0, y: 0 });
     const arrasto = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
 
-    // Mantém a foto cobrindo o círculo (sem buraco) em qualquer zoom
     const prender = useCallback((x: number, y: number, z: number) => {
         const lim = limitesDeslocamento(img, JANELA, z);
         return { x: Math.min(lim.x, Math.max(-lim.x, x)), y: Math.min(lim.y, Math.max(-lim.y, y)) };
@@ -70,7 +67,6 @@ export default function EditorFoto({ img, aoSalvar, aoCancelar }: EditorFotoProp
                 <h2 className="text-lg font-medium text-fg">Ajustar foto</h2>
                 <p className="mt-1 text-xs text-fg-subtle flex items-center gap-1.5"><Move size={12} /> Arraste para posicionar</p>
 
-                {/* Área de edição: foto inteira apagada + a parte do círculo acesa */}
                 <div
                     className="relative mt-5 touch-none select-none cursor-grab active:cursor-grabbing overflow-hidden rounded-[28px] bg-black/40"
                     style={{ width: JANELA + MARGEM * 2, height: JANELA + MARGEM * 2 }}
@@ -86,19 +82,16 @@ export default function EditorFoto({ img, aoSalvar, aoCancelar }: EditorFotoProp
                     onPointerCancel={() => { arrasto.current = null; }}
                     onWheel={(e) => mudarZoom(zoom - e.deltaY * 0.002)}
                 >
-                    {/* Fora do círculo: aparece escurecida */}
                     <img
                         src={img.src} alt="" draggable={false}
                         className="absolute max-w-none opacity-35 pointer-events-none"
                         style={{ ...estiloFoto, left: estiloFoto.left + MARGEM, top: estiloFoto.top + MARGEM }}
                     />
-                    {/* Dentro do círculo: nítida, como vai ficar */}
                     <div className="absolute rounded-full overflow-hidden ring-2 ring-white/80 pointer-events-none" style={{ left: MARGEM, top: MARGEM, width: JANELA, height: JANELA }}>
                         <img src={img.src} alt="Prévia da foto" draggable={false} className="absolute max-w-none" style={estiloFoto} />
                     </div>
                 </div>
 
-                {/* Zoom */}
                 <div className="mt-6 w-full flex items-center gap-3">
                     <button type="button" aria-label="Afastar" onClick={() => mudarZoom(zoom - 0.25)} className="w-9 h-9 rounded-full flex items-center justify-center text-fg-muted hover:bg-fg/[0.08] cursor-pointer"><ZoomOut size={17} /></button>
                     <input

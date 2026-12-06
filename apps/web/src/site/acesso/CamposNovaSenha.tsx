@@ -9,7 +9,6 @@ const CORES_FORCA = ['bg-white/10', 'bg-[#ff6b6b]', 'bg-[#f5b942]', 'bg-[#a3e635
 interface CamposNovaSenhaProps {
   senha: string;
   confirmar: string;
-  /** Nome e e-mail: não podem aparecer na senha */
   pessoais: string[];
   senhaInvalida: boolean;
   confirmarInvalida: boolean;
@@ -17,14 +16,12 @@ interface CamposNovaSenhaProps {
   aoMudarConfirmar: (valor: string) => void;
 }
 
-// Senha nova + repetir, com o medidor. Ele só orienta enquanto digita; quem aceita ou recusa a senha é a API.
 export default function CamposNovaSenha({ senha, confirmar, pessoais, senhaInvalida, confirmarInvalida, aoMudarSenha, aoMudarConfirmar }: CamposNovaSenhaProps) {
   const forca = forcaSenha(senha, pessoais);
   const falta = regrasSenha(senha, pessoais).find((r) => !r.ok);
   return (
     <div className="mt-5 flex flex-col gap-2.5 baixa:mt-4">
       <CampoSenha rotulo={S.senha} autoComplete="new-password" maxLength={SENHA_MAXIMA} value={senha} invalido={senhaInvalida} onChange={(e) => aoMudarSenha(e.target.value)} />
-      {/* força + o que falta (altura fixa: nada pula enquanto digita) */}
       <div className="h-9" aria-live="polite">
         <div className="flex gap-1" aria-hidden>
           {[1, 2, 3, 4].map((n) => (

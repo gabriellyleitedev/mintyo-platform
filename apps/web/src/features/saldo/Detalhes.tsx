@@ -9,13 +9,11 @@ const card = 'rounded-[22px] bg-card border border-line';
 
 type Motivo = JourneyMonth['drivers'][number];
 
-/** "Entrou menos", "Saída subiu"...: o que aconteceu, curto (o valor fica à direita) */
 function oQueHouve({ kind, effect }: Motivo) {
   if (kind === 'income') return effect > 0 ? 'Entrou mais' : 'Entrou menos';
   return effect > 0 ? 'Saída caiu' : 'Saída subiu';
 }
 
-/** As categorias que mais mexeram no resultado do mês escolhido, contra o mês anterior */
 export function OQueMexeu({ mes, anterior, className = '' }: { mes: JourneyMonth; anterior: JourneyMonth | undefined; className?: string }) {
   const nome = mesExtenso(mes.month).split(' ')[0];
   return (
