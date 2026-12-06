@@ -36,6 +36,11 @@ export const envSchema = z
     GEMINI_TTS_MODEL: z.string().regex(/^[a-z0-9.-]+$/, 'nome de modelo inválido').default('gemini-3.8-flash-tts'),
     GEMINI_TTS_FALLBACK_MODEL: z.string().regex(/^[a-z0-9.-]+$/, 'nome de modelo inválido').default('gemini-3.8-flash-lite-tts'),
     GEMINI_TTS_VOICE: z.string().regex(/^[A-Za-z]{2,30}$/, 'nome de voz inválido').default('Aoede'),
+    WHATSAPP_VERIFY_TOKEN: z.string().min(12).optional(),
+    WHATSAPP_APP_SECRET: z.string().min(16).optional(),
+    WHATSAPP_ACCESS_TOKEN: z.string().min(20).optional(),
+    WHATSAPP_PHONE_NUMBER_ID: z.string().regex(/^\d{8,20}$/, 'id do número inválido').optional(),
+    WHATSAPP_USERS: z.string().regex(/^(\+?\d{10,15}=[0-9a-f-]{36})(,\s*\+?\d{10,15}=[0-9a-f-]{36})*$/i, 'use telefone=idDoUsuario, separados por vírgula').optional(),
     ASSISTANT_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(10),
   })
   .refine((env) => !(env.NODE_ENV === 'production' && env.AUTH_MODE === 'dev'), {

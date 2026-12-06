@@ -37,6 +37,7 @@ export function createSpeech(env: SpeechEnv): SpeechChain {
 @Module({
   imports: [DashboardModule],
   controllers: [AssistantController],
+  exports: [AssistantService],
   providers: [
     AssistantService,
     ConversationsService,
