@@ -60,6 +60,12 @@ export class DashboardController {
     return this.dashboard.journey(user.id);
   }
 
+  @Get('today')
+  @ApiOkResponse({ description: 'Tela Hoje: o veredito do caixa, quanto voltou depois de cobrar e o que fazer agora (o quê, por quê e o melhor a fazer)' })
+  today(@CurrentUser() user: AuthUser) {
+    return this.dashboard.today(user.id);
+  }
+
   @Get('ai-center')
   @ApiOkResponse({ description: 'Central da IA: o que a IA lançou nos últimos 30 dias, sugestões com o porquê e pendências esperando aprovação' })
   aiCenter(@CurrentUser() user: AuthUser) {

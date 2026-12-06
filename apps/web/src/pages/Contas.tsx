@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import GlowTopo from '@/components/ui/GlowTopo';
@@ -36,7 +37,9 @@ function Numero({ rotulo, valor, detalhe, tom, detalheAlerta = false }: { rotulo
 // Contas: o que falta receber e pagar, por vencimento, e quem são os clientes e fornecedores
 export default function Contas() {
   const { lancamentos } = useLancamentos();
-  const [aba, setAba] = useState<Aba>('receber');
+  // ?aba=pagar abre direto na aba (atalhos da tela Hoje)
+  const [params] = useSearchParams();
+  const [aba, setAba] = useState<Aba>(() => ABAS.find((a) => a.id === params.get('aba'))?.id ?? 'receber');
   const [contato, setContato] = useState<string | null>(null);
   const hoje = dataLocalISO();
 

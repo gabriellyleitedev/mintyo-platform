@@ -4,14 +4,15 @@ import { ROUTES } from '@/constants/navigation';
 import { itemVariants } from '@/utils/animations';
 
 const ABAS = [
-  { rota: ROUTES.evolucaoSaldo, rotulo: 'Evolução do saldo' },
-  { rota: ROUTES.fluxoProjetado, rotulo: 'Fluxo projetado' },
+  { rota: ROUTES.evolucaoSaldo, rotulo: 'Evolução' },
+  { rota: ROUTES.fluxoProjetado, rotulo: 'Próximos meses' },
+  { rota: ROUTES.lancamento, rotulo: 'Extrato' },
 ] as const;
 
-/** Troca entre as duas visões do Caixa: como o saldo andou e o que vem pela frente */
+/** As visões do Dinheiro: como o saldo andou, o que vem pela frente e o extrato */
 export default function AbasCaixa() {
   return (
-    <motion.nav variants={itemVariants} aria-label="Caixa" className="relative z-10 flex mt-1 mb-4 md:mb-5">
+    <motion.nav variants={itemVariants} aria-label="Dinheiro" className="relative z-10 flex mt-1 mb-4 md:mb-5">
       <div className="flex gap-1 rounded-full bg-fg/[0.04] border border-line p-1">
         {ABAS.map((a) => (
           <NavLink

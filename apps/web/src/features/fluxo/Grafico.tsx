@@ -4,193 +4,163 @@ import type { Forecast } from '@/api/types';
 import { formatarCentavos } from '@/domain/dinheiro';
 import { dataCurta, mesCurtoDeData } from './formato';
 
-export type Modo = 'saldo' | 'movimento';
-
 interface Ponto {
-  /** Primeiro dia do ponto (no modo movimento, o começo da semana) */
   data: string;
-  ate: string;
   entra: number;
   sai: number;
   saldo: number;
-  baixo: number;
-  alto: number;
   previsto: boolean;
 }
 
-/** Saldo: os 30 dias reais e os previstos. Movimento: o que entra e sai, semana a semana (só o previsto). */
-function montar(f: Forecast, modo: Modo): Ponto[] {
-  if (modo === 'saldo') {
-    return [
-      ...f.history.map((h) => ({ data: h.date, ate: h.date, entra: 0, sai: 0, saldo: h.balance, baixo: h.balance, alto: h.balance, previsto: false })),
-      ...f.days.map((d) => ({ data: d.date, ate: d.date, entra: d.income, sai: d.expenses, saldo: d.balance, baixo: d.low, alto: d.high, previsto: true })),
-    ];
-  }
-  const semanas: Ponto[] = [];
-  for (let i = 0; i < f.days.length; i += 7) {
-    const bloco = f.days.slice(i, i + 7);
-    const ultimo = bloco[bloco.length - 1];
-    semanas.push({
-      data: bloco[0].date, ate: ultimo.date,
-      entra: bloco.reduce((s, d) => s + d.income, 0), sai: bloco.reduce((s, d) => s + d.expenses, 0),
-      saldo: ultimo.balance, baixo: ultimo.low, alto: ultimo.high, previsto: true,
-    });
-  }
-  return semanas;
-}
+/** Os 30 dias que já passaram e os previstos, numa linha só */
+const montar = (f: Forecast): Ponto[] => [
+  ...f.history.map((h) => ({ data: h.date, entra: 0, sai: 0, saldo: h.balance, previsto: false })),
+  ...f.days.map((d) => ({ data: d.date, entra: d.income, sai: d.expenses, saldo: d.balance, previsto: true })),
+];
 
 const caminho = (xs: number[], ys: number[]) => xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x},${ys[i]}`).join(' ');
 
-interface Props {
-  f: Forecast;
-  modo: Modo;
+/** 1.234.567 centavos -> "R$ 12 mil" (o eixo precisa ser lido de relance) */
+function curto(centavos: number) {
+  const reais = Math.abs(centavos) / 100;
+  const texto = reais >= 1_000_000 ? `${(reais / 1_000_000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi` : reais >= 1000 ? `${Math.round(reais / 1000)} mil` : String(Math.round(reais));
+  return `${centavos < 0 ? '−' : ''}R$ ${texto}`;
 }
 
-/** Gráfico do fluxo (como o "Cash Management" do modelo) */
-export default function Grafico({ f, modo }: Props) {
-  const pontos = useMemo(() => montar(f, modo), [f, modo]);
-  const inicioPrevisto = pontos.findIndex((p) => p.previsto);
-  const indiceMenor = modo === 'saldo'
-    ? pontos.findIndex((p) => p.previsto && p.data === f.lowest.date)
-    : pontos.findIndex((p) => p.data <= f.lowest.date && p.ate >= f.lowest.date);
+/** Três marcas redondas no eixo (ex.: 100, 150, 200 mil) */
+function marcas(piso: number, teto: number): number[] {
+  const passoBruto = (teto - piso) / 3;
+  const ordem = 10 ** Math.floor(Math.log10(Math.max(passoBruto, 1)));
+  const passo = [1, 2, 5, 10].map((m) => m * ordem).find((p) => p >= passoBruto) ?? passoBruto;
+  const lista: number[] = [];
+  for (let v = Math.ceil(piso / passo) * passo; v <= teto; v += passo) lista.push(v);
+  return lista;
+}
+
+// O saldo dia a dia: o que já passou em linha cheia, o que vem tracejado, o ponto mais baixo marcado
+export default function Grafico({ f }: { f: Forecast }) {
+  const pontos = useMemo(() => montar(f), [f]);
+  const inicioPrevisto = Math.max(1, pontos.findIndex((p) => p.previsto));
+  const indiceMenor = pontos.findIndex((p) => p.previsto && p.data === f.lowest.date);
   const [escolhido, setEscolhido] = useState<number | null>(null);
-  const ativo = Math.min(escolhido ?? (indiceMenor >= 0 ? indiceMenor : pontos.length - 1), pontos.length - 1);
   const areaRef = useRef<HTMLDivElement>(null);
 
-  const valores = modo === 'saldo' ? pontos.flatMap((p) => [p.baixo, p.alto, p.saldo]) : pontos.flatMap((p) => [p.entra, p.sai]);
-  const minimo = modo === 'saldo' ? Math.min(...valores) : 0;
-  const maximo = Math.max(...valores, minimo + 1);
-  const folga = (maximo - minimo) * 0.1;
-  const piso = modo === 'saldo' ? minimo - folga : 0;
+  const saldos = pontos.map((p) => p.saldo);
+  const minimo = Math.min(...saldos);
+  const maximo = Math.max(...saldos, minimo + 1);
+  const folga = (maximo - minimo) * 0.15;
+  const piso = minimo - folga;
   const teto = maximo + folga;
   const x = (i: number) => (pontos.length === 1 ? 50 : (i / (pontos.length - 1)) * 100);
   const y = (v: number) => 100 - ((v - piso) / (teto - piso)) * 100;
   const xs = pontos.map((_, i) => x(i));
+  const futuro = pontos.slice(inicioPrevisto - 1);
+  const xsFuturo = xs.slice(inicioPrevisto - 1);
 
   const escolherPeloPonteiro = (e: PointerEvent<HTMLDivElement>) => {
     const caixa = areaRef.current?.getBoundingClientRect();
     if (!caixa) return;
     const i = Math.round(((e.clientX - caixa.left) / caixa.width) * (pontos.length - 1));
-    const limitado = Math.max(modo === 'saldo' ? inicioPrevisto : 0, Math.min(pontos.length - 1, i));
-    setEscolhido(limitado);
+    setEscolhido(Math.max(0, Math.min(pontos.length - 1, i)));
   };
 
-  // Rótulos dos meses no eixo: o primeiro ponto de cada mês
   const meses = pontos
     .map((p, i) => ({ i, mes: p.data.slice(0, 7) }))
     .filter((p, k, lista) => k === 0 || p.mes !== lista[k - 1].mes);
 
-  const p = pontos[ativo];
-  const xp = x(ativo);
-  const abreParaEsquerda = xp > 62;
-  const negativo = modo === 'saldo' && minimo < 0;
+  const menor = indiceMenor >= 0 ? pontos[indiceMenor] : null;
+  const p = escolhido === null ? null : pontos[escolhido];
+  const xp = escolhido === null ? 0 : x(escolhido);
+  const vermelho = (v: number) => v < 0;
 
   return (
     <div className="relative">
       <div
         ref={areaRef}
         role="img"
-        aria-label={modo === 'saldo' ? `Saldo previsto até ${dataCurta(f.until)}: menor saldo de ${formatarCentavos(f.lowest.balance)} em ${dataCurta(f.lowest.date)}` : 'Entradas e saídas previstas por semana'}
-        className="relative h-[260px] md:h-[300px] xl:h-[340px] touch-pan-y cursor-crosshair"
+        aria-label={`Saldo previsto até ${dataCurta(f.until)}: o ponto mais baixo é ${formatarCentavos(f.lowest.balance)} em ${dataCurta(f.lowest.date)}`}
+        className="relative h-[240px] md:h-[280px] xl:h-[320px] ml-14 touch-pan-y cursor-crosshair"
         onPointerMove={(e) => e.pointerType === 'mouse' && escolherPeloPonteiro(e)}
         onPointerDown={escolherPeloPonteiro}
+        onPointerLeave={() => setEscolhido(null)}
       >
-        {modo === 'saldo' && (
-          <>
-            {/* Faixa do "pode variar": listras finas, recortadas em % (não distorcem) */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 listrado-grafico"
-              style={{
-                clipPath: `polygon(${pontos.slice(inicioPrevisto).map((q, k) => `${x(inicioPrevisto + k)}% ${y(q.alto)}%`).join(', ')}, ${pontos
-                  .slice(inicioPrevisto)
-                  .map((q, k) => `${x(inicioPrevisto + k)}% ${y(q.baixo)}%`)
-                  .reverse()
-                  .join(', ')})`,
-              }}
-            />
-            {/* Hoje: o que está à esquerda já aconteceu */}
-            <div aria-hidden="true" className="absolute top-0 bottom-0 border-l border-dashed border-fg/20" style={{ left: `${x(inicioPrevisto - 1)}%` }}>
-              <span className="absolute -top-0.5 left-1.5 text-[10px] text-fg-subtle">hoje</span>
-            </div>
-            {negativo && (
-              <div aria-hidden="true" className="absolute left-0 right-0 border-t border-dashed border-red-500/50" style={{ top: `${y(0)}%` }}>
-                <span className="absolute right-0 -top-4 text-[10px] text-red-400">R$ 0</span>
-              </div>
-            )}
-          </>
-        )}
+        {/* Escala: poucas linhas, valores redondos */}
+        {marcas(piso, teto).map((v) => (
+          <div key={v} aria-hidden="true" className={`absolute left-0 right-0 border-t ${v === 0 ? 'border-red-500/50 border-dashed' : 'border-fg/[0.06]'}`} style={{ top: `${y(v)}%` }}>
+            <span className={`absolute -left-14 -translate-y-1/2 w-12 text-right text-[10px] tabular-nums ${v === 0 ? 'text-red-400' : 'text-fg-subtle'}`}>{curto(v)}</span>
+          </div>
+        ))}
+
+        {/* Hoje: à esquerda já aconteceu, à direita é previsão */}
+        <div aria-hidden="true" className="absolute top-0 bottom-0 border-l border-dashed border-fg/25" style={{ left: `${x(inicioPrevisto - 1)}%` }}>
+          <span className="absolute -top-0.5 left-1.5 text-[10px] font-medium text-fg-muted">hoje</span>
+        </div>
 
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full overflow-visible">
           <defs>
             <linearGradient id="fluxo-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#8ccf1d" stopOpacity="0.22" />
+              <stop offset="0%" stopColor="#8ccf1d" stopOpacity="0.25" />
               <stop offset="100%" stopColor="#8ccf1d" stopOpacity="0" />
             </linearGradient>
-            <linearGradient id="fluxo-cinza" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="currentColor" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-            </linearGradient>
           </defs>
-          {modo === 'saldo' ? (
-            <g className="text-fg">
-              <path d={`${caminho(xs.slice(inicioPrevisto - 1), pontos.slice(inicioPrevisto - 1).map((q) => y(q.saldo)))} L100,100 L${x(inicioPrevisto - 1)},100 Z`} fill="url(#fluxo-cinza)" />
-              <path d={caminho(xs.slice(0, inicioPrevisto), pontos.slice(0, inicioPrevisto).map((q) => y(q.saldo)))} fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-              <path d={caminho(xs.slice(inicioPrevisto - 1), pontos.slice(inicioPrevisto - 1).map((q) => y(q.saldo)))} fill="none" stroke="currentColor" strokeOpacity="0.75" strokeWidth="2" strokeDasharray="6 5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-            </g>
-          ) : (
-            <g className="text-fg">
-              <path d={`${caminho(xs, pontos.map((q) => y(q.entra)))} L100,100 L0,100 Z`} fill="url(#fluxo-area)" />
-              <path d={caminho(xs, pontos.map((q) => y(q.entra)))} fill="none" stroke="#8ccf1d" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-              <path d={caminho(xs, pontos.map((q) => y(q.sai)))} fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-            </g>
-          )}
+          <path d={`${caminho(xsFuturo, futuro.map((q) => y(q.saldo)))} L100,100 L${x(inicioPrevisto - 1)},100 Z`} fill="url(#fluxo-area)" />
+          <path className="text-fg" d={caminho(xs.slice(0, inicioPrevisto), pontos.slice(0, inicioPrevisto).map((q) => y(q.saldo)))} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <path d={caminho(xsFuturo, futuro.map((q) => y(q.saldo)))} fill="none" stroke="#8ccf1d" strokeWidth="2.5" strokeDasharray="7 5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </svg>
 
-        {/* Dia escolhido: linha, ponto e o cartão verde-claro */}
-        <div aria-hidden="true" className="absolute top-0 bottom-0 border-l border-fg/25 pointer-events-none" style={{ left: `${xp}%` }} />
-        <span
-          aria-hidden="true"
-          className={`absolute w-3 h-3 -ml-1.5 -mt-1.5 rounded-full ring-4 ring-card pointer-events-none ${modo === 'saldo' && p.saldo < 0 ? 'bg-red-500' : 'bg-[#8ccf1d] shadow-[0_0_12px_rgba(140,207,29,0.8)]'}`}
-          style={{ left: `${xp}%`, top: `${y(modo === 'saldo' ? p.saldo : p.entra)}%` }}
-        />
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.div
-            key={`${modo}-${ativo}`}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className={`absolute top-3 z-10 w-[188px] rounded-[18px] bg-[#dcf5b0] text-[#1c2a08] p-3.5 shadow-[0_16px_40px_-12px_rgba(140,207,29,0.45)] pointer-events-none`}
-            style={abreParaEsquerda ? { right: `calc(${100 - xp}% + 14px)` } : { left: `calc(${xp}% + 14px)` }}
-          >
-            <p className="text-[11px] font-medium opacity-60">
-              {p.data === p.ate ? dataCurta(p.data) : `${dataCurta(p.data)} a ${dataCurta(p.ate)}`}
-              {!p.previsto && ' · real'}
-            </p>
-            {p.previsto && (
-              <div className="mt-2 grid grid-cols-2 gap-1.5">
-                <div className="rounded-xl bg-[#1c2a08] text-[#dcf5b0] px-2 py-1.5">
-                  <p className="text-[9px] opacity-70">Entra</p>
-                  <p className="text-[12px] font-semibold tabular-nums truncate">{formatarCentavos(p.entra).replace('R$', '').trim()}</p>
-                </div>
-                <div className="rounded-xl bg-[#1c2a08]/10 px-2 py-1.5">
-                  <p className="text-[9px] opacity-70">Sai</p>
-                  <p className="text-[12px] font-semibold tabular-nums truncate">{formatarCentavos(p.sai).replace('R$', '').trim()}</p>
-                </div>
-              </div>
-            )}
-            <p className="mt-2 text-[10px] opacity-60">{p.previsto ? 'Saldo previsto' : 'Saldo'}</p>
-            <p className={`text-[22px] leading-none font-semibold tracking-tight tabular-nums ${p.saldo < 0 ? 'text-red-700' : ''}`}>{formatarCentavos(p.saldo)}</p>
-            {p.previsto && p.alto !== p.baixo && (
-              <p className="mt-1.5 text-[10px] opacity-60 tabular-nums">pode ficar entre {formatarCentavos(p.baixo)} e {formatarCentavos(p.alto)}</p>
-            )}
-          </motion.div>
+        {/* O ponto mais baixo fica sempre marcado: é o dia que pede atenção */}
+        {menor && (
+          <>
+            <span
+              aria-hidden="true"
+              className={`absolute w-3 h-3 -ml-1.5 -mt-1.5 rounded-full ring-4 ring-card ${vermelho(menor.saldo) ? 'bg-red-500' : 'bg-amber-400'}`}
+              style={{ left: `${x(indiceMenor)}%`, top: `${y(menor.saldo)}%` }}
+            />
+            <span
+              aria-hidden="true"
+              className={`absolute -translate-x-1/2 mt-3 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-medium ${vermelho(menor.saldo) ? 'bg-red-500/15 text-red-400' : 'bg-amber-500/15 text-amber-400'}`}
+              style={{ left: `${Math.min(88, Math.max(12, x(indiceMenor)))}%`, top: `${y(menor.saldo)}%` }}
+            >
+              mais baixo: {curto(menor.saldo)} em {dataCurta(menor.data)}
+            </span>
+          </>
+        )}
+
+        {/* Dia sob o mouse ou o dedo */}
+        {p && (
+          <>
+            <div aria-hidden="true" className="absolute top-0 bottom-0 border-l border-fg/25 pointer-events-none" style={{ left: `${xp}%` }} />
+            <span
+              aria-hidden="true"
+              className={`absolute w-3 h-3 -ml-1.5 -mt-1.5 rounded-full ring-4 ring-card pointer-events-none ${vermelho(p.saldo) ? 'bg-red-500' : 'bg-[#8ccf1d]'}`}
+              style={{ left: `${xp}%`, top: `${y(p.saldo)}%` }}
+            />
+          </>
+        )}
+        <AnimatePresence initial={false}>
+          {p && (
+            <motion.div
+              key={escolhido}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.12 }}
+              className="absolute top-2 z-10 w-[176px] rounded-2xl bg-[#dcf5b0] text-[#1c2a08] px-3.5 py-3 shadow-[0_16px_40px_-12px_rgba(140,207,29,0.45)] pointer-events-none"
+              style={xp > 60 ? { right: `calc(${100 - xp}% + 12px)` } : { left: `calc(${xp}% + 12px)` }}
+            >
+              <p className="text-[11px] font-medium opacity-60">{dataCurta(p.data)}{p.previsto ? ' · previsto' : ''}</p>
+              <p className={`mt-0.5 text-xl leading-tight font-semibold tabular-nums ${vermelho(p.saldo) ? 'text-red-700' : ''}`}>{formatarCentavos(p.saldo)}</p>
+              {p.previsto && (p.entra > 0 || p.sai > 0) && (
+                <p className="mt-1 text-[11px] opacity-70 tabular-nums">
+                  {p.entra > 0 && `+${curto(p.entra).replace('R$ ', '')}`}{p.entra > 0 && p.sai > 0 && ' · '}{p.sai > 0 && `−${curto(p.sai).replace('R$ ', '')}`} no dia
+                </p>
+              )}
+            </motion.div>
+          )}
         </AnimatePresence>
       </div>
 
-      {/* Eixo dos meses */}
-      <div aria-hidden="true" className="relative mt-3 h-4 text-[11px] text-fg-subtle">
+      <div aria-hidden="true" className="relative mt-3 ml-14 h-4 text-[11px] text-fg-subtle">
         {meses.map(({ i, mes }) => (
           <span key={mes} className="absolute -translate-x-1/2 first:translate-x-0 capitalize" style={{ left: `${x(i)}%` }}>
             {mesCurtoDeData(`${mes}-01`)}

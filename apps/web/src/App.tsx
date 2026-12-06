@@ -3,8 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster, type DefaultToastOptions } from "react-hot-toast";
 import { Analytics } from '@vercel/analytics/react';
 import Layout from '@/components/layout/Layout'
-import VisaoGeral from '@/pages/VisaoGeral'
-import CentralIA from '@/pages/CentralIA'
+import Hoje from '@/pages/Hoje'
 import Lancamento from '@/pages/Lancamento'
 import Contas from '@/pages/Contas'
 import EvolucaoSaldo from '@/pages/EvolucaoSaldo'
@@ -80,8 +79,7 @@ function Rotas() {
 
           {/* Painel: só abre com sessão */}
           <Route element={<RotaProtegida><LancamentosProvider><AssistenteProvider><Layout /><Presenca /><Imersivo /><ChatAssistente /></AssistenteProvider></LancamentosProvider></RotaProtegida>}>
-            <Route path={ROUTES.visaoGeral} element={<VisaoGeral />} />
-            <Route path={ROUTES.centralIA} element={<CentralIA />} />
+            <Route path={ROUTES.visaoGeral} element={<Hoje />} />
             <Route path={ROUTES.lancamento} element={<Lancamento />} />
             <Route path={ROUTES.contas} element={<Contas />} />
             <Route path={ROUTES.evolucaoSaldo} element={<EvolucaoSaldo />} />

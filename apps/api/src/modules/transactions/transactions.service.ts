@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { normalizeName } from '../../common/text/normalize-name.js';
 import type { Prisma } from '../../generated/prisma/client.js';
-import type { TransactionType } from '../../generated/prisma/enums.js';
+import type { TransactionStatus, TransactionType } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateTransactionDto } from './dto/create-transaction.dto.js';
 import type { ListTransactionsQuery } from './dto/list-transactions.query.js';
@@ -30,7 +30,7 @@ export class TransactionsService {
     await this.checkReferences(userId, dto.type, dto.accountId, dto.categoryId, dto.contactId);
     const created = await this.prisma.transaction
       .create({
-        data: { ...dto, userId, amountCents: BigInt(dto.amountCents), date: toDbDate(dto.date), description: dto.description || null },
+        data: { ...dto, userId, amountCents: BigInt(dto.amountCents), date: toDbDate(dto.date), description: dto.description || null, completedAt: completedAt(dto.status) },
         include,
       })
       .catch((error: unknown) => {
@@ -82,6 +82,7 @@ export class TransactionsService {
           amountCents: amountCents === undefined ? undefined : BigInt(amountCents),
           date: date === undefined ? undefined : toDbDate(date),
           description: description === undefined ? undefined : description || null,
+          completedAt: dto.status && dto.status !== current.status ? completedAt(dto.status) : undefined,
         },
         include,
       })
@@ -144,9 +145,12 @@ export class TransactionsService {
             description: item.description || null,
           };
           const current = byId.get(item.id);
-          if (!current) toCreate.push({ id: item.id, userId, origin: item.origin, ...data });
+          if (!current) toCreate.push({ id: item.id, userId, origin: item.origin, ...data, completedAt: completedAt(item.status) });
           // Só regrava o que mudou: renomear uma categoria não reescreve os outros milhares de lançamentos
-          else if (current.deletedAt || changed(current, data)) await tx.transaction.update({ where: { id: item.id }, data: { ...data, deletedAt: null } });
+          else if (current.deletedAt || changed(current, data)) await tx.transaction.update({
+            where: { id: item.id },
+            data: { ...data, deletedAt: null, ...(current.status !== item.status && { completedAt: completedAt(item.status) }) },
+          });
         }
         if (toCreate.length) await tx.transaction.createMany({ data: toCreate });
 
@@ -181,6 +185,9 @@ export class TransactionsService {
 }
 
 type Tx = Prisma.TransactionClient;
+
+/** Virou pago/recebido agora; voltou a pendente, apaga */
+const completedAt = (status: TransactionStatus) => (status === 'COMPLETED' ? new Date() : null);
 type TransactionData = Omit<Prisma.TransactionUncheckedCreateInput, 'userId'>;
 
 function changed(current: Prisma.TransactionGetPayload<object>, data: TransactionData): boolean {

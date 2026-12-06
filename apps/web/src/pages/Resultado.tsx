@@ -1,51 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, Download, PieChart, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, PieChart, Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import GlowTopo from '@/components/ui/GlowTopo';
 import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
 import { PageHeaderMobile, PageHeaderDesktop } from '@/components/layout/PageHeader';
-import { useLayout } from '@/components/layout/contextoLayout';
 import { ROUTES } from '@/constants/navigation';
 import type { MonthResult } from '@/api/types';
 import { useLancamentos } from '@/context/LancamentosContext';
 import { planilhaDoContador } from '@/domain/contador';
-import { dataLocalISO } from '@/domain/datas';
 import { baixarArquivo } from '@/utils/dadosLocais';
 import { mesExtenso } from '@/features/saldo/formato';
 import Analise from '@/features/resultado/Analise';
 import BarraFixa from '@/features/resultado/BarraFixa';
-import Calendario from '@/features/resultado/Calendario';
 import { somarMeses, useResultado } from '@/features/resultado/useResultado';
 import { containerVariants, itemVariants } from '@/utils/animations';
-
-type Aba = 'analise' | 'calendario';
-const ABAS: { id: Aba; rotulo: string; Icone: typeof BarChart3 }[] = [
-  { id: 'analise', rotulo: 'Análise', Icone: BarChart3 },
-  { id: 'calendario', rotulo: 'Calendário', Icone: CalendarDays },
-];
-
-function Abas({ aba, aoTrocar }: { aba: Aba; aoTrocar: (a: Aba) => void }) {
-  return (
-    <div role="tablist" aria-label="Visões do resultado" className="inline-flex p-1 rounded-full bg-card border border-line">
-      {ABAS.map(({ id, rotulo, Icone }) => (
-        <button
-          key={id}
-          type="button"
-          role="tab"
-          aria-selected={aba === id}
-          onClick={() => aoTrocar(id)}
-          className={`h-9 px-4 rounded-full text-sm font-medium inline-flex items-center gap-2 transition-colors ${
-            aba === id ? 'bg-fg text-surface' : 'text-fg-muted hover:text-fg'
-          }`}
-        >
-          <Icone size={15} /> {rotulo}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 function SeletorMes({ r, aoTrocar }: { r: MonthResult; aoTrocar: (mes: string) => void }) {
   const podeVoltar = r.firstMonth !== null && r.month > r.firstMonth;
@@ -100,19 +70,11 @@ function SemLancamentos() {
   );
 }
 
-// Resultado (DRE): quanto entrou, saiu e sobrou de lucro no mês (aba Análise) e o mês dia a dia (aba Calendário).
+// Lucro: quanto entrou, saiu e sobrou no mês, o que mudou e a planilha para o contador
 const Resultado = () => {
   const [mes, setMes] = useState<string | null>(null);
-  const [aba, setAba] = useState<Aba>('analise');
-  const [hoje] = useState(dataLocalISO);
   const consulta = useResultado(mes);
 
-  // Calendário em modo foco: a sidebar sai e o menu sobe para o cabeçalho; ao sair, volta tudo
-  const { setModoFoco } = useLayout();
-  useEffect(() => {
-    setModoFoco(aba === 'calendario');
-    return () => setModoFoco(false);
-  }, [aba, setModoFoco]);
   const r = consulta.data;
 
   let corpo;
@@ -131,17 +93,14 @@ const Resultado = () => {
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: 'spring', stiffness: 220, damping: 24 }}
-            className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3"
+            className="flex flex-wrap items-center justify-between gap-3"
           >
-            <Abas aba={aba} aoTrocar={setAba} />
-            <div className="flex flex-wrap items-center gap-2">
-              <ExportarContador r={r} />
-              <SeletorMes r={r} aoTrocar={setMes} />
-            </div>
+            <SeletorMes r={r} aoTrocar={setMes} />
+            <ExportarContador r={r} />
           </motion.div>
         </BarraFixa>
         <div className={`pt-2 ${consulta.isPlaceholderData ? 'opacity-60 transition-opacity' : 'transition-opacity'}`}>
-          {aba === 'analise' ? <Analise r={r} /> : <Calendario mes={r.month} hoje={hoje} />}
+          <Analise r={r} />
         </div>
       </>
     );
@@ -152,10 +111,10 @@ const Resultado = () => {
       <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[420px]" style={{ background: 'radial-gradient(90% 70% at 50% 0%, rgba(140,207,29,0.36) 0%, rgba(140,207,29,0.1) 45%, transparent 75%)' }} />
       <GlowTopo />
 
-      <PageHeaderMobile titulo="Resultado (DRE)" modulo="dre" />
+      <PageHeaderMobile titulo="Lucro" modulo="dre" />
 
       <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col pb-10" initial="hidden" animate="visible" variants={containerVariants}>
-        <PageHeaderDesktop titulo="Resultado (DRE)" modulo="dre" variants={itemVariants} fixo />
+        <PageHeaderDesktop titulo="Lucro" modulo="dre" variants={itemVariants} fixo />
         {corpo}
       </motion.div>
     </div>

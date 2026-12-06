@@ -3,6 +3,7 @@ import { aiCenter } from '../../../api/src/domain/ai-center';
 import { addDays, startOfMonth } from '../../../api/src/domain/dates';
 import { forecast, type Horizon } from '../../../api/src/domain/forecast';
 import { journey } from '../../../api/src/domain/journey';
+import { todayBoard } from '../../../api/src/domain/today';
 import { monthOf, monthResult } from '../../../api/src/domain/result';
 import { balanceAt, balanceSeries, pendingByUrgency, periodTotals, weekSummary } from '../../../api/src/domain/overview';
 import { ApiError, type RequestOptions } from '@/api/client';
@@ -27,6 +28,9 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
   let contatos: Contact[] = [];
   let lancamentos: Transaction[] = [];
   const apagados = new Map<string, Transaction>();
+  // Cobranças feitas (id da entrada -> dia) e o dia em que cada conta virou paga
+  const cobrancas = new Map<string, DataISO>();
+  const pagoEm = new Map<string, DataISO>();
 
   const conta = (name: string, kind: AccountKind = 'BANK') => {
     let achada = contas.find((c) => mesmoNome(c.name, name));
@@ -100,12 +104,37 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
   const central = (): AiCenter => aiCenter(comNomes().map((l) => ({ ...l, createdOn: l.date < hoje ? l.date : hoje })), hoje);
   const previsao = (dias: number): Forecast => forecast(comNomes(), hoje, ([30, 60, 90, 180].includes(dias) ? dias : 90) as Horizon);
 
+  const hojeQuadro = () =>
+    todayBoard(
+      lancamentos.map((l) => ({
+        ...l,
+        category: l.category.name,
+        contact: l.contact?.name ?? null,
+        completedOn: l.status === 'COMPLETED' ? (pagoEm.get(l.id) ?? l.date) : null,
+        chargedOn: cobrancas.get(l.id) ?? null,
+      })),
+      hoje,
+      forecast(comNomes(), hoje, 30).lowest,
+    );
+
   trocarLista(exemplos(hoje));
+  // Duas entradas deste mês que só foram pagas depois de a Mintyo cobrar: o "recuperado" da demonstração
+  lancamentos
+    .filter((l) => l.type === 'INCOME' && l.status === 'COMPLETED' && l.date >= startOfMonth(hoje) && l.contact)
+    .slice(0, 2)
+    .forEach((l) => cobrancas.set(l.id, addDays(l.date, -3)));
 
   const rotear = (path: string, { method = 'GET', body, query = {} }: RequestOptions): unknown => {
     const [, recurso, id, acao] = path.split('/');
     const rota = `${method} /${recurso}`;
+    if (rota === 'GET /dashboard' && id === 'today') return hojeQuadro();
     if (rota === 'GET /dashboard' && id === 'ai-center') return central();
+    if (rota === 'POST /charges') {
+      const { transactionId } = body as { transactionId: string };
+      if (!lancamentos.some((l) => l.id === transactionId && l.type === 'INCOME' && l.status === 'PENDING')) throw new ApiError(404, 'Entrada a receber não encontrada');
+      if (!cobrancas.has(transactionId)) cobrancas.set(transactionId, hoje);
+      return { id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+    }
     if (rota === 'GET /dashboard' && id === 'journey') return jornada();
     if (rota === 'GET /dashboard' && id === 'forecast') return previsao(Number(query.days ?? 90));
     if (rota === 'GET /dashboard' && id === 'result') return resultado(String(query.month ?? monthOf(hoje)));
@@ -146,6 +175,10 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
       if (!atual) throw naoExiste();
       if (method === 'PATCH') {
         const novo = { ...montarPorId(id, body as TransactionInput, atual), createdAt: atual.createdAt };
+        if (novo.status !== atual.status) {
+          if (novo.status === 'COMPLETED') pagoEm.set(id, hoje);
+          else pagoEm.delete(id);
+        }
         lancamentos = lancamentos.map((l) => (l.id === id ? novo : l));
         return novo;
       }

@@ -21,8 +21,8 @@ const atalho = (href: Rota): AtalhoDock => {
 
 const ATALHOS = [
     atalho(ROUTES.visaoGeral),
-    atalho(ROUTES.centralIA),
-    atalho(ROUTES.lancamento),
+    atalho(ROUTES.contas),
+    atalho(ROUTES.evolucaoSaldo),
     atalho(ROUTES.resultado),
 ];
 
@@ -328,7 +328,7 @@ function FolhaMenu({ pathname, aoFechar, aoBuscar }: FolhaMenuProps) {
             <motion.p {...surgir(6)} className="px-1 mb-2 text-[11px] font-medium uppercase tracking-[0.14em] text-fg-subtle">Telas</motion.p>
             <ul className="rounded-3xl bg-fg/[0.03] border border-line overflow-hidden divide-y divide-line">
                 {TELAS.map((item, i) => {
-                    const atual = rotaAtiva(pathname, item.href);
+                    const atual = rotaAtiva(pathname, item);
                     return (
                         <motion.li key={item.href} {...surgir(7 + i)}>
                             <Link

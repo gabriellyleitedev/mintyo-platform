@@ -1,0 +1,137 @@
+import { lazy, Suspense } from 'react';
+import { motion } from 'framer-motion';
+import { HandCoins, MessageCircle, Mic, PartyPopper } from 'lucide-react';
+import GlowTopo from '@/components/ui/GlowTopo';
+import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
+import { PageHeaderDesktop, PageHeaderMobile } from '@/components/layout/PageHeader';
+import { useTheme } from '@/context/ThemeContext';
+import { usePreferencias } from '@/context/PreferenciasContext';
+import { formatarCentavos } from '@/domain/dinheiro';
+import { useAssistente } from '@/features/assistente/AssistenteContext';
+import { CartaoRascunho } from '@/features/assistente/Presenca';
+import Acao from '@/features/hoje/Acao';
+import { useHoje, type TodayBoard } from '@/features/hoje/useHoje';
+import { containerVariants, itemVariants } from '@/utils/animations';
+
+// O Three.js só carrega quando o núcleo aparece: não pesa o resto do app
+const NucleoMintyo = lazy(() => import('@/features/assistente/NucleoMintyo'));
+
+const COR = { good: 'text-marca', warn: 'text-amber-400', bad: 'text-red-400' } as const;
+
+function saudacao(nome: string) {
+  const hora = new Date().getHours();
+  const oi = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
+  return nome ? `${oi}, ${nome}` : oi;
+}
+
+/** O rosto da Mintyo: o núcleo, o veredito do caixa numa frase e os botões para falar ou escrever */
+function Nucleo({ b, nome }: { b: TodayBoard; nome: string }) {
+  const { modo, ativarVoz, abrirChat, telaCheia } = useAssistente();
+  const { tema } = useTheme();
+  const imersivo = modo !== 'parado' && telaCheia;
+
+  return (
+    <motion.section variants={itemVariants} aria-label="Como está o seu caixa" className="relative flex flex-col items-center text-center lg:sticky lg:top-6">
+      <div className="relative w-[min(300px,70vw,38vh)] aspect-square -mb-2">
+        {!imersivo && (
+          <motion.div layoutId="nucleo-mintyo" className="absolute inset-0">
+            <Suspense fallback={null}>
+              <NucleoMintyo modo={modo} tema={tema === 'light' ? 'claro' : 'escuro'} />
+            </Suspense>
+          </motion.div>
+        )}
+      </div>
+      <p className="text-sm text-fg-subtle">{saudacao(nome)}</p>
+      <h2 className={`mt-1 text-2xl md:text-[28px] font-semibold tracking-tight leading-tight ${COR[b.verdict.tone]}`}>{b.verdict.title}</h2>
+      <p className="mt-2 max-w-sm text-sm text-fg-muted">{b.verdict.detail}</p>
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={ativarVoz}
+          aria-pressed={modo !== 'parado'}
+          className="h-10 px-4 rounded-full bg-brand text-brand-ink text-sm font-semibold inline-flex items-center gap-2 hover:bg-brand-strong transition-colors"
+        >
+          <Mic size={16} /> {modo !== 'parado' ? 'Desligar' : 'Fale com a Mintyo'}
+        </button>
+        <button type="button" onClick={() => abrirChat()} className="h-10 px-4 rounded-full bg-fg/[0.06] text-fg text-sm font-medium inline-flex items-center gap-2 hover:bg-fg/[0.1] transition-colors">
+          <MessageCircle size={16} /> Escrever
+        </button>
+      </div>
+    </motion.section>
+  );
+}
+
+/** O número que vende: dinheiro que voltou para o caixa depois de a Mintyo cobrar */
+function Recuperado({ b }: { b: TodayBoard }) {
+  const { month, count, charging } = b.recovered;
+  return (
+    <motion.div variants={itemVariants} className="rounded-[22px] cartao-invertido p-5 flex items-center gap-4">
+      <span className="w-12 h-12 shrink-0 rounded-full bg-[#8ccf1d]/20 text-[#8ccf1d] flex items-center justify-center">
+        <HandCoins size={22} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs opacity-60">Recuperado este mês</p>
+        <p className="text-2xl md:text-3xl font-semibold tabular-nums leading-tight">{formatarCentavos(month)}</p>
+        <p className="text-xs opacity-60 truncate">
+          {count
+            ? `${count} ${count === 1 ? 'cliente pagou' : 'clientes pagaram'} depois que a Mintyo cobrou`
+            : 'Cobre um atrasado pela Mintyo e acompanhe aqui o que voltou'}
+          {charging > 0 && ` · ${formatarCentavos(charging)} em cobrança`}
+        </p>
+      </div>
+    </motion.div>
+  );
+}
+
+function Acoes({ b }: { b: TodayBoard }) {
+  const { rascunhos, confirmar, descartar } = useAssistente();
+  return (
+    <section aria-label="O que fazer agora" className="flex flex-col gap-3">
+      <motion.h2 variants={itemVariants} className="px-1 text-xs font-semibold uppercase tracking-[0.12em] text-fg-subtle">
+        O que fazer agora
+      </motion.h2>
+      {rascunhos.map((r) => <CartaoRascunho key={r.id} r={r} aoConfirmar={() => confirmar(r.id)} aoDescartar={() => descartar(r.id)} />)}
+      {b.actions.length ? (
+        b.actions.map((a, i) => <Acao key={`${a.kind}-${a.title}`} a={a} hoje={b.today} ordem={i} />)
+      ) : (
+        <motion.div variants={itemVariants} className="rounded-[22px] bg-card border border-line p-6 text-center">
+          <PartyPopper size={22} className="mx-auto text-marca" />
+          <p className="mt-2 text-sm text-fg">Nada pedindo sua atenção agora.</p>
+          <p className="text-xs text-fg-muted">A Mintyo segue de olho e avisa aqui quando tiver dinheiro para cobrar ou para economizar.</p>
+        </motion.div>
+      )}
+    </section>
+  );
+}
+
+// Hoje: como está o caixa, quanto voltou depois de cobrar e o que fazer agora, com o porquê e o melhor a fazer
+export default function Hoje() {
+  const consulta = useHoje();
+  const { preferencias } = usePreferencias();
+  const { nomePessoa } = useAssistente();
+  const nome = nomePessoa || preferencias.apelido;
+  const b = consulta.data;
+
+  return (
+    <div className="relative w-full">
+      <GlowTopo />
+      <PageHeaderMobile titulo="Hoje" modulo="geral" />
+      <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col pb-10" initial="hidden" animate="visible" variants={containerVariants}>
+        <PageHeaderDesktop titulo="Hoje" modulo="geral" variants={itemVariants} />
+        {!b ? (
+          consulta.error ? <SemConexao mensagem={consulta.error.message} aoTentarDeNovo={() => void consulta.refetch()} /> : <Carregando />
+        ) : (
+          <div className="mt-2 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            <div className="lg:col-span-5">
+              <Nucleo b={b} nome={nome} />
+            </div>
+            <div className="lg:col-span-7 flex flex-col gap-5 min-w-0">
+              <Recuperado b={b} />
+              <Acoes b={b} />
+            </div>
+          </div>
+        )}
+      </motion.div>
+    </div>
+  );
+}

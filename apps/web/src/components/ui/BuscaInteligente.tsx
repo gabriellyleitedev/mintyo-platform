@@ -6,11 +6,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { NAV_ITEMS, ROUTES } from "@/constants/navigation";
-import { lerLembretes } from "@/features/dashboard/lembretes";
 import { dataLocalISO } from "@/domain/datas";
 import { formatarCentavos } from "@/domain/dinheiro";
 import {
-  buscar, casa, indexarLancamentos, indexarLembretes, normalizar, palavrasDoTermo, proximosCompromissos, resumirAchados,
+  buscar, casa, indexarLancamentos, normalizar, palavrasDoTermo, proximosCompromissos, resumirAchados,
   type ItemBuscavel, type Momento,
 } from "@/domain/busca";
 import type { Lancamento, TipoLancamento } from "@/types/lancamento";
@@ -31,11 +30,10 @@ export default function BuscaInteligente({ isOpen, ...props }: BuscaInteligenteP
 
 // ---------------------------------------------------------------------------
 
-type Filtro = "tudo" | "lancamento" | "lembrete" | "tela";
+type Filtro = "tudo" | "lancamento" | "tela";
 const FILTROS: { id: Filtro; rotulo: string }[] = [
   { id: "tudo", rotulo: "Tudo" },
   { id: "lancamento", rotulo: "Movimentações" },
-  { id: "lembrete", rotulo: "Lembretes" },
   { id: "tela", rotulo: "Telas" },
 ];
 
@@ -99,10 +97,8 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
   const hoje = dataLocalISO();
   const anoAtual = hoje.slice(0, 4);
 
-  // Índice montado ao abrir (lembretes lidos na hora: sempre atualizados)
-  const [lembretes] = useState(lerLembretes);
   // (o React Compiler memoriza estes cálculos: só refazem quando os dados ou o termo mudam)
-  const indice = [...indexarLancamentos(lancamentos, hoje), ...indexarLembretes(lembretes, hoje)];
+  const indice = indexarLancamentos(lancamentos, hoje);
 
   const palavras = palavrasDoTermo(termo);
   const temTermo = palavras.length > 0;
@@ -121,8 +117,7 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
   };
   const abrirItem = (item: ItemBuscavel) => {
     lembrarTermo();
-    if (item.grupo === "lembrete") ir(ROUTES.visaoGeral);
-    else ir(`${ROUTES.lancamento}?busca=${encodeURIComponent(item.titulo)}`);
+    ir(`${ROUTES.lancamento}?busca=${encodeURIComponent(item.titulo)}`);
   };
 
   const linhaDoItem = (item: ItemBuscavel): Linha => {
@@ -209,7 +204,6 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
   const contagem: Record<Filtro, number | undefined> = {
     tudo: undefined,
     lancamento: achados.filter((i) => i.grupo === "lancamento").length,
-    lembrete: achados.filter((i) => i.grupo === "lembrete").length,
     tela: telas.filter((t) => casa(normalizar(t.titulo), palavras)).length,
   };
 
@@ -412,7 +406,7 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
           <span className="flex items-center gap-1.5"><Tecla>↑</Tecla><Tecla>↓</Tecla> navegar</span>
           <span className="flex items-center gap-1.5"><Tecla>↵</Tecla> abrir</span>
           <span className="flex items-center gap-1.5"><Tecla>Esc</Tecla> fechar</span>
-          <span className="ml-auto">Busca em lançamentos, lembretes e telas</span>
+          <span className="ml-auto">Busca no extrato e nas telas</span>
         </div>
       </motion.div>
     </div>

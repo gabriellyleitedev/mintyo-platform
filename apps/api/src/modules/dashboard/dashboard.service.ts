@@ -15,6 +15,7 @@ import {
   type WeekSummary,
 } from '../../domain/overview.js';
 import { forecast, type Forecast, type Horizon } from '../../domain/forecast.js';
+import { todayBoard, type TodayBoard, type TodayEntry } from '../../domain/today.js';
 import { journey, type Journey, type JourneyEntry } from '../../domain/journey.js';
 import { firstDayOf, lastDayOf, monthOf, monthResult, shiftMonth, type IsoMonth, type MonthResult } from '../../domain/result.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -96,6 +97,35 @@ export class DashboardService {
     const today = todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
     const entries = await this.categorizedEntries(userId);
     return { journey: journey(entries, today) };
+  }
+
+  /** Tela Hoje: o veredito do caixa, o dinheiro recuperado depois de cobrar e o que fazer agora. */
+  async today(userId: string): Promise<TodayBoard> {
+    const settings = await this.prisma.userSettings.findUnique({ where: { userId }, select: { timezone: true } });
+    const timezone = settings?.timezone ?? DEFAULT_TIMEZONE;
+    const today = todayIn(timezone);
+    const rows = await this.prisma.transaction.findMany({
+      where: { userId, deletedAt: null },
+      select: {
+        id: true, type: true, status: true, amountCents: true, date: true, paymentMethod: true, description: true, completedAt: true,
+        category: { select: { name: true } }, account: { select: { name: true } }, contact: { select: { name: true } },
+        charges: { select: { createdAt: true }, orderBy: { createdAt: 'asc' }, take: 1 },
+      },
+    });
+    const entries: TodayEntry[] = rows.map((r) => ({
+      id: r.id,
+      type: r.type,
+      status: r.status,
+      amountCents: centsFromBigInt(r.amountCents),
+      date: r.date.toISOString().slice(0, 10),
+      category: r.category.name,
+      contact: r.contact?.name ?? null,
+      description: r.description,
+      completedOn: r.completedAt && todayIn(timezone, r.completedAt),
+      chargedOn: r.charges[0] ? todayIn(timezone, r.charges[0].createdAt) : null,
+    }));
+    const categorized = rows.map((r, i) => ({ ...entries[i], account: r.account.name, paymentMethod: r.paymentMethod }));
+    return todayBoard(entries, today, forecast(categorized, today, 30).lowest);
   }
 
   /** Central da IA: o que ela fez, o que sugere e o que espera aprovação. */

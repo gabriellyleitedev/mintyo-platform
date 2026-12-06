@@ -10,6 +10,7 @@ import Aura, { FAIXAS } from './Aura';
 import { lerFaixas } from './nivel';
 import { useAssistente, type ModoVoz, type Rascunho } from './AssistenteContext';
 import { rotuloDoModo } from './rotulo';
+import { useRegistrarCobranca } from '@/features/hoje/useHoje';
 import { CartaoNaTela } from './CartoesNaTela';
 import { useTheme } from '@/context/ThemeContext';
 
@@ -40,6 +41,7 @@ function textos(r: Exclude<Rascunho, { kind: 'cobrar' }>): [string, string] {
 
 // Cobrança: a mensagem pronta para revisar, copiar ou abrir no WhatsApp (a pessoa escolhe o contato lá)
 function CartaoCobranca({ r, aoDescartar }: { r: Extract<Rascunho, { kind: 'cobrar' }>; aoDescartar: () => void }) {
+  const registrar = useRegistrarCobranca();
   const copiar = () => {
     navigator.clipboard.writeText(r.mensagem).then(() => toast.success('Mensagem copiada'), () => toast.error('Não deu para copiar'));
   };
@@ -57,7 +59,7 @@ function CartaoCobranca({ r, aoDescartar }: { r: Extract<Rascunho, { kind: 'cobr
         <button type="button" onClick={copiar} className="h-9 px-3.5 rounded-full border border-line text-xs font-medium text-fg-muted hover:text-fg inline-flex items-center gap-1.5">
           <Copy size={14} /> Copiar
         </button>
-        <a href={`https://wa.me/?text=${encodeURIComponent(r.mensagem)}`} target="_blank" rel="noopener noreferrer" className={BOTAO_PRINCIPAL}>
+        <a href={`https://wa.me/?text=${encodeURIComponent(r.mensagem)}`} target="_blank" rel="noopener noreferrer" onClick={() => void registrar(r.conta.id)} className={BOTAO_PRINCIPAL}>
           <MessageCircle size={14} /> Abrir no WhatsApp
         </a>
       </div>

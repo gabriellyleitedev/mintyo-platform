@@ -20,7 +20,7 @@ export type Page = (typeof PAGES)[number];
 /** Pontos da tela que o Assistente pode tocar ou mostrar, na ordem pedida (a tela marca com data-assistente) */
 export const TARGETS = [
   'forecast.horizon-30', 'forecast.horizon-60', 'forecast.horizon-90', 'forecast.horizon-180',
-  'forecast.mode-balance', 'forecast.mode-movement', 'forecast.chart', 'forecast.alerts', 'forecast.upcoming',
+  'forecast.chart', 'forecast.alerts', 'forecast.upcoming',
   'overview.balance', 'overview.queue', 'overview.chart', 'overview.reminders',
   'bills.receivable', 'bills.payable', 'bills.customers', 'bills.suppliers',
 ] as const;
@@ -114,6 +114,11 @@ export const TOOLS: readonly AiTool[] = [
   {
     name: 'get_balance_history',
     description: 'Evolução do saldo mês a mês, reserva (quantos meses de custo o saldo cobre), metas alcançadas, contas que se repetem e melhor/pior mês.',
+    parameters: { type: 'object', properties: {} },
+  },
+  {
+    name: 'get_today',
+    description: 'O que fazer agora para não perder dinheiro: cada item traz o quê, por quê, o melhor a fazer e quanto está em jogo (cliente atrasado, vai faltar caixa, conta que ficou mais cara, gasto acima do normal, juros perdidos). Também o dinheiro recuperado no mês depois de cobrar.',
     parameters: { type: 'object', properties: {} },
   },
   {
@@ -243,6 +248,8 @@ export class AssistantTools {
         return { value: await this.forecast(userId, a.days) };
       case 'get_balance_history':
         return { value: await this.history(userId) };
+      case 'get_today':
+        return { value: await this.today(userId) };
       case 'get_ai_center':
         return { value: await this.aiCenter(userId) };
       case 'show_cards':
@@ -279,14 +286,16 @@ export class AssistantTools {
 
   /** Resumo de agora, junto da pergunta: a maioria das respostas sai sem ida extra às ferramentas */
   async snapshot(userId: string) {
-    const [o, c] = await Promise.all([this.dashboard.overview(userId), this.dashboard.aiCenter(userId)]);
+    const [o, t] = await Promise.all([this.dashboard.overview(userId), this.dashboard.today(userId)]);
     return {
       balance: reais(o.balance),
       thisMonth: { income: reais(o.month.income), expenses: reais(o.month.expenses), result: reais(o.month.result) },
       overdue: { count: o.pending.overdue.items.length, total: reais(o.pending.overdue.total) },
       dueToday: { count: o.pending.dueToday.items.length, total: reais(o.pending.dueToday.total) },
       next7Days: { count: o.pending.next7Days.items.length, total: reais(o.pending.next7Days.total) },
-      suggestions: c.suggestions.map((s) => s.title),
+      verdict: `${t.verdict.title}. ${t.verdict.detail}`,
+      recoveredThisMonth: reais(t.recovered.month),
+      topActions: t.actions.slice(0, 3).map((a) => `${a.title}. Por quê: ${a.why} Melhor a fazer: ${a.todo}`),
     };
   }
 
@@ -383,6 +392,16 @@ export class AssistantTools {
       recurring: j.recurring.map((r) => ({ category: r.category, amount: reais(r.amount), nextDate: r.date })),
       bestMonth: j.achievements.bestMonth && { month: j.achievements.bestMonth.month, result: reais(j.achievements.bestMonth.result) },
       worstMonth: j.achievements.worstMonth && { month: j.achievements.worstMonth.month, result: reais(j.achievements.worstMonth.result) },
+    };
+  }
+
+  private async today(userId: string) {
+    const t = await this.dashboard.today(userId);
+    return {
+      verdict: `${t.verdict.title}. ${t.verdict.detail}`,
+      recoveredThisMonth: reais(t.recovered.month),
+      inCollection: reais(t.recovered.charging),
+      actions: t.actions.map((a) => ({ what: a.title, why: a.why, bestToDo: a.todo, atStake: reais(a.amount), bills: a.items.map((i) => ({ id: i.id, name: i.name, amount: reais(i.amount), date: i.date })) })),
     };
   }
 

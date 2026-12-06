@@ -8,6 +8,7 @@ import { dataISOParaBR, dataLocalISO, diferencaEmDias } from '@/domain/datas';
 import { formatarCentavos } from '@/domain/dinheiro';
 import { toastComDesfazer } from '@/features/lancamentos/desfazer';
 import { statusDoTipo } from '@/types/lancamento';
+import { useRegistrarCobranca } from '@/features/hoje/useHoje';
 import type { Conta } from './conta';
 
 const GRUPOS = [
@@ -29,6 +30,7 @@ const inicial = (nome: string) => nome.trim().charAt(0).toLocaleUpperCase('pt-BR
 
 function LinhaConta({ c, hoje }: { c: Conta; hoje: string }) {
   const { atualizarLancamento } = useLancamentos();
+  const registrar = useRegistrarCobranca();
   const [adiando, setAdiando] = useState(false);
   const l = c.lancamento;
   const entrada = l.tipo === 'Entrada';
@@ -100,6 +102,7 @@ function LinhaConta({ c, hoje }: { c: Conta; hoje: string }) {
         {entrada && (
           <a
             href={`https://wa.me/?text=${encodeURIComponent(mensagem())}`}
+            onClick={() => void registrar(l.id)}
             target="_blank"
             rel="noopener noreferrer"
             className="h-8 px-3 rounded-full border border-line text-xs font-medium text-fg-muted hover:text-fg inline-flex items-center gap-1.5"

@@ -7,6 +7,7 @@ import { validateEnv, type Env } from './config/env.js';
 import { AssistantModule } from './modules/assistant/assistant.module.js';
 import { AccountsModule } from './modules/accounts/accounts.module.js';
 import { ContactsModule } from './modules/contacts/contacts.module.js';
+import { ChargesModule } from './modules/charges/charges.module.js';
 import { CategoriesModule } from './modules/categories/categories.module.js';
 import { CleanupModule } from './modules/cleanup/cleanup.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
@@ -30,6 +31,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     UsersModule,
     AccountsModule,
     ContactsModule,
+    ChargesModule,
     CategoriesModule,
     TransactionsModule,
     DashboardModule,

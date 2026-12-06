@@ -68,6 +68,8 @@ interface AssistenteValue {
   descartar: (id: string) => void;
   /** Como a pessoa chama a IA ("Mi"); sem nome dado, Mintyo */
   nomeIA: string;
+  /** Como a IA chama a pessoa (apelido da conta) */
+  nomePessoa: string;
   cursor: Cursor | null;
   destaque: DOMRect | null;
 }
@@ -76,7 +78,7 @@ const Contexto = createContext<AssistenteValue | null>(null);
 
 const ROTA: Record<PaginaAssistente, Rota> = {
   overview: ROUTES.visaoGeral,
-  ai_center: ROUTES.centralIA,
+  ai_center: ROUTES.visaoGeral,
   new_transaction: ROUTES.lancamento,
   bills: ROUTES.contas,
   balance: ROUTES.evolucaoSaldo,
@@ -84,7 +86,8 @@ const ROTA: Record<PaginaAssistente, Rota> = {
   forecast: ROUTES.fluxoProjetado,
   settings: ROUTES.configuracoes,
 };
-const PAGINA = Object.fromEntries(Object.entries(ROTA).map(([p, r]) => [r, p])) as Record<string, PaginaAssistente>;
+// A Central da IA virou a tela Hoje: o endereço dela é o da Hoje
+const PAGINA = Object.fromEntries(Object.entries(ROTA).filter(([p]) => p !== 'ai_center').map(([p, r]) => [r, p])) as Record<string, PaginaAssistente>;
 
 const TIPO: Record<RascunhoLancamento['type'], TipoLancamento> = { INCOME: 'Entrada', EXPENSE: 'Saída', INVESTMENT: 'Investimento' };
 const METODO: Record<RascunhoLancamento['paymentMethod'], MetodoPagamento> = { PIX: 'Pix', DEBIT: 'Débito', CREDIT: 'Crédito', CASH: 'Dinheiro' };
@@ -468,7 +471,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     const nome = status.data?.name || preferencias.apelido;
     // Conversa nova começa sem os cards da conversa por texto
     setCartoes([]);
-    setTelaCheia(paginaRef.current === 'ai_center');
+    setTelaCheia(paginaRef.current === 'overview');
     somLigar();
     void ligarMicrofone();
     // Acorda a API enquanto cumprimenta (a grátis dorme e leva alguns segundos)
@@ -574,9 +577,9 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
       ligado: status.data?.enabled,
       modo, legenda, historico, pensandoTexto, chatAberto,
       abrirChat, fecharChat, enviarTexto, ativarVoz, encerrarVoz, conversaId, novaConversa, abrirConversa,
-      rascunhos, cartoes, telaCheia, confirmar, descartar, nomeIA: status.data?.assistantName || 'Mintyo', cursor, destaque,
+      rascunhos, cartoes, telaCheia, confirmar, descartar, nomeIA: status.data?.assistantName || 'Mintyo', nomePessoa: status.data?.name ?? '', cursor, destaque,
     }),
-    [status.data?.enabled, status.data?.assistantName, modo, legenda, historico, pensandoTexto, chatAberto, abrirChat, fecharChat, enviarTexto, ativarVoz, encerrarVoz, conversaId, novaConversa, abrirConversa, rascunhos, cartoes, telaCheia, confirmar, descartar, cursor, destaque],
+    [status.data?.enabled, status.data?.assistantName, status.data?.name, modo, legenda, historico, pensandoTexto, chatAberto, abrirChat, fecharChat, enviarTexto, ativarVoz, encerrarVoz, conversaId, novaConversa, abrirConversa, rascunhos, cartoes, telaCheia, confirmar, descartar, cursor, destaque],
   );
 
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;

@@ -1,19 +1,13 @@
-import { useState, type Ref } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import type { Ref } from 'react';
+import { motion } from 'framer-motion';
 import { ArrowUpRight, CalendarDays, Lightbulb, Receipt, Target, TrendingDown, TrendingUp, Zap } from 'lucide-react';
-import type { MonthResult, PaymentMethod, ResultSection } from '@/api/types';
+import type { MonthResult, ResultSection } from '@/api/types';
 import { formatarCentavos } from '@/domain/dinheiro';
-import { mesExtenso, partesDoValor } from '@/features/saldo/formato';
+import { mesExtenso } from '@/features/saldo/formato';
 import { revelarAoRolar } from '@/utils/animations';
 import { useFolhaSobreposta } from './useFolhaSobreposta';
 
 const porcentagem = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
-const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const DIAS_EXTENSO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-/** Segunda primeiro, como a semana de trabalho */
-const ORDEM_DIAS = [1, 2, 3, 4, 5, 6, 0];
-const METODOS: Record<PaymentMethod, string> = { PIX: 'Pix', DEBIT: 'Débito', CREDIT: 'Crédito', CASH: 'Dinheiro' };
-const SEMANAS = ['1–7', '8–14', '15–21', '22–28', '29+'];
 
 const card = 'rounded-[22px] bg-card border border-line';
 
@@ -64,7 +58,7 @@ function Cartoes({ r }: { r: MonthResult }) {
       <motion.section {...revelarAoRolar(1)} aria-label="Receitas do mês" className={`${card} p-5 flex flex-col gap-3`}>
         <div className="flex items-start justify-between gap-3">
           <p className="text-sm text-fg-muted">Receitas</p>
-          <Seta alvo="resultado-dias" rotulo="Ver em que dias você vende mais" />
+          <Seta alvo="resultado-dre" rotulo="Ver as receitas por categoria" />
         </div>
         <p className="text-[28px] xl:text-[34px] leading-none font-semibold tracking-tight text-fg tabular-nums truncate">{formatarCentavos(r.income.total)}</p>
         <Variacao valor={r.change.income} bomQuandoSobe />
@@ -82,146 +76,6 @@ function Cartoes({ r }: { r: MonthResult }) {
   );
 }
 
-/** Listras largas da barra escolhida (como no modelo) */
-const LISTRAS_FORTES = {
-  backgroundColor: 'color-mix(in srgb, var(--tema-fg) 5%, transparent)',
-  backgroundImage: 'repeating-linear-gradient(135deg, color-mix(in srgb, var(--tema-fg) 20%, transparent) 0 6px, transparent 6px 13px)',
-};
-
-/** Seus dias de venda */
-function DiasDaSemana({ r }: { r: MonthResult }) {
-  const dias = ORDEM_DIAS.map((w) => r.byWeekday.find((d) => d.weekday === w) ?? { weekday: w, income: 0, count: 0 });
-  const maximo = Math.max(...dias.map((d) => d.income));
-  const melhor = maximo > 0 ? dias.find((d) => d.income === maximo)!.weekday : null;
-  const [escolhido, setEscolhido] = useState<number | null>(null);
-  const ativo = escolhido ?? melhor;
-  const diaAtivo = dias.find((d) => d.weekday === ativo);
-
-  return (
-    <motion.section id="resultado-dias" {...revelarAoRolar(0)} aria-label="Entradas por dia da semana" className={`${card} scroll-mt-36 p-5 flex flex-col min-w-0 lg:col-span-5`}>
-      <div>
-        <h2 className="text-[15px] font-medium text-fg">Seus dias de venda</h2>
-        <p className="text-xs text-fg-subtle mt-0.5">
-          {diaAtivo && diaAtivo.income > 0
-            ? `${DIAS_EXTENSO[diaAtivo.weekday].charAt(0).toUpperCase()}${DIAS_EXTENSO[diaAtivo.weekday].slice(1)}: ${diaAtivo.count} ${diaAtivo.count === 1 ? 'entrada' : 'entradas'} no mês`
-            : 'Entradas pagas por dia da semana'}
-        </p>
-      </div>
-
-      <div className="mt-12 flex-1 min-h-[190px] grid grid-cols-7 gap-1.5 md:gap-2 items-end">
-        {dias.map((d) => {
-          const altura = maximo > 0 ? Math.max((d.income / maximo) * 78, 14) : 14;
-          const destaque = d.weekday === ativo && d.income > 0;
-          const [valorInteiro, valorCentavos] = partesDoValor(d.income);
-          return (
-            <button
-              key={d.weekday}
-              type="button"
-              onClick={() => setEscolhido(d.weekday)}
-              aria-label={`${DIAS_EXTENSO[d.weekday]}: ${formatarCentavos(d.income)}`}
-              aria-pressed={destaque}
-              className="h-full flex flex-col items-center justify-end gap-3 group"
-            >
-              <div className="relative w-full flex-1 flex items-end">
-                <div
-                  className={`relative w-full transition-[border-radius,background-color] duration-500 ${
-                    destaque
-                      ? 'rounded-t-md rounded-b-[10px]'
-                      : 'rounded-t-[18px] rounded-b-[10px] bg-fg/[0.11] group-hover:bg-fg/[0.16] shadow-[inset_0_1px_0_color-mix(in_srgb,var(--tema-fg)_10%,transparent)]'
-                  }`}
-                  style={{ height: `${altura}%` }}
-                >
-                  {/* Listras subindo como água enchendo o copo */}
-                  <div className="absolute inset-0 rounded-[inherit] overflow-hidden">
-                    <motion.div
-                      initial={false}
-                      animate={{ height: destaque ? '100%' : '0%' }}
-                      transition={destaque ? { duration: 0.9, ease: [0.22, 1, 0.36, 1] } : { duration: 0.3, ease: 'easeIn' }}
-                      className="absolute inset-x-0 bottom-0"
-                      style={LISTRAS_FORTES}
-                    />
-                  </div>
-
-                  {/* Ponto no topo da barra (o da escolhida brilha) */}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute left-1/2 -translate-x-1/2 rounded-full bg-fg transition-all duration-500 ${
-                      destaque ? '-top-1 w-2.5 h-2.5 shadow-[0_0_12px_rgba(140,207,29,0.9)] ring-2 ring-[#8ccf1d]/60' : 'top-2 w-2 h-2'
-                    }`}
-                  />
-
-                  {/* Pílula com o valor, em verde Mintyo claro */}
-                  <AnimatePresence>
-                    {destaque && (
-                      <motion.span
-                        key="valor"
-                        initial={{ opacity: 0, y: 8, scale: 0.9 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 8, scale: 0.9 }}
-                        transition={{ delay: 0.45, duration: 0.25 }}
-                        className="absolute z-10 left-1/2 -translate-x-1/2 -top-4 -translate-y-full whitespace-nowrap rounded-2xl bg-[#dcf5b0] px-3 py-2 text-[13px] md:text-[15px] tabular-nums text-[#1c2a08] shadow-[0_8px_24px_rgba(140,207,29,0.25)]"
-                      >
-                        <span className="font-semibold">{valorInteiro.replace('R$', '').trim()}</span>
-                        <span className="opacity-60">{valorCentavos}</span>
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </div>
-              <span className={`text-[12px] md:text-[13px] transition-colors ${destaque ? 'text-fg' : 'text-fg-subtle'}`}>{DIAS[d.weekday]}</span>
-            </button>
-          );
-        })}
-      </div>
-    </motion.section>
-  );
-}
-
-/** Formas de pagamento × semanas do mês: quanto mais verde, mais entrou */
-function MapaDeCalor({ r }: { r: MonthResult }) {
-  const maximo = Math.max(0, ...r.paymentHeatmap.flatMap((h) => h.weeks));
-  const total = r.paymentHeatmap.reduce((s, h) => s + h.total, 0);
-  const lider = [...r.paymentHeatmap].sort((a, b) => b.total - a.total)[0];
-
-  return (
-    <motion.section {...revelarAoRolar(1)} aria-label="Entradas por forma de pagamento" className={`${card} p-5 flex flex-col min-w-0 lg:col-span-7`}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-[15px] font-medium text-fg">Como você recebe</h2>
-          <p className="text-xs text-fg-subtle mt-0.5">
-            {total > 0 && lider ? `${METODOS[lider.method]} trouxe ${porcentagem.format((lider.total / total) * 100)}% das entradas` : 'Entradas por forma de pagamento e semana'}
-          </p>
-        </div>
-        <div className="shrink-0 hidden sm:flex items-center gap-1 text-[10px] text-fg-subtle pt-1">
-          menos
-          {[0.08, 0.3, 0.55, 0.8, 1].map((o) => <span key={o} className="w-3 h-3 rounded-[4px]" style={{ background: `rgba(140,207,29,${o})` }} />)}
-          mais
-        </div>
-      </div>
-
-      <div className="mt-4 grid grid-cols-[64px_repeat(5,minmax(0,1fr))] gap-1.5 items-center">
-        <span />
-        {SEMANAS.map((s) => <span key={s} className="text-center text-[10px] text-fg-subtle">dias {s}</span>)}
-        {r.paymentHeatmap.map((linha) => (
-          <div key={linha.method} className="contents">
-            <span className="text-xs text-fg-muted truncate">{METODOS[linha.method]}</span>
-            {linha.weeks.map((valor, i) => {
-              const forca = maximo > 0 ? valor / maximo : 0;
-              return (
-                <div
-                  key={i}
-                  title={`${METODOS[linha.method]}, dias ${SEMANAS[i]}: ${formatarCentavos(valor)}`}
-                  className={`h-9 md:h-10 rounded-xl ${valor === 0 ? 'listrado-grafico' : ''}`}
-                  style={valor > 0 ? { background: `rgba(140,207,29,${0.15 + forca * 0.85})` } : undefined}
-                />
-              );
-            })}
-          </div>
-        ))}
-      </div>
-    </motion.section>
-  );
-}
 
 function Secao({ titulo, secao, corBarra }: { titulo: string; secao: ResultSection; corBarra: string }) {
   return (
@@ -326,14 +180,14 @@ const TIPO: Record<Insight['kind'], { rotulo: string; Icone: typeof Lightbulb }>
 /** Colunas no computador: uma por frase, até 4 (classes fixas para o Tailwind achar) */
 const COLUNAS = ['', 'xl:grid-cols-1', 'xl:grid-cols-2', 'xl:grid-cols-3', 'xl:grid-cols-4'];
 
-// Raio-X: uma faixa de cartõezinhos, um por coisa que a Mintyo percebeu no mês.
+// O que mudou: uma faixa de cartõezinhos, um por coisa que a Mintyo percebeu no mês.
 function RaioX({ r }: { r: MonthResult }) {
   if (r.insights.length === 0) return null;
   return (
-    <section aria-label="Raio-X do mês" className="flex flex-col gap-3">
+    <section aria-label="O que mudou no mês" className="flex flex-col gap-3">
       <div className="flex items-baseline gap-2 px-1">
         <Zap size={14} className="text-marca self-center fill-current" />
-        <h2 className="text-[15px] font-medium text-fg first-letter:uppercase">Raio-X de {mesExtenso(r.month).split(' ')[0]}</h2>
+        <h2 className="text-[15px] font-medium text-fg first-letter:uppercase">O que mudou em {mesExtenso(r.month).split(' ')[0]}</h2>
         <p className="text-xs text-fg-subtle truncate">· o que a Mintyo percebeu nos seus números</p>
       </div>
       <ul className={`grid grid-cols-1 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2 xl:[&>li:last-child:nth-child(odd)]:col-span-1 ${COLUNAS[Math.min(r.insights.length, 4)]} gap-4`}>
@@ -370,10 +224,6 @@ export default function Analise({ r }: { r: MonthResult }) {
         <div className={`flex flex-col gap-6 transition-[filter] duration-500 ${desfocado ? 'blur-[4px]' : ''}`}>
           <Cartoes r={r} />
           <RaioX r={r} />
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <DiasDaSemana r={r} />
-            <MapaDeCalor r={r} />
-          </div>
         </div>
       </div>
       <Demonstrativo r={r} folhaRef={folhaRef} alturaMinima={alturaFolha} />

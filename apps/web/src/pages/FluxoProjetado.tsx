@@ -11,7 +11,7 @@ import AbasCaixa from '@/features/caixa/AbasCaixa';
 import { useLayout } from '@/components/layout/contextoLayout';
 import { ROUTES } from '@/constants/navigation';
 import { Avisos, OQueVem } from '@/features/fluxo/Agenda';
-import Grafico, { type Modo } from '@/features/fluxo/Grafico';
+import Grafico from '@/features/fluxo/Grafico';
 import { CartoesLado, FaixaTopo } from '@/features/fluxo/Resumo';
 import { useFluxo } from '@/features/fluxo/useFluxo';
 import { BotaoFaleComMintyo } from '@/features/assistente/FaleComMintyo';
@@ -22,10 +22,6 @@ const HORIZONTES: { id: Horizon; rotulo: string }[] = [
   { id: 60, rotulo: '60 dias' },
   { id: 90, rotulo: '90 dias' },
   { id: 180, rotulo: '6 meses' },
-];
-const MODOS: { id: Modo; rotulo: string }[] = [
-  { id: 'saldo', rotulo: 'Saldo' },
-  { id: 'movimento', rotulo: 'Entradas e saídas' },
 ];
 
 // `alvo`: nome do botão para o Assistente tocar nele (data-assistente)
@@ -66,8 +62,6 @@ function SemLancamentos() {
 }
 
 function Fluxo({ f, horizonte, aoTrocarHorizonte, carregandoOutro }: { f: Forecast; horizonte: Horizon; aoTrocarHorizonte: (h: Horizon) => void; carregandoOutro: boolean }) {
-  const [modo, setModo] = useState<Modo>('saldo');
-
   return (
     <div className={`flex flex-col gap-6 pt-2 transition-opacity ${carregandoOutro ? 'opacity-60' : ''}`}>
       {/* Nasce quando os dados chegam (a entrada da página já terminou); título à esquerda, como no modelo */}
@@ -78,7 +72,7 @@ function Fluxo({ f, horizonte, aoTrocarHorizonte, carregandoOutro }: { f: Foreca
         className="flex flex-col lg:flex-row lg:items-end gap-5 lg:gap-10"
       >
         <h1 className="hidden md:block shrink-0 lg:self-start lg:-mt-2 text-fg font-light text-[32px] xl:text-[40px] leading-[1.05] tracking-[-0.02em]">
-          Fluxo de caixa<br />projetado
+          Seu dinheiro nos<br />próximos meses
         </h1>
         <div className="flex-1 min-w-0">
           <FaixaTopo f={f} />
@@ -92,20 +86,12 @@ function Fluxo({ f, horizonte, aoTrocarHorizonte, carregandoOutro }: { f: Foreca
 
         <motion.section {...revelarAoRolar(0)} aria-label="Gráfico do fluxo" data-assistente="forecast.chart" className="lg:col-span-9 min-w-0 order-1 lg:order-2 rounded-[28px] bg-card border border-line p-4 md:p-6">
           <div className="flex flex-wrap items-center gap-2 md:gap-3">
-            <Pilulas opcoes={MODOS} valor={modo} aoTrocar={setModo} rotulo="O que mostrar" alvo={(id) => `forecast.mode-${id === 'saldo' ? 'balance' : 'movement'}`} />
             <Pilulas opcoes={HORIZONTES} valor={horizonte} aoTrocar={aoTrocarHorizonte} rotulo="Até quando" alvo={(id) => `forecast.horizon-${id}`} />
             <BotaoFaleComMintyo className="ml-auto" />
           </div>
           <div className="mt-6">
-            <Grafico key={`${modo}-${f.horizon}`} f={f} modo={modo} />
+            <Grafico key={f.horizon} f={f} />
           </div>
-          {modo === 'movimento' && (
-            <div className="mt-3 flex gap-4 text-[11px] text-fg-subtle">
-              <span className="inline-flex items-center gap-1.5"><span className="w-3 h-0.5 rounded-full bg-[#8ccf1d]" /> Entra</span>
-              <span className="inline-flex items-center gap-1.5"><span className="w-3 h-0.5 rounded-full bg-fg/55" /> Sai</span>
-              <span>por semana</span>
-            </div>
-          )}
         </motion.section>
       </div>
 
@@ -145,10 +131,10 @@ const FluxoProjetado = () => {
       <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[420px]" style={{ background: 'radial-gradient(90% 70% at 50% 0%, rgba(140,207,29,0.36) 0%, rgba(140,207,29,0.1) 45%, transparent 75%)' }} />
       <GlowTopo />
 
-      <PageHeaderMobile titulo="Caixa" modulo="geral" />
+      <PageHeaderMobile titulo="Dinheiro" modulo="geral" />
 
       <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col pb-10" initial="hidden" animate="visible" variants={containerVariants}>
-        <PageHeaderDesktop titulo="Caixa" modulo="geral" variants={itemVariants} fixo tituloNoCorpo />
+        <PageHeaderDesktop titulo="Dinheiro" modulo="geral" variants={itemVariants} fixo tituloNoCorpo />
         <AbasCaixa />
         {corpo}
         <EsfumadoInferior />

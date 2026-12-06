@@ -11,6 +11,7 @@ import SucessoLancamento from '@/features/lancamentos/SucessoLancamento';
 import GlowTopo from '@/components/ui/GlowTopo';
 import Modal from '@/components/ui/Modal';
 import { PageHeaderMobile, PageHeaderDesktop } from '@/components/layout/PageHeader';
+import AbasCaixa from '@/features/caixa/AbasCaixa';
 import { useNotifications } from '@/context/NotificationContext';
 import { useLancamentos } from '@/context/LancamentosContext';
 import { containerVariants, itemVariants, itemVariantsSutil } from '@/utils/animations';
@@ -155,10 +156,10 @@ const Lancamento = () => {
             <GlowTopo />
 
             <PageHeaderMobile
-                titulo="Movimentações"
+                titulo="Dinheiro"
                 busca={busca}
                 onBuscaChange={setBusca}
-                placeholder="Buscar lançamentos..."
+                placeholder="Buscar no extrato..."
                 modulo="lancamentos"
             />
 
@@ -166,13 +167,14 @@ const Lancamento = () => {
                 {/* Área de cima: fica travada (depois de aparecer inteira) e a lista sobe por cima */}
                 <div ref={refTopo} style={{ top: topoTop }} className="recua-ao-sair sticky z-0">
                 <PageHeaderDesktop
-                    titulo="Movimentações"
+                    titulo="Dinheiro"
                     busca={busca}
                     onBuscaChange={setBusca}
-                    placeholder="Buscar lançamentos..."
+                    placeholder="Buscar no extrato..."
                     modulo="lancamentos"
                     variants={itemVariants}
                 />
+                <AbasCaixa />
 
                 <motion.div variants={itemVariants} className="w-full bg-gradient-to-r from-transparent via-fg/15 to-transparent mt-6 mb-6 md:mt-3 md:mb-5 h-px shrink-0" />
 

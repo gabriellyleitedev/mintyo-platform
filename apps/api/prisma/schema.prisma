@@ -72,6 +72,7 @@ model User {
   memories      AssistantMemory[]
   conversations Conversation[]
   contacts      Contact[]
+  charges       Charge[]
 
   @@map("users")
 }
@@ -204,15 +205,33 @@ model Transaction {
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
   deletedAt     DateTime?
+  // Quando virou pago/recebido: mede o dinheiro recuperado depois de uma cobrança
+  completedAt   DateTime?
 
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   account  Account  @relation(fields: [accountId, userId], references: [id, userId], onDelete: Restrict)
   category Category @relation(fields: [categoryId, userId], references: [id, userId], onDelete: Restrict)
   contact  Contact? @relation(fields: [contactId, userId], references: [id, userId], onDelete: Restrict)
+  charges  Charge[]
 
+  @@unique([id, userId])
   @@index([userId, date])
   @@index([userId, status, date])
   @@map("transactions")
+}
+
+// Cada vez que a Mintyo cobrou uma entrada (a pessoa abriu a mensagem pronta no WhatsApp)
+model Charge {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  userId        String   @db.Uuid
+  transactionId String   @db.Uuid
+  createdAt     DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transaction Transaction @relation(fields: [transactionId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@index([userId, transactionId])
+  @@map("charges")
 }
 
 // Refresh token guardado só como hash. Cada uso troca o token; todos da mesma "família" (um login) caem juntos

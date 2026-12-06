@@ -107,7 +107,6 @@ const AGUARDANDO = 'quando o 1º mês fechar';
 /** Linha de baixo do mosaico: as conquistas em peças cinza */
 export function Pecas({ j }: { j: Journey }) {
   const a = j.achievements;
-  const constancia = a.weeksWithEntries / a.totalWeeks;
   return (
     <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
       <Peca ordem={0} tom={TONS[0]} rotulo="Melhor mês" valor={a.bestMonth && comSinal(a.bestMonth.result)} detalhe={a.bestMonth ? mesAno(a.bestMonth.month) : AGUARDANDO} className="min-h-[118px]" />
@@ -121,15 +120,6 @@ export function Pecas({ j }: { j: Journey }) {
       />
       {/* Duas pecinhas empilhadas, como "Income / Outcome" no modelo */}
       <div className="flex flex-col gap-3 md:gap-4 min-w-0">
-        <motion.div {...revelarAoRolar(3)} className={`${TONS[3]} rounded-[16px] px-4 py-2.5 flex-1 min-w-0`}>
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="text-[11px] text-fg-muted">Constância</p>
-            <p className="text-sm font-semibold text-fg tabular-nums">{Math.round(constancia * 100)}%</p>
-          </div>
-          <div className="mt-1.5 h-1 rounded-full listrado-grafico overflow-hidden" role="progressbar" aria-label="Semanas com lançamento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(constancia * 100)}>
-            <div className="h-full rounded-full bg-[#8ccf1d]" style={{ width: `${Math.round(constancia * 100)}%` }} />
-          </div>
-        </motion.div>
         <motion.div {...revelarAoRolar(4)} className={`${TONS[3]} rounded-[16px] px-4 py-2.5 flex-1 min-w-0`}>
           <p className="text-[11px] text-fg-muted">Pior mês <span className="text-fg-subtle">· {a.worstMonth ? mesAno(a.worstMonth.month) : 'com 2 meses fechados'}</span></p>
           <p className="mt-0.5 text-sm font-semibold text-fg tabular-nums truncate">{a.worstMonth ? comSinal(a.worstMonth.result) : '—'}</p>

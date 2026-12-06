@@ -9,12 +9,10 @@ import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
 import { PageHeaderMobile, PageHeaderDesktop } from '@/components/layout/PageHeader';
 import AbasCaixa from '@/features/caixa/AbasCaixa';
 import { ROUTES } from '@/constants/navigation';
-import BarraFixa from '@/features/resultado/BarraFixa';
 import CartaoSaldo, { PERIODOS, type Periodo } from '@/features/saldo/CartaoSaldo';
 import { OQueMexeu } from '@/features/saldo/Detalhes';
 import PainelLateral from '@/features/saldo/PainelLateral';
 import { CartoesTopo, Pecas } from '@/features/saldo/Resumo';
-import Trilha from '@/features/saldo/Trilha';
 import { useJornada } from '@/features/saldo/useJornada';
 import type { Journey } from '@/api/types';
 import { containerVariants, itemVariants } from '@/utils/animations';
@@ -49,17 +47,6 @@ function Jornada({ j }: { j: Journey }) {
 
   return (
     <>
-      <BarraFixa>
-        <motion.div
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 220, damping: 24 }}
-          className="py-1"
-        >
-          <Trilha j={j} />
-        </motion.div>
-      </BarraFixa>
-
       <div className="pt-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 flex flex-col gap-6 min-w-0">
           <CartoesTopo j={j} />
@@ -124,10 +111,10 @@ const EvolucaoSaldo = () => {
       <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[420px]" style={{ background: 'radial-gradient(90% 70% at 50% 0%, rgba(140,207,29,0.36) 0%, rgba(140,207,29,0.1) 45%, transparent 75%)' }} />
       <GlowTopo />
 
-      <PageHeaderMobile titulo="Caixa" modulo="saldo" />
+      <PageHeaderMobile titulo="Dinheiro" modulo="saldo" />
 
       <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col pb-10" initial="hidden" animate="visible" variants={containerVariants}>
-        <PageHeaderDesktop titulo="Caixa" modulo="saldo" variants={itemVariants} fixo />
+        <PageHeaderDesktop titulo="Dinheiro" modulo="saldo" variants={itemVariants} fixo />
         <AbasCaixa />
         {corpo}
         <EsfumadoInferior />

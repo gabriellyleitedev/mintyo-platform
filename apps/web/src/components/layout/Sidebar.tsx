@@ -51,7 +51,7 @@ const Sidebar = ({ onOpenSearch, oculta = false }: SidebarProps) => {
                 {/* Telas principais, numa cápsula mais clara (como o grupo de cima da referência) */}
                 <ul className="flex flex-col gap-1 rounded-full bg-white/[0.06] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
                     {GERAL.map((item) => (
-                        <ItemMenu key={item.href} name={item.name} href={item.href} icon={item.icon} ativo={rotaAtiva(pathname, item.href)} />
+                        <ItemMenu key={item.href} name={item.name} href={item.href} icon={item.icon} ativo={rotaAtiva(pathname, item)} />
                     ))}
                 </ul>
 
@@ -64,7 +64,7 @@ const Sidebar = ({ onOpenSearch, oculta = false }: SidebarProps) => {
                         </BotaoPilula>
                     </li>
                     {SISTEMA.map((item) => (
-                        <ItemMenu key={item.href} name={item.name} href={item.href} icon={item.icon} ativo={rotaAtiva(pathname, item.href)} />
+                        <ItemMenu key={item.href} name={item.name} href={item.href} icon={item.icon} ativo={rotaAtiva(pathname, item)} />
                     ))}
                 </ul>
 
