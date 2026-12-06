@@ -425,7 +425,9 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     } finally {
       clearInterval(ocioso);
     }
-    return true;
+    if (sinal.aborted || despedir) return true;
+    toast('A voz ao vivo caiu. Continuo na voz comum.');
+    return false;
   }, [adicionar, confirmar, executar, queryClient]);
 
   const ativarVoz = useCallback(() => {

@@ -52,14 +52,18 @@ export function ouvir(aoParcial: (texto: string) => void, sinal: AbortSignal): P
   });
 }
 
+function vozesBr(): SpeechSynthesisVoice[] {
+  return speechSynthesis.getVoices().filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith('pt-br'));
+}
+
 function melhorVoz(): SpeechSynthesisVoice | null {
-  const vozes = speechSynthesis.getVoices().filter((v) => v.lang.replace('_', '-').toLowerCase().startsWith('pt-br'));
-  return vozes.find((v) => /natural/i.test(v.name) && /francisca|thalita/i.test(v.name)) ?? vozes.find((v) => /natural/i.test(v.name)) ?? null;
+  const vozes = vozesBr();
+  return vozes.find((v) => /natural/i.test(v.name) && /francisca|thalita/i.test(v.name)) ?? vozes.find((v) => /natural/i.test(v.name)) ?? vozes.find((v) => /google|maria|luciana/i.test(v.name)) ?? vozes[0] ?? null;
 }
 
 export function temVozNatural(): boolean {
   if (!falarDisponivel()) return false;
-  return speechSynthesis.getVoices().some((v) => v.lang.replace('_', '-').toLowerCase().startsWith('pt-br') && /natural/i.test(v.name));
+  return vozesBr().some((v) => /natural/i.test(v.name));
 }
 
 // As vozes chegam depois do carregamento da página no Chrome.
@@ -87,8 +91,8 @@ export async function falar(texto: string, sinal: AbortSignal, audio?: Promise<B
     }
   }
   if (falarDisponivel()) await vozesProntas();
-  if (!falarDisponivel() || !temVozNatural()) return tempoDeLeitura(texto, sinal);
-  const voz = melhorVoz();
+  const voz = falarDisponivel() ? melhorVoz() : null;
+  if (!voz) return tempoDeLeitura(texto, sinal);
   const frases = texto.match(/[^.!?]+[.!?]*/g) ?? [texto];
   sinal.addEventListener('abort', () => speechSynthesis.cancel(), { once: true });
 
