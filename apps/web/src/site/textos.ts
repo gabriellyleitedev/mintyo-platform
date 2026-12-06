@@ -20,9 +20,9 @@ export const ABERTURA = {
   notificacoes: [
     { titulo: 'Chegou uma entrada', texto: '+R$ 12.500,00 no Pix · Studio Vila', quando: 'agora' },
     { titulo: 'A IA lançou 23 movimentações', texto: 'Tudo categorizado. Nada para você fazer.', quando: 'agora' },
-    { titulo: 'A IA recuperou R$ 1.240,00', texto: 'Cobrança em dobro do fornecedor estornada', quando: 'agora' },
+    { titulo: 'A IA recuperou R$ 4.800,00', texto: 'Clínica Sorriso pagou depois da sua cobrança', quando: 'agora' },
     { titulo: 'Lucro do mês', texto: 'Margem de 34% · R$ 62,7 mil até agora', quando: 'agora' },
-    { titulo: 'Imposto pago', texto: 'Simples de novembro · R$ 8.940,00 · tudo certo', quando: 'agora' },
+    { titulo: 'Conta vence em 3 dias', texto: 'Simples de novembro · R$ 8.940,00', quando: 'agora' },
   ],
 } as const;
 
@@ -36,14 +36,14 @@ export const SOLUCOES = {
   etiqueta: 'Soluções',
   tituloDestaque: 'Ela não deixa você',
   titulo: 'perder dinheiro.',
-  subtitulo: 'A IA da Mintyo confere cada Pix, boleto e cartão no minuto em que cai. Cobrança em dobro, juros por atraso, cliente que esqueceu de pagar: ela te avisa, explica o porquê e já corre atrás para recuperar.',
+  subtitulo: 'A IA da Mintyo acompanha cada Pix, boleto e cartão do seu banco assim que ele é conectado. Cliente atrasado, conta que ficou mais cara, juros por atraso: ela te avisa, explica o porquê e já deixa a cobrança pronta para enviar.',
   notificacao: 'Chegou uma entrada.',
   notificacoes: [
     { titulo: 'Chegou uma entrada.', texto: '+R$ 12.500,00 no Pix · Cliente Studio Vila' },
-    { titulo: 'Cobrança em dobro encontrada', texto: 'Fornecedor · R$ 1.240,00 · a IA já pediu o estorno' },
-    { titulo: 'Um cliente atrasou o pagamento', texto: 'Studio Vila · R$ 12.500,00 · cobrança enviada' },
+    { titulo: 'Uma conta fixa ficou mais cara', texto: 'Transporte · 29% a mais · veja como reduzir' },
+    { titulo: 'Um cliente atrasou o pagamento', texto: 'Studio Vila · R$ 12.500,00 · a cobrança já está pronta' },
     { titulo: 'Seu lucro caiu 8% em novembro', texto: 'O frete subiu 22%. Veja 2 sugestões para reverter' },
-    { titulo: 'O Simples vence dia 20', texto: 'R$ 8.940,00 · a guia já está separada para você' },
+    { titulo: 'O Simples vence dia 20', texto: 'R$ 8.940,00 · a Mintyo te avisa 3 dias antes' },
   ],
 } as const;
 
@@ -55,7 +55,7 @@ export const PRODUTO = {
   destaques: [
     { titulo: 'Explica os porquês', texto: 'Não só quanto entrou e saiu: por que o lucro caiu, de onde veio o gasto, o que mudou.' },
     { titulo: 'Sugere o que fazer', texto: 'Renegociar, cortar, cobrar, adiar: ela aponta o caminho com os números na mão.' },
-    { titulo: 'E já deixa feito', texto: 'Cobranças, lembretes e lançamentos: você aprova, a IA executa.' },
+    { titulo: 'E já deixa feito', texto: 'Marcar como pago, adiar vencimento, lançar e deixar a cobrança pronta no WhatsApp: você aprova, a IA executa.' },
   ],
 } as const;
 
@@ -124,7 +124,7 @@ export const SEGURANCA = {
   subtitulo: 'A gente cuida do financeiro da sua empresa, e você sabe exatamente quem vê o quê e o que cada um pode fazer.',
   itens: [
     { titulo: 'Sua empresa no seu canto', texto: 'Cada empresa fica num espaço separado. Nenhum outro cliente vê os seus números.' },
-    { titulo: 'A IA só age com o seu ok', texto: 'Cobranças, contestações e pagamentos agendados só acontecem depois da sua aprovação. Nada de surpresa.' },
+    { titulo: 'A IA só age com o seu ok', texto: 'Marcar como pago, adiar vencimento e preparar cobrança só acontecem depois da sua aprovação. Nada de surpresa.' },
     { titulo: 'A Mintyo não mexe no seu dinheiro', texto: 'Não pedimos a senha do banco nem fazemos pagamentos. A gente organiza e prepara; quem paga é você.' },
     { titulo: 'Seus dados, suas regras', texto: 'Baixe uma cópia ou exclua a sua conta de vez quando quiser, como manda a LGPD.' },
   ],
@@ -132,11 +132,11 @@ export const SEGURANCA = {
     titulo: 'Quem vê os seus números',
     linhas: [
       { quem: 'Você', detalhe: 'Dono da empresa', ve: true, estado: 'Vê tudo' },
-      { quem: 'Equipe Mintyo', detalhe: 'Cuida do seu financeiro, sob sigilo', ve: true, estado: 'Só o necessário' },
+      { quem: 'Assistente Mint', detalhe: 'A IA que cuida do seu financeiro', ve: true, estado: 'Só com o seu ok' },
       { quem: 'Outras empresas', detalhe: 'Cada uma no seu canto', ve: false, estado: 'Não vê' },
       { quem: 'Seu banco', detalhe: 'Não pedimos a senha', ve: false, estado: 'Sem acesso' },
     ],
-    rodape: 'Quem cuida dos seus números acessa só o necessário. E a sua senha fica embaralhada: ninguém consegue ler.',
+    rodape: 'A sua senha fica embaralhada: ninguém consegue ler.',
   },
 } as const;
 
@@ -144,41 +144,36 @@ export const PLANOS = {
   etiqueta: 'Planos',
   titulo: 'Um pacote sob medida.',
   tituloSegundaLinha: 'Depois, a gente cuida de tudo.',
-  subtitulo: 'Primeiro, a implantação: a gente organiza a casa e monta o financeiro do jeito da sua empresa. Depois, a mensalidade: a IA e a nossa equipe cuidam do dia a dia. Você só acompanha.',
+  subtitulo: 'A Mintyo monta o financeiro do jeito da sua empresa e a IA cuida do dia a dia. Você só acompanha.',
   colunas: ['Planilha', 'Sistema por assinatura', 'Mintyo'],
   colunasCurtas: ['Planilha', 'Sistema', 'Mintyo'],
   linhas: [
     { nome: 'Entradas e saídas organizadas', valores: [true, true, true] },
     { nome: 'Lucro do mês (DRE)', valores: [false, true, true] },
-    { nome: 'Montado sob medida para a sua empresa', valores: [false, false, true] },
-    { nome: 'Alguém faz o trabalho por você', valores: [false, false, true] },
+    { nome: 'Configurado para a sua empresa', valores: [false, false, true] },
+    { nome: 'A IA faz o trabalho por você', valores: [false, false, true] },
     { nome: 'IA que explica, sugere e executa', valores: [false, false, true] },
     { nome: 'Recuperação de dinheiro perdido', valores: [false, false, true] },
   ],
-  preco: 'Implantação + mensalidade, de acordo com o tamanho da sua empresa · valores em breve',
+  preco: 'Valores em breve · nada é cobrado agora',
   botao: 'Quero a',
   destaque: 'Tudo incluso',
   itens: [
     {
       id: 'TREE', slug: 'mintyo', nome: 'Mintyo', resumo: 'O financeiro da sua empresa, cuidado de ponta a ponta.',
       recursos: [
-        'Implantação sob medida para a sua empresa',
+        'Configuração para a sua empresa',
         'Lançamentos feitos pela IA',
         'Lucro do mês (DRE) e planejamento do caixa',
-        'Alertas e cobranças automáticas',
+        'Alertas e cobranças prontas para enviar',
         'Recuperação de dinheiro perdido',
         'Assistente com IA por voz',
-        'Revisão mensal com a nossa equipe',
+        'Planilha do mês para o contador',
       ],
       destaque: true,
     },
   ],
 } as const;
-
-export const CONTATO: { whatsapp: string; email: string } = {
-  whatsapp: '',
-  email: 'treeyo.app@gmail.com',
-};
 
 export const AJUDA = {
   etiqueta: 'Ajuda',
@@ -187,15 +182,15 @@ export const AJUDA = {
   perguntas: [
     {
       pergunta: 'Preciso aprender a usar um sistema?',
-      resposta: 'Não. A ideia é justamente essa: a IA da Mintyo e a nossa equipe cuidam de organizar tudo. Você só acompanha os resultados e pergunta o que quiser, por voz ou por texto.',
+      resposta: 'Não. A ideia é justamente essa: a IA da Mintyo cuida de organizar tudo. Você só acompanha os resultados e pergunta o que quiser, por voz ou por texto.',
     },
     {
       pergunta: 'Quanto custa?',
-      resposta: 'São duas partes: uma implantação única, em que a gente monta tudo sob medida para a sua empresa, e uma mensalidade, em que a IA e a nossa equipe cuidam do dia a dia. O valor depende do tamanho da empresa. Os valores de lançamento saem em breve e nada é cobrado agora.',
+      resposta: 'Os valores ainda não foram definidos e nada é cobrado agora.',
     },
     {
       pergunta: 'Como a Mintyo recupera dinheiro?',
-      resposta: 'A IA confere cada movimentação. Quando acha uma cobrança em dobro, uma tarifa indevida, juros por atraso ou um cliente que esqueceu de pagar, ela te avisa, explica o que aconteceu e, com a sua aprovação, já cobra, contesta ou agenda o que for preciso.',
+      resposta: 'A IA acompanha as suas movimentações e contas. Quando acha um cliente atrasado, uma conta que ficou mais cara, juros ou tarifas perdidas, ela te avisa, explica o que aconteceu e, com a sua aprovação, cobra pelo WhatsApp ou dá baixa na conta.',
     },
     {
       pergunta: 'Para que tipo de empresa a Mintyo é?',
@@ -203,7 +198,7 @@ export const AJUDA = {
     },
     {
       pergunta: 'A Mintyo paga os meus impostos?',
-      resposta: 'Não. Ela te avisa antes do vencimento do Simples e das outras contas para você não esquecer. O pagamento continua com você, no app do seu banco.',
+      resposta: 'Não. Ela te avisa antes do vencimento do Simples e das outras contas que você lançou, para você não esquecer. O pagamento continua com você, no app do seu banco.',
     },
     {
       pergunta: 'Ela substitui o meu contador?',
@@ -211,7 +206,7 @@ export const AJUDA = {
     },
     {
       pergunta: 'Preciso ligar minha conta do banco?',
-      resposta: 'Não. A Mintyo não pede a senha do seu banco e não mexe no seu dinheiro. Ela só organiza o que você anota.',
+      resposta: 'Você escolhe: pode importar o extrato do banco ou conectar a conta. Em nenhum dos casos a Mintyo pede a sua senha ou mexe no seu dinheiro.',
     },
     {
       pergunta: 'Funciona no celular?',
@@ -222,11 +217,6 @@ export const AJUDA = {
       resposta: 'Pode, quando quiser. Em Configurações você baixa uma cópia de tudo, apaga os lançamentos ou exclui a conta de vez.',
     },
   ],
-  contato: {
-    titulo: 'Não achou a sua resposta?',
-    texto: 'Fale com a gente. Uma pessoa de verdade responde.',
-    botao: 'Fale com a gente',
-  },
 } as const;
 
 export const RODAPE = {
@@ -240,7 +230,7 @@ export const RODAPE = {
     ] },
     { titulo: 'Ajuda', links: [
       { rotulo: 'Perguntas frequentes', href: '#ajuda' },
-      { rotulo: 'Fale conosco', href: '#contato' },
+      
       { rotulo: 'Segurança', href: '#seguranca' },
     ] },
     { titulo: 'Documentos', links: [

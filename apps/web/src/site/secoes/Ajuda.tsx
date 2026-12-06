@@ -1,16 +1,12 @@
 import { useId, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { MessageCircle, Plus } from 'lucide-react';
-import { AJUDA as A, CONTATO } from '@/site/textos';
+import { Plus } from 'lucide-react';
+import { AJUDA as A } from '@/site/textos';
 import { Etiqueta } from '@/site/componentes/TituloSecao';
 import { cascata, sobe } from '@/site/componentes/animacoes';
 import { cn } from '@/site/componentes/cn';
 
 const SUAVE = [0.16, 1, 0.3, 1] as const;
-
-const linkContato = CONTATO.whatsapp
-  ? `https://wa.me/${CONTATO.whatsapp.replace(/\D/g, '')}`
-  : CONTATO.email ? `mailto:${CONTATO.email}` : '';
 
 export default function Ajuda() {
   const [aberta, setAberta] = useState<number | null>(0);
@@ -30,7 +26,6 @@ export default function Ajuda() {
             {A.titulo}
           </motion.h2>
           <motion.p variants={sobe} className="mt-5 max-w-sm text-lg leading-relaxed text-[#59625c]">{A.subtitulo}</motion.p>
-          {linkContato && <motion.div variants={sobe} className="mt-10 hidden lg:block"><Contato /></motion.div>}
         </motion.div>
 
         <motion.ul
@@ -50,8 +45,6 @@ export default function Ajuda() {
             />
           ))}
         </motion.ul>
-
-        {linkContato && <div className="lg:hidden"><Contato /></div>}
       </div>
     </section>
   );
@@ -98,23 +91,5 @@ function Pergunta({ pergunta, resposta, aberta, aoClicar }: { pergunta: string; 
         )}
       </AnimatePresence>
     </li>
-  );
-}
-
-function Contato() {
-  return (
-    <div id="contato" className="rounded-[24px] bg-[#f3f5f3] p-6">
-      <p className="text-[17px] font-medium text-[#101512]">{A.contato.titulo}</p>
-      <p className="mt-1 text-[15px] text-[#59625c]">{A.contato.texto}</p>
-      <a
-        href={linkContato}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#101512] px-5 py-3 text-[15px] font-semibold text-white transition-transform duration-300 hover:scale-[1.03] active:scale-95"
-      >
-        <MessageCircle className="h-4 w-4" />
-        {A.contato.botao}
-      </a>
-    </div>
   );
 }

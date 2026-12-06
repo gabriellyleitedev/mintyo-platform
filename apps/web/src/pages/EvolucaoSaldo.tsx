@@ -38,6 +38,7 @@ function Jornada({ j }: { j: Journey }) {
   const [periodo, setPeriodo] = useState<Periodo>(6);
   const [escolhido, setEscolhido] = useState<string | null>(null);
 
+  const opcoes = PERIODOS.filter((p) => (p.id === 0 ? j.months.length > 6 : j.months.length > p.id));
   const meses = periodo === 0 ? j.months : j.months.slice(-periodo);
   const mes = meses.find((m) => m.month === escolhido) ?? meses[meses.length - 1];
   const anterior = j.months[j.months.findIndex((m) => m.month === mes.month) - 1];
@@ -54,8 +55,8 @@ function Jornada({ j }: { j: Journey }) {
               Sua evolução com
               <LogoMintyo className="self-center text-[1em] font-extrabold" />
             </h2>
-            <div role="group" aria-label="Período" className="inline-flex p-1 rounded-full bg-card border border-line">
-              {PERIODOS.map((p) => (
+            {opcoes.length > 0 && <div role="group" aria-label="Período" className="inline-flex p-1 rounded-full bg-card border border-line">
+              {opcoes.map((p) => (
                 <button
                   key={p.id}
                   type="button"
@@ -66,7 +67,7 @@ function Jornada({ j }: { j: Journey }) {
                   {p.rotulo}
                 </button>
               ))}
-            </div>
+            </div>}
           </div>
 
           <div className="flex flex-col gap-3 md:gap-4">

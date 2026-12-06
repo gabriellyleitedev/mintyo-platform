@@ -53,8 +53,7 @@ const Lancamento = () => {
     const { adicionarNotificacao } = useNotifications();
 
     const listaGeral = useMemo(
-        // Ordem de chegada: o último cadastrado aparece primeiro
-        () => filtrarExtrato(lista, { periodo: "tudo", tipo: "todos", situacao: "todas", termo: busca }, hoje).sort(ordenarPorCadastro),
+        () => filtrarExtrato(lista, { periodo: "tudo", tipo: "todos", situacao: "todas", termo: busca }, hoje),
         [lista, busca, hoje]
     );
 
