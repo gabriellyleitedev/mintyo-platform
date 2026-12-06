@@ -128,11 +128,11 @@ export default function Hoje() {
               {resumo && <SaldoCard resumo={resumo} />}
               {resumo && <ProximosDias resumo={resumo} />}
               {resumo && <ResumoDoMes resumo={resumo} hoje={hoje} />}
+              {resumo && <MovimentacoesRecentes itens={resumo.ultimos} />}
             </div>
             <div className="lg:col-span-7 flex flex-col gap-5 min-w-0">
               <Recuperado b={b} />
               <Acoes b={b} />
-              {resumo && <MovimentacoesRecentes itens={resumo.ultimos} />}
             </div>
           </div>
         )}
