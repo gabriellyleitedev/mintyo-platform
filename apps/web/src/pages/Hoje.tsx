@@ -123,16 +123,17 @@ export default function Hoje() {
           consulta.error ? <SemConexao mensagem={consulta.error.message} aoTentarDeNovo={() => void consulta.refetch()} /> : <Carregando />
         ) : (
           <div className="mt-2 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            <div className="lg:col-span-5 flex flex-col gap-6 min-w-0">
-              <Nucleo b={b} nome={nome} />
-              {resumo && <SaldoCard resumo={resumo} />}
-              {resumo && <ProximosDias resumo={resumo} />}
-              {resumo && <ResumoDoMes resumo={resumo} hoje={hoje} />}
-              {resumo && <MovimentacoesRecentes itens={resumo.ultimos} />}
+            {/* No celular tudo vira uma coluna só, com o que fazer agora logo depois da frase; no monitor são duas colunas */}
+            <div className="max-lg:contents lg:col-span-5 lg:flex lg:flex-col lg:gap-6 min-w-0">
+              <div className="max-lg:order-1"><Nucleo b={b} nome={nome} /></div>
+              {resumo && <div className="max-lg:order-4"><SaldoCard resumo={resumo} /></div>}
+              {resumo && <div className="max-lg:order-5"><ProximosDias resumo={resumo} /></div>}
+              {resumo && <div className="max-lg:order-6"><ResumoDoMes resumo={resumo} hoje={hoje} /></div>}
+              {resumo && <div className="max-lg:order-7"><MovimentacoesRecentes itens={resumo.ultimos} /></div>}
             </div>
-            <div className="lg:col-span-7 flex flex-col gap-5 min-w-0">
-              <Recuperado b={b} />
-              <Acoes b={b} />
+            <div className="max-lg:contents lg:col-span-7 lg:flex lg:flex-col lg:gap-5 min-w-0">
+              <div className="max-lg:order-2"><Recuperado b={b} /></div>
+              <div className="max-lg:order-3"><Acoes b={b} /></div>
             </div>
           </div>
         )}
