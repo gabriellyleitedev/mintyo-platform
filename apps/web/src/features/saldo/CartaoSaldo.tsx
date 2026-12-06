@@ -41,13 +41,15 @@ export default function CartaoSaldo({ meses, saldoAntes, escolhido, aoEscolher, 
     >
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium opacity-60">Saldo</p>
-        <p className="text-right tabular-nums leading-tight">
-          <span className="text-[17px] md:text-lg font-semibold">{inteiro.replace('R$', '').trim()}</span>
-          <span className="opacity-40 text-sm">{centavos}</span>
-          <span className="ml-2 align-middle inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium bg-[color-mix(in_srgb,var(--inv-texto)_8%,transparent)] first-letter:uppercase">
-            {mesCurto(mes.month)}
-          </span>
-        </p>
+        {mes.month !== ultimo.month && (
+          <p className="text-right tabular-nums leading-tight">
+            <span className="text-[17px] md:text-lg font-semibold">{inteiro.replace('R$', '').trim()}</span>
+            <span className="opacity-40 text-sm">{centavos}</span>
+            <span className="ml-2 align-middle inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium bg-[color-mix(in_srgb,var(--inv-texto)_8%,transparent)] first-letter:uppercase">
+              {mesCurto(mes.month)}
+            </span>
+          </p>
+        )}
       </div>
 
       <p className={`mt-3 text-[28px] xl:text-[32px] leading-none font-semibold tracking-tight tabular-nums ${mudou < 0 ? 'text-red-500' : ''}`}>{comSinal(mudou)}</p>

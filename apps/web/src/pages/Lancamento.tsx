@@ -23,7 +23,7 @@ import { TIPOS_LANCAMENTO, statusDoTipo, type Lancamento as LancamentoItem, type
 import type { TipoNotificacao } from '@/types/notificacao';
 import { novoIdLancamento } from '@/utils/id';
 
-const COLUNAS_LISTA = "grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 md:grid-cols-[3.5rem_6.5rem_8rem_minmax(0,1fr)_5.5rem_2rem] lg:grid-cols-[3.5rem_6.5rem_8rem_minmax(0,1fr)_5rem_minmax(0,1fr)_5.5rem_2rem] lg:gap-x-6";
+const COLUNAS_LISTA = "grid-cols-[minmax(0,1fr)_auto_auto] gap-x-3 md:grid-cols-[3.5rem_6.5rem_8rem_minmax(0,1fr)_5.5rem_2rem] lg:grid-cols-[3.5rem_6.5rem_8rem_minmax(0,1fr)_6rem_9rem_7rem_2rem] lg:gap-x-6";
 
 const TIPO_NOTIFICACAO: Record<TipoLancamento, TipoNotificacao> = { "Entrada": "sucesso", "Saída": "aviso", "Investimento": "info" };
 

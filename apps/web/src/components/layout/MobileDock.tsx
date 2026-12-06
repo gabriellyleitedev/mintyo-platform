@@ -91,7 +91,7 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
         return () => window.removeEventListener('keydown', onKey);
     }, [maisAberto]);
 
-    const indiceRota = ATALHOS.findIndex((a) => a.href === pathname);
+    const indiceRota = ATALHOS.findIndex((a) => rotaAtiva(pathname, NAV_ITEMS.find((i) => i.href === a.href)!));
     const ativo = destino ?? (maisAberto || indiceRota === -1 ? ATALHOS.length : indiceRota);
     const totalAbas = ATALHOS.length + 1;
 
