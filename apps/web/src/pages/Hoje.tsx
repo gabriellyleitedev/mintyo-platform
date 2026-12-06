@@ -21,7 +21,7 @@ const COR = { good: 'text-marca', warn: 'text-amber-400', bad: 'text-red-400' } 
 
 function saudacao(nome: string) {
   const hora = new Date().getHours();
-  const oi = hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
+  const oi = hora < 5 ? 'Boa madrugada' : hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
   return nome ? `${oi}, ${nome}` : oi;
 }
 
