@@ -13,7 +13,7 @@ export interface TodayEntry extends LedgerEntry {
   chargedOn?: IsoDate | null;
 }
 
-export type ActionKind = 'cash_gap' | 'charge_overdue' | 'pay_overdue' | 'pay_soon' | 'charge_soon' | 'price_up' | 'expense_up' | 'fees';
+export type ActionKind = 'cash_gap' | 'charge_overdue' | 'pay_overdue' | 'pay_soon' | 'charge_soon' | 'price_up' | 'expense_up' | 'fees' | 'double_charge';
 export type ActionTarget = 'charge' | 'receivable' | 'payable' | 'cash' | 'statement';
 
 export interface ActionItem {
@@ -60,6 +60,9 @@ const SPIKE_RATIO = 1.3;
 const SPIKE_MIN = 30_000;
 const PRICE_RATIO = 1.08;
 const PRICE_MIN = 5_000;
+const DOUBLE_MIN = 5_000;
+const DOUBLE_WINDOW_DAYS = 3;
+const DOUBLE_LOOKBACK_DAYS = 45;
 
 function names(list: readonly TodayEntry[], max = 2) {
   const unique = [...new Set(list.map(nameOf))];
@@ -252,7 +255,42 @@ function fees(entries: readonly TodayEntry[], today: IsoDate): TodayAction | nul
   };
 }
 
-const RANK: Record<ActionKind, number> = { cash_gap: 0, charge_overdue: 1, pay_overdue: 2, charge_soon: 3, pay_soon: 4, price_up: 5, expense_up: 6, fees: 7 };
+/** Dois pagamentos iguais ao mesmo fornecedor em poucos dias: provável cobrança em dobro */
+function doubleCharges(entries: readonly TodayEntry[], today: IsoDate): TodayAction | null {
+  const since = addDays(today, -DOUBLE_LOOKBACK_DAYS);
+  const paid = entries
+    .filter((e) => e.type === 'EXPENSE' && e.status === 'COMPLETED' && e.date >= since && e.amountCents >= DOUBLE_MIN)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const seen = new Map<string, TodayEntry>();
+  const repeats: { first: TodayEntry; second: TodayEntry }[] = [];
+  for (const e of paid) {
+    const key = `${nameOf(e).toLocaleLowerCase('pt-BR')}|${e.amountCents}`;
+    const first = seen.get(key);
+    if (first && diffInDays(first.date, e.date) <= DOUBLE_WINDOW_DAYS) {
+      repeats.push({ first, second: e });
+      seen.delete(key);
+    } else seen.set(key, e);
+  }
+  if (!repeats.length) return null;
+  const extra = sum(repeats.map((r) => r.second));
+  const [top] = [...repeats].sort((a, b) => b.second.amountCents - a.second.amountCents);
+  return {
+    kind: 'double_charge',
+    tone: 'warn',
+    title: repeats.length === 1
+      ? `${nameOf(top.second)} pode ter cobrado ${real(top.second.amountCents)} em dobro`
+      : `${real(extra)} em possíveis cobranças em dobro`,
+    why: repeats.length === 1
+      ? `Dois pagamentos iguais de ${real(top.second.amountCents)}, em ${spokenDate(top.first.date)} e ${spokenDate(top.second.date)}.`
+      : `${names(repeats.map((r) => r.second))} receberam dois pagamentos iguais em poucos dias.`,
+    todo: 'Confira com o fornecedor hoje e peça o estorno do segundo pagamento.',
+    amount: extra,
+    target: 'statement',
+    items: [],
+  };
+}
+
+const RANK: Record<ActionKind, number> = { cash_gap: 0, charge_overdue: 1, pay_overdue: 2, charge_soon: 3, pay_soon: 4, price_up: 5, expense_up: 6, fees: 7, double_charge: 4 };
 
 export function todayBoard(entries: readonly TodayEntry[], today: IsoDate, lowest: { date: IsoDate; balance: Cents }): TodayBoard {
   const month = monthOf(today);
@@ -262,6 +300,7 @@ export function todayBoard(entries: readonly TodayEntry[], today: IsoDate, lowes
     gap,
     overdueCharges(entries, today),
     ...payables(entries, today),
+    doubleCharges(entries, today),
     dueSoonCharges(entries, today),
     ...priceUps(entries, month),
     ...expenseSpikes(entries, month),

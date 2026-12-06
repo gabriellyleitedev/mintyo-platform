@@ -94,4 +94,30 @@ describe('todayBoard', () => {
     const b = todayBoard([caixa(1_000_000), custo('2026-08-05'), custo('2026-09-05'), custo('2026-10-05')], HOJE, SEM_APERTO);
     expect(b.verdict).toEqual({ tone: 'good', title: 'Seu caixa está bem', detail: 'Ele aguenta 7 meses sem vender nada.' });
   });
+
+  it('dois pagamentos iguais ao mesmo fornecedor em poucos dias: avisa de cobrança em dobro', () => {
+    const b = todayBoard([
+      caixa(),
+      e({ type: 'EXPENSE', date: '2026-11-10', amountCents: 124_000, contact: 'Fornecedor Alfa' }),
+      e({ type: 'EXPENSE', date: '2026-11-12', amountCents: 124_000, contact: 'Fornecedor Alfa' }),
+    ], HOJE, SEM_APERTO);
+
+    expect(b.actions.find((a) => a.kind === 'double_charge')).toMatchObject({
+      title: 'Fornecedor Alfa pode ter cobrado R$ 1.240 em dobro',
+      amount: 124_000,
+      todo: 'Confira com o fornecedor hoje e peça o estorno do segundo pagamento.',
+    });
+  });
+
+  it('mesmo valor em meses diferentes (conta fixa) ou valor pequeno não é cobrança em dobro', () => {
+    const b = todayBoard([
+      caixa(),
+      e({ type: 'EXPENSE', date: '2026-10-05', amountCents: 124_000, contact: 'Aluguel' }),
+      e({ type: 'EXPENSE', date: '2026-11-05', amountCents: 124_000, contact: 'Aluguel' }),
+      e({ type: 'EXPENSE', date: '2026-11-10', amountCents: 1_500, contact: 'Café' }),
+      e({ type: 'EXPENSE', date: '2026-11-11', amountCents: 1_500, contact: 'Café' }),
+    ], HOJE, SEM_APERTO);
+
+    expect(b.actions.some((a) => a.kind === 'double_charge')).toBe(false);
+  });
 });

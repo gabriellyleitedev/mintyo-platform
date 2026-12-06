@@ -235,6 +235,8 @@ function exemplos(hoje: DataISO): ItemTroca[] {
 
   por('EXPENSE', addDays(hoje, -3), 2865, 'Fornecedores', { status: 'PENDING', contactName: 'Gráfica Sol', description: 'Cartões e folders' });
   por('EXPENSE', hoje, 1200, 'Ferramentas', { status: 'PENDING' });
+  por('EXPENSE', addDays(hoje, -8), 1240, 'Fornecedores', { contactName: 'Distribuidora Norte' });
+  por('EXPENSE', addDays(hoje, -6), 1240, 'Fornecedores', { contactName: 'Distribuidora Norte' });
   por('INCOME', addDays(hoje, 3), 12500, 'Projetos', { contactName: 'Studio Arte', description: 'Site novo' });
   por('INCOME', addDays(hoje, -5), 7200, 'Consultoria', { status: 'PENDING', contactName: 'Clínica Sorriso' });
   por('INCOME', addDays(hoje, 12), 4300, 'Contratos mensais', { contactName: 'Escola Aprender' });
