@@ -7,7 +7,7 @@ const MARCA = 'mintyo:demo';
 export const SESSAO_DEMO: Sessao = {
   accessToken: '',
   expiresIn: 0,
-  user: { id: 'demonstracao', email: '', firstName: 'Ana', lastName: 'Souza' },
+  user: { id: 'demonstracao', email: '', firstName: 'Gabi', lastName: 'Leite' },
 };
 
 let ativa = false;
