@@ -16,6 +16,8 @@ import { desligarMicrofone, ligarMicrofone } from './nivel';
 import { somDesligar, somLigar } from './som';
 import { calar, dividirFala, falar, falarDisponivel, MicrofoneBloqueado, ouvir, ouvirDisponivel, temVozNatural, vozesProntas } from './voz';
 
+let avisouDoEdge = false;
+
 export type ModoVoz = 'parado' | 'acordando' | 'cumprimentando' | 'ouvindo' | 'pensando' | 'falando';
 
 export interface Mensagem {
@@ -463,6 +465,10 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
         }
         if (falarDisponivel()) await vozesProntas();
         vozDaConversa.current = temVozNatural() ? 'natural' : 'servidor';
+        if (!temVozNatural() && !avisouDoEdge) {
+          avisouDoEdge = true;
+          toast('Para a voz natural da Mintyo, abra no Microsoft Edge.');
+        }
         const oi = saudacao(nome);
         const vozDoOi = prepararFala(oi, sinal);
         prepararFillers(sinal);

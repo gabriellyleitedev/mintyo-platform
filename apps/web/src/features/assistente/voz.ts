@@ -58,7 +58,7 @@ function vozesBr(): SpeechSynthesisVoice[] {
 
 function melhorVoz(): SpeechSynthesisVoice | null {
   const vozes = vozesBr();
-  return vozes.find((v) => /natural/i.test(v.name) && /francisca|thalita/i.test(v.name)) ?? vozes.find((v) => /natural/i.test(v.name)) ?? vozes.find((v) => /google|maria|luciana/i.test(v.name)) ?? vozes[0] ?? null;
+  return vozes.find((v) => /natural/i.test(v.name) && /francisca|thalita/i.test(v.name)) ?? vozes.find((v) => /natural/i.test(v.name)) ?? null;
 }
 
 export function temVozNatural(): boolean {
