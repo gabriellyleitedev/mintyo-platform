@@ -79,7 +79,7 @@ export default function Grafico({ f }: { f: Forecast }) {
         ref={areaRef}
         role="img"
         aria-label={`Saldo previsto até ${dataCurta(f.until)}: o ponto mais baixo é ${formatarCentavos(f.lowest.balance)} em ${dataCurta(f.lowest.date)}`}
-        className="relative h-[240px] md:h-[280px] xl:h-[320px] ml-14 touch-pan-y cursor-crosshair"
+        className="relative h-[240px] md:h-[300px] xl:h-[340px] 2xl:h-[380px] ml-14 touch-pan-y cursor-crosshair"
         onPointerMove={(e) => e.pointerType === 'mouse' && escolherPeloPonteiro(e)}
         onPointerDown={escolherPeloPonteiro}
         onPointerLeave={() => setEscolhido(null)}

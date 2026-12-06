@@ -21,8 +21,8 @@ const atalho = (href: Rota): AtalhoDock => {
 
 const ATALHOS = [
     atalho(ROUTES.visaoGeral),
-    atalho(ROUTES.contas),
     atalho(ROUTES.evolucaoSaldo),
+    atalho(ROUTES.contas),
     atalho(ROUTES.resultado),
 ];
 

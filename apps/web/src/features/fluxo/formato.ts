@@ -13,3 +13,6 @@ export const mesCurtoDeData = (d: string) => MESES[Number(d.slice(5, 7)) - 1];
 
 /** "2026-10" -> "outubro" */
 export const mesExtensoDe = (m: string) => MESES_EXTENSO[Number(m.slice(5, 7)) - 1];
+
+/** "2026-03-06" -> "6 de março" */
+export const dataPorExtenso = (d: string) => `${Number(d.slice(8, 10))} de ${MESES_EXTENSO[Number(d.slice(5, 7)) - 1]}`;

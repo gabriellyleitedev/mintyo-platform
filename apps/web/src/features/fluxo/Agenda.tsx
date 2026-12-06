@@ -100,12 +100,13 @@ export function OQueVem({ f }: { f: Forecast }) {
             const entra = i.type === 'INCOME';
             return (
               <li key={chave(i)} className="py-2.5 flex items-center gap-3 min-w-0">
-                <div className="w-[76px] shrink-0">
+                <div className="hidden sm:block w-[76px] shrink-0">
                   <p className={`text-xs tabular-nums ${i.overdue ? 'text-red-400' : 'text-fg-muted'}`}>{dataComDia(i.date)}</p>
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-[13px] text-fg truncate">{i.category}</p>
                   <p className="text-[11px] text-fg-subtle flex items-center gap-1">
+                    <span className={`sm:hidden tabular-nums ${i.overdue ? 'text-red-400' : ''}`}>{dataComDia(i.date)} ·</span>
                     {i.overdue ? <span className="text-red-400">Atrasada</span>
                       : feito ? <span className="text-marca">Lançada agora</span>
                         : i.certainty === 'confirmed' ? 'Confirmado'
@@ -115,7 +116,7 @@ export function OQueVem({ f }: { f: Forecast }) {
                 <span className={`shrink-0 text-[13px] font-medium tabular-nums ${entra ? 'text-marca' : 'text-fg'}`}>
                   {entra ? '+' : '−'}{formatarCentavos(i.amount)}
                 </span>
-                <div className="shrink-0 w-[76px] flex justify-end">
+                <div className="shrink-0 sm:w-[76px] flex justify-end empty:hidden sm:empty:flex">
                   {feito ? (
                     <button type="button" onClick={() => desfazer(i)} className="text-xs font-medium text-fg-muted underline underline-offset-2 hover:text-fg">Desfazer</button>
                   ) : i.certainty === 'probable' ? (

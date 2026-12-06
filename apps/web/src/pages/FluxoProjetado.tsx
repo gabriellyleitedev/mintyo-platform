@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { CalendarClock, Plus } from 'lucide-react';
@@ -8,11 +8,10 @@ import GlowTopo from '@/components/ui/GlowTopo';
 import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
 import { PageHeaderDesktop, PageHeaderMobile } from '@/components/layout/PageHeader';
 import AbasCaixa from '@/features/caixa/AbasCaixa';
-import { useLayout } from '@/components/layout/contextoLayout';
 import { ROUTES } from '@/constants/navigation';
 import { Avisos, OQueVem } from '@/features/fluxo/Agenda';
 import Grafico from '@/features/fluxo/Grafico';
-import { CartoesLado, FaixaTopo } from '@/features/fluxo/Resumo';
+import { FaixaTopo } from '@/features/fluxo/Resumo';
 import { useFluxo } from '@/features/fluxo/useFluxo';
 import { BotaoFaleComMintyo } from '@/features/assistente/FaleComMintyo';
 import { containerVariants, itemVariants, revelarAoRolar } from '@/utils/animations';
@@ -79,21 +78,15 @@ function Fluxo({ f, horizonte, aoTrocarHorizonte, carregandoOutro }: { f: Foreca
         </div>
       </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
-        <div className="lg:col-span-3 min-w-0 order-2 lg:order-1">
-          <CartoesLado f={f} />
+      <motion.section {...revelarAoRolar(0)} aria-label="Gráfico do fluxo" data-assistente="forecast.chart" className="min-w-0 rounded-[28px] bg-card border border-line p-4 md:p-6">
+        <div className="flex flex-wrap items-center gap-2 md:gap-3">
+          <Pilulas opcoes={HORIZONTES} valor={horizonte} aoTrocar={aoTrocarHorizonte} rotulo="Até quando" alvo={(id) => `forecast.horizon-${id}`} />
+          <BotaoFaleComMintyo className="ml-auto" />
         </div>
-
-        <motion.section {...revelarAoRolar(0)} aria-label="Gráfico do fluxo" data-assistente="forecast.chart" className="lg:col-span-9 min-w-0 order-1 lg:order-2 rounded-[28px] bg-card border border-line p-4 md:p-6">
-          <div className="flex flex-wrap items-center gap-2 md:gap-3">
-            <Pilulas opcoes={HORIZONTES} valor={horizonte} aoTrocar={aoTrocarHorizonte} rotulo="Até quando" alvo={(id) => `forecast.horizon-${id}`} />
-            <BotaoFaleComMintyo className="ml-auto" />
-          </div>
-          <div className="mt-6">
-            <Grafico key={f.horizon} f={f} />
-          </div>
-        </motion.section>
-      </div>
+        <div className="mt-6">
+          <Grafico key={f.horizon} f={f} />
+        </div>
+      </motion.section>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 lg:gap-6">
         <div data-assistente="forecast.alerts" className="min-w-0"><Avisos f={f} /></div>
@@ -107,12 +100,6 @@ function Fluxo({ f, horizonte, aoTrocarHorizonte, carregandoOutro }: { f: Foreca
 const FluxoProjetado = () => {
   const [horizonte, setHorizonte] = useState<Horizon>(90);
   const consulta = useFluxo(horizonte);
-  const { setModoFoco } = useLayout();
-
-  useEffect(() => {
-    setModoFoco(true);
-    return () => setModoFoco(false);
-  }, [setModoFoco]);
 
   const f = consulta.data;
   let corpo;

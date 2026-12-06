@@ -26,10 +26,10 @@ const mesmoNome = (a: string | undefined, b: string) => a?.trim().toLocaleLowerC
 function Numero({ rotulo, valor, detalhe, tom, detalheAlerta = false }: { rotulo: string; valor: string; detalhe: string; tom: 'marca' | 'neutro' | 'alerta'; detalheAlerta?: boolean }) {
   const cor = tom === 'marca' ? 'text-marca' : tom === 'alerta' ? 'text-red-400' : 'text-fg';
   return (
-    <motion.div variants={itemVariants} className="rounded-[22px] bg-card border border-line p-4 md:p-5 min-w-0">
-      <p className="text-xs text-fg-subtle">{rotulo}</p>
-      <p className={`mt-1 text-xl md:text-2xl font-semibold tabular-nums truncate ${cor}`}>{valor}</p>
-      <p className={`mt-1 text-xs truncate ${detalheAlerta ? 'text-red-400' : 'text-fg-muted'}`}>{detalhe}</p>
+    <motion.div variants={itemVariants} className="rounded-[18px] md:rounded-[22px] bg-card border border-line p-3 md:p-5 min-w-0">
+      <p className="text-[11px] md:text-xs text-fg-subtle truncate">{rotulo}</p>
+      <p className={`mt-1 text-base sm:text-xl md:text-2xl font-semibold tabular-nums truncate ${cor}`}>{valor}</p>
+      <p className={`mt-1 text-[11px] md:text-xs truncate ${detalheAlerta ? 'text-red-400' : 'text-fg-muted'}`}>{detalhe}</p>
     </motion.div>
   );
 }
@@ -67,7 +67,7 @@ export default function Contas() {
       <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col gap-5 pb-10" initial="hidden" animate="visible" variants={containerVariants}>
         <PageHeaderDesktop titulo="Contas" subtitulo="O que falta receber e pagar, e de quem" modulo="geral" variants={itemVariants} />
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 max-w-5xl">
           <Numero
             rotulo="A receber"
             valor={formatarCentavos(receber.total)}
@@ -83,15 +83,15 @@ export default function Contas() {
             detalheAlerta={pagar.overdue.total > 0}
           />
           <Numero
-            rotulo="Se tudo for pago"
+            rotulo="Saldo previsto"
             valor={`${sobra >= 0 ? '+' : '−'}${formatarCentavos(Math.abs(sobra))}`}
-            detalhe={sobra >= 0 ? 'sobra no caixa' : 'falta no caixa'}
+            detalhe={sobra >= 0 ? 'sobra depois de tudo' : 'falta depois de tudo'}
             tom={sobra >= 0 ? 'neutro' : 'alerta'}
           />
         </div>
 
         <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-2">
-          <div role="tablist" aria-label="Contas" className="flex gap-1 rounded-full bg-fg/[0.04] border border-line p-1 overflow-x-auto no-scrollbar max-w-full">
+          <div role="tablist" aria-label="Contas" className="flex gap-0.5 sm:gap-1 rounded-full bg-fg/[0.04] border border-line p-1 overflow-x-auto no-scrollbar max-w-full">
             {ABAS.map((a) => (
               <button
                 key={a.id}
@@ -103,7 +103,7 @@ export default function Contas() {
                   setAba(a.id);
                   if (a.id === 'clientes' || a.id === 'fornecedores') setContato(null);
                 }}
-                className={`h-8 px-3.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
+                className={`h-9 sm:h-8 px-3 sm:px-3.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
                   aba === a.id ? 'bg-fg text-surface' : 'text-fg-muted hover:text-fg'
                 }`}
               >
@@ -125,7 +125,7 @@ export default function Contas() {
           )}
         </motion.div>
 
-        <motion.div variants={itemVariants} key={`${aba}-${contato ?? ''}`}>
+        <motion.div variants={itemVariants} key={`${aba}-${contato ?? ''}`} className="max-w-5xl">
           {aba === 'receber' && (
             <ListaContas lado={doContato.receivable} hoje={hoje} vazio={contato ? `Nada a receber de ${contato}.` : 'Nada a receber agora. Tudo em dia.'} />
           )}

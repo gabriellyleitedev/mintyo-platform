@@ -20,7 +20,7 @@ function Variacao({ valor, bomQuandoSobe, className = '' }: { valor: number | nu
   return (
     <span className={`inline-flex items-center gap-1 text-xs font-medium ${cor} ${className}`}>
       <Icone size={13} />
-      {r > 0 ? '+' : r < 0 ? '−' : ''}{porcentagem.format(Math.abs(r))}% vs mês anterior
+      {r > 0 ? '+' : r < 0 ? '−' : ''}{porcentagem.format(Math.abs(r))}% em relação ao mês passado
     </span>
   );
 }
@@ -47,11 +47,11 @@ function Cartoes({ r }: { r: MonthResult }) {
       <motion.section {...revelarAoRolar(0)} aria-label="Lucro do mês" className="relative overflow-hidden rounded-[22px] p-5 flex flex-col gap-3 sm:col-span-2 lg:col-span-1 cartao-invertido shadow-[0_16px_40px_-16px_var(--tema-sombra)]">
         <div className="relative flex items-start justify-between gap-3">
           <p className="text-sm font-medium opacity-60">{lucro ? 'Lucro do mês' : 'Prejuízo do mês'}</p>
-          <Seta alvo="resultado-dre" rotulo="Ver o demonstrativo" escuro />
+          <Seta alvo="resultado-dre" rotulo="Ver o resumo do mês" escuro />
         </div>
         <p className={`relative text-[32px] xl:text-[38px] leading-none font-semibold tracking-tight tabular-nums truncate ${lucro ? '' : 'text-red-500'}`}>{formatarCentavos(r.result)}</p>
         <p className="relative text-xs font-medium opacity-60">
-          {r.marginPercent === null ? 'Sem entradas neste mês' : `Margem de ${porcentagem.format(r.marginPercent)}% · de cada R$ 100, ${lucro ? `sobram R$ ${porcentagem.format(r.marginPercent)}` : 'nada sobra'}`}
+          {r.marginPercent === null ? 'Sem entradas neste mês' : `De cada R$ 100 que entram, ${lucro ? `sobram R$ ${porcentagem.format(r.marginPercent)}` : 'nada sobra'}`}
         </p>
       </motion.section>
 
@@ -125,36 +125,35 @@ function Secao({ titulo, secao, corBarra }: { titulo: string; secao: ResultSecti
   );
 }
 
-function Demonstrativo({ r, folhaRef, alturaMinima }: { r: MonthResult; folhaRef: Ref<HTMLElement>; alturaMinima: number }) {
+function Demonstrativo({ r, folhaRef }: { r: MonthResult; folhaRef: Ref<HTMLElement> }) {
   const lucro = r.result >= 0;
   return (
     // Folha que sobe por cima do resto, como a lista da tela de Lançamentos (useFolhaSobreposta)
     <section
       ref={folhaRef}
       id="resultado-dre"
-      aria-label="Demonstrativo do resultado"
-      style={{ minHeight: alturaMinima || undefined }}
+      aria-label="Resumo do mês"
       className="relative z-20 rounded-[28px] bg-card border border-line shadow-[0_-24px_48px_-12px_rgba(0,0,0,0.55)] scroll-mt-36 px-5 pb-5 pt-3 md:px-6 md:pb-6 flex flex-col gap-6 min-w-0"
     >
       {/* Alça, como num bottom sheet */}
       <div aria-hidden="true" className="self-center w-10 h-1 rounded-full bg-fg/15 -mb-2" />
       <div>
-        <h2 className="text-[15px] font-medium text-fg">Demonstrativo do mês</h2>
+        <h2 className="text-[15px] font-medium text-fg">Resumo do mês</h2>
         <p className="text-xs text-fg-subtle mt-0.5">Só o que já foi pago ou recebido.</p>
       </div>
       {/* Receitas e despesas lado a lado no computador, uma embaixo da outra no celular */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
         <Secao titulo="Receitas" secao={r.income} corBarra="bg-[#8ccf1d]" />
-        <Secao titulo="(−) Despesas" secao={r.expenses} corBarra="bg-fg/35" />
+        <Secao titulo="Gastos" secao={r.expenses} corBarra="bg-fg/35" />
       </div>
       <div className="border-t border-line pt-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
         <p className="text-xs text-fg-subtle">
           {r.investments > 0
             ? `Você também investiu ${formatarCentavos(r.investments)}. Investimento não é despesa, por isso fica fora do lucro.`
-            : 'Receitas menos despesas.'}
+            : 'O que entrou menos o que saiu.'}
         </p>
         <p className="flex items-baseline gap-3 shrink-0">
-          <span className="text-sm font-semibold text-fg">= {lucro ? 'Lucro' : 'Prejuízo'}</span>
+          <span className="text-sm font-semibold text-fg">{lucro ? 'Sobrou' : 'Faltou'}</span>
           <span className={`text-lg font-semibold tabular-nums ${lucro ? 'text-marca' : 'text-red-400'}`}>{formatarCentavos(r.result)}</span>
         </p>
       </div>
@@ -172,7 +171,7 @@ const TOM: Record<Insight['tone'], string> = {
 
 const TIPO: Record<Insight['kind'], { rotulo: string; Icone: typeof Lightbulb }> = {
   change: { rotulo: 'Lucro', Icone: TrendingUp },
-  'biggest-expense': { rotulo: 'Maior despesa', Icone: Receipt },
+  'biggest-expense': { rotulo: 'Maior gasto', Icone: Receipt },
   'best-day': { rotulo: 'Melhor dia', Icone: CalendarDays },
   'break-even': { rotulo: 'Para empatar', Icone: Target },
 };
@@ -214,10 +213,10 @@ function RaioX({ r }: { r: MonthResult }) {
 
 // Aba Análise: cartões no topo, o raio-x logo abaixo
 export default function Analise({ r }: { r: MonthResult }) {
-  const { topoRef, folhaRef, estiloTopo, veu, desfocado, alturaFolha } = useFolhaSobreposta();
+  const { topoRef, folhaRef, estiloTopo, veu, desfocado } = useFolhaSobreposta();
   return (
     <div className="flex flex-col gap-6">
-      {/* Tudo de cima trava no lugar e fica para trás, desfocado, quando o Demonstrativo sobe */}
+      {/* Tudo de cima trava no lugar e fica para trás, desfocado, quando o Resumo do mês sobe */}
       <div ref={topoRef} style={estiloTopo} className="z-0">
         {/* Véu que esconde o de trás conforme a folha sobe; o desfoque liga uma vez só */}
         <motion.div aria-hidden="true" style={{ opacity: veu }} className="pointer-events-none absolute inset-0 z-10 bg-surface rounded-[22px]" />
@@ -226,7 +225,7 @@ export default function Analise({ r }: { r: MonthResult }) {
           <RaioX r={r} />
         </div>
       </div>
-      <Demonstrativo r={r} folhaRef={folhaRef} alturaMinima={alturaFolha} />
+      <Demonstrativo r={r} folhaRef={folhaRef} />
     </div>
   );
 }

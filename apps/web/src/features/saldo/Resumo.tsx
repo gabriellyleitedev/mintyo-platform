@@ -58,7 +58,7 @@ export function CartoesTopo({ j }: { j: Journey }) {
   const { monthsCovered, next } = j.reserve;
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1">
       <CartaoTopo
         ordem={0}
         Icone={Wallet}
@@ -73,13 +73,13 @@ export function CartoesTopo({ j }: { j: Journey }) {
         fracao={(monthsCovered ?? 0) / 6}
         rotulo="Reserva"
         valor={monthsCovered === null ? '—' : <>{umaCasa.format(monthsCovered)} <span className="text-sm font-normal text-fg-muted">{monthsCovered >= 0.95 && monthsCovered < 1.05 ? 'mês' : 'meses'}</span></>}
-        detalhe={monthsCovered === null ? 'Aparece quando houver saídas' : next ? `Faltam ${formatarCentavos(next.missing)} para ${plural(next.months, 'mês', 'meses')}` : 'Reserva completa'}
+        detalhe={monthsCovered === null ? 'Aparece quando houver saídas' : next ? `Faltam ${formatarCentavos(next.missing)} para ${plural(next.months, 'mês', 'meses')}` : 'Reserva garantida'}
       />
       <CartaoTopo
         ordem={2}
         Icone={TrendingUp}
         fracao={atual.income > 0 ? atual.result / atual.income : 0}
-        rotulo="Resultado do mês"
+        rotulo="Sobrou no mês"
         valor={<span className={atual.result < 0 ? 'text-red-400' : ''}>{comSinal(atual.result)}</span>}
         detalhe={`${formatarCentavos(atual.income)} entraram em ${mesExtenso(atual.month).split(' ')[0]}`}
       />

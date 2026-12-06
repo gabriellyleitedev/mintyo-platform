@@ -54,15 +54,16 @@ function Nucleo({ b, nome }: { b: TodayBoard; nome: string }) {
 /** O número que vende: dinheiro que voltou para o caixa depois de a Mintyo cobrar */
 function Recuperado({ b }: { b: TodayBoard }) {
   const { month, count, charging } = b.recovered;
+  const vazio = month === 0 && charging === 0;
   return (
-    <motion.div variants={itemVariants} className="rounded-[22px] cartao-invertido p-5 flex items-center gap-4">
+    <motion.div variants={itemVariants} className={`rounded-[22px] cartao-invertido flex items-center gap-4 ${vazio ? 'p-3.5' : 'p-5'}`}>
       <span className="w-12 h-12 shrink-0 rounded-full bg-[#8ccf1d]/20 text-[#8ccf1d] flex items-center justify-center">
         <HandCoins size={22} />
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-xs opacity-60">Recuperado este mês</p>
-        <p className="text-2xl md:text-3xl font-semibold tabular-nums leading-tight">{formatarCentavos(month)}</p>
-        <p className="text-xs opacity-60 truncate">
+        <p className={`font-semibold tabular-nums leading-tight ${vazio ? 'text-xl' : 'text-2xl md:text-3xl'}`}>{formatarCentavos(month)}</p>
+        <p className="text-xs opacity-60">
           {count
             ? `${count} ${count === 1 ? 'cliente pagou' : 'clientes pagaram'} depois que a Mintyo cobrou`
             : 'Cobre um atrasado pela Mintyo e acompanhe aqui o que voltou'}
@@ -126,14 +127,14 @@ export default function Hoje() {
             {/* No celular tudo vira uma coluna só, com o que fazer agora logo depois da frase; no monitor são duas colunas */}
             <div className="max-lg:contents lg:col-span-5 lg:flex lg:flex-col lg:gap-6 min-w-0">
               <div className="max-lg:order-1"><Nucleo b={b} nome={nome} /></div>
-              {resumo && <div className="max-lg:order-4"><SaldoCard resumo={resumo} /></div>}
+              {resumo && <div className="max-lg:order-2"><SaldoCard resumo={resumo} /></div>}
               {resumo && <div className="max-lg:order-5"><ProximosDias resumo={resumo} /></div>}
               {resumo && <div className="max-lg:order-6"><ResumoDoMes resumo={resumo} hoje={hoje} /></div>}
               {resumo && <div className="max-lg:order-7"><MovimentacoesRecentes itens={resumo.ultimos} /></div>}
             </div>
             <div className="max-lg:contents lg:col-span-7 lg:flex lg:flex-col lg:gap-5 min-w-0">
-              <div className="max-lg:order-2"><Recuperado b={b} /></div>
-              <div className="max-lg:order-3"><Acoes b={b} /></div>
+              <div className="max-lg:order-3"><Recuperado b={b} /></div>
+              <div className="max-lg:order-4"><Acoes b={b} /></div>
             </div>
           </div>
         )}

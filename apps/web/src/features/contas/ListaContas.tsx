@@ -77,7 +77,7 @@ function LinhaConta({ c, hoje }: { c: Conta; hoje: string }) {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0 md:w-[300px]">
+      <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0 md:w-[230px]">
         {adiando ? (
           <label className="flex items-center gap-2 text-xs text-fg-muted">
             Nova data
@@ -95,8 +95,8 @@ function LinhaConta({ c, hoje }: { c: Conta; hoje: string }) {
             </button>
           </label>
         ) : (
-          <button type="button" onClick={() => setAdiando(true)} className="h-8 px-3 rounded-full border border-line text-xs font-medium text-fg-muted hover:text-fg inline-flex items-center gap-1.5">
-            <CalendarClock size={13} /> Adiar
+          <button type="button" onClick={() => setAdiando(true)} aria-label="Adiar o vencimento" title="Adiar o vencimento" className="h-9 sm:h-8 w-9 sm:w-8 rounded-full border border-line text-fg-muted hover:text-fg inline-flex items-center justify-center">
+            <CalendarClock size={14} />
           </button>
         )}
         {entrada && (
@@ -105,12 +105,12 @@ function LinhaConta({ c, hoje }: { c: Conta; hoje: string }) {
             onClick={() => void registrar(l.id)}
             target="_blank"
             rel="noopener noreferrer"
-            className="h-8 px-3 rounded-full border border-line text-xs font-medium text-fg-muted hover:text-fg inline-flex items-center gap-1.5"
+            className="h-9 sm:h-8 px-3 rounded-full border border-line text-xs font-medium text-fg-muted hover:text-fg inline-flex items-center gap-1.5"
           >
             <MessageCircle size={13} /> Cobrar
           </a>
         )}
-        <button type="button" onClick={concluir} className="h-8 px-3 rounded-full bg-brand text-brand-ink text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-brand-strong">
+        <button type="button" onClick={concluir} className="h-9 sm:h-8 px-3 rounded-full bg-brand text-brand-ink text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-brand-strong">
           <Check size={13} /> {entrada ? 'Recebi' : 'Paguei'}
         </button>
       </div>

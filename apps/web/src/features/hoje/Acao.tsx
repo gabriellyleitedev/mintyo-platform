@@ -33,14 +33,15 @@ function Conta({ i, hoje, receber }: { i: ActionItem; hoje: string; receber: boo
   };
 
   return (
-    <li className="flex items-center gap-2 py-2 border-t border-line first:border-t-0">
-      <div className="min-w-0 flex-1">
+    <li className="flex flex-wrap items-center gap-x-2 gap-y-1.5 py-2 border-t border-line first:border-t-0">
+      <div className="min-w-0 basis-full sm:basis-0 sm:flex-1">
         <p className="text-sm text-fg truncate">{i.name}</p>
         <p className="text-[11px] text-fg-subtle">
           {formatarCentavos(i.amount)} · {i.date < hoje ? 'venceu' : 'vence'} {dataISOParaBR(i.date)}
           {i.chargedOn && ` · cobrado em ${dataISOParaBR(i.chargedOn)}`}
         </p>
       </div>
+      <div className="flex items-center gap-2 sm:ml-0">
       {receber && (
         <a
           href={`https://wa.me/?text=${encodeURIComponent(mensagem())}`}
@@ -57,6 +58,7 @@ function Conta({ i, hoje, receber }: { i: ActionItem; hoje: string; receber: boo
           <Check size={13} /> {receber ? 'Recebi' : 'Paguei'}
         </button>
       )}
+      </div>
     </li>
   );
 }
@@ -82,9 +84,11 @@ export default function Acao({ a, hoje, ordem }: { a: TodayAction; hoje: string;
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
             <h3 className="text-[15px] font-semibold text-fg leading-snug">{a.title}</h3>
-            <span className="shrink-0 rounded-full bg-fg/[0.06] px-2.5 py-1 text-[11px] font-medium text-fg-muted tabular-nums whitespace-nowrap">
-              R$ {Math.round(a.amount / 100).toLocaleString('pt-BR')}
-            </span>
+            {!a.title.includes('R$') && (
+              <span className="shrink-0 rounded-full bg-fg/[0.06] px-2.5 py-1 text-[11px] font-medium text-fg-muted tabular-nums whitespace-nowrap">
+                R$ {Math.round(a.amount / 100).toLocaleString('pt-BR')}
+              </span>
+            )}
           </div>
           <p className="mt-1 text-sm text-fg-muted leading-relaxed">{a.why}</p>
           <p className="mt-2.5 flex gap-2 rounded-2xl bg-[#8ccf1d]/[0.08] border border-[#8ccf1d]/20 px-3 py-2 text-sm text-fg leading-relaxed">
