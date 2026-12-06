@@ -1,8 +1,8 @@
-import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CalendarClock, Check, MessageCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { chargeMessage, rescheduleProblem, type BillGroup, type BillSide } from '../../../../api/src/domain/bills';
+import CalendarPicker from '@/components/ui/CalendarPicker';
 import { useLancamentos } from '@/context/LancamentosContext';
 import { dataISOParaBR, dataLocalISO, diferencaEmDias } from '@/domain/datas';
 import { formatarCentavos } from '@/domain/dinheiro';
@@ -30,7 +30,6 @@ const inicial = (nome: string) => nome.trim().charAt(0).toLocaleUpperCase('pt-BR
 function LinhaConta({ c, hoje }: { c: Conta; hoje: string }) {
   const { atualizarLancamento } = useLancamentos();
   const registrar = useRegistrarCobranca();
-  const [adiando, setAdiando] = useState(false);
   const l = c.lancamento;
   const entrada = l.tipo === 'Entrada';
   const nome = l.contato || l.categoria;
@@ -45,7 +44,6 @@ function LinhaConta({ c, hoje }: { c: Conta; hoje: string }) {
   const adiar = (nova: string) => {
     const problema = rescheduleProblem(l.data, nova, hoje);
     if (problema) return void toast.error(problema);
-    setAdiando(false);
     atualizarLancamento({ ...l, data: nova, dataDisplay: dataISOParaBR(nova) });
     toastComDesfazer(`Vencimento mudou para ${dataISOParaBR(nova)}`, () => atualizarLancamento(l));
   };
@@ -77,27 +75,15 @@ function LinhaConta({ c, hoje }: { c: Conta; hoje: string }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0 md:w-[230px]">
-        {adiando ? (
-          <label className="flex items-center gap-2 text-xs text-fg-muted">
-            Nova data
-            <input
-              type="date"
-              autoFocus
-              min={hoje}
-              defaultValue={l.data < hoje ? hoje : l.data}
-              onChange={(e) => e.target.value && adiar(e.target.value)}
-              onKeyDown={(e) => e.key === 'Escape' && setAdiando(false)}
-              className="h-8 rounded-lg bg-fg/[0.05] border border-line px-2 text-xs text-fg outline-none focus:border-fg/25 [color-scheme:light_dark]"
-            />
-            <button type="button" onClick={() => setAdiando(false)} className="h-8 px-2 rounded-lg text-fg-subtle hover:text-fg">
-              Cancelar
-            </button>
-          </label>
-        ) : (
-          <button type="button" onClick={() => setAdiando(true)} aria-label="Adiar o vencimento" title="Adiar o vencimento" className="h-9 sm:h-8 w-9 sm:w-8 rounded-full border border-line text-fg-muted hover:text-fg inline-flex items-center justify-center">
-            <CalendarClock size={14} />
-          </button>
-        )}
+        <CalendarPicker
+          value={l.data < hoje ? hoje : l.data}
+          onChange={adiar}
+          customTrigger={
+            <span aria-label="Adiar o vencimento" title="Adiar o vencimento" className="h-9 sm:h-8 w-9 sm:w-8 rounded-full border border-line text-fg-muted hover:text-fg inline-flex items-center justify-center">
+              <CalendarClock size={14} />
+            </span>
+          }
+        />
         {entrada && (
           <a
             href={`https://wa.me/?text=${encodeURIComponent(mensagem())}`}

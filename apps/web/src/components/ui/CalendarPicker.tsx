@@ -10,6 +10,9 @@ const MESES = [
 ];
 const DIAS_SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
+const LARGURA = 300;
+const ALTURA = 400;
+
 const montarISO = (ano: number, mes0: number, dia: number) =>
   `${ano}-${String(mes0 + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
 
@@ -36,7 +39,11 @@ export default function CalendarPicker({ value, onChange, customTrigger }: Calen
     if (!r) return;
     setMes(mesSel - 1);
     setAno(anoSel);
-    setAncora({ top: r.bottom + 10, left: r.left + r.width / 2 });
+    const meio = r.left + r.width / 2;
+    setAncora({
+      top: Math.max(8, Math.min(r.bottom + 10, window.innerHeight - ALTURA - 8)),
+      left: Math.min(Math.max(meio, LARGURA / 2 + 8), window.innerWidth - LARGURA / 2 - 8),
+    });
   };
   const fechar = () => setAncora(null);
 
