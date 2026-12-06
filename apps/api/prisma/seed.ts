@@ -150,6 +150,20 @@ async function semear(prisma: PrismaClient, chave: keyof typeof SEED_USERS) {
     });
   }
 
+  // Clientes atrasados e contas a vencer: o painel Hoje tem o que sugerir
+  for (const [dias, nome, valor] of [[-12, 'Serviços', 4800], [-5, 'Vendas', 2400], [2, 'Serviços', 3200]] as const) {
+    lancamentos.push({
+      userId: usuario.id, type: 'INCOME', status: 'PENDING', date: somarDias(hoje, dias), amountCents: reais(valor),
+      paymentMethod: 'PIX', accountId: conta(), categoryId: await categoria('INCOME', nome),
+    });
+  }
+  for (const [dias, nome, valor] of [[1, 'Fornecedor', 1900], [4, 'Material', 650]] as const) {
+    lancamentos.push({
+      userId: usuario.id, type: 'EXPENSE', status: 'PENDING', date: somarDias(hoje, dias), amountCents: reais(valor),
+      paymentMethod: 'PIX', accountId: conta(), categoryId: await categoria('EXPENSE', nome),
+    });
+  }
+
   await prisma.transaction.createMany({ data: lancamentos });
   return lancamentos.length;
 }

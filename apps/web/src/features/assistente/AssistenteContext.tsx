@@ -471,7 +471,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     const nome = status.data?.name || preferencias.apelido;
     // Conversa nova começa sem os cards da conversa por texto
     setCartoes([]);
-    setTelaCheia(paginaRef.current === 'overview');
+    setTelaCheia(false);
     somLigar();
     void ligarMicrofone();
     // Acorda a API enquanto cumprimenta (a grátis dorme e leva alguns segundos)

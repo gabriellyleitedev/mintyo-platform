@@ -1,20 +1,20 @@
-import { lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { HandCoins, MessageCircle, Mic, PartyPopper } from 'lucide-react';
 import GlowTopo from '@/components/ui/GlowTopo';
 import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
 import { PageHeaderDesktop, PageHeaderMobile } from '@/components/layout/PageHeader';
-import { useTheme } from '@/context/ThemeContext';
 import { usePreferencias } from '@/context/PreferenciasContext';
 import { formatarCentavos } from '@/domain/dinheiro';
 import { useAssistente } from '@/features/assistente/AssistenteContext';
 import { CartaoRascunho } from '@/features/assistente/Presenca';
+import SaldoCard from '@/features/dashboard/SaldoCard';
+import { ProximosDias } from '@/features/dashboard/ProximosDias';
+import { MovimentacoesRecentes, ResumoDoMes } from '@/features/dashboard/ResumoCelular';
+import { useResumoFinanceiro } from '@/features/dashboard/useResumoFinanceiro';
+import { dataLocalISO } from '@/domain/datas';
 import Acao from '@/features/hoje/Acao';
 import { useHoje, type TodayBoard } from '@/features/hoje/useHoje';
 import { containerVariants, itemVariants } from '@/utils/animations';
-
-// O Three.js só carrega quando o núcleo aparece: não pesa o resto do app
-const NucleoMintyo = lazy(() => import('@/features/assistente/NucleoMintyo'));
 
 const COR = { good: 'text-marca', warn: 'text-amber-400', bad: 'text-red-400' } as const;
 
@@ -24,24 +24,13 @@ function saudacao(nome: string) {
   return nome ? `${oi}, ${nome}` : oi;
 }
 
-/** O rosto da Mintyo: o núcleo, o veredito do caixa numa frase e os botões para falar ou escrever */
+/** O veredito do caixa numa frase e os botões para falar ou escrever (a voz acende a Aura na tela inteira) */
 function Nucleo({ b, nome }: { b: TodayBoard; nome: string }) {
-  const { modo, ativarVoz, abrirChat, telaCheia } = useAssistente();
-  const { tema } = useTheme();
-  const imersivo = modo !== 'parado' && telaCheia;
+  const { modo, ativarVoz, abrirChat } = useAssistente();
 
   return (
     <motion.section variants={itemVariants} aria-label="Como está o seu caixa" className="relative flex flex-col items-center text-center lg:sticky lg:top-6">
-      <div className="relative w-[min(300px,70vw,38vh)] aspect-square -mb-2">
-        {!imersivo && (
-          <motion.div layoutId="nucleo-mintyo" className="absolute inset-0">
-            <Suspense fallback={null}>
-              <NucleoMintyo modo={modo} tema={tema === 'light' ? 'claro' : 'escuro'} />
-            </Suspense>
-          </motion.div>
-        )}
-      </div>
-      <p className="text-sm text-fg-subtle">{saudacao(nome)}</p>
+      <p className="mt-6 text-sm text-fg-subtle">{saudacao(nome)}</p>
       <h2 className={`mt-1 text-2xl md:text-[28px] font-semibold tracking-tight leading-tight ${COR[b.verdict.tone]}`}>{b.verdict.title}</h2>
       <p className="mt-2 max-w-sm text-sm text-fg-muted">{b.verdict.detail}</p>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
@@ -107,6 +96,8 @@ function Acoes({ b }: { b: TodayBoard }) {
 // Hoje: como está o caixa, quanto voltou depois de cobrar e o que fazer agora, com o porquê e o melhor a fazer
 export default function Hoje() {
   const consulta = useHoje();
+  const hoje = dataLocalISO();
+  const resumo = useResumoFinanceiro(hoje).data;
   const { preferencias } = usePreferencias();
   const { nomePessoa } = useAssistente();
   const nome = nomePessoa || preferencias.apelido;
@@ -115,19 +106,23 @@ export default function Hoje() {
   return (
     <div className="relative w-full">
       <GlowTopo />
-      <PageHeaderMobile titulo="Hoje" modulo="geral" />
-      <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col pb-10" initial="hidden" animate="visible" variants={containerVariants}>
-        <PageHeaderDesktop titulo="Hoje" modulo="geral" variants={itemVariants} />
+      <PageHeaderMobile titulo="Visão Geral" modulo="geral" />
+      <motion.div key={b ? "pronto" : "carregando"} className="relative w-full max-w-[1600px] mx-auto flex flex-col pb-10" initial="hidden" animate="visible" variants={containerVariants}>
+        <PageHeaderDesktop titulo="Visão Geral" modulo="geral" variants={itemVariants} />
         {!b ? (
           consulta.error ? <SemConexao mensagem={consulta.error.message} aoTentarDeNovo={() => void consulta.refetch()} /> : <Carregando />
         ) : (
           <div className="mt-2 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 flex flex-col gap-6 min-w-0">
               <Nucleo b={b} nome={nome} />
+              {resumo && <SaldoCard resumo={resumo} />}
+              {resumo && <ProximosDias resumo={resumo} />}
+              {resumo && <ResumoDoMes resumo={resumo} hoje={hoje} />}
             </div>
             <div className="lg:col-span-7 flex flex-col gap-5 min-w-0">
               <Recuperado b={b} />
               <Acoes b={b} />
+              {resumo && <MovimentacoesRecentes itens={resumo.ultimos} />}
             </div>
           </div>
         )}

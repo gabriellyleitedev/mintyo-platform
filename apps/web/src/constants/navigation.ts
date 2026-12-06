@@ -2,7 +2,7 @@ import { House, ReceiptText, TrendingUp, PieChart, Settings, type LucideIcon } f
 
 // Fonte única das rotas do app
 export const ROUTES = {
-  // Hoje: o veredito do caixa, o dinheiro recuperado e o que fazer agora
+  // Visão Geral: o veredito do caixa, o dinheiro recuperado e o que fazer agora
   visaoGeral: '/hoje',
   lancamento: '/movimentacoes',
   contas: '/contas',
@@ -50,7 +50,7 @@ export interface NavItem {
 
 // "Relatório de Movimentação" foi removido
 export const NAV_ITEMS: readonly NavItem[] = [
-  { name: 'Hoje', shortLabel: 'Hoje', href: ROUTES.visaoGeral, icon: House, section: 'Geral', sugestao: true, descricao: 'Como está o caixa e o que fazer agora' },
+  { name: 'Visão Geral', shortLabel: 'Geral', href: ROUTES.visaoGeral, icon: House, section: 'Geral', sugestao: true, descricao: 'Como está o caixa e o que fazer agora' },
   { name: 'Dinheiro', shortLabel: 'Dinheiro', href: ROUTES.evolucaoSaldo, tambem: [ROUTES.lancamento], icon: TrendingUp, section: 'Geral', sugestao: true, descricao: 'Como o saldo andou, o que vem e o extrato' },
   { name: 'Contas', shortLabel: 'Contas', href: ROUTES.contas, icon: ReceiptText, section: 'Geral', sugestao: true, descricao: 'Quem te deve e o que você deve' },
   { name: 'Lucro', shortLabel: 'Lucro', href: ROUTES.resultado, icon: PieChart, section: 'Geral', descricao: 'Quanto sobrou e o que mudou no mês' },
