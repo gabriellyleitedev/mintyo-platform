@@ -109,7 +109,7 @@ export class AssistantController {
     const { name, assistantName } = await this.assistant.profile(user.id);
     return {
       enabled: this.assistant.enabled,
-      voice: this.speech.enabled,
+      voice: this.assistant.enabled && this.speech.enabled,
       live: this.live.enabled,
       fillers: this.assistant.enabled ? FRASES_DE_ESPERA : [],
       name,
