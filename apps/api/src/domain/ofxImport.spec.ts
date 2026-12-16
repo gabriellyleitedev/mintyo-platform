@@ -65,9 +65,13 @@ describe('previewImport', () => {
 
 describe('accountWarning', () => {
   it('22. avisa quando o banco do extrato não combina com a conta', () => {
-    expect(accountWarning('0341', 'Nubank PJ')).toContain('Itaú');
-    expect(accountWarning('341', 'Itau pessoal')).toBeNull();
-    expect(accountWarning(null, 'Nubank PJ')).toBeNull();
-    expect(accountWarning('999', 'Nubank PJ')).toBeNull();
+    const aviso = (bankId: string | null, name: string, accountId: string | null = null, ofxAccountId: string | null = null) =>
+      accountWarning({ bankId, accountId }, { name, ofxAccountId });
+    expect(aviso('0341', 'Nubank PJ')).toContain('Itaú');
+    expect(aviso('341', 'Itau pessoal')).toBeNull();
+    expect(aviso(null, 'Nubank PJ')).toBeNull();
+    expect(aviso('999', 'Nubank PJ')).toBeNull();
+    expect(aviso('341', 'Itaú', '999-9', '12345-6')).toContain('outra conta');
+    expect(aviso('341', 'Itaú', '12345-6', '12345-6')).toBeNull();
   });
 });

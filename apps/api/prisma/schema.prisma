@@ -145,6 +145,8 @@ model Account {
   name           String
   normalizedName String
   kind           AccountKind @default(BANK)
+  // Número da conta no extrato importado, para avisar quando o arquivo é de outra
+  ofxAccountId   String?
   createdAt      DateTime    @default(now())
 
   user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)

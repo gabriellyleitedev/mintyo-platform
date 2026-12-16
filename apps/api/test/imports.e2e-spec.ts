@@ -22,7 +22,7 @@ let app: INestApplication<Server>;
 
 const movimento = (fitId: string, data: string, valor: string) => `<STMTTRN>\n<DTPOSTED>${data}\n<TRNAMT>${valor}\n<FITID>${fitId}\n<MEMO>Mov ${fitId}\n</STMTTRN>`;
 const base64 = (...movimentos: string[]) =>
-  Buffer.from(`<OFX>\n<BANKID>0341\n<BANKTRANLIST>\n${movimentos.join('\n')}\n</BANKTRANLIST>\n</OFX>`).toString('base64');
+  Buffer.from(`<OFX>\n<BANKID>0341\n<ACCTID>12345-6\n<BANKTRANLIST>\n${movimentos.join('\n')}\n</BANKTRANLIST>\n</OFX>`).toString('base64');
 const arquivo = base64(movimento('1', '20261203', '-10.00'), movimento('2', '20261204', '20.00'), movimento('3', '20261205', '-30.00'));
 
 async function criarUsuario({ id, email }: typeof ana) {
@@ -90,5 +90,80 @@ describe('Prévia do extrato (e2e)', () => {
     const semLogin = await carregarApp({ NODE_ENV: 'test', AUTH_MODE: 'jwt', JWT_SECRET: 'x'.repeat(32), CORS_ORIGINS: ORIGEM_LIBERADA });
     await request(semLogin.getHttpServer()).post(URL).send({ accountId: contaAna, file: arquivo }).expect(401);
     await semLogin.close();
+  });
+});
+
+describe('Gravação do extrato (e2e)', () => {
+  const gravar = (corpo: object) => request(app.getHttpServer()).post('/api/v1/imports/ofx').send(corpo);
+  const previa = async (file: string) => (await enviar({ accountId: contaAna, file }).expect(200)).body as OfxPreview;
+  const tudo = () => prisma.transaction.findMany({ where: { userId: ana.id }, orderBy: { id: 'asc' } });
+  const outro = base64(movimento('10', '20261110', '-11.00'), movimento('11', '20261111', '22.00'));
+
+  it('23. arquivo diferente do da prévia é recusado e nada entra', async () => {
+    const { fileHash } = await previa(arquivo);
+    const antes = await tudo();
+    await gravar({ accountId: contaAna, file: outro, fileHash }).expect(409);
+    expect(await tudo()).toEqual(antes);
+  });
+
+  it('16. erro no meio da gravação: nada entra', async () => {
+    const antes = await tudo();
+    const { fileHash } = await previa(outro);
+    await prisma.$executeRawUnsafe(`CREATE OR REPLACE FUNCTION falha_importacao() RETURNS trigger AS $$ BEGIN RAISE EXCEPTION 'falha de teste'; END $$ LANGUAGE plpgsql`);
+    await prisma.$executeRawUnsafe(`CREATE TRIGGER falha_importacao BEFORE UPDATE ON accounts FOR EACH ROW WHEN (OLD.id = '${contaAna}') EXECUTE FUNCTION falha_importacao()`);
+    try {
+      await gravar({ accountId: contaAna, file: outro, fileHash }).expect(500);
+    } finally {
+      await prisma.$executeRawUnsafe('DROP TRIGGER falha_importacao ON accounts');
+      await prisma.$executeRawUnsafe('DROP FUNCTION falha_importacao');
+    }
+    expect(await tudo()).toEqual(antes);
+  });
+
+  it('17 e 14. só acrescenta o que é novo, sem tocar no que já existia', async () => {
+    const antes = await tudo();
+    const { fileHash } = await previa(arquivo);
+    const resposta = await gravar({ accountId: contaAna, file: arquivo, fileHash }).expect(201);
+    expect(resposta.body).toEqual({ imported: 1 });
+    const depois = await tudo();
+    expect(depois.filter((t) => antes.some((a) => a.id === t.id))).toEqual(antes);
+    expect(depois.filter((t) => !antes.some((a) => a.id === t.id))).toMatchObject([{ type: 'INCOME', status: 'COMPLETED', amountCents: 2000n, description: 'Mov 2' }]);
+  });
+
+  it('8. importar o mesmo arquivo de novo não traz nada', async () => {
+    const { fileHash, items } = await previa(arquivo);
+    expect(items.map((i) => i.status)).toEqual(['imported', 'imported', 'possible_duplicate']);
+    expect((await gravar({ accountId: contaAna, file: arquivo, fileHash }).expect(201)).body).toEqual({ imported: 0 });
+  });
+
+  it('respeita o que a pessoa marcou e desmarcou', async () => {
+    const { fileHash, items } = await previa(arquivo);
+    const corpo = { accountId: contaAna, file: arquivo, fileHash, include: [items[2].externalId] };
+    expect((await gravar(corpo).expect(201)).body).toEqual({ imported: 1 });
+    const novo = await previa(outro);
+    const pulando = { accountId: contaAna, file: outro, fileHash: novo.fileHash, skip: [novo.items[0].externalId] };
+    expect((await gravar(pulando).expect(201)).body).toEqual({ imported: 1 });
+  });
+
+  it('10. duas confirmações ao mesmo tempo não duplicam', async () => {
+    const file = base64(movimento('20', '20260901', '-33.00'), movimento('21', '20260902', '-44.00'));
+    const { fileHash } = await previa(file);
+    const corpo = { accountId: contaAna, file, fileHash };
+    const respostas = await Promise.all([gravar(corpo), gravar(corpo)]);
+    expect(respostas.map((r) => r.status)).toEqual([201, 201]);
+    expect(respostas.reduce((t, r) => t + (r.body as { imported: number }).imported, 0)).toBe(2);
+  });
+
+  it('22. depois da primeira importação, extrato de outra conta do mesmo banco avisa', async () => {
+    const deOutra = Buffer.from(Buffer.from(arquivo, 'base64').toString().replace('12345-6', '999-9')).toString('base64');
+    expect((await previa(deOutra)).warning).toContain('outra conta');
+  });
+
+  it('24. salvar um lançamento noutra aba não apaga os importados', async () => {
+    const importados = () => prisma.transaction.count({ where: { userId: ana.id, externalId: { not: null }, deletedAt: null } });
+    const antes = await importados();
+    const manual = (await tudo()).find((t) => !t.externalId)!;
+    await request(app.getHttpServer()).patch(`/api/v1/transactions/${manual.id}`).send({ description: 'editado na outra aba' }).expect(200);
+    expect(await importados()).toBe(antes);
   });
 });

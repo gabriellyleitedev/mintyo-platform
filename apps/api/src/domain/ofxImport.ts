@@ -70,7 +70,13 @@ export function previewImport(movements: readonly OfxMovement[], existing: reado
 
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-export function accountWarning(bankId: string | null, accountName: string): string | null {
+export function accountWarning(
+  { bankId, accountId }: { bankId: string | null; accountId: string | null },
+  { name: accountName, ofxAccountId }: { name: string; ofxAccountId: string | null },
+): string | null {
+  if (accountId && ofxAccountId && accountId !== ofxAccountId) {
+    return `Esse extrato é de outra conta, diferente do que você já importou em “${accountName}”. Confira antes de importar.`;
+  }
   const bank = BANKS[(bankId ?? '').replace(/^0+/, '').padStart(3, '0')];
   if (!bank || plain(accountName).includes(plain(bank))) return null;
   return `Esse extrato é do banco ${bank}, mas a conta escolhida é “${accountName}”. Confira antes de importar.`;
