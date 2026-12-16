@@ -91,11 +91,12 @@ describe('Assistente (e2e)', () => {
     const prisma = app.get(PrismaService);
     const antes = await prisma.transaction.count({ where: { userId: GABI_ID } });
 
-    const saida = await tools.run(GABI_ID, { name: 'propose_transaction', args: { type: 'EXPENSE', amount: 120.5, category: '  Energia  ', date: '2026-12-10' } });
+    const futura = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+    const saida = await tools.run(GABI_ID, { name: 'propose_transaction', args: { type: 'EXPENSE', amount: 120.5, category: '  Energia  ', date: futura } });
 
     expect(saida.action).toMatchObject({
       type: 'confirm_transaction',
-      draft: { type: 'EXPENSE', amountCents: 12050, category: 'Energia', date: '2026-12-10', status: 'PENDING' },
+      draft: { type: 'EXPENSE', amountCents: 12050, category: 'Energia', date: futura, status: 'PENDING' },
     });
     expect(await prisma.transaction.count({ where: { userId: GABI_ID } })).toBe(antes);
   });
