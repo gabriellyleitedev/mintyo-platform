@@ -98,3 +98,23 @@ describe('Banco de dados: valor do lançamento', () => {
     );
   });
 });
+
+describe('Banco de dados: o mesmo movimento do extrato não entra duas vezes', () => {
+  it('recusa o mesmo externalId na mesma conta, mesmo com o primeiro excluído', async () => {
+    await prisma.transaction.create({ data: lancamento({ externalId: 'ofx-1', deletedAt: new Date() }) });
+    await expect(prisma.transaction.create({ data: lancamento({ externalId: 'ofx-1' }) })).rejects.toMatchObject({ code: 'P2002' });
+  });
+
+  it('o mesmo externalId vale em outra conta e em outro usuário', async () => {
+    const outra = await prisma.account.create({ data: { userId: ana.id, name: 'Itaú', normalizedName: 'itau' } });
+    await expect(prisma.transaction.create({ data: lancamento({ externalId: 'ofx-1', accountId: outra.id }) })).resolves.toBeTruthy();
+    await expect(
+      prisma.transaction.create({ data: lancamento({ externalId: 'ofx-1', userId: bruno.id, accountId: doBruno.contaId, categoryId: doBruno.categoriaId }) }),
+    ).resolves.toBeTruthy();
+  });
+
+  it('lançamentos manuais, sem externalId, podem ser iguais', async () => {
+    await prisma.transaction.create({ data: lancamento() });
+    await expect(prisma.transaction.create({ data: lancamento() })).resolves.toBeTruthy();
+  });
+});

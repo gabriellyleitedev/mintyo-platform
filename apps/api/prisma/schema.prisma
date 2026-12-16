@@ -207,6 +207,8 @@ model Transaction {
   deletedAt     DateTime?
   // Quando virou pago/recebido: mede o dinheiro recuperado depois de uma cobrança
   completedAt   DateTime?
+  // Identifica o movimento do extrato: o mesmo não entra duas vezes na mesma conta
+  externalId    String?
 
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   account  Account  @relation(fields: [accountId, userId], references: [id, userId], onDelete: Restrict)
@@ -215,6 +217,7 @@ model Transaction {
   charges  Charge[]
 
   @@unique([id, userId])
+  @@unique([userId, accountId, externalId])
   @@index([userId, date])
   @@index([userId, status, date])
   @@map("transactions")
