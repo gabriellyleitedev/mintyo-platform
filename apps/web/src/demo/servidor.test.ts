@@ -51,6 +51,18 @@ describe('servidor da demonstração', () => {
     expect(api<Category[]>('/categories')).toEqual([]);
   });
 
+  it('importa o extrato uma vez só', () => {
+    const api = criarServidorDemo(HOJE);
+    const antes = total(api);
+    const { id: accountId } = api<Account>('/accounts', { method: 'POST', body: { name: 'Itaú' } });
+    const file = btoa(`<OFX><STMTTRN><DTPOSTED>${HOJE.replaceAll('-', '')}<TRNAMT>-12.34<MEMO>Tarifa</STMTTRN></OFX>`);
+    const envio = { accountId, file, fileHash: 'x', skip: [], include: [] };
+
+    expect(api<{ imported: number }>('/imports/ofx', { method: 'POST', body: envio })).toEqual({ imported: 1 });
+    expect(api<{ imported: number }>('/imports/ofx', { method: 'POST', body: envio })).toEqual({ imported: 0 });
+    expect(total(api)).toBe(antes + 1);
+  });
+
   it('apagar todos esvazia bancos e categorias; outra demonstração começa cheia', () => {
     const api = criarServidorDemo(HOJE);
     api('/transactions', { method: 'PUT', body: { items: [] } });

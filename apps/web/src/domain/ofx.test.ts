@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lerOfx, novosDaImportacao } from './ofx';
+import { lerOfx } from './ofx';
 
 const SGML = `OFXHEADER:100
 DATA:OFXSGML
@@ -42,29 +42,5 @@ describe('lerOfx', () => {
 
   it('arquivo que não é OFX não traz nada', () => {
     expect(lerOfx('qualquer coisa')).toEqual([]);
-  });
-});
-
-describe('novosDaImportacao', () => {
-  const movimentos = lerOfx(SGML);
-
-  it('vira entrada e saída já pagas na conta escolhida', () => {
-    const novos = novosDaImportacao(movimentos, [], 'Itaú');
-    expect(novos).toMatchObject([
-      { tipo: 'Saída', valor: 1240.5, status: 'Pago', metodo: 'Pix', conta: 'Itaú', data: '2026-12-03', categoria: 'Outros' },
-      { tipo: 'Entrada', valor: 7200, status: 'Pago', metodo: 'Débito', conta: 'Itaú', descricao: 'Clínica Sorriso' },
-    ]);
-  });
-
-  it('importar de novo o mesmo arquivo não repete nada', () => {
-    const primeira = novosDaImportacao(movimentos, [], 'Itaú');
-    expect(novosDaImportacao(movimentos, primeira, 'Itaú')).toEqual([]);
-  });
-
-  it('dois pagamentos iguais no arquivo entram os dois, e só o que falta se já existir um', () => {
-    const dobro = [movimentos[0], movimentos[0]];
-    expect(novosDaImportacao(dobro, [], 'Itaú')).toHaveLength(2);
-    const um = novosDaImportacao([movimentos[0]], [], 'Itaú');
-    expect(novosDaImportacao(dobro, um, 'Itaú')).toHaveLength(1);
   });
 });

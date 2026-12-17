@@ -8,6 +8,7 @@ import { balanceAt, balanceSeries, pendingByUrgency, periodTotals, weekSummary }
 import { ApiError, type RequestOptions } from '@/api/client';
 import type { Account, AccountKind, AiCenter, Category, Contact, Forecast, JourneyResponse, MonthResult, Overview, Transaction, TransactionInput, TransactionPage, TransactionType } from '@/api/types';
 import { dataLocalISO, type DataISO } from '@/domain/datas';
+import { decodificarOfx, lerOfx } from '@/domain/ofx';
 import { compararIdsDesc, novoIdLancamento } from '@/utils/id';
 
 interface ItemTroca extends Omit<TransactionInput, 'accountId' | 'categoryId' | 'contactId'> {
@@ -27,6 +28,7 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
   let contatos: Contact[] = [];
   let lancamentos: Transaction[] = [];
   const apagados = new Map<string, Transaction>();
+  const importados = new Set<string>();
   const cobrancas = new Map<string, DataISO>();
   const pagoEm = new Map<string, DataISO>();
 
@@ -120,6 +122,42 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
     .slice(0, 2)
     .forEach((l) => cobrancas.set(l.id, addDays(l.date, -3)));
 
+  const previaExtrato = ({ accountId, file }: { accountId: string; file: string }) => {
+    const movimentos = lerOfx(decodificarOfx(Uint8Array.from(atob(file), (c) => c.charCodeAt(0)).buffer));
+    if (!movimentos.length) throw new ApiError(400, 'Não encontrei movimentos nesse arquivo. Baixe o extrato do banco em formato OFX.');
+    const usados = new Set<string>();
+    const items = movimentos.map((m, i) => {
+      const item = {
+        externalId: `${accountId}|${m.data}|${m.valorCentavos}|${m.descricao}|${i}`,
+        date: m.data,
+        type: (m.valorCentavos > 0 ? 'INCOME' : 'EXPENSE') as TransactionType,
+        amountCents: Math.abs(m.valorCentavos),
+        description: m.descricao,
+      };
+      if (importados.has(item.externalId)) return { ...item, status: 'imported' as const, matchId: null };
+      const igual = lancamentos.find((l) => !usados.has(l.id) && l.type === item.type && l.amountCents === item.amountCents && l.date === item.date);
+      if (!igual) return { ...item, status: 'new' as const, matchId: null };
+      usados.add(igual.id);
+      return { ...item, status: 'possible_duplicate' as const, matchId: igual.id };
+    });
+    return { fileHash: file.slice(-64), warning: null, ignored: 0, items };
+  };
+
+  const importarExtrato = ({ accountId, file, skip, include }: { accountId: string; file: string; skip: string[]; include: string[] }) => {
+    const escolhidos = previaExtrato({ accountId, file }).items.filter((i) =>
+      i.status === 'new' ? !skip.includes(i.externalId) : include.includes(i.externalId),
+    );
+    for (const i of escolhidos) {
+      const dados: TransactionInput = {
+        type: i.type, status: 'COMPLETED', amountCents: i.amountCents, date: i.date, paymentMethod: 'PIX',
+        accountId, categoryId: categoria(i.type, 'Outros').id, description: i.description,
+      };
+      lancamentos.push(montarPorId(novoIdLancamento(), dados));
+      importados.add(i.externalId);
+    }
+    return { imported: escolhidos.length };
+  };
+
   const rotear = (path: string, { method = 'GET', body, query = {} }: RequestOptions): unknown => {
     const [, recurso, id, acao] = path.split('/');
     const rota = `${method} /${recurso}`;
@@ -142,6 +180,9 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
     if (rota === 'POST /accounts') {
       const { name, kind } = body as { name: string; kind?: AccountKind };
       return conta(name, kind);
+    }
+    if (rota === 'POST /imports') {
+      return acao === 'preview' ? previaExtrato(body as Parameters<typeof previaExtrato>[0]) : importarExtrato(body as Parameters<typeof importarExtrato>[0]);
     }
     if (rota === 'POST /categories' && id === 'rename') {
       const { type, from, to, ids } = body as { type: TransactionType; from: string; to: string; ids?: string[] };

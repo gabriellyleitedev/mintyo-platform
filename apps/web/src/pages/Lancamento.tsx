@@ -7,6 +7,7 @@ import CardLancamento from '@/features/lancamentos/CardLancamento';
 import FormularioRapido from '@/features/lancamentos/FormularioRapido';
 import { useTopoTravado } from '@/features/lancamentos/useTopoTravado';
 import TecladoLancamento from '@/features/lancamentos/TecladoLancamento';
+import ImportarExtrato from '@/features/lancamentos/ImportarExtrato';
 import SucessoLancamento from '@/features/lancamentos/SucessoLancamento';
 import GlowTopo from '@/components/ui/GlowTopo';
 import Modal from '@/components/ui/Modal';
@@ -228,6 +229,7 @@ const Lancamento = () => {
                             </span>
                         )}
 
+                        <ImportarExtrato />
                     </div>
 
                     {listaGeral.length > 0 && (
