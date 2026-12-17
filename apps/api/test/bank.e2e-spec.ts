@@ -1,0 +1,86 @@
+import { randomUUID } from 'node:crypto';
+import type { Server } from 'node:http';
+import type { INestApplication } from '@nestjs/common';
+import { PrismaPg } from '@prisma/adapter-pg';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { PrismaClient } from '../src/generated/prisma/client.js';
+import { ORIGEM_LIBERADA, carregarApp } from './support/app.js';
+
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) });
+const sufixo = randomUUID().slice(0, 8);
+const dona = { id: randomUUID(), email: `banco-a-${sufixo}@teste.dev` };
+const outra = { id: randomUUID(), email: `banco-b-${sufixo}@teste.dev` };
+const item = randomUUID();
+let app: INestApplication<Server>;
+let usuario = dona.id;
+const http = () => request(app.getHttpServer());
+
+const contas = [{ id: 'conta-itau', type: 'BANK', subtype: 'CHECKING_ACCOUNT', name: 'itau', balance: 100.5, itemId: item }, { id: 'cartao', type: 'CREDIT', subtype: 'CREDIT_CARD', name: 'platinum', balance: 10, itemId: item }];
+const movimentos = [
+  { id: 't1', description: 'Mercado', amount: -50, date: '2026-12-10T00:00:00.000Z', type: 'DEBIT', status: 'POSTED', currencyCode: 'BRL', operationType: 'PIX' },
+  { id: 't2', description: 'Resgate', amount: 200, date: '2026-12-11T00:00:00.000Z', type: 'CREDIT', status: 'POSTED', currencyCode: 'BRL', operationType: 'RESGATE_APLIC_FINANCEIRA' },
+];
+const json = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body)));
+
+beforeAll(async () => {
+  vi.stubGlobal('fetch', (url: string) => {
+    if (url.endsWith('/auth')) return json({ apiKey: 'chave' });
+    if (url.includes('/accounts?')) return json({ results: contas });
+    return json({ results: movimentos, next: null });
+  });
+  for (const { id, email } of [dona, outra]) await prisma.user.create({ data: { id, email, passwordHash: '!', firstName: 'Teste', lastName: 'Banco' } });
+  app = await carregarApp({
+    NODE_ENV: 'test', AUTH_MODE: 'dev', DEV_USER_ID: dona.id, CORS_ORIGINS: ORIGEM_LIBERADA,
+    PLUGGY_CLIENT_ID: 'i'.repeat(24), PLUGGY_CLIENT_SECRET: 's'.repeat(24), PLUGGY_ITEM_IDS: item, PLUGGY_OWNER_EMAIL: dona.email,
+  });
+});
+
+afterAll(async () => {
+  vi.unstubAllGlobals();
+  await app?.close();
+  await prisma.user.deleteMany({ where: { id: { in: [dona.id, outra.id] } } });
+  await prisma.$disconnect();
+});
+
+describe('Banco pela Pluggy', () => {
+  it('a prévia mostra o que entraria e não grava nada', async () => {
+    const r = await http().post('/api/v1/bank/preview').expect(200);
+    expect((r.body as { accounts: unknown[] }).accounts).toEqual([{ name: 'Itaú', isNew: true, balanceCents: 10050, newEntries: 2, alreadyImported: 0, openingCents: 4950 }]);
+    expect(await prisma.transaction.count({ where: { userId: dona.id } })).toBe(0);
+  });
+
+  it('sincroniza: cria a conta, o saldo inicial e marca o resgate como transferência', async () => {
+    expect((await http().post('/api/v1/bank/sync').expect(200)).body).toEqual({ imported: 3 });
+    const rows = await prisma.transaction.findMany({ where: { userId: dona.id }, orderBy: { date: 'asc' } });
+    expect(rows.map((t) => [t.externalId, t.type, Number(t.amountCents), t.transfer])).toEqual([
+      ['pluggy:conta-itau:abertura', 'EXPENSE', 4950, true],
+      ['pluggy:t1', 'EXPENSE', 5000, false],
+      ['pluggy:t2', 'INCOME', 20000, true],
+    ]);
+    const saldo = rows.reduce((s, t) => s + (t.type === 'INCOME' ? 1 : -1) * Number(t.amountCents), 0);
+    expect(saldo).toBe(10050);
+  });
+
+  it('sincronizar de novo não duplica nem recria o saldo inicial', async () => {
+    expect((await http().post('/api/v1/bank/sync').expect(200)).body).toEqual({ imported: 0 });
+    expect(await prisma.transaction.count({ where: { userId: dona.id } })).toBe(3);
+    const r = await http().post('/api/v1/bank/preview').expect(200);
+    expect((r.body as { accounts: unknown[] }).accounts[0]).toMatchObject({ isNew: false, newEntries: 0, alreadyImported: 2, openingCents: null });
+  });
+
+  it('o cartão de crédito ainda não entra', async () => {
+    expect(await prisma.account.count({ where: { userId: dona.id } })).toBe(1);
+  });
+
+  it('outra conta não enxerga nem usa o banco da dona', async () => {
+    usuario = outra.id;
+    await prisma.$disconnect();
+    await app.close();
+    app = await carregarApp({ NODE_ENV: 'test', AUTH_MODE: 'dev', DEV_USER_ID: usuario, CORS_ORIGINS: ORIGEM_LIBERADA });
+    expect((await http().get('/api/v1/bank/status').expect(200)).body).toEqual({ connected: false });
+    await http().post('/api/v1/bank/preview').expect(404);
+    await http().post('/api/v1/bank/sync').expect(404);
+    expect(await new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) }).transaction.count({ where: { userId: outra.id } })).toBe(0);
+  });
+});

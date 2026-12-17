@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { openingEntry, planBankAccount, type PluggyTransaction } from './pluggy.js';
+import { bankName, openingEntry, planBankAccount, type PluggyTransaction } from './pluggy.js';
 
 const tx = (over: Partial<PluggyTransaction>): PluggyTransaction => ({
   id: 'a', description: ' Mercado ', amount: -50.25, date: '2026-12-10T00:00:00.000Z', type: 'DEBIT', status: 'POSTED', currencyCode: 'BRL', operationType: 'OUTROS', ...over,
@@ -49,5 +49,13 @@ describe('openingEntry', () => {
   it('ignora o pendente na conta e aceita saldo inicial negativo', () => {
     const comPendente = [...plano, ...planBankAccount([tx({ id: 'p', amount: -999, status: 'PENDING' })])];
     expect(openingEntry('conta', -70, comPendente)).toMatchObject({ type: 'EXPENSE', amountCents: 1000 });
+  });
+});
+
+describe('bankName', () => {
+  it('chama o banco pelo nome que a pessoa conhece', () => {
+    expect(bankName('itau')).toBe('Itaú');
+    expect(bankName('Nu Pagamentos S.A. - Instituição de Pagamento')).toBe('Nubank');
+    expect(bankName('Banco Qualquer')).toBe('Banco Qualquer');
   });
 });

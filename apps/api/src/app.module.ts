@@ -5,6 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module.js';
 import { validateEnv, type Env } from './config/env.js';
 import { AssistantModule } from './modules/assistant/assistant.module.js';
+import { BankModule } from './modules/bank/bank.module.js';
 import { ImportsModule } from './modules/imports/imports.module.js';
 import { WhatsappModule } from './modules/whatsapp/whatsapp.module.js';
 import { AccountsModule } from './modules/accounts/accounts.module.js';
@@ -41,6 +42,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     AssistantModule,
     WhatsappModule,
     ImportsModule,
+    BankModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

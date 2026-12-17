@@ -70,3 +70,11 @@ export function openingEntry(accountId: string, balance: number, entries: readon
     transfer: true,
   };
 }
+
+/** A Pluggy devolve o nome do titular ou da instituição; a pessoa conhece pelo nome do banco */
+export function bankName(raw: string): string {
+  const text = raw.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  if (text.includes('itau')) return 'Itaú';
+  if (text.includes('nubank') || text.includes('nu pagamentos')) return 'Nubank';
+  return raw.trim().slice(0, 40);
+}
