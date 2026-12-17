@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
@@ -27,6 +28,8 @@ interface PageHeaderDesktopProps extends PageHeaderProps {
     fixo?: boolean;
     subtitulo?: string;
     tituloNoCorpo?: boolean;
+    abas?: ReactNode;
+    subir?: boolean;
 }
 
 const MOLA = { type: "spring", stiffness: 400, damping: 36 } as const;
@@ -210,7 +213,7 @@ function MenuDaPagina({ posicao, onFechar }: { posicao: { top: number; left: num
     );
 }
 
-export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, modulo, variants, fixo = false, subtitulo, tituloNoCorpo = false }: PageHeaderDesktopProps) {
+export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, modulo, variants, fixo = true, subtitulo, tituloNoCorpo = false, abas, subir = false }: PageHeaderDesktopProps) {
     const layout = useLayoutOpcional();
     const sentinelaRef = useRef<HTMLDivElement>(null);
     const [rolou, setRolou] = useState(false);
@@ -223,17 +226,18 @@ export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, m
     }, [fixo]);
 
     const classeFixo = fixo
-        ? `md:sticky md:top-0 z-40 md:!w-auto md:-mx-8 md:px-8 xl:-mx-10 xl:px-10 border-b transition-[background-color,border-color] duration-300 ${rolou ? "bg-surface/75 backdrop-blur-xl backdrop-saturate-150 border-line" : "border-transparent"}`
+        ? `md:sticky md:top-0 z-40 md:!w-auto md:-mx-8 md:px-8 xl:-mx-10 xl:px-10 transition-[background-color] duration-300 ${abas ? "md:mb-5" : ""} ${rolou ? "bg-surface/75 backdrop-blur-xl backdrop-saturate-150" : ""}`
         : "";
 
     return (
         <>
         {fixo && <div ref={sentinelaRef} aria-hidden="true" className="hidden md:block h-px -mb-px" />}
-        <motion.header className={`relative hidden md:flex items-center justify-between w-full h-14 gap-4 shrink-0 mt-2 ${classeFixo} ${fixo ? `md:mt-0 ${subtitulo ? "md:h-[88px]" : "md:h-[72px]"}` : ""}`} variants={variants}>
+        <motion.header className={`relative hidden md:flex items-center justify-between w-full h-14 gap-4 shrink-0 mt-2 ${classeFixo} ${fixo ? `${subir ? "md:-mt-3" : "md:mt-0"} ${subtitulo ? "md:h-[88px]" : "md:h-[72px]"}` : ""}`} variants={variants}>
             <AnimatePresence>
                 {layout?.modoFoco && <NavTopo aoBuscar={layout.abrirBusca} aoMostrarMenu={() => layout.setModoFoco(false)} esperarBolinhas={layout.bolinhasVoando} />}
             </AnimatePresence>
-            <div className={`min-w-0 ${tituloNoCorpo ? "invisible" : layout?.modoFoco ? "hidden xl:block" : ""}`}>
+            {abas && <div className="min-w-0">{abas}</div>}
+            <div className={`min-w-0 ${abas ? "hidden" : tituloNoCorpo ? "invisible" : layout?.modoFoco ? "hidden xl:block" : ""}`}>
                 <h1 className={`text-fg font-light text-[28px] tracking-[-0.02em] leading-[1.2] truncate ${subtitulo ? "" : "pb-1 -mt-1"}`}>{titulo}</h1>
                 {subtitulo && <p className="mt-0.5 text-sm text-fg-muted truncate">{subtitulo}</p>}
             </div>
@@ -255,6 +259,7 @@ export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, m
                 <ThemeToggle />
                 <NotificationBell modulo={modulo} />
             </div>
+            {fixo && <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-fg/15 to-transparent" />}
         </motion.header>
         </>
     );

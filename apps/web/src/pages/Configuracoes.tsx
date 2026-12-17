@@ -53,7 +53,7 @@ export default function Configuracoes() {
 
             <PageHeaderMobile titulo="Configurações" modulo="geral" />
 
-            <motion.div className="relative w-full max-w-[1200px] mx-auto flex flex-col" initial="hidden" animate="visible" variants={containerVariants}>
+            <motion.div className="relative w-full max-w-[1360px] mx-auto flex flex-col" initial="hidden" animate="visible" variants={containerVariants}>
                 <PageHeaderDesktop titulo="Configurações" modulo="geral" variants={itemVariants} fixo subtitulo={AVISO_SALVO} />
 
                 <motion.p variants={itemVariants} className="md:hidden mt-1 mb-5 text-sm text-fg-muted">
@@ -87,7 +87,7 @@ export default function Configuracoes() {
                         })}
                     </motion.nav>
 
-                    <div className="flex flex-col gap-5 md:gap-6 max-w-3xl w-full pb-10">
+                    <div className="flex flex-col gap-5 md:gap-6 max-w-4xl w-full pb-10">
                         <SecaoPerfil />
                         <SecaoNegocio />
                         <SecaoMemoria />

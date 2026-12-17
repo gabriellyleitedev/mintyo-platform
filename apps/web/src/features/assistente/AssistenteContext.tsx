@@ -86,7 +86,7 @@ const CONFIRMA = /^(sim|confirm[ao]|pode (lan[cç]ar|salvar|confirmar)|isso( mes
 const MAX_MENSAGENS = 20;
 
 function saudacao(nome: string) {
-  const oi = nome ? `Oi, ${nome}.` : 'Oi.';
+  const oi = nome ? `Oi, ${nome}!` : 'Oi!';
   const frases = ['Como posso te ajudar?', 'Precisa de alguma coisa?', 'Estou aqui, pode falar.'];
   return `${oi} ${frases[Math.floor(Math.random() * frases.length)]}`;
 }

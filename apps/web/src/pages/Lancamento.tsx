@@ -159,6 +159,8 @@ const Lancamento = () => {
                     placeholder="Buscar no extrato..."
                     modulo="lancamentos"
                     variants={itemVariants}
+                    fixo={false}
+                    abas={<AbasCaixa noCabecalho />}
                 />
                 <AbasCaixa />
 

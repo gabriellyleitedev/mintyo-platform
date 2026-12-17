@@ -9,9 +9,9 @@ const ABAS = [
   { rota: ROUTES.lancamento, rotulo: 'Extrato' },
 ] as const;
 
-export default function AbasCaixa() {
+export default function AbasCaixa({ noCabecalho = false }: { noCabecalho?: boolean }) {
   return (
-    <motion.nav variants={itemVariants} aria-label="Dinheiro" className="relative z-10 flex mt-1 mb-4 md:mb-5">
+    <motion.nav variants={itemVariants} aria-label="Dinheiro" className={noCabecalho ? "hidden md:flex" : "relative z-10 flex mt-1 mb-4 md:hidden"}>
       <div className="flex gap-1 rounded-full bg-fg/[0.04] border border-line p-1">
         {ABAS.map((a) => (
           <NavLink

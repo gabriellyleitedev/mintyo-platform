@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { AlertTriangle, ArrowRight, Check, Lightbulb, MessageCircle, TrendingDown } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { chargeMessage } from '../../../../api/src/domain/bills';
 import { ROUTES } from '@/constants/navigation';
 import { useLancamentos } from '@/context/LancamentosContext';
@@ -47,14 +46,14 @@ function Conta({ i, hoje, receber }: { i: ActionItem; hoje: string; receber: boo
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => void registrar(i.id)}
-          className="h-8 px-3 rounded-full bg-brand text-brand-ink text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-brand-strong shrink-0"
+          className="h-8 px-3 rounded-full border border-line text-marca text-xs font-medium inline-flex items-center hover:bg-fg/[0.05] shrink-0"
         >
-          <MessageCircle size={13} /> {i.chargedOn ? 'Cobrar de novo' : 'Cobrar'}
+          {i.chargedOn ? 'Cobrar de novo' : 'Cobrar'}
         </a>
       )}
       {l && (
-        <button type="button" onClick={baixar} className="h-8 px-3 rounded-full border border-line text-xs font-medium text-fg-muted hover:text-fg inline-flex items-center gap-1.5 shrink-0">
-          <Check size={13} /> {receber ? 'Recebi' : 'Paguei'}
+        <button type="button" onClick={baixar} className="h-8 px-3 rounded-full text-xs text-fg-muted hover:text-fg hover:bg-fg/[0.05] shrink-0">
+          {receber ? 'Recebi' : 'Paguei'}
         </button>
       )}
       </div>
@@ -62,49 +61,24 @@ function Conta({ i, hoje, receber }: { i: ActionItem; hoje: string; receber: boo
   );
 }
 
-export default function Acao({ a, hoje, ordem }: { a: TodayAction; hoje: string; ordem: number }) {
-  const ruim = a.tone === 'bad';
-  const Icone = ruim ? AlertTriangle : TrendingDown;
+export default function DetalheAcao({ a, hoje }: { a: TodayAction; hoje: string }) {
   const receber = a.target === 'charge';
   const destino = DESTINO[a.target];
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: Math.min(ordem, 6) * 0.06, type: 'spring', stiffness: 220, damping: 26 }}
-      className={`rounded-[22px] bg-card border p-4 md:p-5 ${ruim ? 'border-red-400/30' : 'border-line'}`}
-    >
-      <div className="flex items-start gap-3">
-        <span className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center ${ruim ? 'bg-red-500/12 text-red-400' : 'bg-amber-500/12 text-amber-400'}`}>
-          <Icone size={17} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-3">
-            <h3 className="text-[15px] font-semibold text-fg leading-snug">{a.title}</h3>
-            {!a.title.includes('R$') && (
-              <span className="shrink-0 rounded-full bg-fg/[0.06] px-2.5 py-1 text-[11px] font-medium text-fg-muted tabular-nums whitespace-nowrap">
-                R$ {Math.round(a.amount / 100).toLocaleString('pt-BR')}
-              </span>
-            )}
-          </div>
-          <p className="mt-1 text-sm text-fg-muted leading-relaxed">{a.why}</p>
-          <p className="mt-2.5 flex gap-2 rounded-2xl bg-[#8ccf1d]/[0.08] border border-[#8ccf1d]/20 px-3 py-2 text-sm text-fg leading-relaxed">
-            <Lightbulb size={15} className="text-marca shrink-0 mt-0.5" />
-            <span><span className="font-semibold">O melhor a fazer: </span>{a.todo}</span>
-          </p>
+    <>
+      <p className="text-sm text-fg-muted leading-relaxed">{a.why}</p>
+      <p className="mt-1 text-sm text-fg leading-relaxed">{a.todo}</p>
 
-          {a.items.length > 0 && (
-            <ul className="mt-2">
-              {a.items.slice(0, 4).map((i) => <Conta key={i.id} i={i} hoje={hoje} receber={receber} />)}
-            </ul>
-          )}
+      {a.items.length > 0 && (
+        <ul className="mt-3 border-t border-line">
+          {a.items.map((i) => <Conta key={i.id} i={i} hoje={hoje} receber={receber} />)}
+        </ul>
+      )}
 
-          <Link to={destino.rota} className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-fg-muted hover:text-fg">
-            {a.items.length > 4 ? `Ver as ${a.items.length}` : destino.rotulo} <ArrowRight size={13} />
-          </Link>
-        </div>
-      </div>
-    </motion.article>
+      <Link to={destino.rota} className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-fg-muted hover:text-fg">
+        {destino.rotulo} <ArrowRight size={13} />
+      </Link>
+    </>
   );
 }

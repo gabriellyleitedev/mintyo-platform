@@ -42,7 +42,7 @@ export default function ChatAssistente() {
   return createPortal(
     <AnimatePresence>
       {chatAberto && (
-        <div className="fixed inset-0 z-[90] flex items-end md:items-center justify-center" role="dialog" aria-modal="true" aria-label="Assistente da Mintyo">
+        <div className="fixed inset-0 z-[130] flex items-end md:items-center justify-center" role="dialog" aria-modal="true" aria-label="Assistente da Mintyo">
           <motion.div className="absolute inset-0 bg-black/10" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={fecharChat} />
           <motion.div
             className="vidro-apple relative w-full md:w-[min(980px,calc(100vw-48px))] h-[86dvh] md:h-[min(760px,calc(100dvh-64px))] rounded-t-[32px] md:rounded-[32px] flex overflow-hidden"
@@ -124,7 +124,7 @@ export default function ChatAssistente() {
                 <div ref={fimRef} />
               </div>
 
-              <form onSubmit={enviar} className="px-4 md:px-6 pb-4 md:pb-5 pt-2">
+              <form onSubmit={enviar} className="px-4 md:px-6 pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-5 pt-2">
                 <div className="flex items-end gap-2 rounded-[26px] bg-fg/[0.06] border border-fg/[0.1] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] pl-5 pr-2 py-2 focus-within:border-[#8ccf1d]/50 transition-colors">
                   <textarea
                     ref={campoRef}

@@ -9,6 +9,8 @@ interface ModalProps {
     children: ReactNode;
 }
 
+const celular = () => window.matchMedia("(max-width: 767px)").matches;
+
 export default function Modal({ aberto, aoFechar, rotulo, children }: ModalProps) {
     useEffect(() => {
         if (!aberto) return;
@@ -30,9 +32,9 @@ export default function Modal({ aberto, aoFechar, rotulo, children }: ModalProps
                         role="dialog"
                         aria-modal="true"
                         aria-label={rotulo}
-                        initial={{ opacity: 0, y: 24, scale: 0.98 }}
+                        initial={{ opacity: 0, y: celular() ? "100%" : 24, scale: celular() ? 1 : 0.98 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 24, scale: 0.98 }}
+                        exit={{ opacity: 0, y: celular() ? "100%" : 24, scale: celular() ? 1 : 0.98 }}
                         transition={{ type: "spring", stiffness: 380, damping: 34 }}
                         className="relative w-full max-w-[480px] max-h-[92dvh] overflow-y-auto overscroll-contain rounded-[22px] shadow-[0_24px_60px_rgba(0,0,0,0.5)] pb-[env(safe-area-inset-bottom)]"
                     >
