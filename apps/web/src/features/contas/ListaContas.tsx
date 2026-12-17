@@ -8,6 +8,7 @@ import { dataISOParaBR, dataLocalISO, diferencaEmDias } from '@/domain/datas';
 import { formatarCentavos } from '@/domain/dinheiro';
 import { toastComDesfazer } from '@/features/lancamentos/desfazer';
 import { statusDoTipo } from '@/types/lancamento';
+import { usePessoal } from '@/api/negocio';
 import { useRegistrarCobranca } from '@/features/hoje/useHoje';
 import type { Conta } from './conta';
 
@@ -28,6 +29,7 @@ function prazo(data: string, hoje: string) {
 const inicial = (nome: string) => nome.trim().charAt(0).toLocaleUpperCase('pt-BR') || '?';
 
 function LinhaConta({ c, hoje }: { c: Conta; hoje: string }) {
+  const pessoal = usePessoal();
   const { atualizarLancamento } = useLancamentos();
   const registrar = useRegistrarCobranca();
   const l = c.lancamento;
@@ -84,7 +86,7 @@ function LinhaConta({ c, hoje }: { c: Conta; hoje: string }) {
             </span>
           }
         />
-        {entrada && (
+        {entrada && !pessoal && (
           <a
             href={`https://wa.me/?text=${encodeURIComponent(mensagem())}`}
             onClick={() => void registrar(l.id)}

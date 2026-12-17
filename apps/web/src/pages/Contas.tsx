@@ -8,6 +8,7 @@ import { PageHeaderDesktop, PageHeaderMobile } from '@/components/layout/PageHea
 import { useLancamentos } from '@/context/LancamentosContext';
 import { dataLocalISO } from '@/domain/datas';
 import { formatarCentavos } from '@/domain/dinheiro';
+import { usePessoal } from '@/api/negocio';
 import Contatos from '@/features/contas/Contatos';
 import ListaContas from '@/features/contas/ListaContas';
 import { quadroDeContas } from '@/features/contas/conta';
@@ -35,9 +36,12 @@ function Numero({ rotulo, valor, detalhe, tom, detalheAlerta = false }: { rotulo
 }
 
 export default function Contas() {
+  const pessoal = usePessoal();
+  const abas = pessoal ? ABAS.filter((a) => a.id === 'receber' || a.id === 'pagar') : ABAS;
   const { lancamentos } = useLancamentos();
   const [params] = useSearchParams();
   const [aba, setAba] = useState<Aba>(() => ABAS.find((a) => a.id === params.get('aba'))?.id ?? 'receber');
+  const abaVisivel: Aba = abas.some((a) => a.id === aba) ? aba : 'receber';
   const [contato, setContato] = useState<string | null>(null);
   const hoje = dataLocalISO();
 
@@ -90,19 +94,19 @@ export default function Contas() {
 
         <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-2">
           <div role="tablist" aria-label="Contas" className="flex gap-0.5 sm:gap-1 rounded-full bg-fg/[0.04] border border-line p-1 overflow-x-auto no-scrollbar max-w-full">
-            {ABAS.map((a) => (
+            {abas.map((a) => (
               <button
                 key={a.id}
                 type="button"
                 role="tab"
-                aria-selected={aba === a.id}
+                aria-selected={abaVisivel === a.id}
                 data-assistente={a.alvo}
                 onClick={() => {
                   setAba(a.id);
                   if (a.id === 'clientes' || a.id === 'fornecedores') setContato(null);
                 }}
                 className={`h-9 sm:h-8 px-3 sm:px-3.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
-                  aba === a.id ? 'bg-fg text-surface' : 'text-fg-muted hover:text-fg'
+                  abaVisivel === a.id ? 'bg-fg text-surface' : 'text-fg-muted hover:text-fg'
                 }`}
               >
                 {a.rotulo}
@@ -111,7 +115,7 @@ export default function Contas() {
               </button>
             ))}
           </div>
-          {contato && (aba === 'receber' || aba === 'pagar') && (
+          {contato && (abaVisivel === 'receber' || abaVisivel === 'pagar') && (
             <button
               type="button"
               onClick={() => setContato(null)}
@@ -123,15 +127,15 @@ export default function Contas() {
           )}
         </motion.div>
 
-        <motion.div variants={itemVariants} key={`${aba}-${contato ?? ''}`}>
-          {aba === 'receber' && (
+        <motion.div variants={itemVariants} key={`${abaVisivel}-${contato ?? ''}`}>
+          {abaVisivel === 'receber' && (
             <ListaContas lado={doContato.receivable} hoje={hoje} vazio={contato ? `Nada a receber de ${contato}.` : 'Nada a receber agora. Tudo em dia.'} />
           )}
-          {aba === 'pagar' && (
+          {abaVisivel === 'pagar' && (
             <ListaContas lado={doContato.payable} hoje={hoje} vazio={contato ? `Nada a pagar para ${contato}.` : 'Nenhuma conta a pagar. Tudo em dia.'} />
           )}
-          {aba === 'clientes' && <Contatos lista={clientes} clientes aoEscolher={(n) => escolherContato(n, true)} />}
-          {aba === 'fornecedores' && <Contatos lista={fornecedores} clientes={false} aoEscolher={(n) => escolherContato(n, false)} />}
+          {abaVisivel === 'clientes' && <Contatos lista={clientes} clientes aoEscolher={(n) => escolherContato(n, true)} />}
+          {abaVisivel === 'fornecedores' && <Contatos lista={fornecedores} clientes={false} aoEscolher={(n) => escolherContato(n, false)} />}
         </motion.div>
         <EsfumadoInferior />
       </motion.div>

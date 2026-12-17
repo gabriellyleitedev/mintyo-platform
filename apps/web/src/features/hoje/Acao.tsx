@@ -7,6 +7,7 @@ import { dataISOParaBR, dataLocalISO } from '@/domain/datas';
 import { formatarCentavos } from '@/domain/dinheiro';
 import { toastComDesfazer } from '@/features/lancamentos/desfazer';
 import { statusDoTipo } from '@/types/lancamento';
+import { usePessoal } from '@/api/negocio';
 import { useRegistrarCobranca, type ActionItem, type TodayAction } from './useHoje';
 
 const DESTINO: Record<TodayAction['target'], { rota: string; rotulo: string }> = {
@@ -18,6 +19,7 @@ const DESTINO: Record<TodayAction['target'], { rota: string; rotulo: string }> =
 };
 
 function Conta({ i, hoje, receber }: { i: ActionItem; hoje: string; receber: boolean }) {
+  const pessoal = usePessoal();
   const { lancamentos, atualizarLancamento } = useLancamentos();
   const registrar = useRegistrarCobranca();
   const l = lancamentos.find((x) => x.id === i.id);
@@ -40,7 +42,7 @@ function Conta({ i, hoje, receber }: { i: ActionItem; hoje: string; receber: boo
         </p>
       </div>
       <div className="flex items-center gap-2 sm:ml-0">
-      {receber && (
+      {receber && !pessoal && (
         <a
           href={`https://wa.me/?text=${encodeURIComponent(mensagem())}`}
           target="_blank"

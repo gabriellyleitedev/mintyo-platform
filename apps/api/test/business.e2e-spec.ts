@@ -30,25 +30,32 @@ afterAll(async () => {
 describe('Perfil do negócio', () => {
   it('começa vazio', async () => {
     const r = await http().get('/api/v1/users/me/business').expect(200);
-    expect(r.body).toEqual({ businessType: null, city: null, businessSize: null, audience: null });
+    expect(r.body).toEqual({ businessType: null, city: null, businessSize: null, audience: null, usage: 'BUSINESS' });
   });
 
   it('salva, limpa os espaços e devolve', async () => {
     const r = await http().put('/api/v1/users/me/business').send({ businessType: '  Padaria   de bairro ', city: 'São Paulo', businessSize: 'MEI', audience: 'PEOPLE' }).expect(200);
-    expect(r.body).toEqual({ businessType: 'Padaria de bairro', city: 'São Paulo', businessSize: 'MEI', audience: 'PEOPLE' });
+    expect(r.body).toEqual({ businessType: 'Padaria de bairro', city: 'São Paulo', businessSize: 'MEI', audience: 'PEOPLE', usage: 'BUSINESS' });
     expect((await http().get('/api/v1/users/me/business')).body).toEqual(r.body);
   });
 
   it('o que não vem no corpo fica como está e vazio apaga', async () => {
     await http().put('/api/v1/users/me/business').send({ city: '' }).expect(200);
     const r = await http().get('/api/v1/users/me/business').expect(200);
-    expect(r.body).toEqual({ businessType: 'Padaria de bairro', city: null, businessSize: 'MEI', audience: 'PEOPLE' });
+    expect(r.body).toEqual({ businessType: 'Padaria de bairro', city: null, businessSize: 'MEI', audience: 'PEOPLE', usage: 'BUSINESS' });
   });
 
   it('aceita apagar porte e público com null', async () => {
     await http().put('/api/v1/users/me/business').send({ businessSize: null, audience: null }).expect(200);
     const r = await http().get('/api/v1/users/me/business').expect(200);
     expect(r.body).toMatchObject({ businessSize: null, audience: null });
+  });
+
+  it('guarda se o uso é pessoal ou de empresa e recusa outro valor', async () => {
+    const r = await http().put('/api/v1/users/me/business').send({ usage: 'PERSONAL' }).expect(200);
+    expect(r.body).toMatchObject({ usage: 'PERSONAL', businessType: 'Padaria de bairro' });
+    await http().put('/api/v1/users/me/business').send({ usage: 'OUTRO' }).expect(400);
+    await http().put('/api/v1/users/me/business').send({ usage: 'BUSINESS' }).expect(200);
   });
 
   it('recusa valor fora da lista e texto com símbolos ou grande demais', async () => {
@@ -62,7 +69,7 @@ describe('Perfil do negócio', () => {
     const outro = await carregarApp({ NODE_ENV: 'test', AUTH_MODE: 'dev', DEV_USER_ID: bruno.id, CORS_ORIGINS: ORIGEM_LIBERADA });
     try {
       const r = await request(outro.getHttpServer()).get('/api/v1/users/me/business').expect(200);
-      expect(r.body).toEqual({ businessType: null, city: null, businessSize: null, audience: null });
+      expect(r.body).toEqual({ businessType: null, city: null, businessSize: null, audience: null, usage: 'BUSINESS' });
     } finally {
       await outro.close();
     }

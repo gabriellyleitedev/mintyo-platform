@@ -39,6 +39,12 @@ enum Plan {
   TREE
 }
 
+// Para quem é a Mintyo: o dinheiro de uma empresa ou o pessoal (CPF)
+enum Usage {
+  BUSINESS
+  PERSONAL
+}
+
 enum AccountKind {
   BANK
   CASH
@@ -137,6 +143,7 @@ model UserSettings {
   city                 String?       @db.VarChar(60)
   businessSize         BusinessSize?
   audience             Audience?
+  usage                Usage         @default(BUSINESS)
   updatedAt            DateTime      @updatedAt
 
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)

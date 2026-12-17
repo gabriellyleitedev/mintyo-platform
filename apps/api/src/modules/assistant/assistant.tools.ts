@@ -77,6 +77,8 @@ const brief = (t: TransactionResponse) => ({
   description: t.description ?? undefined,
 });
 
+export const toolsFor = (usage: 'BUSINESS' | 'PERSONAL'): readonly AiTool[] => (usage === 'PERSONAL' ? TOOLS.filter((t) => t.name !== 'charge_message') : TOOLS);
+
 export const TOOLS: readonly AiTool[] = [
   {
     name: 'get_overview',

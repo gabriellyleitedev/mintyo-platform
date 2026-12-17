@@ -1,10 +1,15 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
-import { Audience, BusinessSize } from '../../../generated/prisma/enums.js';
+import { Audience, BusinessSize, Usage } from '../../../generated/prisma/enums.js';
 
 const SO_TEXTO = /^[\p{L}\p{N} .,&'\-/()]*$/u;
 
 export class BusinessDto {
+  @ApiPropertyOptional({ enum: Usage, description: 'Dinheiro de empresa ou pessoal (CPF)' })
+  @IsOptional()
+  @IsEnum(Usage)
+  usage?: Usage;
+
   @ApiPropertyOptional({ example: 'Padaria', description: 'Vazio apaga' })
   @IsOptional()
   @IsString()

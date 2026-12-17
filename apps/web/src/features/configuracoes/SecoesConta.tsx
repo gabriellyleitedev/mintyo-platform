@@ -156,7 +156,12 @@ const PUBLICOS = [
     { valor: "BOTH", rotulo: "Os dois" },
 ] as const;
 
-function SobreONegocio({ inicial }: { inicial: Negocio }) {
+const USOS = [
+    { valor: "BUSINESS", rotulo: "Empresa" },
+    { valor: "PERSONAL", rotulo: "Pessoal" },
+] as const;
+
+function SobreONegocio({ inicial, pessoal }: { inicial: Negocio; pessoal: boolean }) {
     const queryClient = useQueryClient();
     const [ramo, setRamo] = useState(inicial.businessType ?? "");
     const [cidade, setCidade] = useState(inicial.city ?? "");
@@ -184,18 +189,24 @@ function SobreONegocio({ inicial }: { inicial: Negocio }) {
 
     return (
         <>
+            {!pessoal && (
             <Linha rotulo="Ramo" ajuda="Opcional. Ex.: padaria, clínica, loja de roupas." htmlFor="cfg-ramo" empilhada>
                 <input id="cfg-ramo" maxLength={60} className={estiloCampo} placeholder="Ex.: Padaria" value={ramo} onChange={(e) => setRamo(e.target.value)} onBlur={() => guardarTexto("businessType", ramo, inicial.businessType)} />
             </Linha>
+            )}
             <Linha rotulo="Cidade" ajuda="Opcional. Só o nome que você escrever, nunca a sua localização." htmlFor="cfg-cidade" empilhada>
                 <input id="cfg-cidade" maxLength={60} className={estiloCampo} placeholder="Ex.: São Paulo" value={cidade} onChange={(e) => setCidade(e.target.value)} onBlur={() => guardarTexto("city", cidade, inicial.city)} />
             </Linha>
+            {!pessoal && (
+            <>
             <Linha rotulo="Porte" ajuda="Toque de novo para tirar.">
                 <Segmentado id="porte" rotulo="Porte" valor={porte as Porte} opcoes={PORTES} aoMudar={(v) => alternar(porte, v, "businessSize", setPorte)} />
             </Linha>
             <Linha rotulo="Você vende para" ajuda="Toque de novo para tirar.">
                 <Segmentado id="publico" rotulo="Você vende para" valor={publico as Publico} opcoes={PUBLICOS} aoMudar={(v) => alternar(publico, v, "audience", setPublico)} />
             </Linha>
+            </>
+            )}
             <p className="text-xs leading-relaxed text-fg-subtle">
                 A Mintyo usa isso só para responder melhor. Ele vai junto com as suas perguntas para o serviço de IA que gera as respostas, e só o que você preencheu.
                 {temAlgo && (
@@ -209,11 +220,24 @@ function SobreONegocio({ inicial }: { inicial: Negocio }) {
 }
 
 export function SecaoNegocio() {
+    const queryClient = useQueryClient();
     const { preferencias: p, atualizarPreferencias } = usePreferencias();
     const { data: negocio } = useQuery({ queryKey: negocioKey, queryFn: buscarNegocio });
+    const trocarUso = useMutation({
+        mutationFn: salvarNegocio,
+        onSuccess: (dados) => { queryClient.setQueryData(negocioKey, dados); toast.success("Salvo"); },
+        onError: (erro) => toast.error(erro.message),
+    });
+    const pessoal = negocio?.usage === "PERSONAL";
 
     return (
-        <Secao id="negocio" icone={Store} titulo="Sua empresa" descricao="Como a sua empresa aparece no Mintyo e o que ela pode contar à Mint.">
+        <Secao id="negocio" icone={Store} titulo={pessoal ? "Seu uso" : "Sua empresa"} descricao={pessoal ? "A Mintyo cuida do seu dinheiro pessoal, e a Mint fala disso com você." : "Como a sua empresa aparece no Mintyo e o que ela pode contar à Mint."}>
+            {negocio && (
+                <Linha rotulo="Usar a Mintyo para" ajuda="A Mint ajusta a conversa: empresa fala de vendas e caixa; pessoal, de gastos, fatura e sobra do mês.">
+                    <Segmentado id="uso" rotulo="Usar a Mintyo para" valor={negocio.usage} opcoes={USOS} aoMudar={(v) => v !== negocio.usage && trocarUso.mutate({ usage: v })} />
+                </Linha>
+            )}
+            {!pessoal && (
             <Linha rotulo="Nome da empresa" ajuda="Opcional. Aparece embaixo do seu nome no menu." htmlFor="cfg-negocio" empilhada>
                 <input
                     id="cfg-negocio"
@@ -224,7 +248,8 @@ export function SecaoNegocio() {
                     onChange={(e) => atualizarPreferencias({ nomeNegocio: e.target.value })}
                 />
             </Linha>
-            {negocio && <SobreONegocio inicial={negocio} />}
+            )}
+            {negocio && <SobreONegocio inicial={negocio} pessoal={pessoal} />}
         </Secao>
     );
 }

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { PrismaService } from '../../prisma/prisma.service.js';
 import { AiProvider, AiUnavailableError, DisabledAiProvider, type AiReply, type AiRequest } from './ai-provider.js';
 import { AssistantService, sobreONegocio, systemPrompt } from './assistant.service.js';
-import type { AssistantTools, ToolOutcome } from './assistant.tools.js';
+import { toolsFor, type AssistantTools, type ToolOutcome } from './assistant.tools.js';
 
 class RoteiroIa extends AiProvider {
   readonly enabled = true;
@@ -159,7 +159,7 @@ describe('AssistantService', () => {
 });
 
 describe('perfil do negócio no prompt', () => {
-  const base = { name: 'Gabi', assistantName: null, timezone: 'America/Sao_Paulo', memories: [], today: '2026-12-17' };
+  const base = { name: 'Gabi', assistantName: null, usage: 'BUSINESS' as const, timezone: 'America/Sao_Paulo', memories: [], today: '2026-12-17' };
 
   it('só entra o que a pessoa preencheu, em português', () => {
     expect(sobreONegocio({ type: 'Padaria', city: 'São Paulo', size: 'MEI', audience: 'PEOPLE' })).toBe('ramo: Padaria; cidade: São Paulo; porte: MEI; vende para pessoas');
@@ -184,5 +184,25 @@ describe('perfil do negócio no prompt', () => {
     expect(prompt).toContain('escute primeiro');
     expect(prompt).toContain('CVV atende no 188');
     expect(prompt).not.toContain('Fale só das finanças');
+  });
+  it('para pessoa física, fala de dinheiro pessoal e não de venda, cliente nem cobrança', () => {
+    const prompt = systemPrompt({ ...base, usage: 'PERSONAL', business: { type: 'Padaria', city: 'Recife', size: 'MEI', audience: 'PEOPLE' } });
+    expect(prompt).toContain('pessoa física');
+    expect(prompt).toContain('Não fale de vendas, clientes, cobrança');
+    expect(prompt).not.toContain('microempresas');
+    expect(prompt).not.toContain('Padaria');
+    expect(prompt).toContain('cidade: Recife');
+  });
+
+  it('para empresa, continua como antes', () => {
+    const prompt = systemPrompt(base);
+    expect(prompt).toContain('microempresas');
+    expect(prompt).toContain('ofereça fazer (cobrar, adiar, marcar pago)');
+  });
+  it('na pessoa física a ferramenta de cobrar não existe, e o resto continua', () => {
+    const nomes = (usage: 'BUSINESS' | 'PERSONAL') => toolsFor(usage).map((t) => t.name);
+    expect(nomes('BUSINESS')).toContain('charge_message');
+    expect(nomes('PERSONAL')).not.toContain('charge_message');
+    expect(nomes('PERSONAL')).toContain('settle_bill');
   });
 });

@@ -24,6 +24,7 @@ import {
 } from "@/types/lancamento";
 import { novoIdLancamento } from "@/utils/id";
 import { useContacts } from "@/api/catalog";
+import { usePessoal } from "@/api/negocio";
 
 interface FormLancamento {
     data: string;
@@ -106,6 +107,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
         ? statusDoTipo(tipoSelecionado, realizadoNoStatus(formData.status))
         : "";
 
+    const pessoal = usePessoal();
     const { data: contatos = [] } = useContacts();
 
     const sugestoes = useMemo(() => categoriasFrequentes(historico, tipoSelecionado, 4), [historico, tipoSelecionado]);
@@ -373,7 +375,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
             </div>
 
             <div className="grid grid-cols-2 gap-x-3 gap-y-3 mt-3">
-                {tipoSelecionado !== "Investimento" && (
+                {tipoSelecionado !== "Investimento" && !pessoal && (
                     <Campo rotulo={tipoSelecionado === "Entrada" ? "De qual cliente?" : "Para qual fornecedor?"} opcional>
                         <input
                             className={estiloCampo()}
@@ -389,7 +391,7 @@ const FormularioLancamento = ({ tipoSelecionado, aoConfirmar, historico, editand
                         </datalist>
                     </Campo>
                 )}
-                <Campo rotulo="Descrição" opcional className={tipoSelecionado === "Investimento" ? "col-span-2" : ""}>
+                <Campo rotulo="Descrição" opcional className={tipoSelecionado === "Investimento" || pessoal ? "col-span-2" : ""}>
                     <input
                         className={estiloCampo()}
                         maxLength={200}
