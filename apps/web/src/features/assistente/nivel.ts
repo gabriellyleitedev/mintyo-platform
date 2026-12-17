@@ -14,6 +14,19 @@ let ondas: { inicio: number; forca: number }[] = [];
 
 const audio = () => (contexto ??= new AudioContext());
 
+let elementoVoz: HTMLAudioElement | null = null;
+let fonteVoz: MediaElementAudioSourceNode | null = null;
+const SILENCIO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+
+/** No iPhone o áudio só destrava dentro do toque: chamar direto no clique, antes de qualquer espera */
+export function destravarAudio() {
+  void audio().resume().catch(() => undefined);
+  if (elementoVoz) return;
+  elementoVoz = new Audio();
+  elementoVoz.src = SILENCIO;
+  void elementoVoz.play().catch(() => undefined);
+}
+
 function criarOuvido(): Ouvido {
   const analisador = audio().createAnalyser();
   analisador.fftSize = 512;
@@ -90,12 +103,13 @@ export async function ligarMicrofone() {
 
 export async function tocarVoz(arquivo: Blob, sinal: AbortSignal): Promise<void> {
   const url = URL.createObjectURL(arquivo);
-  const el = new Audio(url);
+  const el = (elementoVoz ??= new Audio());
+  el.src = url;
   const ouvido = criarOuvido();
-  const fonte = audio().createMediaElementSource(el);
+  const fonte = (fonteVoz ??= audio().createMediaElementSource(el));
   fonte.connect(ouvido.analisador).connect(audio().destination);
   try {
-    if (audio().state === 'suspended') await audio().resume();
+    if (audio().state === 'suspended') await Promise.race([audio().resume(), new Promise<void>((pronto) => setTimeout(pronto, 1500))]);
     vozIa = ouvido;
     await new Promise<void>((resolve, reject) => {
       el.onended = () => resolve();

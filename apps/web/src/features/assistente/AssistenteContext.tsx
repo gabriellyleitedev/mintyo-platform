@@ -13,7 +13,8 @@ import { statusDoTipo, type Lancamento, type MetodoPagamento, type TipoLancament
 import { novoIdLancamento } from '@/utils/id';
 import { AoVivoIndisponivel, conversarAoVivo } from './aoVivo';
 import { ehDespedida } from './despedida';
-import { desligarMicrofone, ligarMicrofone } from './nivel';
+import { desligarMicrofone, destravarAudio, ligarMicrofone } from './nivel';
+import { noIOS } from './plataforma';
 import { lerUltimaConversa, marcarConversa, pedidoDeOi, saudacaoFalada, tipoDeReencontro, type Reencontro } from './reencontro';
 import { somDesligar, somLigar } from './som';
 import { calar, dividirFala, falar, falarDisponivel, MicrofoneBloqueado, ouvir, ouvirDisponivel, temVozNatural, vozesProntas } from './voz';
@@ -440,8 +441,9 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     const nome = status.data?.name || preferencias.apelido;
     setCartoes([]);
     setTelaCheia(false);
+    destravarAudio();
     somLigar();
-    void ligarMicrofone();
+    if (!noIOS()) void ligarMicrofone();
     void status.refetch();
 
     void (async () => {
