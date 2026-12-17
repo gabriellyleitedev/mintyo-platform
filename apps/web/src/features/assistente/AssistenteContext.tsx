@@ -12,6 +12,7 @@ import { toastComDesfazer } from '@/features/lancamentos/desfazer';
 import { statusDoTipo, type Lancamento, type MetodoPagamento, type TipoLancamento } from '@/types/lancamento';
 import { novoIdLancamento } from '@/utils/id';
 import { AoVivoIndisponivel, conversarAoVivo } from './aoVivo';
+import { ehDespedida } from './despedida';
 import { desligarMicrofone, ligarMicrofone } from './nivel';
 import { lerUltimaConversa, marcarConversa, pedidoDeOi, saudacaoFalada, tipoDeReencontro, type Reencontro } from './reencontro';
 import { somDesligar, somLigar } from './som';
@@ -82,7 +83,6 @@ const PAGINA = Object.fromEntries(Object.entries(ROTA).filter(([p]) => p !== 'ai
 const TIPO: Record<RascunhoLancamento['type'], TipoLancamento> = { INCOME: 'Entrada', EXPENSE: 'Saída', INVESTMENT: 'Investimento' };
 const METODO: Record<RascunhoLancamento['paymentMethod'], MetodoPagamento> = { PIX: 'Pix', DEBIT: 'Débito', CREDIT: 'Crédito', CASH: 'Dinheiro' };
 
-const DESPEDIDA = /^(tchau|obrigad[oa]|valeu|era s[oó] isso|pode parar|pode desligar|desliga|at[eé] mais)\b/i;
 const CONFIRMA = /^(sim|confirm[ao]|pode (lan[cç]ar|salvar|confirmar)|isso( mesmo)?|lan[cç]a|salva)\b/i;
 const MAX_MENSAGENS = 20;
 
@@ -405,7 +405,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
           // "Sim" confirma o que já esperava antes desta fala (a cobrança é a pessoa quem manda)
           if (CONFIRMA.test(pergunta)) rascunhosRef.current.filter((r) => r.kind !== 'cobrar' && jaEsperavam.has(r.id)).forEach((r) => confirmar(r.id));
           jaEsperavam = new Set(rascunhosRef.current.map((r) => r.id));
-          if (DESPEDIDA.test(pergunta)) despedir = true;
+          if (ehDespedida(pergunta)) despedir = true;
           salvarTroca(pergunta, resposta, conversaIdRef.current)
             .then(({ conversationId }) => {
               conversaIdRef.current = conversationId;
@@ -481,7 +481,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
           }
           silencios = 0;
 
-          if (DESPEDIDA.test(texto)) {
+          if (ehDespedida(texto)) {
             const tchau = nome ? `Até já, ${nome}.` : 'Até já.';
             setModo('falando');
             setLegenda(tchau);
