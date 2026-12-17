@@ -62,10 +62,11 @@ export default function AtualizarBanco() {
                 <li key={conta.name} className="py-3 flex flex-col gap-0.5">
                   <span className="flex items-baseline justify-between gap-3">
                     <span className="text-sm font-medium text-fg">{conta.name}{conta.isNew && <span className="ml-2 text-xs font-normal text-marca">novo</span>}</span>
-                    <span className="text-sm tabular-nums text-fg">{formatarMoeda(conta.balanceCents / 100)}</span>
+                    {conta.balanceCents !== null && <span className="text-sm tabular-nums text-fg">{formatarMoeda(conta.balanceCents / 100)}</span>}
                   </span>
                   <span className="text-xs text-fg-subtle">
-                    {conta.newEntries ? `${plural(conta.newEntries, 'movimento novo', 'movimentos novos')}` : 'Nada novo'}
+                    {conta.newEntries ? plural(conta.newEntries, conta.kind === 'CREDIT_CARD' ? 'compra nova' : 'movimento novo', conta.kind === 'CREDIT_CARD' ? 'compras novas' : 'movimentos novos') : 'Nada novo'}
+                    {conta.upcoming > 0 && ` · ${plural(conta.upcoming, 'parcela futura a pagar', 'parcelas futuras a pagar')}`}
                     {conta.alreadyImported > 0 && ` · ${conta.alreadyImported} já na Mintyo`}
                   </span>
                   {conta.openingCents !== null && <span className="text-xs text-fg-subtle">Inclui um saldo inicial de {formatarMoeda(conta.openingCents / 100)}, para o saldo bater com o do banco</span>}

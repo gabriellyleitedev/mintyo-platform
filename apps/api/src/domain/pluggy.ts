@@ -11,6 +11,8 @@ export interface PluggyTransaction {
   currencyCode: string;
   operationType?: string | null;
   category?: string | null;
+  amountInAccountCurrency?: number | null;
+  creditCardMetadata?: { installmentNumber?: number | null; totalInstallments?: number | null } | null;
 }
 
 export interface PlannedEntry {
@@ -26,6 +28,14 @@ export interface PlannedEntry {
 }
 
 const toCents = (reais: number): Cents => Math.round(Math.abs(reais) * 100);
+
+/** Compra em outra moeda: vale o que o banco cobrou em reais */
+const reaisOf = (t: PluggyTransaction) => (t.currencyCode === 'BRL' ? t.amount : (t.amountInAccountCurrency ?? 0));
+
+const describe = (t: PluggyTransaction) => {
+  const { installmentNumber: n, totalInstallments: total } = t.creditCardMetadata ?? {};
+  return `${t.description.trim()}${n && total && total > 1 ? ` (${n}/${total})` : ''}`;
+};
 
 const CATEGORIES: Record<string, string> = {
   Shopping: 'Compras', 'Taxi and ride-hailing': 'Transporte', Services: 'Serviços', Groceries: 'Mercado', Clothing: 'Roupas',
@@ -57,18 +67,18 @@ const paymentMethodOf = (t: PluggyTransaction): PlannedEntry['paymentMethod'] =>
 export const externalIdOf = (transactionId: string) => `pluggy:${transactionId}`;
 export const openingIdOf = (accountId: string) => `pluggy:${accountId}:abertura`;
 
-/** O tipo vem do banco (DEBIT/CREDIT); o sinal do valor muda entre conta e cartão */
-export function planBankAccount(transactions: readonly PluggyTransaction[]): PlannedEntry[] {
+/** O tipo vem do banco (DEBIT/CREDIT); o sinal do valor muda entre conta e cartão. O que ainda vai acontecer fica a pagar */
+export function planAccount(transactions: readonly PluggyTransaction[], today: IsoDate): PlannedEntry[] {
   return transactions
-    .filter((t) => t.currencyCode === 'BRL' && toCents(t.amount) > 0)
+    .filter((t) => toCents(reaisOf(t)) > 0)
     .map((t) => ({
       externalId: externalIdOf(t.id),
       date: t.date.slice(0, 10),
       type: typeOf(t),
       category: categoryOf(t),
-      status: t.status === 'PENDING' ? 'PENDING' : 'COMPLETED',
-      amountCents: toCents(t.amount),
-      description: t.description.trim(),
+      status: t.status === 'PENDING' || t.date.slice(0, 10) > today ? 'PENDING' : 'COMPLETED',
+      amountCents: toCents(reaisOf(t)),
+      description: describe(t),
       paymentMethod: paymentMethodOf(t),
       transfer: isTransfer(t),
     }));

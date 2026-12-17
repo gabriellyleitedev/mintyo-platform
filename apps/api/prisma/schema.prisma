@@ -42,6 +42,7 @@ enum Plan {
 enum AccountKind {
   BANK
   CASH
+  CREDIT_CARD
 }
 
 enum Greeting {

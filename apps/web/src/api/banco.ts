@@ -2,8 +2,10 @@ import { api } from './client';
 
 export interface ContaDoBanco {
   name: string;
+  kind: 'BANK' | 'CREDIT_CARD';
   isNew: boolean;
-  balanceCents: number;
+  balanceCents: number | null;
+  upcoming: number;
   newEntries: number;
   alreadyImported: number;
   openingCents: number | null;

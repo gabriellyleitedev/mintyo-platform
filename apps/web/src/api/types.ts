@@ -2,7 +2,7 @@
 export type TransactionType = 'INCOME' | 'EXPENSE' | 'INVESTMENT';
 export type TransactionStatus = 'COMPLETED' | 'PENDING';
 export type PaymentMethod = 'PIX' | 'DEBIT' | 'CREDIT' | 'CASH';
-export type AccountKind = 'BANK' | 'CASH';
+export type AccountKind = 'BANK' | 'CASH' | 'CREDIT_CARD';
 /** Quem criou o lançamento: a pessoa ou a IA (depois do "Confirmar") */
 export type TransactionOrigin = 'MANUAL' | 'ASSISTANT';
 
