@@ -64,22 +64,24 @@ export class BankService {
       let imported = 0;
       for (const plan of plans) {
         const accountId = plan.accountId ?? (await this.createAccount(tx, userId, plan));
-        for (const type of new Set(plan.entries.map((e) => e.type))) {
-          if (categories.has(type)) continue;
+        for (const { type, category: name } of plan.entries) {
+          const key = `${type}:${name}`;
+          if (categories.has(key)) continue;
+          const normalizedName = normalizeName(name);
           const category = await tx.category.upsert({
-            where: { userId_type_normalizedName: { userId, type, normalizedName: 'outros' } },
-            create: { userId, type, name: 'Outros', normalizedName: 'outros' },
+            where: { userId_type_normalizedName: { userId, type, normalizedName } },
+            create: { userId, type, name, normalizedName },
             update: {},
             select: { id: true },
           });
-          categories.set(type, category.id);
+          categories.set(key, category.id);
         }
         const { count } = await tx.transaction.createMany({
           skipDuplicates: true,
           data: plan.entries.map((e) => ({
             userId,
             accountId,
-            categoryId: categories.get(e.type)!,
+            categoryId: categories.get(`${e.type}:${e.category}`)!,
             externalId: e.externalId,
             type: e.type,
             status: e.status,

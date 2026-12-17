@@ -10,12 +10,14 @@ export interface PluggyTransaction {
   status: 'POSTED' | 'PENDING';
   currencyCode: string;
   operationType?: string | null;
+  category?: string | null;
 }
 
 export interface PlannedEntry {
   externalId: string;
   date: IsoDate;
-  type: 'INCOME' | 'EXPENSE';
+  type: 'INCOME' | 'EXPENSE' | 'INVESTMENT';
+  category: string;
   status: 'COMPLETED' | 'PENDING';
   amountCents: Cents;
   description: string;
@@ -25,8 +27,30 @@ export interface PlannedEntry {
 
 const toCents = (reais: number): Cents => Math.round(Math.abs(reais) * 100);
 
-/** Dinheiro que o próprio banco devolve da aplicação: volta para a conta sem ser ganho */
-const isTransfer = (t: PluggyTransaction) => t.operationType === 'RESGATE_APLIC_FINANCEIRA';
+const CATEGORIES: Record<string, string> = {
+  Shopping: 'Compras', 'Taxi and ride-hailing': 'Transporte', Services: 'Serviços', Groceries: 'Mercado', Clothing: 'Roupas',
+  Telecommunications: 'Telefone e internet', Mobile: 'Telefone e internet', 'Loans and financing': 'Empréstimos', Loans: 'Empréstimos',
+  'Eating out': 'Alimentação fora', 'Food and drinks': 'Alimentação fora', 'Food delivery': 'Delivery', Rent: 'Aluguel', Housing: 'Moradia',
+  Electricity: 'Luz', Gas: 'Gás', 'Wellness and fitness': 'Saúde e bem-estar', Pharmacy: 'Farmácia', 'Sports goods': 'Esportes',
+  Houseware: 'Casa', Electronics: 'Eletrônicos', University: 'Educação', School: 'Educação', Education: 'Educação',
+  'Pet supplies and vet': 'Pets', 'Digital services': 'Serviços digitais', Leisure: 'Lazer', 'Kids and toys': 'Crianças',
+  Accomodation: 'Hospedagem', 'Vehicle insurance': 'Seguros', 'Tax on financial operations': 'Impostos', 'Bank fees': 'Tarifas bancárias',
+  'Proceeds interests and dividends': 'Rendimentos', 'Fixed income': 'Rendimentos', Investments: 'Investimentos',
+  Transfers: 'Transferências', 'Transfer - PIX': 'Transferências', 'Transfer - Bank Slip': 'Transferências', 'Transfer - Internal': 'Transferências',
+  'Same person transfer': 'Transferências', 'Credit card payment': 'Fatura do cartão',
+};
+
+const categoryOf = (t: PluggyTransaction) => (/fatura/i.test(t.description) && t.type === 'DEBIT' ? 'Fatura do cartão' : (CATEGORIES[t.category ?? ''] ?? 'Outros'));
+
+/** Dinheiro que só muda de lugar: resgate, fatura paga e envio para outra conta da própria pessoa */
+const isTransfer = (t: PluggyTransaction) =>
+  t.operationType === 'RESGATE_APLIC_FINANCEIRA' ||
+  (t.category === 'Investments' && t.type === 'CREDIT') ||
+  t.category === 'Same person transfer' ||
+  categoryOf(t) === 'Fatura do cartão';
+
+const typeOf = (t: PluggyTransaction): PlannedEntry['type'] =>
+  t.type === 'CREDIT' ? 'INCOME' : t.category === 'Investments' ? 'INVESTMENT' : 'EXPENSE';
 
 const paymentMethodOf = (t: PluggyTransaction): PlannedEntry['paymentMethod'] => (t.operationType === 'PIX' ? 'PIX' : 'DEBIT');
 
@@ -40,7 +64,8 @@ export function planBankAccount(transactions: readonly PluggyTransaction[]): Pla
     .map((t) => ({
       externalId: externalIdOf(t.id),
       date: t.date.slice(0, 10),
-      type: t.type === 'CREDIT' ? 'INCOME' : 'EXPENSE',
+      type: typeOf(t),
+      category: categoryOf(t),
       status: t.status === 'PENDING' ? 'PENDING' : 'COMPLETED',
       amountCents: toCents(t.amount),
       description: t.description.trim(),
@@ -63,6 +88,7 @@ export function openingEntry(accountId: string, balance: number, entries: readon
     externalId: openingIdOf(accountId),
     date: first ? addDays(first, -1) : new Date().toISOString().slice(0, 10),
     type: opening > 0 ? 'INCOME' : 'EXPENSE',
+    category: 'Saldo inicial',
     status: 'COMPLETED',
     amountCents: Math.abs(opening),
     description: 'Saldo inicial',

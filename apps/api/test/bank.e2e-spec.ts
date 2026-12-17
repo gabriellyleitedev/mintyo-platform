@@ -18,7 +18,7 @@ const http = () => request(app.getHttpServer());
 
 const contas = [{ id: 'conta-itau', type: 'BANK', subtype: 'CHECKING_ACCOUNT', name: 'itau', balance: 100.5, itemId: item }, { id: 'cartao', type: 'CREDIT', subtype: 'CREDIT_CARD', name: 'platinum', balance: 10, itemId: item }];
 const movimentos = [
-  { id: 't1', description: 'Mercado', amount: -50, date: '2026-12-10T00:00:00.000Z', type: 'DEBIT', status: 'POSTED', currencyCode: 'BRL', operationType: 'PIX' },
+  { id: 't1', description: 'Mercado', amount: -50, date: '2026-12-10T00:00:00.000Z', type: 'DEBIT', status: 'POSTED', currencyCode: 'BRL', operationType: 'PIX', category: 'Groceries' },
   { id: 't2', description: 'Resgate', amount: 200, date: '2026-12-11T00:00:00.000Z', type: 'CREDIT', status: 'POSTED', currencyCode: 'BRL', operationType: 'RESGATE_APLIC_FINANCEIRA' },
 ];
 const json = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body)));
@@ -58,6 +58,8 @@ describe('Banco pela Pluggy', () => {
       ['pluggy:t1', 'EXPENSE', 5000, false],
       ['pluggy:t2', 'INCOME', 20000, true],
     ]);
+    const categorias = await prisma.category.findMany({ where: { userId: dona.id }, select: { name: true } });
+    expect(categorias.map((c) => c.name).sort()).toEqual(['Mercado', 'Outros', 'Saldo inicial']);
     const saldo = rows.reduce((s, t) => s + (t.type === 'INCOME' ? 1 : -1) * Number(t.amountCents), 0);
     expect(saldo).toBe(10050);
   });

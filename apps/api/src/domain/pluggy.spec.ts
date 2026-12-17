@@ -34,6 +34,34 @@ describe('planBankAccount', () => {
   });
 });
 
+describe('categorias e transferências', () => {
+  const [mercado, desconhecida, entreContas, fatura, aplicacao, resgate, rendimento] = planBankAccount([
+    tx({ id: '1', category: 'Groceries' }),
+    tx({ id: '2', category: 'Algo Novo' }),
+    tx({ id: '3', category: 'Same person transfer' }),
+    tx({ id: '4', category: 'Transfers', description: 'Pagamento da fatura' }),
+    tx({ id: '5', category: 'Investments' }),
+    tx({ id: '6', category: 'Investments', type: 'CREDIT', amount: 80 }),
+    tx({ id: '7', category: 'Proceeds interests and dividends', type: 'CREDIT', amount: 1 }),
+  ]);
+
+  it('traduz a categoria e cai em Outros quando não conhece', () => {
+    expect(mercado.category).toBe('Mercado');
+    expect(desconhecida.category).toBe('Outros');
+    expect(rendimento).toMatchObject({ category: 'Rendimentos', type: 'INCOME', transfer: false });
+  });
+
+  it('dinheiro entre contas da própria pessoa e fatura paga não contam como gasto', () => {
+    expect(entreContas).toMatchObject({ category: 'Transferências', transfer: true });
+    expect(fatura).toMatchObject({ category: 'Fatura do cartão', type: 'EXPENSE', transfer: true });
+  });
+
+  it('aplicar é investimento e o que volta dela é transferência', () => {
+    expect(aplicacao).toMatchObject({ type: 'INVESTMENT', category: 'Investimentos', transfer: false });
+    expect(resgate).toMatchObject({ type: 'INCOME', transfer: true });
+  });
+});
+
 describe('openingEntry', () => {
   const plano = planBankAccount([tx({ id: 'a', amount: -100 }), tx({ id: 'b', amount: 40, type: 'CREDIT', date: '2026-12-12T00:00:00.000Z' })]);
 
