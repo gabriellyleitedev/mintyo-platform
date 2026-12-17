@@ -124,6 +124,14 @@ function Grupo({ titulo, g, hoje, alerta }: { titulo: string; g: BillGroup<Conta
   );
 }
 
+export function EsqueletoLista() {
+  return (
+    <div role="status" aria-label="Carregando as contas" className="flex flex-col gap-2">
+      {[0, 1, 2].map((i) => <div key={i} className="h-[72px] rounded-2xl bg-card border border-line animate-pulse" />)}
+    </div>
+  );
+}
+
 export default function ListaContas({ lado, hoje, vazio }: { lado: BillSide<Conta>; hoje: string; vazio: string }) {
   if (!lado.total) {
     return (

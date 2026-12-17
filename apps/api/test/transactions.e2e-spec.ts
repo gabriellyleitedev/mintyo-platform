@@ -196,7 +196,7 @@ describe('GET /transactions', () => {
   it.each([
     ['período invertido', { from: '2099-02-10', to: '2099-02-01' }],
     ['página zero', { page: 0 }],
-    ['página grande demais', { pageSize: 101 }],
+    ['página grande demais', { pageSize: 501 }],
     ['data inválida', { from: '2099-13-01' }],
   ])('recusa %s com 400', async (_caso, query) => {
     await http.get(URL).query(query).expect(400);

@@ -55,7 +55,7 @@ async function toInput(l: Lancamento): Promise<TransactionInput> {
   };
 }
 
-const PAGE_SIZE = 100;
+const PAGE_SIZE = 500;
 
 export async function fetchAllTransactions(signal?: AbortSignal): Promise<Transaction[]> {
   const page = (n: number) => api<TransactionPage>('/transactions', { query: { page: n, pageSize: PAGE_SIZE }, signal });

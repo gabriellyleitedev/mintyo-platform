@@ -238,3 +238,31 @@ describe('GET /dashboard/ai-center', () => {
     expect(c.approvals.every((a) => a.daysLate > 0)).toBe(true);
   });
 });
+
+describe('filtro por conta', () => {
+  const saldo = async (accounts?: string) => ((await request(app.getHttpServer()).get(URL).query({ date: HOJE, ...(accounts && { accounts }) }).expect(200)).body as Overview).balance;
+  let banco: string;
+  let outra: string;
+
+  beforeAll(async () => {
+    banco = (await prisma.account.findFirstOrThrow({ where: { userId: A.id, normalizedName: 'banco' } })).id;
+    const categoria = await prisma.category.findFirstOrThrow({ where: { userId: A.id, type: 'INCOME' } });
+    outra = (await prisma.account.create({ data: { userId: A.id, name: 'Cartão', normalizedName: 'cartao' } })).id;
+    await prisma.transaction.create({
+      data: { userId: A.id, accountId: outra, categoryId: categoria.id, type: 'INCOME', status: 'COMPLETED', amountCents: 7700n, date: dia('2026-11-10'), paymentMethod: 'PIX' },
+    });
+  });
+
+  it('sem filtro soma tudo, e com o id da conta só aquela', async () => {
+    const tudo = await saldo();
+    expect(await saldo(banco)).toBe(tudo - 7700);
+    expect(await saldo(outra)).toBe(7700);
+    expect(await saldo(`${banco},${outra}`)).toBe(tudo);
+  });
+
+  it('id de conta de outra pessoa não traz nada e id inválido é recusado', async () => {
+    const dele = (await prisma.account.findFirstOrThrow({ where: { userId: B.id } })).id;
+    expect(await saldo(dele)).toBe(0);
+    await request(app.getHttpServer()).get(URL).query({ accounts: 'nao-e-id' }).expect(400);
+  });
+});

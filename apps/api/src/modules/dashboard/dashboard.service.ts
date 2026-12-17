@@ -55,9 +55,13 @@ export interface JourneyResponse {
 export class DashboardService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private async categorizedEntries(userId: string): Promise<JourneyEntry[]> {
+  private active(userId: string, scope?: readonly string[]) {
+    return { userId, deletedAt: null, ...(scope?.length ? { accountId: { in: [...scope] } } : {}) };
+  }
+
+  private async categorizedEntries(userId: string, scope?: readonly string[]): Promise<JourneyEntry[]> {
     const rows = await this.prisma.transaction.findMany({
-      where: { userId, deletedAt: null },
+      where: this.active(userId, scope),
       select: {
         type: true, status: true, amountCents: true, transfer: true, date: true, paymentMethod: true,
         category: { select: { name: true } }, account: { select: { name: true } },
@@ -75,29 +79,29 @@ export class DashboardService {
     }));
   }
 
-  async forecast(userId: string, horizon: Horizon): Promise<Forecast> {
+  async forecast(userId: string, horizon: Horizon, scope?: readonly string[]): Promise<Forecast> {
     const settings = await this.prisma.userSettings.findUnique({
       where: { userId },
       select: { timezone: true },
     });
     const today = todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
-    return forecast(await this.categorizedEntries(userId), today, horizon);
+    return forecast(await this.categorizedEntries(userId, scope), today, horizon);
   }
 
-  async journey(userId: string): Promise<JourneyResponse> {
+  async journey(userId: string, scope?: readonly string[]): Promise<JourneyResponse> {
     const settings = await this.prisma.userSettings.findUnique({ where: { userId }, select: { timezone: true } });
     const today = todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
-    const entries = await this.categorizedEntries(userId);
+    const entries = await this.categorizedEntries(userId, scope);
     return { journey: journey(entries, today) };
   }
 
   /** Tela Hoje: o veredito do caixa, o dinheiro recuperado depois de cobrar e o que fazer agora. */
-  async today(userId: string): Promise<TodayBoard> {
+  async today(userId: string, scope?: readonly string[]): Promise<TodayBoard> {
     const settings = await this.prisma.userSettings.findUnique({ where: { userId }, select: { timezone: true } });
     const timezone = settings?.timezone ?? DEFAULT_TIMEZONE;
     const today = todayIn(timezone);
     const rows = await this.prisma.transaction.findMany({
-      where: { userId, deletedAt: null },
+      where: this.active(userId, scope),
       select: {
         id: true, type: true, status: true, amountCents: true, transfer: true, date: true, paymentMethod: true, description: true, completedAt: true,
         category: { select: { name: true } }, account: { select: { name: true } }, contact: { select: { name: true } },
@@ -121,11 +125,11 @@ export class DashboardService {
     return todayBoard(entries, today, forecast(categorized, today, 30).lowest);
   }
 
-  async aiCenter(userId: string): Promise<AiCenter> {
+  async aiCenter(userId: string, scope?: readonly string[]): Promise<AiCenter> {
     const settings = await this.prisma.userSettings.findUnique({ where: { userId }, select: { timezone: true } });
     const timezone = settings?.timezone ?? DEFAULT_TIMEZONE;
     const rows = await this.prisma.transaction.findMany({
-      where: { userId, deletedAt: null },
+      where: this.active(userId, scope),
       select: {
         id: true, type: true, status: true, amountCents: true, transfer: true, date: true, paymentMethod: true, origin: true, createdAt: true,
         category: { select: { name: true } }, account: { select: { name: true } },
@@ -147,11 +151,11 @@ export class DashboardService {
     return aiCenter(entries, todayIn(timezone));
   }
 
-  async result(userId: string, requestedMonth?: IsoMonth): Promise<ResultResponse> {
+  async result(userId: string, requestedMonth?: IsoMonth, scope?: readonly string[]): Promise<ResultResponse> {
     const settings = await this.prisma.userSettings.findUnique({ where: { userId }, select: { timezone: true } });
     const currentMonth = monthOf(todayIn(settings?.timezone ?? DEFAULT_TIMEZONE));
     const month = requestedMonth ?? currentMonth;
-    const active = { userId, deletedAt: null };
+    const active = this.active(userId, scope);
 
     const [rows, first] = await this.prisma.$transaction([
       this.prisma.transaction.findMany({
@@ -182,13 +186,13 @@ export class DashboardService {
     };
   }
 
-  async overview(userId: string, requestedDate?: IsoDate): Promise<Overview> {
+  async overview(userId: string, requestedDate?: IsoDate, scope?: readonly string[]): Promise<Overview> {
     const settings = await this.prisma.userSettings.findUnique({
       where: { userId },
       select: { timezone: true },
     });
     const date = requestedDate ?? todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
-    const active = { userId, deletedAt: null };
+    const active = this.active(userId, scope);
 
     const [rows, pendingRows, recentRows] = await this.prisma.$transaction([
       this.prisma.transaction.findMany({ where: active, select: { type: true, status: true, amountCents: true, transfer: true, date: true } }),

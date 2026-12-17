@@ -10,7 +10,7 @@ import { dataLocalISO } from '@/domain/datas';
 import { formatarCentavos } from '@/domain/dinheiro';
 import { usePessoal } from '@/api/negocio';
 import Contatos from '@/features/contas/Contatos';
-import ListaContas from '@/features/contas/ListaContas';
+import ListaContas, { EsqueletoLista } from '@/features/contas/ListaContas';
 import { quadroDeContas } from '@/features/contas/conta';
 import { containerVariants, itemVariants } from '@/utils/animations';
 
@@ -38,7 +38,7 @@ function Numero({ rotulo, valor, detalhe, tom, detalheAlerta = false }: { rotulo
 export default function Contas() {
   const pessoal = usePessoal();
   const abas = pessoal ? ABAS.filter((a) => a.id === 'receber' || a.id === 'pagar') : ABAS;
-  const { lancamentos } = useLancamentos();
+  const { lancamentos, carregando } = useLancamentos();
   const [params] = useSearchParams();
   const [aba, setAba] = useState<Aba>(() => ABAS.find((a) => a.id === params.get('aba'))?.id ?? 'receber');
   const abaVisivel: Aba = abas.some((a) => a.id === aba) ? aba : 'receber';
@@ -128,10 +128,11 @@ export default function Contas() {
         </motion.div>
 
         <motion.div variants={itemVariants} key={`${abaVisivel}-${contato ?? ''}`}>
-          {abaVisivel === 'receber' && (
+          {carregando && (abaVisivel === 'receber' || abaVisivel === 'pagar') && <EsqueletoLista />}
+          {!carregando && abaVisivel === 'receber' && (
             <ListaContas lado={doContato.receivable} hoje={hoje} vazio={contato ? `Nada a receber de ${contato}.` : 'Nada a receber agora. Tudo em dia.'} />
           )}
-          {abaVisivel === 'pagar' && (
+          {!carregando && abaVisivel === 'pagar' && (
             <ListaContas lado={doContato.payable} hoje={hoje} vazio={contato ? `Nada a pagar para ${contato}.` : 'Nenhuma conta a pagar. Tudo em dia.'} />
           )}
           {abaVisivel === 'clientes' && <Contatos lista={clientes} clientes aoEscolher={(n) => escolherContato(n, true)} />}
