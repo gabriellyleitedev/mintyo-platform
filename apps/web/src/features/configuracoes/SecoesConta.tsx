@@ -1,7 +1,9 @@
 import { useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, Crop, ImagePlus, Moon, Store, Sun, Trash2, UserRound } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import toast from "react-hot-toast";
+import { buscarNegocio, negocioKey, salvarNegocio, type Negocio, type Porte, type Publico } from "@/api/negocio";
 import { usePreferencias } from "@/context/PreferenciasContext";
 import { useTheme, type Tema } from "@/context/ThemeContext";
 import { boasVindas, type Saudacao } from "@/domain/preferencias";
@@ -141,11 +143,77 @@ export function SecaoPerfil() {
     );
 }
 
-export function SecaoNegocio() {
-    const { preferencias: p, atualizarPreferencias } = usePreferencias();
+const PORTES = [
+    { valor: "MEI", rotulo: "MEI" },
+    { valor: "ME", rotulo: "ME" },
+    { valor: "EPP", rotulo: "EPP" },
+    { valor: "OTHER", rotulo: "Outro" },
+] as const;
+
+const PUBLICOS = [
+    { valor: "PEOPLE", rotulo: "Pessoas" },
+    { valor: "COMPANIES", rotulo: "Empresas" },
+    { valor: "BOTH", rotulo: "Os dois" },
+] as const;
+
+function SobreONegocio({ inicial }: { inicial: Negocio }) {
+    const queryClient = useQueryClient();
+    const [ramo, setRamo] = useState(inicial.businessType ?? "");
+    const [cidade, setCidade] = useState(inicial.city ?? "");
+    const [porte, setPorte] = useState<Porte | "">(inicial.businessSize ?? "");
+    const [publico, setPublico] = useState<Publico | "">(inicial.audience ?? "");
+
+    const salvar = useMutation({
+        mutationFn: salvarNegocio,
+        onSuccess: (dados) => { queryClient.setQueryData(negocioKey, dados); toast.success("Salvo"); },
+        onError: (erro) => toast.error(erro.message),
+    });
+    const guardarTexto = (campo: "businessType" | "city", valor: string, antes: string | null) => {
+        if (valor.trim() !== (antes ?? "")) salvar.mutate({ [campo]: valor });
+    };
+    const alternar = <T extends string>(atual: T | "", novo: T, campo: "businessSize" | "audience", mudar: (v: T | "") => void) => {
+        const proximo = atual === novo ? "" : novo;
+        mudar(proximo);
+        salvar.mutate({ [campo]: proximo || null });
+    };
+    const apagarTudo = () => {
+        setRamo(""); setCidade(""); setPorte(""); setPublico("");
+        salvar.mutate({ businessType: "", city: "", businessSize: null, audience: null });
+    };
+    const temAlgo = Boolean(ramo || cidade || porte || publico);
 
     return (
-        <Secao id="negocio" icone={Store} titulo="Sua empresa" descricao="Como a sua empresa aparece no Mintyo.">
+        <>
+            <Linha rotulo="Ramo" ajuda="Opcional. Ex.: padaria, clínica, loja de roupas." htmlFor="cfg-ramo" empilhada>
+                <input id="cfg-ramo" maxLength={60} className={estiloCampo} placeholder="Ex.: Padaria" value={ramo} onChange={(e) => setRamo(e.target.value)} onBlur={() => guardarTexto("businessType", ramo, inicial.businessType)} />
+            </Linha>
+            <Linha rotulo="Cidade" ajuda="Opcional. Só o nome que você escrever, nunca a sua localização." htmlFor="cfg-cidade" empilhada>
+                <input id="cfg-cidade" maxLength={60} className={estiloCampo} placeholder="Ex.: São Paulo" value={cidade} onChange={(e) => setCidade(e.target.value)} onBlur={() => guardarTexto("city", cidade, inicial.city)} />
+            </Linha>
+            <Linha rotulo="Porte" ajuda="Toque de novo para tirar.">
+                <Segmentado id="porte" rotulo="Porte" valor={porte as Porte} opcoes={PORTES} aoMudar={(v) => alternar(porte, v, "businessSize", setPorte)} />
+            </Linha>
+            <Linha rotulo="Você vende para" ajuda="Toque de novo para tirar.">
+                <Segmentado id="publico" rotulo="Você vende para" valor={publico as Publico} opcoes={PUBLICOS} aoMudar={(v) => alternar(publico, v, "audience", setPublico)} />
+            </Linha>
+            <p className="text-xs leading-relaxed text-fg-subtle">
+                A Mintyo usa isso só para responder melhor. Ele vai junto com as suas perguntas para o serviço de IA que gera as respostas, e só o que você preencheu.
+                {temAlgo && (
+                    <button type="button" onClick={apagarTudo} className="ml-1 cursor-pointer underline underline-offset-2 hover:text-fg">
+                        Apagar tudo
+                    </button>
+                )}
+            </p>
+        </>
+    );
+}
+
+export function SecaoNegocio() {
+    const { preferencias: p, atualizarPreferencias } = usePreferencias();
+    const { data: negocio } = useQuery({ queryKey: negocioKey, queryFn: buscarNegocio });
+
+    return (
+        <Secao id="negocio" icone={Store} titulo="Sua empresa" descricao="Como a sua empresa aparece no Mintyo e o que ela pode contar à Mint.">
             <Linha rotulo="Nome da empresa" ajuda="Opcional. Aparece embaixo do seu nome no menu." htmlFor="cfg-negocio" empilhada>
                 <input
                     id="cfg-negocio"
@@ -156,6 +224,7 @@ export function SecaoNegocio() {
                     onChange={(e) => atualizarPreferencias({ nomeNegocio: e.target.value })}
                 />
             </Linha>
+            {negocio && <SobreONegocio inicial={negocio} />}
         </Secao>
     );
 }
