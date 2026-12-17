@@ -194,7 +194,7 @@ export default function PainelLateral({ j }: { j: Journey }) {
     <motion.aside
       {...revelarAoRolar(1)}
       aria-label="Projeção e ações"
-      className="rounded-[28px] bg-card border border-line p-5 md:p-6 grid grid-cols-1 md:max-lg:grid-cols-2 gap-6 md:max-lg:gap-8 lg:flex lg:flex-col lg:sticky lg:top-[184px] min-w-0"
+      className="rounded-[28px] bg-card border border-line p-5 md:p-6 grid grid-cols-1 md:max-lg:grid-cols-2 gap-6 md:max-lg:gap-8 lg:flex lg:flex-col lg:sticky lg:top-[88px] lg:max-h-[calc(100dvh-7.5rem)] lg:overflow-y-auto min-w-0"
     >
       <Projecao j={j} />
       <div className="lg:pt-6 lg:border-t lg:border-line md:max-lg:border-l md:max-lg:border-line md:max-lg:pl-8 border-t border-line pt-6 md:max-lg:border-t-0 md:max-lg:pt-0">
