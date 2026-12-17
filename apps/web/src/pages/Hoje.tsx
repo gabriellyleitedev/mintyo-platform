@@ -13,13 +13,13 @@ import { dataLocalISO } from '@/domain/datas';
 import DetalheAcao from '@/features/hoje/Acao';
 import { GraficoSaldo } from '@/features/hoje/GraficoSaldo';
 import { CARTAO, Folha, Numeros } from '@/features/hoje/Numeros';
+import { periodoDoDia } from '@/features/assistente/reencontro';
 import { useHoje, type TodayBoard } from '@/features/hoje/useHoje';
 import { animacaoDeCartao, containerVariants, itemVariants } from '@/utils/animations';
 
 
 function saudacao(nome: string) {
-  const hora = new Date().getHours();
-  const oi = hora < 5 ? 'Boa madrugada' : hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite';
+  const oi = periodoDoDia(new Date().getHours());
   return nome ? `${oi}, ${nome}!` : `${oi}!`;
 }
 

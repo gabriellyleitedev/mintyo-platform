@@ -13,6 +13,7 @@ import { statusDoTipo, type Lancamento, type MetodoPagamento, type TipoLancament
 import { novoIdLancamento } from '@/utils/id';
 import { AoVivoIndisponivel, conversarAoVivo } from './aoVivo';
 import { desligarMicrofone, ligarMicrofone } from './nivel';
+import { lerUltimaConversa, marcarConversa, pedidoDeOi, saudacaoFalada, tipoDeReencontro, type Reencontro } from './reencontro';
 import { somDesligar, somLigar } from './som';
 import { calar, dividirFala, falar, falarDisponivel, MicrofoneBloqueado, ouvir, ouvirDisponivel, temVozNatural, vozesProntas } from './voz';
 
@@ -84,12 +85,6 @@ const METODO: Record<RascunhoLancamento['paymentMethod'], MetodoPagamento> = { P
 const DESPEDIDA = /^(tchau|obrigad[oa]|valeu|era s[oó] isso|pode parar|pode desligar|desliga|at[eé] mais)\b/i;
 const CONFIRMA = /^(sim|confirm[ao]|pode (lan[cç]ar|salvar|confirmar)|isso( mesmo)?|lan[cç]a|salva)\b/i;
 const MAX_MENSAGENS = 20;
-
-function saudacao(nome: string) {
-  const oi = nome ? `Oi, ${nome}!` : 'Oi!';
-  const frases = ['Como posso te ajudar?', 'Precisa de alguma coisa?', 'Estou aqui, pode falar.'];
-  return `${oi} ${frases[Math.floor(Math.random() * frases.length)]}`;
-}
 
 function mensagemDeErro(erro: unknown): string {
   if (erro instanceof ApiError && erro.status === 429) return 'Foram muitas perguntas seguidas. Espere um minutinho e me chame de novo.';
@@ -316,6 +311,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     encerrarVoz();
     setChatAberto(true);
     if (pergunta?.trim()) {
+      marcarConversa();
       chatRef.current?.abort();
       const controle = new AbortController();
       chatRef.current = controle;
@@ -354,7 +350,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const conversarAoVivoAgora = useCallback(async (nome: string, sinal: AbortSignal, acordarAte: number): Promise<boolean> => {
+  const conversarAoVivoAgora = useCallback(async (nome: string, sinal: AbortSignal, acordarAte: number, tipo: Reencontro): Promise<boolean> => {
     let sessao;
     try {
       sessao = await iniciarAoVivo(paginaRef.current, sinal);
@@ -374,7 +370,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     let turnoNovo = true;
     let despedir = false;
     let jaEsperavam = new Set(rascunhosRef.current.map((r) => r.id));
-    const pedidoDeOi = `[A pessoa acabou de ligar a voz. Cumprimente ${nome || 'a pessoa'} pelo nome numa frase curta e pergunte como pode ajudar.]`;
+    const pedido = pedidoDeOi(nome, tipo, new Date().getHours());
 
     try {
       await conversarAoVivo(sessao, {
@@ -418,7 +414,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
             })
             .catch(() => undefined);
         },
-      }, sinal, pedidoDeOi);
+      }, sinal, pedido);
     } catch (erro) {
       if (erro instanceof AoVivoIndisponivel) return false;
       throw erro;
@@ -452,9 +448,11 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
       try {
         // Primeiro a luz percorre a tela; só depois ela fala. Enquanto isso, escolhe a voz e já prepara o "Oi"
         const inicio = Date.now();
+        const tipo = tipoDeReencontro(lerUltimaConversa(), inicio);
+        marcarConversa(inicio);
         setModo('acordando');
         const acordar = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 1450;
-        if (aoVivo && (await conversarAoVivoAgora(nome, sinal, inicio + acordar))) return;
+        if (aoVivo && (await conversarAoVivoAgora(nome, sinal, inicio + acordar, tipo))) return;
         if (sinal.aborted) return;
         if (!ouvirDisponivel()) {
           toast('A voz não está disponível agora. Abri a conversa por texto.');
@@ -463,7 +461,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
         }
         if (falarDisponivel()) await vozesProntas();
         vozDaConversa.current = temVozNatural() ? 'natural' : 'servidor';
-        const oi = saudacao(nome);
+        const oi = saudacaoFalada(nome, tipo, new Date().getHours());
         const vozDoOi = prepararFala(oi, sinal);
         prepararFillers(sinal);
         await esperar(Math.max(0, acordar - (Date.now() - inicio)), sinal);
@@ -517,6 +515,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
         if (erro instanceof MicrofoneBloqueado) toast.error(erro.message);
       } finally {
         if (vozRef.current === controle) {
+          marcarConversa();
           vozRef.current = null;
           desligarMicrofone();
           somDesligar();

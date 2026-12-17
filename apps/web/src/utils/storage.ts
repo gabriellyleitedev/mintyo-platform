@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   lembretes: '@mintyo:lembretes',
   tema: '@mintyo:tema',
   dono: '@mintyo:dono',
+  ultimaConversa: '@mintyo:ultima-conversa',
 } as const;
 
 const CHAVES_ANTIGAS: Record<string, string> = {
@@ -63,7 +64,7 @@ export function salvarStorage(chave: ChaveStorage, valor: unknown): void {
   }
 }
 
-const DO_USUARIO: ChaveStorage[] = [STORAGE_KEYS.notificacoes, STORAGE_KEYS.perfil, STORAGE_KEYS.historicoBusca, STORAGE_KEYS.lembretes, STORAGE_KEYS.dono];
+const DO_USUARIO: ChaveStorage[] = [STORAGE_KEYS.notificacoes, STORAGE_KEYS.perfil, STORAGE_KEYS.historicoBusca, STORAGE_KEYS.lembretes, STORAGE_KEYS.dono, STORAGE_KEYS.ultimaConversa];
 
 export function apagarDadosDoUsuario(): void {
   try {
