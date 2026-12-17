@@ -7,6 +7,7 @@ import CardLancamento from '@/features/lancamentos/CardLancamento';
 import FormularioRapido from '@/features/lancamentos/FormularioRapido';
 import { useTopoTravado } from '@/features/lancamentos/useTopoTravado';
 import TecladoLancamento from '@/features/lancamentos/TecladoLancamento';
+import AtualizarBanco from '@/features/lancamentos/AtualizarBanco';
 import ImportarExtrato from '@/features/lancamentos/ImportarExtrato';
 import SucessoLancamento from '@/features/lancamentos/SucessoLancamento';
 import GlowTopo from '@/components/ui/GlowTopo';
@@ -231,7 +232,10 @@ const Lancamento = () => {
                             </span>
                         )}
 
-                        <ImportarExtrato />
+                        <div className="flex items-center gap-4">
+                            <AtualizarBanco />
+                            <ImportarExtrato />
+                        </div>
                     </div>
 
                     {listaGeral.length > 0 && (
