@@ -117,3 +117,23 @@ describe('weekSummary', () => {
     expect(weekSummary([], TODAY)).toMatchObject({ income: 0, expenses: 0, result: 0, plannedIncome: 0, plannedExpenses: 0 });
   });
 });
+
+describe('transferências', () => {
+  const entries: LedgerEntry[] = [
+    { type: 'INCOME', status: 'COMPLETED', amountCents: 10000, date: '2026-12-10' },
+    { type: 'EXPENSE', status: 'COMPLETED', amountCents: 3000, date: '2026-12-11' },
+    { type: 'INCOME', status: 'COMPLETED', amountCents: 50000, date: '2026-12-12', transfer: true },
+    { type: 'EXPENSE', status: 'COMPLETED', amountCents: 20000, date: '2026-12-13', transfer: true },
+  ];
+
+  it('mexem no saldo, mas não entram como ganho nem gasto', () => {
+    expect(balanceAt(entries, '2026-12-31')).toBe(10000 - 3000 + 50000 - 20000);
+    expect(periodTotals(entries, '2026-12-01', '2026-12-31')).toMatchObject({ income: 10000, expenses: 3000, result: 7000 });
+  });
+
+  it('ficam fora do resumo da semana', () => {
+    const week = weekSummary(entries, '2026-12-10');
+    expect(week.days.reduce((sum, d) => sum + d.income, 0)).toBe(10000);
+    expect(week.days.reduce((sum, d) => sum + d.expenses, 0)).toBe(3000);
+  });
+});

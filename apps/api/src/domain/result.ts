@@ -216,7 +216,7 @@ function buildInsights(month: IsoMonth, now: SectionPair, before: SectionPair, w
 
 export function monthResult(entries: readonly ResultEntry[], month: IsoMonth): MonthResult {
   const completedIn = (m: IsoMonth) => entries.filter((e) => e.status === 'COMPLETED' && monthOf(e.date) === m);
-  const ofType = (list: readonly ResultEntry[], type: ResultEntry['type']) => list.filter((e) => e.type === type);
+  const ofType = (list: readonly ResultEntry[], type: ResultEntry['type']) => list.filter((e) => e.type === type && !e.transfer);
 
   const current = completedIn(month);
   const incomes = ofType(current, 'INCOME');

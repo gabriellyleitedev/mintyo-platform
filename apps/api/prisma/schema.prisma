@@ -216,6 +216,8 @@ model Transaction {
   completedAt   DateTime?
   // Identifica o movimento do extrato: o mesmo não entra duas vezes na mesma conta
   externalId    String?
+  // Só muda dinheiro de lugar (fatura do cartão, resgate, saldo inicial): mexe no saldo, mas não conta como ganho nem gasto
+  transfer      Boolean           @default(false)
 
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   account  Account  @relation(fields: [accountId, userId], references: [id, userId], onDelete: Restrict)

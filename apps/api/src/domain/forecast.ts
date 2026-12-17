@@ -1,6 +1,6 @@
 import { addDays, diffInDays, type IsoDate } from './dates.js';
 import type { Cents } from './money.js';
-import { balanceAt, periodTotals } from './overview.js';
+import { balanceAt, isOperating, periodTotals } from './overview.js';
 import { detectRecurring, normalize, sameDayIn, type CategorizedEntry, type RecurringPattern } from './recurring.js';
 import { firstDayOf, lastDayOf, money, monthOf, shiftMonth, type IsoMonth, type PaymentMethod } from './result.js';
 
@@ -93,7 +93,7 @@ function estimateOf(entries: readonly CategorizedEntry[], cutoff: IsoDate, fixed
   if (days < MIN_HISTORY_DAYS) return null;
 
   const start = addDays(cutoff, -(days - 1));
-  const daily = done.filter((e) => e.date >= start && e.type !== 'INVESTMENT' && !fixed.has(keyOf(e.type, e.category)));
+  const daily = done.filter((e) => e.date >= start && isOperating(e) && !fixed.has(keyOf(e.type, e.category)));
   const incomeOf = (list: readonly CategorizedEntry[]) => sum(list.filter((e) => e.type === 'INCOME').map((e) => e.amountCents));
   const expensesOf = (list: readonly CategorizedEntry[]) => sum(list.filter((e) => e.type === 'EXPENSE').map((e) => e.amountCents));
 

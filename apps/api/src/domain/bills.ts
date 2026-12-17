@@ -1,6 +1,6 @@
 import { diffInDays, isIsoDate, type IsoDate } from './dates.js';
 import type { Cents } from './money.js';
-import type { LedgerEntry } from './overview.js';
+import { isOperating, type LedgerEntry } from './overview.js';
 
 export const MAX_RESCHEDULE_DAYS = 365;
 
@@ -101,7 +101,7 @@ export function billsBoard<T extends BillEntry>(entries: readonly T[], today: Is
   const contacts = new Map<string, ContactSummary>();
   for (const e of entries) {
     const name = e.contact?.trim();
-    if (!name || e.type === 'INVESTMENT') continue;
+    if (!name || !isOperating(e)) continue;
     const key = name.toLocaleLowerCase('pt-BR');
     const c = contacts.get(key) ?? { name, receivable: 0, payable: 0, overdue: 0, received: 0, paid: 0, lastDate: null };
     const income = e.type === 'INCOME';

@@ -1,6 +1,6 @@
 import { diffInDays, type IsoDate } from './dates.js';
 import type { Cents } from './money.js';
-import { cashEffect } from './overview.js';
+import { cashEffect, isOperating } from './overview.js';
 import { detectRecurring, normalize, sameDayIn, type CategorizedEntry } from './recurring.js';
 import { monthOf, shiftMonth, type IsoMonth, type PaymentMethod } from './result.js';
 
@@ -89,7 +89,7 @@ function driversOf(now: readonly JourneyEntry[], before: readonly JourneyEntry[]
   const lines = new Map<string, Driver>();
   const add = (list: readonly JourneyEntry[], field: 'now' | 'before') => {
     for (const e of list) {
-      if (e.status !== 'COMPLETED' || e.type === 'INVESTMENT') continue;
+      if (e.status !== 'COMPLETED' || !isOperating(e)) continue;
       const kind = e.type === 'INCOME' ? 'income' : 'expense';
       const key = `${kind}:${normalize(e.category)}`;
       const line = lines.get(key) ?? { category: e.category.trim(), kind, effect: 0, now: 0, before: 0 };

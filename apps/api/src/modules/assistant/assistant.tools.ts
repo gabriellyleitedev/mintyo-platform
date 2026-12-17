@@ -326,7 +326,7 @@ export class AssistantTools {
     const [rows, count, sums] = await this.prisma.$transaction([
       this.prisma.transaction.findMany({ where, include: transactionInclude, orderBy: [{ date: 'desc' }, { id: 'desc' }], take: LIST_LIMIT }),
       this.prisma.transaction.count({ where }),
-      this.prisma.transaction.groupBy({ by: ['type'], where, _sum: { amountCents: true }, orderBy: { type: 'asc' } }),
+      this.prisma.transaction.groupBy({ by: ['type'], where: { ...where, transfer: false }, _sum: { amountCents: true }, orderBy: { type: 'asc' } }),
     ]);
     const totals = Object.fromEntries(sums.map((s) => [s.type, reais(Number(s._sum?.amountCents ?? 0))]));
     return { count, shown: rows.length, totalsByType: totals, items: rows.map((r) => brief(toTransactionResponse(r))) };

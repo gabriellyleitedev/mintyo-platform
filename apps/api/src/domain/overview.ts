@@ -6,7 +6,11 @@ export interface LedgerEntry {
   status: 'COMPLETED' | 'PENDING';
   amountCents: Cents;
   date: IsoDate;
+  /** Dinheiro que só muda de lugar (fatura, resgate, saldo inicial): mexe no saldo, mas não é ganho nem gasto */
+  transfer?: boolean;
 }
+
+export const isOperating = (entry: Pick<LedgerEntry, 'type' | 'transfer'>) => entry.type !== 'INVESTMENT' && !entry.transfer;
 
 const isCompleted = (entry: LedgerEntry) => entry.status === 'COMPLETED';
 const isPending = (entry: LedgerEntry) => entry.status === 'PENDING';
@@ -29,6 +33,7 @@ export function periodTotals(entries: readonly LedgerEntry[], start: IsoDate, en
   const totals = { income: 0, expenses: 0, investments: 0 };
   for (const entry of entries) {
     if (!isCompleted(entry) || entry.date < start || entry.date > end) continue;
+    if (entry.transfer) continue;
     if (entry.type === 'INCOME') totals.income += entry.amountCents;
     else if (entry.type === 'EXPENSE') totals.expenses += entry.amountCents;
     else totals.investments += entry.amountCents;
@@ -120,7 +125,7 @@ export function weekSummary(entries: readonly LedgerEntry[], date: IsoDate): Wee
 
   for (const entry of entries) {
     const day = byDate.get(entry.date);
-    if (!day || entry.type === 'INVESTMENT') continue;
+    if (!day || !isOperating(entry)) continue;
     const incoming = entry.type === 'INCOME';
     if (isCompleted(entry)) {
       if (incoming) day.income += entry.amountCents;

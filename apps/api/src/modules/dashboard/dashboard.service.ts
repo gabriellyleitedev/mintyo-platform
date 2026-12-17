@@ -59,7 +59,7 @@ export class DashboardService {
     const rows = await this.prisma.transaction.findMany({
       where: { userId, deletedAt: null },
       select: {
-        type: true, status: true, amountCents: true, date: true, paymentMethod: true,
+        type: true, status: true, amountCents: true, transfer: true, date: true, paymentMethod: true,
         category: { select: { name: true } }, account: { select: { name: true } },
       },
     });
@@ -67,6 +67,7 @@ export class DashboardService {
       type: r.type,
       status: r.status,
       amountCents: centsFromBigInt(r.amountCents),
+      transfer: r.transfer,
       date: r.date.toISOString().slice(0, 10),
       category: r.category.name,
       account: r.account.name,
@@ -98,7 +99,7 @@ export class DashboardService {
     const rows = await this.prisma.transaction.findMany({
       where: { userId, deletedAt: null },
       select: {
-        id: true, type: true, status: true, amountCents: true, date: true, paymentMethod: true, description: true, completedAt: true,
+        id: true, type: true, status: true, amountCents: true, transfer: true, date: true, paymentMethod: true, description: true, completedAt: true,
         category: { select: { name: true } }, account: { select: { name: true } }, contact: { select: { name: true } },
         charges: { select: { createdAt: true }, orderBy: { createdAt: 'asc' }, take: 1 },
       },
@@ -108,6 +109,7 @@ export class DashboardService {
       type: r.type,
       status: r.status,
       amountCents: centsFromBigInt(r.amountCents),
+      transfer: r.transfer,
       date: r.date.toISOString().slice(0, 10),
       category: r.category.name,
       contact: r.contact?.name ?? null,
@@ -125,7 +127,7 @@ export class DashboardService {
     const rows = await this.prisma.transaction.findMany({
       where: { userId, deletedAt: null },
       select: {
-        id: true, type: true, status: true, amountCents: true, date: true, paymentMethod: true, origin: true, createdAt: true,
+        id: true, type: true, status: true, amountCents: true, transfer: true, date: true, paymentMethod: true, origin: true, createdAt: true,
         category: { select: { name: true } }, account: { select: { name: true } },
       },
     });
@@ -134,6 +136,7 @@ export class DashboardService {
       type: r.type,
       status: r.status,
       amountCents: centsFromBigInt(r.amountCents),
+      transfer: r.transfer,
       date: r.date.toISOString().slice(0, 10),
       category: r.category.name,
       account: r.account.name,
@@ -157,7 +160,7 @@ export class DashboardService {
           status: 'COMPLETED',
           date: { gte: toDbDate(firstDayOf(shiftMonth(month, -1))), lte: toDbDate(lastDayOf(month)) },
         },
-        select: { type: true, status: true, amountCents: true, date: true, paymentMethod: true, category: { select: { name: true } } },
+        select: { type: true, status: true, amountCents: true, transfer: true, date: true, paymentMethod: true, category: { select: { name: true } } },
       }),
       this.prisma.transaction.findFirst({ where: active, select: { date: true }, orderBy: { date: 'asc' } }),
     ]);
@@ -166,6 +169,7 @@ export class DashboardService {
       type: r.type,
       status: r.status,
       amountCents: centsFromBigInt(r.amountCents),
+      transfer: r.transfer,
       date: r.date.toISOString().slice(0, 10),
       category: r.category.name,
       paymentMethod: r.paymentMethod,
@@ -187,7 +191,7 @@ export class DashboardService {
     const active = { userId, deletedAt: null };
 
     const [rows, pendingRows, recentRows] = await this.prisma.$transaction([
-      this.prisma.transaction.findMany({ where: active, select: { type: true, status: true, amountCents: true, date: true } }),
+      this.prisma.transaction.findMany({ where: active, select: { type: true, status: true, amountCents: true, transfer: true, date: true } }),
       this.prisma.transaction.findMany({
         where: { ...active, status: 'PENDING', date: { lte: toDbDate(addDays(date, 7)) } },
         include: transactionInclude,
@@ -204,6 +208,7 @@ export class DashboardService {
       type: r.type,
       status: r.status,
       amountCents: centsFromBigInt(r.amountCents),
+      transfer: r.transfer,
       date: r.date.toISOString().slice(0, 10),
     }));
     const monthStart = startOfMonth(date);

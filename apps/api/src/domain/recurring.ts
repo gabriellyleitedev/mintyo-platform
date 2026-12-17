@@ -37,7 +37,7 @@ export function detectRecurring(
 ): RecurringPattern[] {
   const groups = new Map<string, CategorizedEntry[]>();
   for (const e of entries) {
-    if (e.type === 'INVESTMENT' || !types.includes(e.type)) continue;
+    if (e.type === 'INVESTMENT' || e.transfer || !types.includes(e.type)) continue;
     const key = `${e.type}:${normalize(e.category)}`;
     groups.set(key, [...(groups.get(key) ?? []), e]);
   }
