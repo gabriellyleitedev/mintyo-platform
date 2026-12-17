@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
+import { joinWithPauses, splitForSpeech } from './speech-pauses.js';
 
 export interface SpeechAudio {
   contentType: string;
@@ -29,11 +30,19 @@ export class EdgeSpeech extends SpeechProvider {
     super();
   }
 
+  /** O Edge grátis só aceita velocidade e tom: as pausas vêm de gerar frase por frase e juntar com silêncio */
   async synthesize(text: string): Promise<SpeechAudio> {
+    const parts = splitForSpeech(text.replace(/&/g, 'e').replace(/</g, ' ').replace(/>/g, ' '));
+    if (!parts.length) throw new Error('texto vazio');
+    const audios = await Promise.all(parts.map((part) => this.speak(part.text)));
+    return { contentType: 'audio/mpeg', data: joinWithPauses(audios, parts) };
+  }
+
+  private async speak(text: string): Promise<Buffer> {
     const tts = new MsEdgeTTS();
     try {
       await tts.setMetadata(this.voice, OUTPUT_FORMAT.AUDIO_24KHZ_96KBITRATE_MONO_MP3);
-      const { audioStream } = tts.toStream(text.replace(/&/g, 'e').replace(/</g, ' ').replace(/>/g, ' '));
+      const { audioStream } = tts.toStream(text, { rate: '-4%' });
       const chunks: Buffer[] = [];
       const data = await new Promise<Buffer>((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error('timeout')), 15_000);
@@ -42,7 +51,7 @@ export class EdgeSpeech extends SpeechProvider {
         audioStream.on('end', () => { clearTimeout(timer); resolve(Buffer.concat(chunks)); });
       });
       if (data.length < 500) throw new Error('resposta sem áudio');
-      return { contentType: 'audio/mpeg', data };
+      return data;
     } finally {
       tts.close();
     }
