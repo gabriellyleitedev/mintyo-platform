@@ -2,9 +2,9 @@
 
 O financeiro de microempresas e pequenas empresas (ME e EPP), cuidado por IA: a Mintyo organiza as entradas e saídas, explica o porquê dos números, sugere o que fazer e prepara as ações para a pessoa aprovar.
 
-> **Em construção.** Site, painel e API próprios, com login de verdade (cadastro, código por e-mail, sessão, recuperação de senha, exclusão da conta e bloqueio por senha errada) e um assistente de IA por voz que usa a própria API como ferramenta.
+> Site, painel e API próprios, com login de verdade (cadastro, código por e-mail, sessão, recuperação de senha, exclusão da conta e bloqueio por senha errada), importação de extrato bancário e uma assistente de IA, por texto e por voz, que usa a própria API como ferramenta.
 >
-> **No ar:** https://mintyo.vercel.app (demonstração sem cadastro em [/demo](https://mintyo.vercel.app/demo)). Telas: Visão Geral, Central da IA, Movimentações, Contas (a receber, a pagar, clientes e fornecedores), Caixa (evolução do saldo e fluxo projetado), Resultado (DRE, com exportação para o contador) e o Assistente.
+> **No ar:** https://mintyo.vercel.app (demonstração sem cadastro em [/demo](https://mintyo.vercel.app/demo)). Telas: Visão Geral (saldo, gráfico, números do mês e o que fazer agora), Movimentações (com importação de extrato OFX), Contas (a receber, a pagar, clientes e fornecedores), Caixa (evolução do saldo e próximos meses), Resultado (DRE, com exportação para o contador), Configurações e a Assistente.
 
 ## O que este projeto mostra
 
@@ -14,13 +14,14 @@ Um produto completo, do banco de dados à tela, construído com as práticas de 
 |---|---|
 | **Arquitetura** | Monorepo (npm workspaces) com front-end e API separados. Na API, regra de negócio pura em `domain/` (sem framework, testada isoladamente), módulos Nest por assunto e acesso a dados só pelo Prisma |
 | **API** | REST versionada (`/api/v1`), validação de entrada com DTOs, erros num formato único e documentação OpenAPI (Swagger) gerada do código |
-| **Banco de dados** | PostgreSQL 18 com Prisma: 12 migrações versionadas, chaves estrangeiras compostas para isolar os dados de cada cliente, travas no próprio banco e dinheiro em centavos (`BigInt`) |
+| **Banco de dados** | PostgreSQL 18 com Prisma: 15 migrações versionadas, chaves estrangeiras compostas para isolar os dados de cada cliente, travas no próprio banco e dinheiro em centavos (`BigInt`) |
 | **Containers** | Docker Compose sobe o PostgreSQL local com um comando, com health check, igual ao do CI |
-| **Testes** | 31 arquivos de teste na API (unitários + e2e com Supertest contra um banco real) e 18 no front (Vitest). Os e2e tentam ler e alterar dados de outro usuário para provar o isolamento |
+| **Testes** | 40 arquivos de teste na API (463 testes, unitários + e2e com Supertest contra um banco real) e 22 no front (262 testes, Vitest). Os e2e tentam ler e alterar dados de outro usuário para provar o isolamento |
 | **CI** | GitHub Actions a cada push: instala do zero, audita dependências, roda lint, aplica as migrações num PostgreSQL próprio, roda todos os testes e o build |
 | **Segurança** | Senha com scrypt, JWT de 15 min, refresh token rotativo em cookie `httpOnly` com detecção de reuso, bloqueio após 3 senhas erradas, limite de pedidos, Helmet, CORS fechado e LGPD (minimização de dados, exportar e excluir a conta) |
 | **Desempenho** | Benchmark da Visão Geral com 5 mil lançamentos por usuário, com meta de p95 abaixo de 200 ms (`bench/dashboard.ts`) |
-| **IA** | Assistente (Gemini) com *tool calling*: consulta a API sempre com o usuário do login, e nada é gravado sem a aprovação da pessoa. Voz ao vivo (Gemini Live): o navegador conversa direto com o provedor usando uma chave de uso único criada pela API, travada no modelo, nas instruções e nas ferramentas |
+| **Importação de extrato** | Lê arquivo OFX do banco, mostra uma prévia (novo, já importado ou parece repetido) e só grava depois da pessoa confirmar, numa transação, sem apagar nada. Cada movimento tem identificador próprio, então importar o mesmo arquivo duas vezes não duplica. Funciona sem Open Finance e sem pagar integração |
+| **IA** | Assistente (Gemini) com *tool calling*: consulta a API sempre com o usuário do login, e nada é gravado sem a aprovação da pessoa. Ela também conversa de outros assuntos, sem bajular, e usa o ramo e a cidade do negócio só se a pessoa preencheu. Voz ao vivo (Gemini Live): o navegador conversa direto com o provedor usando uma chave de uso único criada pela API, travada no modelo, nas instruções e nas ferramentas |
 | **Deploy** | Front na Vercel, API na Render (Blueprint em `render.yaml`), banco no Neon e migrações aplicadas automaticamente ao subir |
 
 ## Stack
@@ -85,7 +86,7 @@ apps/
     ├── src/
     │   ├── auth/            # guarda global, @Public(), @CurrentUser(), modos dev e jwt
     │   ├── domain/          # dinheiro, datas, Visão Geral, DRE e fluxo projetado (sem Nest, com testes)
-    │   ├── modules/         # transactions, dashboard, accounts, categories, contacts, users, assistant, health
+    │   ├── modules/         # transactions, imports, dashboard, accounts, categories, contacts, charges, users, assistant, whatsapp, cleanup, health
     │   ├── mail/            # e-mails (Gmail por Apps Script, Gmail SMTP ou Resend)
     │   ├── config/          # variáveis de ambiente validadas com Zod
     │   └── prisma/          # PrismaService
@@ -106,6 +107,8 @@ apps/
 - **Senha:** 8 a 128 caracteres, com maiúscula, minúscula, número e símbolo, sem o próprio nome ou e-mail e fora da lista de senhas comuns. Quem decide é a API; o medidor do cadastro só orienta.
 - **Usuário de teste protegido:** `AUTH_MODE=dev` é recusado em produção e a API não sobe se o usuário não existir no banco.
 - **Erros num formato só**, sem detalhes internos; Helmet, CORS só para as origens configuradas e limite de pedidos por minuto.
+- **Importação de extrato (OFX):** o arquivo é lido no servidor, nada é gravado antes da prévia e da confirmação, e a gravação só acrescenta (nunca apaga nem altera o que já existe). Se o arquivo for de outra conta bancária que a escolhida, a tela avisa. O identificador de cada movimento é único por usuário e conta, garantido pelo banco.
+- **Perfil do negócio (opcional):** ramo, cidade, porte e público, só com o que a pessoa digita, sem localização do navegador. Vai para a IA apenas o que foi preenchido, como dado e não como ordem, e sai junto ao excluir a conta.
 - **Sem CPF e sem celular** por enquanto (minimização de dados, LGPD). Clientes e fornecedores guardam só o nome; a cobrança abre o WhatsApp para a pessoa escolher o contato.
 - **Scripts de instalação de dependências desligados** (`allowScripts` no `package.json`): o esbuild e o Prisma funcionam sem eles.
 
