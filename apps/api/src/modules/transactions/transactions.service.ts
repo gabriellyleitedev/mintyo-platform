@@ -110,6 +110,25 @@ export class TransactionsService {
     return this.findOne(userId, id);
   }
 
+  async removeAll(userId: string, permanent: boolean): Promise<{ ids: string[] }> {
+    return this.prisma.$transaction(async (tx) => {
+      if (permanent) {
+        await tx.transaction.deleteMany({ where: { userId } });
+        await deleteUnused(tx, userId);
+        return { ids: [] };
+      }
+      const active = await tx.transaction.findMany({ where: { userId, deletedAt: null }, select: { id: true } });
+      const ids = active.map((t) => t.id);
+      await tx.transaction.updateMany({ where: { userId, id: { in: ids } }, data: { deletedAt: new Date() } });
+      return { ids };
+    });
+  }
+
+  async restoreMany(userId: string, ids: string[]): Promise<{ total: number }> {
+    const { count } = await this.prisma.transaction.updateMany({ where: { userId, id: { in: ids }, deletedAt: { not: null } }, data: { deletedAt: null } });
+    return { total: count };
+  }
+
   async replaceAll(userId: string, items: ReplaceTransactionItemDto[]): Promise<{ total: number }> {
     const ids = items.map((item) => item.id);
     if (new Set(ids).size !== ids.length) throw new BadRequestException('A lista tem lançamentos repetidos');
@@ -148,9 +167,7 @@ export class TransactionsService {
         }
         if (toCreate.length) await tx.transaction.createMany({ data: toCreate });
 
-        await tx.category.deleteMany({ where: { userId, transactions: { none: {} } } });
-        await tx.account.deleteMany({ where: { userId, transactions: { none: {} }, defaultFor: { none: {} } } });
-        await tx.contact.deleteMany({ where: { userId, transactions: { none: {} } } });
+        await deleteUnused(tx, userId);
         return { total: items.length };
       },
       { timeout: 60_000 },
@@ -193,6 +210,12 @@ function changed(current: Prisma.TransactionGetPayload<object>, data: Transactio
     current.contactId !== data.contactId ||
     current.description !== data.description
   );
+}
+
+async function deleteUnused(tx: Tx, userId: string) {
+  await tx.category.deleteMany({ where: { userId, transactions: { none: {} } } });
+  await tx.account.deleteMany({ where: { userId, transactions: { none: {} }, defaultFor: { none: {} } } });
+  await tx.contact.deleteMany({ where: { userId, transactions: { none: {} } } });
 }
 
 async function ensureAccounts(tx: Tx, userId: string, items: ReplaceTransactionItemDto[]) {

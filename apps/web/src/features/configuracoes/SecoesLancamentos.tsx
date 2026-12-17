@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import SelectMintyo from "@/components/ui/SelectMintyo";
 import { useLancamentos } from "@/context/LancamentosContext";
 import { usePreferencias } from "@/context/PreferenciasContext";
-import { categoriasComContagem, renomearCategoria } from "@/domain/dados";
+import { categoriasComContagem } from "@/domain/dados";
 import { toastComDesfazer } from "@/features/lancamentos/desfazer";
 import { ABA_TIPO } from "@/features/lancamentos/textos";
 import { METODOS_PAGAMENTO, TIPOS_LANCAMENTO, type TipoLancamento } from "@/types/lancamento";
@@ -109,7 +109,7 @@ const LIMITE_INICIAL = 6;
 const OPCOES_TIPO = TIPOS_LANCAMENTO.map((t) => ({ valor: t, rotulo: ABA_TIPO[t] }));
 
 export function SecaoCategorias() {
-    const { lancamentos, substituirLancamentos } = useLancamentos();
+    const { lancamentos, renomearCategoria } = useLancamentos();
     const [tipo, setTipo] = useState<TipoLancamento>("Saída");
     const [editando, setEditando] = useState<{ de: string; para: string } | null>(null);
     const [verTodas, setVerTodas] = useState(false);
@@ -117,15 +117,16 @@ export function SecaoCategorias() {
     const todas = useMemo(() => categoriasComContagem(lancamentos), [lancamentos]);
     const doTipo = todas.filter((c) => c.tipo === tipo);
 
-    const salvar = () => {
+    const salvar = async () => {
         if (!editando) return;
+        const { de } = editando;
         const para = editando.para.trim();
-        if (!para || para === editando.de) { setEditando(null); return; }
-        const antes = lancamentos;
-        const juntou = doTipo.some((c) => c.nome.toLowerCase() === para.toLowerCase() && c.nome !== editando.de);
-        void substituirLancamentos(renomearCategoria(lancamentos, tipo, editando.de, para));
+        if (!para || para === de) { setEditando(null); return; }
+        const juntou = doTipo.some((c) => c.nome.toLowerCase() === para.toLowerCase() && c.nome !== de);
         setEditando(null);
-        toastComDesfazer(juntou ? `“${editando.de}” juntou com “${para}”` : `Agora se chama “${para}”`, () => void substituirLancamentos(antes));
+        const ids = await renomearCategoria({ tipo, de, para });
+        if (!ids) return;
+        toastComDesfazer(juntou ? `“${de}” juntou com “${para}”` : `Agora se chama “${para}”`, () => void renomearCategoria({ tipo, de: para, para: de, ids }));
     };
 
     return (
@@ -149,7 +150,7 @@ export function SecaoCategorias() {
                         return (
                             <li key={c.nome} className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-fg/[0.03]">
                                 {ativo ? (
-                                    <form onSubmit={(e) => { e.preventDefault(); salvar(); }} className="flex-1 flex items-center gap-2">
+                                    <form onSubmit={(e) => { e.preventDefault(); void salvar(); }} className="flex-1 flex items-center gap-2">
                                         <input
                                             autoFocus
                                             aria-label={`Novo nome para ${c.nome}`}

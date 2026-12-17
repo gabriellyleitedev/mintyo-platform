@@ -35,6 +35,22 @@ describe('servidor da demonstração', () => {
     expect(saldo()).toBe(saldoAntes + 7000);
   });
 
+  it('renomeia a categoria, apaga todos e desfaz, como a API', () => {
+    const api = criarServidorDemo(HOJE);
+    const antes = total(api);
+    const { ids: mudaram } = api<{ ids: string[] }>('/categories/rename', { method: 'POST', body: { type: 'EXPENSE', from: 'Aluguel', to: 'Sede' } });
+    expect(mudaram.length).toBeGreaterThan(0);
+    expect(api<Category[]>('/categories').some((c) => c.name === 'Sede')).toBe(true);
+
+    const { ids } = api<{ ids: string[] }>('/transactions', { method: 'DELETE' });
+    expect(total(api)).toBe(0);
+    api('/transactions/restore', { method: 'POST', body: { ids } });
+    expect(total(api)).toBe(antes);
+
+    api('/transactions', { method: 'DELETE', query: { permanent: 'true' } });
+    expect(api<Category[]>('/categories')).toEqual([]);
+  });
+
   it('apagar todos esvazia bancos e categorias; outra demonstração começa cheia', () => {
     const api = criarServidorDemo(HOJE);
     api('/transactions', { method: 'PUT', body: { items: [] } });

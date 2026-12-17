@@ -143,6 +143,14 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
       const { name, kind } = body as { name: string; kind?: AccountKind };
       return conta(name, kind);
     }
+    if (rota === 'POST /categories' && id === 'rename') {
+      const { type, from, to, ids } = body as { type: TransactionType; from: string; to: string; ids?: string[] };
+      const destino = categoria(type, to);
+      destino.name = to;
+      const mudam = lancamentos.filter((l) => l.type === type && l.category.name.toLowerCase() === (from.toLowerCase() === to.toLowerCase() ? to : from).toLowerCase() && (!ids || ids.includes(l.id)));
+      lancamentos = lancamentos.map((l) => (mudam.includes(l) ? { ...l, category: { ...l.category, id: destino.id, name: to } } : l));
+      return { ids: mudam.map((l) => l.id) };
+    }
     if (rota === 'POST /categories') {
       const { type, name } = body as { type: TransactionType; name: string };
       return categoria(type, name);
@@ -154,6 +162,23 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
         return { items: ordenados().slice((page - 1) * pageSize, page * pageSize), total: lancamentos.length, page, pageSize } satisfies TransactionPage;
       }
       if (method === 'PUT') return trocarLista((body as { items: ItemTroca[] }).items);
+      if (method === 'DELETE' && !id) {
+        if (query.permanent) {
+          apagados.clear();
+          trocarLista([]);
+          return { ids: [] };
+        }
+        const ids = lancamentos.map((l) => l.id);
+        lancamentos.forEach((l) => apagados.set(l.id, l));
+        lancamentos = [];
+        return { ids };
+      }
+      if (method === 'POST' && id === 'restore') {
+        const voltam = (body as { ids: string[] }).ids.flatMap((i) => apagados.get(i) ?? []);
+        voltam.forEach((l) => apagados.delete(l.id));
+        lancamentos.push(...voltam);
+        return { total: voltam.length };
+      }
       if (method === 'POST' && acao === 'restore') {
         const volta = apagados.get(id);
         if (!volta) throw naoExiste();

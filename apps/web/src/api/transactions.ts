@@ -97,3 +97,17 @@ export function replaceTransactions(lista: readonly Lancamento[]) {
 export const deleteTransaction = (id: string) => api<void>(`/transactions/${id}`, { method: 'DELETE' });
 
 export const restoreTransaction = (id: string) => api<Transaction>(`/transactions/${id}/restore`, { method: 'POST' });
+
+export interface Renomeacao {
+  tipo: TipoLancamento;
+  de: string;
+  para: string;
+  ids?: readonly string[];
+}
+
+export const renameCategory = ({ tipo, de, para, ids }: Renomeacao) =>
+  api<{ ids: string[] }>('/categories/rename', { method: 'POST', body: { type: TYPE[tipo], from: de, to: para, ...(ids && { ids }) } });
+
+export const deleteAllTransactions = (semVolta: boolean) => api<{ ids: string[] }>('/transactions', { method: 'DELETE', ...(semVolta && { query: { permanent: 'true' } }) });
+
+export const restoreTransactions = (ids: readonly string[]) => api<{ total: number }>('/transactions/restore', { method: 'POST', body: { ids } });

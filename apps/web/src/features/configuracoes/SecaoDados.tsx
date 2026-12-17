@@ -37,7 +37,7 @@ export function SecaoNotificacoes() {
 }
 
 export function SecaoDados() {
-    const { lancamentos, substituirLancamentos } = useLancamentos();
+    const { lancamentos, substituirLancamentos, apagarTodos, restaurarVarios } = useLancamentos();
     const { preferencias } = usePreferencias();
     const arquivoRef = useRef<HTMLInputElement>(null);
     // A ação continua guardada depois de fechar, para o texto não sumir na animação de saída
@@ -85,18 +85,22 @@ export function SecaoDados() {
             const copia = restaurando;
             void trocarERecarregar(lancamentosDaCopia(copia[STORAGE_KEYS.lancamentos]), () => gravarDadosLocais(copia));
         } else if (acao === "apagar-lancamentos") {
-            const antes = lancamentos;
-            void substituirLancamentos([]);
-            toastComDesfazer(`${antes.length} ${antes.length === 1 ? "lançamento apagado" : "lançamentos apagados"}`, () => void substituirLancamentos(antes));
+            void apagarTodos(false).then((ids) => {
+                if (ids) toastComDesfazer(`${ids.length} ${ids.length === 1 ? "lançamento apagado" : "lançamentos apagados"}`, () => restaurarVarios(ids));
+            });
         } else if (acao === "apagar-tudo") {
-            void trocarERecarregar([], apagarDadosLocais);
+            void apagarTodos(true).then((ids) => {
+                if (!ids) return;
+                apagarDadosLocais();
+                window.location.reload();
+            });
         }
     };
 
     const textos: Record<Confirmacao, { titulo: string; mensagem: string; botao: string }> = {
         "restaurar": {
             titulo: "Usar esta cópia?",
-            mensagem: "Os lançamentos, lembretes e preferências de agora serão trocados pelos da cópia. Se quiser guardar os de agora, baixe uma cópia antes.",
+            mensagem: "Os lançamentos, lembretes e preferências de agora serão trocados pelos da cópia. O que for mais novo que ela, inclusive o importado do banco, será apagado. Se quiser guardar os de agora, baixe uma cópia antes.",
             botao: "Usar cópia",
         },
         "apagar-lancamentos": {

@@ -11,6 +11,7 @@ import {
 } from '@nestjs/swagger';
 import type { AuthUser } from '../../auth/auth-strategy.js';
 import { CurrentUser } from '../../auth/decorators.js';
+import { RemoveAllQuery, RestoreManyDto } from './dto/bulk.dto.js';
 import { CreateTransactionDto } from './dto/create-transaction.dto.js';
 import { ListTransactionsQuery } from './dto/list-transactions.query.js';
 import { ReplaceTransactionsDto } from './dto/replace-transactions.dto.js';
@@ -41,6 +42,18 @@ export class TransactionsController {
   @ApiConflictResponse({ description: 'A lista tem lançamentos de outro usuário' })
   replaceAll(@CurrentUser() user: AuthUser, @Body() dto: ReplaceTransactionsDto) {
     return this.transactions.replaceAll(user.id, dto.items);
+  }
+
+  @Delete()
+  @ApiOkResponse({ description: 'Exclui todos os lançamentos e devolve os ids, para desfazer' })
+  removeAll(@CurrentUser() user: AuthUser, @Query() { permanent }: RemoveAllQuery) {
+    return this.transactions.removeAll(user.id, permanent === 'true');
+  }
+
+  @Post('restore')
+  @HttpCode(HttpStatus.OK)
+  restoreMany(@CurrentUser() user: AuthUser, @Body() { ids }: RestoreManyDto) {
+    return this.transactions.restoreMany(user.id, ids);
   }
 
   @Get(':id')
