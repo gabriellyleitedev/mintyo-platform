@@ -43,3 +43,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { name: 'Lucro', shortLabel: 'Lucro', href: ROUTES.resultado, icon: PieChart, section: 'Geral', descricao: 'Quanto sobrou e o que mudou no mês' },
   { name: 'Configurações', shortLabel: 'Config', href: ROUTES.configuracoes, icon: Settings, section: 'Sistema', sugestao: true, descricao: 'Perfil, bancos e seus dados' },
 ];
+
+/** No modo pessoal, "Lucro" vira "Evolução" */
+export const nomeDaTela = (nome: string, pessoal: boolean) => (pessoal && nome === 'Lucro' ? 'Evolução' : nome);

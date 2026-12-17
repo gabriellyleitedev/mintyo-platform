@@ -12,7 +12,9 @@ import { useLancamentos } from '@/context/LancamentosContext';
 import { planilhaDoContador } from '@/domain/contador';
 import { baixarArquivo } from '@/utils/dadosLocais';
 import { mesExtenso } from '@/features/saldo/formato';
+import { usePessoal } from '@/api/negocio';
 import Analise from '@/features/resultado/Analise';
+import { palavrasDoResultado } from '@/features/resultado/palavras';
 import BarraFixa from '@/features/resultado/BarraFixa';
 import { somarMeses, useResultado } from '@/features/resultado/useResultado';
 import { containerVariants, itemVariants } from '@/utils/animations';
@@ -53,12 +55,13 @@ function ExportarContador({ r }: { r: MonthResult }) {
 }
 
 function SemLancamentos() {
+  const palavras = palavrasDoResultado(usePessoal());
   return (
     <motion.div variants={itemVariants} className="mt-10 md:mt-6 mx-auto max-w-md w-full rounded-[22px] bg-card border border-line p-8 flex flex-col items-center text-center">
       <span className="w-14 h-14 rounded-full bg-[#8ccf1d]/12 text-marca flex items-center justify-center">
         <PieChart size={26} strokeWidth={1.75} />
       </span>
-      <h2 className="mt-4 text-lg font-medium text-fg">Seu lucro aparece aqui</h2>
+      <h2 className="mt-4 text-lg font-medium text-fg">{palavras.vazio}</h2>
       <p className="mt-2 text-sm text-fg-muted">
         Registre o que entrou e o que saiu e veja, mês a mês, quanto sobrou, para onde foi o dinheiro e o que vence em cada dia.
       </p>
@@ -70,6 +73,7 @@ function SemLancamentos() {
 }
 
 const Resultado = () => {
+  const palavras = palavrasDoResultado(usePessoal());
   const [mes, setMes] = useState<string | null>(null);
   const consulta = useResultado(mes);
 
@@ -109,10 +113,10 @@ const Resultado = () => {
       <div aria-hidden="true" className="md:hidden pointer-events-none absolute -top-4 -inset-x-4 h-[420px]" style={{ background: 'radial-gradient(90% 70% at 50% 0%, rgba(140,207,29,0.36) 0%, rgba(140,207,29,0.1) 45%, transparent 75%)' }} />
       <GlowTopo />
 
-      <PageHeaderMobile titulo="Lucro" modulo="dre" />
+      <PageHeaderMobile titulo={palavras.tela} modulo="dre" />
 
       <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col pb-10" initial="hidden" animate="visible" variants={containerVariants}>
-        <PageHeaderDesktop titulo="Lucro" modulo="dre" variants={itemVariants} fixo />
+        <PageHeaderDesktop titulo={palavras.tela} modulo="dre" variants={itemVariants} fixo />
         {corpo}
       </motion.div>
     </div>

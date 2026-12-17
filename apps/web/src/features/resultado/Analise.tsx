@@ -2,9 +2,11 @@ import type { Ref } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, CalendarDays, Lightbulb, Receipt, Target, TrendingDown, TrendingUp, Zap } from 'lucide-react';
 import type { MonthResult, ResultSection } from '@/api/types';
+import { usePessoal } from '@/api/negocio';
 import { formatarCentavos } from '@/domain/dinheiro';
 import { mesExtenso } from '@/features/saldo/formato';
 import { revelarAoRolar } from '@/utils/animations';
+import { palavrasDoResultado } from './palavras';
 import { useFolhaSobreposta } from './useFolhaSobreposta';
 
 const porcentagem = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
@@ -39,17 +41,18 @@ function Seta({ alvo, rotulo, escuro = false }: { alvo: string; rotulo: string; 
 }
 
 function Cartoes({ r }: { r: MonthResult }) {
+  const palavras = palavrasDoResultado(usePessoal());
   const lucro = r.result >= 0;
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      <motion.section {...revelarAoRolar(0)} aria-label="Lucro do mês" className="relative overflow-hidden rounded-[22px] p-5 flex flex-col gap-3 sm:col-span-2 lg:col-span-1 cartao-invertido shadow-[0_16px_40px_-16px_var(--tema-sombra)]">
+      <motion.section {...revelarAoRolar(0)} aria-label={palavras.cartao(lucro)} className="relative overflow-hidden rounded-[22px] p-5 flex flex-col gap-3 sm:col-span-2 lg:col-span-1 cartao-invertido shadow-[0_16px_40px_-16px_var(--tema-sombra)]">
         <div className="relative flex items-start justify-between gap-3">
-          <p className="text-sm font-medium opacity-60">{lucro ? 'Lucro do mês' : 'Prejuízo do mês'}</p>
+          <p className="text-sm font-medium opacity-60">{palavras.cartao(lucro)}</p>
           <Seta alvo="resultado-dre" rotulo="Ver o resumo do mês" escuro />
         </div>
         <p className={`relative text-[32px] xl:text-[38px] leading-none font-semibold tracking-tight tabular-nums truncate ${lucro ? '' : 'text-red-500'}`}>{formatarCentavos(r.result)}</p>
         <p className="relative text-xs font-medium opacity-60">
-          {r.marginPercent === null ? 'Sem entradas neste mês' : `De cada R$ 100 que entram, ${lucro ? `sobram R$ ${porcentagem.format(r.marginPercent)}` : 'nada sobra'}`}
+          {r.marginPercent === null ? 'Sem entradas neste mês' : palavras.margem(lucro, porcentagem.format(r.marginPercent))}
         </p>
       </motion.section>
 
@@ -122,6 +125,7 @@ function Secao({ titulo, secao, corBarra }: { titulo: string; secao: ResultSecti
 }
 
 function Demonstrativo({ r, folhaRef }: { r: MonthResult; folhaRef: Ref<HTMLElement> }) {
+  const palavras = palavrasDoResultado(usePessoal());
   const lucro = r.result >= 0;
   return (
     <section
@@ -136,17 +140,17 @@ function Demonstrativo({ r, folhaRef }: { r: MonthResult; folhaRef: Ref<HTMLElem
         <p className="text-xs text-fg-subtle mt-0.5">Só o que já foi pago ou recebido.</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
-        <Secao titulo="Receitas" secao={r.income} corBarra="bg-[#8ccf1d]" />
-        <Secao titulo="Gastos" secao={r.expenses} corBarra="bg-fg/35" />
+        <Secao titulo={palavras.entrou} secao={r.income} corBarra="bg-[#8ccf1d]" />
+        <Secao titulo={palavras.saiu} secao={r.expenses} corBarra="bg-fg/35" />
       </div>
       <div className="border-t border-line pt-4 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
         <p className="text-xs text-fg-subtle">
           {r.investments > 0
-            ? `Você também investiu ${formatarCentavos(r.investments)}. Investimento não é despesa, por isso fica fora do lucro.`
+            ? `Você também investiu ${formatarCentavos(r.investments)}. ${palavras.investimentoFora}`
             : 'O que entrou menos o que saiu.'}
         </p>
         <p className="flex items-baseline gap-3 shrink-0">
-          <span className="text-sm font-semibold text-fg">{lucro ? 'Sobrou' : 'Faltou'}</span>
+          <span className="text-sm font-semibold text-fg">{palavras.saldoDoMes(lucro)}</span>
           <span className={`text-lg font-semibold tabular-nums ${lucro ? 'text-marca' : 'text-red-400'}`}>{formatarCentavos(r.result)}</span>
         </p>
       </div>

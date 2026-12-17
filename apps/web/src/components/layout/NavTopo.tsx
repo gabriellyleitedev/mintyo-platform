@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { PanelLeftOpen, Search } from 'lucide-react';
-import { NAV_ITEMS } from '@/constants/navigation';
+import { usePessoal } from '@/api/negocio';
+import { NAV_ITEMS, nomeDaTela } from '@/constants/navigation';
 import { chegadaDaBolinha } from './contasRevoada';
 
 const rotulo = (nome: string) => nome.replace(' (DRE)', '');
@@ -15,6 +16,7 @@ interface NavTopoProps {
 
 export default function NavTopo({ aoBuscar, aoMostrarMenu, esperarBolinhas = false }: NavTopoProps) {
   const { pathname } = useLocation();
+  const pessoal = usePessoal();
   // Decide só na montagem: depois que as bolinhas pousam, a pílula fica como está
   const [comBolinhas] = useState(esperarBolinhas);
 
@@ -59,8 +61,8 @@ export default function NavTopo({ aoBuscar, aoMostrarMenu, esperarBolinhas = fal
             )}
             <motion.span {...acende} className="relative flex items-center gap-2">
               <Icone size={15} strokeWidth={1.7} />
-              <span className="hidden 2xl:inline">{rotulo(name)}</span>
-              {ativo && <span className="2xl:hidden">{rotulo(name)}</span>}
+              <span className="hidden 2xl:inline">{rotulo(nomeDaTela(name, pessoal))}</span>
+              {ativo && <span className="2xl:hidden">{rotulo(nomeDaTela(name, pessoal))}</span>}
             </motion.span>
           </Link>
         );

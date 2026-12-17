@@ -5,7 +5,8 @@ import {
   ArrowDownLeft, ArrowUpRight, Bell, ChevronRight, CornerDownLeft, History, Plus, Search, SearchX, TrendingUp, X,
   type LucideIcon,
 } from "lucide-react";
-import { NAV_ITEMS, ROUTES } from "@/constants/navigation";
+import { usePessoal } from "@/api/negocio";
+import { NAV_ITEMS, nomeDaTela, ROUTES } from "@/constants/navigation";
 import { dataLocalISO } from "@/domain/datas";
 import { formatarCentavos } from "@/domain/dinheiro";
 import {
@@ -81,6 +82,7 @@ function distancia(dias: number) {
 }
 
 function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligenteProps, "isOpen">) {
+  const pessoal = usePessoal();
   const [termo, setTermo] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("tudo");
   const [ativo, setAtivo] = useState(0);
@@ -132,7 +134,7 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
   };
 
   const telas = NAV_ITEMS.map((n): Linha => ({
-    chave: `t-${n.href}`, icone: n.icon, titulo: n.name, detalhe: "Tela", aoEscolher: () => { lembrarTermo(); ir(n.href); },
+    chave: `t-${n.href}`, icone: n.icon, titulo: nomeDaTela(n.name, pessoal), detalhe: "Tela", aoEscolher: () => { lembrarTermo(); ir(n.href); },
   }));
 
   const grupos = ((): Grupo[] => {

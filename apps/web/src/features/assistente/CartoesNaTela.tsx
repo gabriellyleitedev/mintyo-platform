@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import type { CartaoTela } from '@/api/assistente';
+import { usePessoal } from '@/api/negocio';
 import { formatarCentavos } from '@/domain/dinheiro';
 import { mesExtenso } from '@/features/saldo/formato';
 import { formatarDataCurta } from '@/utils/formatters';
@@ -45,6 +46,7 @@ function Linha({ pontos, cor }: { pontos: number[]; cor: string }) {
 }
 
 function Conteudo({ c, e }: { c: CartaoTela; e: (typeof ESTILO)[Estilo] }) {
+  const pessoal = usePessoal();
   const rotulo = (texto: string) => <p className={`text-[11px] font-semibold uppercase tracking-[0.1em] ${e.rotulo}`}>{texto}</p>;
   const valor = (texto: string, vermelho = false) => (
     <p className={`mt-1 text-[22px] leading-tight font-semibold tabular-nums truncate ${vermelho ? 'text-red-400' : ''}`}>{texto}</p>
@@ -62,7 +64,7 @@ function Conteudo({ c, e }: { c: CartaoTela; e: (typeof ESTILO)[Estilo] }) {
     case 'month_result':
       return (
         <>
-          {rotulo(`${c.result >= 0 ? 'Lucro' : 'Prejuízo'} de ${mes(c.month)}`)}
+          {rotulo(pessoal ? `Evolução de ${mes(c.month)}` : `${c.result >= 0 ? 'Lucro' : 'Prejuízo'} de ${mes(c.month)}`)}
           {valor(formatarCentavos(c.result), c.result < 0)}
           <p className={`mt-1 text-xs ${e.fraco}`}>
             Entrou {formatarCentavos(c.income)} · saiu {formatarCentavos(c.expenses)}

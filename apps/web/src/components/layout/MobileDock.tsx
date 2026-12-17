@@ -4,7 +4,8 @@ import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } fr
 import { ArrowDownLeft, ArrowUpRight, ChevronRight, Grip, PiggyBank, Search, X, type LucideIcon } from 'lucide-react';
 import ConteudoAvatar from '@/components/ui/Avatar';
 import { usePreferencias } from '@/context/PreferenciasContext';
-import { NAV_ITEMS, ROUTES, rotaAtiva, type Rota } from '@/constants/navigation';
+import { usePessoal } from '@/api/negocio';
+import { NAV_ITEMS, nomeDaTela, ROUTES, rotaAtiva, type Rota } from '@/constants/navigation';
 
 interface AtalhoDock {
     href: Rota;
@@ -62,6 +63,7 @@ interface MobileDockProps {
 }
 
 const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
+    const pessoal = usePessoal();
     const { pathname } = useLocation();
     const [maisAberto, setMaisAberto] = useState(false);
     const [rotaAnterior, setRotaAnterior] = useState(pathname);
@@ -161,7 +163,7 @@ const MobileDock = ({ onOpenSearch }: MobileDockProps) => {
                                 <Link
                                     key={href}
                                     to={href}
-                                    aria-label={label}
+                                    aria-label={nomeDaTela(label, pessoal)}
                                     aria-current={i === indiceRota ? 'page' : undefined}
                                     onClick={(e) => irPara(e, i, href)}
                                     className="flex items-center justify-center text-fg-muted active:scale-90 transition-transform"
@@ -245,6 +247,7 @@ interface FolhaMenuProps {
 }
 
 function FolhaMenu({ pathname, aoFechar, aoBuscar }: FolhaMenuProps) {
+    const pessoal = usePessoal();
     const { preferencias } = usePreferencias();
 
     return (
@@ -321,7 +324,7 @@ function FolhaMenu({ pathname, aoFechar, aoBuscar }: FolhaMenuProps) {
                                 </span>
                                 <span className="min-w-0 flex-1">
                                     <span className="flex items-center gap-2">
-                                        <span className="text-sm font-medium text-fg truncate">{item.name}</span>
+                                        <span className="text-sm font-medium text-fg truncate">{nomeDaTela(item.name, pessoal)}</span>
                                         {item.emBreve && <span className="shrink-0 text-[10px] font-medium text-fg-subtle border border-line rounded-full px-1.5 py-px">Em breve</span>}
                                     </span>
                                     <span className="block text-xs text-fg-subtle truncate">{item.descricao}</span>

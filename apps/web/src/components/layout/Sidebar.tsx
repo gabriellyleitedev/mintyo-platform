@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { LogOut, Search, type LucideIcon } from 'lucide-react';
-import { NAV_ITEMS, ROUTES, rotaAtiva } from '@/constants/navigation';
+import { usePessoal } from '@/api/negocio';
+import { NAV_ITEMS, nomeDaTela, ROUTES, rotaAtiva } from '@/constants/navigation';
 import { useAuth } from '@/context/AuthContext';
 import ConteudoAvatar from '@/components/ui/Avatar';
 import MarcaMintyo from '@/site/componentes/MarcaMintyo';
@@ -21,6 +22,7 @@ const VIDRO =
     'shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_0_rgba(255,255,255,0.08),inset_0_0_24px_rgba(255,255,255,0.04),0_30px_60px_-18px_rgba(0,0,0,0.85),0_4px_14px_rgba(0,0,0,0.45)]';
 
 const Sidebar = ({ onOpenSearch, oculta = false }: SidebarProps) => {
+    const pessoal = usePessoal();
     const { pathname } = useLocation();
     const { sair } = useAuth();
 
@@ -44,7 +46,7 @@ const Sidebar = ({ onOpenSearch, oculta = false }: SidebarProps) => {
 
                 <ul className="flex flex-col gap-1 rounded-full bg-white/[0.06] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
                     {GERAL.map((item) => (
-                        <ItemMenu key={item.href} name={item.name} href={item.href} icon={item.icon} ativo={rotaAtiva(pathname, item)} />
+                        <ItemMenu key={item.href} name={nomeDaTela(item.name, pessoal)} href={item.href} icon={item.icon} ativo={rotaAtiva(pathname, item)} />
                     ))}
                 </ul>
 
@@ -57,7 +59,7 @@ const Sidebar = ({ onOpenSearch, oculta = false }: SidebarProps) => {
                         </BotaoPilula>
                     </li>
                     {SISTEMA.map((item) => (
-                        <ItemMenu key={item.href} name={item.name} href={item.href} icon={item.icon} ativo={rotaAtiva(pathname, item)} />
+                        <ItemMenu key={item.href} name={nomeDaTela(item.name, pessoal)} href={item.href} icon={item.icon} ativo={rotaAtiva(pathname, item)} />
                     ))}
                 </ul>
 
