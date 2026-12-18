@@ -1,4 +1,4 @@
-import { AiProvider, AiUnavailableError, type AiReply, type AiRequest, type AiToolCall, type AiTurn } from './ai-provider.js';
+import { AiProvider, AiUnavailableError, type AiReply, type AiRequest, type AiToolCall, type AiTurn, type WebAnswer } from './ai-provider.js';
 
 interface GeminiPart {
   text?: string;
@@ -13,7 +13,7 @@ interface GeminiContent {
 }
 
 interface GeminiResponse {
-  candidates?: { content?: GeminiContent; finishReason?: string }[];
+  candidates?: { content?: GeminiContent; finishReason?: string; groundingMetadata?: { groundingChunks?: { web?: { uri?: string; title?: string } }[] } }[];
 }
 
 const PAUSA_DO_PRINCIPAL = 10 * 60_000;
@@ -42,6 +42,29 @@ export class GeminiProvider extends AiProvider {
       this.principalPausadoAte = Date.now() + PAUSA_DO_PRINCIPAL;
       return this.generateWith(reserva, request, 15_000);
     }
+  }
+
+  async search(query: string): Promise<WebAnswer> {
+    const response = await fetch(`${BASE_URL}/${this.model}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': this.apiKey },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: 'Pesquise na internet e responda em português do Brasil, em até 5 frases curtas, só com fatos confirmados nas fontes. Se não achar, diga que não achou.' }] },
+        contents: [{ role: 'user', parts: [{ text: query }] }],
+        tools: [{ google_search: {} }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 1024 },
+      }),
+      signal: AbortSignal.timeout(15_000),
+    }).catch(() => {
+      throw new AiUnavailableError('A pesquisa não respondeu');
+    });
+    if (response.status === 429 || response.status >= 500) throw new AiUnavailableError(`Pesquisa indisponível (HTTP ${response.status})`);
+    if (!response.ok) throw new AiUnavailableError(`A pesquisa foi recusada (HTTP ${response.status})`);
+
+    const candidate = ((await response.json()) as GeminiResponse).candidates?.[0];
+    const text = (candidate?.content?.parts ?? []).filter((p) => p.text && !p.thought).map((p) => p.text).join('').trim();
+    const sources = [...new Set((candidate?.groundingMetadata?.groundingChunks ?? []).map((c) => c.web?.title).filter((t): t is string => !!t))].slice(0, 3);
+    return { text, sources };
   }
 
   private async generateWith(model: string, { system, tools, turns }: AiRequest, limite: number): Promise<AiReply> {

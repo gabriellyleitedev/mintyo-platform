@@ -16,6 +16,9 @@ class RoteiroIa extends AiProvider {
     const proxima = this.respostas.shift() ?? { text: 'fim', calls: [] };
     return proxima instanceof Error ? Promise.reject(proxima) : Promise.resolve(proxima);
   }
+  search() {
+    return Promise.resolve({ text: '', sources: [] });
+  }
 }
 
 const prisma = {
