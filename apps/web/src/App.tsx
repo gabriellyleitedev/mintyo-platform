@@ -16,6 +16,7 @@ import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { PreferenciasProvider } from '@/context/PreferenciasContext';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { LancamentosProvider } from '@/context/LancamentosContext';
+import { VisaoProvider } from '@/context/VisaoContext';
 import { NotificationProvider } from '@/context/NotificationContext';
 import { AssistenteProvider } from '@/features/assistente/AssistenteContext';
 import ChatAssistente from '@/features/assistente/ChatAssistente';
@@ -73,7 +74,7 @@ function Rotas() {
           <Route path={ROTAS_SITE.privacidade} element={<Suspense fallback={fundoCarregando}><Documento id="privacidade" /></Suspense>} />
           <Route path={ROTAS_SITE.demo} element={<AbrirDemo />} />
 
-          <Route element={<RotaProtegida><LancamentosProvider><AssistenteProvider><Layout /><Presenca /><Imersivo /><ChatAssistente /></AssistenteProvider></LancamentosProvider></RotaProtegida>}>
+          <Route element={<RotaProtegida><VisaoProvider><LancamentosProvider><AssistenteProvider><Layout /><Presenca /><Imersivo /><ChatAssistente /></AssistenteProvider></LancamentosProvider></VisaoProvider></RotaProtegida>}>
             <Route path={ROUTES.visaoGeral} element={<Hoje />} />
             <Route path={ROUTES.lancamento} element={<Lancamento />} />
             <Route path={ROUTES.contas} element={<Contas />} />

@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   tema: '@mintyo:tema',
   dono: '@mintyo:dono',
   ultimaConversa: '@mintyo:ultima-conversa',
+  visao: '@mintyo:visao',
 } as const;
 
 const CHAVES_ANTIGAS: Record<string, string> = {

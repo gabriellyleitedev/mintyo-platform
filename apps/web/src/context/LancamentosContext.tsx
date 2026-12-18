@@ -18,6 +18,7 @@ import { catalogKeys } from '@/api/catalog';
 import { dashboardKey, lancamentosKey } from '@/api/keys';
 import { renomearCategoria as renomearNaLista } from '@/domain/dados';
 import type { Lancamento } from '@/types/lancamento';
+import { useVisao } from '@/context/visao';
 
 interface LancamentosContextValue {
   lancamentos: Lancamento[];
@@ -114,6 +115,11 @@ export function LancamentosProvider({ children }: { children: ReactNode }) {
   const { mutate: mutarRestaurar } = restaurar;
   const { mutateAsync: mutarSubstituir } = substituir;
   const { refetch } = consulta;
+  const { nomes } = useVisao();
+  const visiveis = useMemo(() => {
+    const todos = consulta.data ?? [];
+    return nomes ? todos.filter((l) => nomes.has(l.conta)) : todos;
+  }, [consulta.data, nomes]);
 
   const adicionarLancamento = useCallback((novo: Lancamento) => mutarCriar(novo), [mutarCriar]);
   const atualizarLancamento = useCallback((alterado: Lancamento) => mutarAtualizar(alterado), [mutarAtualizar]);
@@ -131,7 +137,7 @@ export function LancamentosProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(
     () => ({
-      lancamentos: consulta.data ?? [],
+      lancamentos: visiveis,
       carregando: consulta.isPending,
       erro: consulta.error,
       recarregar,
@@ -144,7 +150,7 @@ export function LancamentosProvider({ children }: { children: ReactNode }) {
       apagarTodos,
       restaurarVarios,
     }),
-    [consulta.data, consulta.isPending, consulta.error, recarregar, adicionarLancamento, atualizarLancamento, removerLancamento, restaurarLancamento, substituirLancamentos, renomearCategoria, apagarTodos, restaurarVarios],
+    [visiveis, consulta.isPending, consulta.error, recarregar, adicionarLancamento, atualizarLancamento, removerLancamento, restaurarLancamento, substituirLancamentos, renomearCategoria, apagarTodos, restaurarVarios],
   );
 
   return <LancamentosContext.Provider value={value}>{children}</LancamentosContext.Provider>;

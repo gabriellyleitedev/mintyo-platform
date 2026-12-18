@@ -9,6 +9,7 @@ import ThemeToggle from "@/components/ui/ThemeToggle";
 import { ROUTES } from "@/constants/navigation";
 import type { ModuloNotificacao } from "@/types/notificacao";
 import NavTopo from "./NavTopo";
+import SeletorVisao from "./SeletorVisao";
 import { useLayoutOpcional } from "./contextoLayout";
 
 interface PageHeaderProps {
@@ -197,6 +198,10 @@ function MenuDaPagina({ posicao, onFechar }: { posicao: { top: number; left: num
                 style={{ top: posicao.top, left: Math.max(12, posicao.left) }}
                 className="absolute w-[min(300px,calc(100vw-24px))] origin-top-left rounded-3xl vidro p-2"
             >
+                <SeletorVisao noMenu />
+
+                <div className="h-px bg-line mx-2" />
+
                 <div className="flex items-center justify-between px-3 py-2">
                     <span className="text-sm text-fg-muted">Aparência</span>
                     <ThemeToggle />
@@ -242,7 +247,8 @@ export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, m
                 {subtitulo && <p className="mt-0.5 text-sm text-fg-muted truncate">{subtitulo}</p>}
             </div>
 
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+                <SeletorVisao />
                 {onBuscaChange && (
                     <div className="flex items-center group relative">
                         <Search className="absolute left-3 w-3.5 h-3.5 text-fg-subtle group-focus-within:text-marca transition-colors z-10 pointer-events-none" />

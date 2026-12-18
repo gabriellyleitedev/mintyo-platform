@@ -138,7 +138,7 @@ describe('fetchAllTransactions', () => {
   it('busca todas as páginas', async () => {
     const fetchFalso = vi.fn((url: string) => {
       const pagina = Number(new URL(url, 'http://x').searchParams.get('page'));
-      return Promise.resolve(json({ items: [transacao({ id: `t${pagina}` })], total: 250, page: pagina, pageSize: 100 }));
+      return Promise.resolve(json({ items: [transacao({ id: `t${pagina}` })], total: 1250, page: pagina, pageSize: 500 }));
     });
     vi.stubGlobal('fetch', fetchFalso);
 

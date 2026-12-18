@@ -3,6 +3,7 @@ import { api } from '@/api/client';
 import { toLancamento } from '@/api/transactions';
 import type { Overview, PendingGroup, WeekSummary } from '@/api/types';
 import { dashboardKey } from '@/api/keys';
+import { useVisao } from '@/context/visao';
 import type { DataISO } from '@/domain/datas';
 
 const ponto = (p: Overview['balanceSeries'][number]) => ({ data: p.date, saldo: p.balance, movimento: p.movement });
@@ -36,9 +37,10 @@ export function paraResumo(o: Overview) {
 export type ResumoFinanceiro = ReturnType<typeof paraResumo>;
 
 export function useResumoFinanceiro(hoje: DataISO) {
+  const { escopo } = useVisao();
   return useQuery({
-    queryKey: [...dashboardKey, 'overview', hoje],
-    queryFn: ({ signal }) => api<Overview>('/dashboard/overview', { query: { date: hoje }, signal }),
+    queryKey: [...dashboardKey, 'overview', hoje, escopo],
+    queryFn: ({ signal }) => api<Overview>('/dashboard/overview', { query: { date: hoje, accounts: escopo }, signal }),
     select: paraResumo,
     placeholderData: keepPreviousData,
   });

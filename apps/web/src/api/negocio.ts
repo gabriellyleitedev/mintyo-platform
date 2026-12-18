@@ -18,9 +18,10 @@ export const negocioKey = ['negocio'] as const;
 export const buscarNegocio = () => api<Negocio>('/users/me/business');
 
 /** Dinheiro pessoal (CPF): esconde o que é só de empresa, como cobrar, clientes e fornecedores */
+export const useNegocio = () => useQuery({ queryKey: negocioKey, queryFn: buscarNegocio, staleTime: 5 * 60_000 });
+
 export function usePessoal(): boolean {
-  const { data } = useQuery({ queryKey: negocioKey, queryFn: buscarNegocio, staleTime: 5 * 60_000 });
-  return data?.usage === 'PERSONAL';
+  return useNegocio().data?.usage === 'PERSONAL';
 }
 
 export const salvarNegocio = (body: Partial<{ [K in keyof Negocio]: Negocio[K] | '' }>) => api<Negocio>('/users/me/business', { method: 'PUT', body });
