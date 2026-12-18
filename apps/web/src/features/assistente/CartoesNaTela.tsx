@@ -196,10 +196,10 @@ function LinksNoCentro({ links }: { links: { title: string; url: string; host: s
                 <X size={18} />
               </button>
             </div>
-            <ul className="mt-3 flex flex-col gap-2">
+            <ul className="mt-3 flex flex-col gap-0.5">
               {links.map((l) => (
                 <li key={l.url}>
-                  <a href={l.url} target="_blank" rel="noopener noreferrer" className="vidro-pingado-item flex items-start gap-3 rounded-2xl px-4 py-3">
+                  <a href={l.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 rounded-2xl px-3 py-3 transition hover:bg-fg/[0.07]">
                     <div className="min-w-0 flex-1">
                       <p className="text-[15px] font-medium leading-snug">{l.title}</p>
                       <p className="mt-0.5 text-xs text-fg-muted break-all">{l.url}</p>
