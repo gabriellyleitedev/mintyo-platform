@@ -5,6 +5,7 @@ import { definirSessao, observarSessao, renovarSessao } from '@/api/client';
 import type { Sessao, UsuarioSessao } from '@/api/types';
 import { SESSAO_DEMO, demoAtiva, demoMarcada, desligarDemo, ligarDemo } from '@/demo/demo';
 import { apagarDadosDoUsuario, assumirDono } from '@/utils/storage';
+import { ABERTURA_PAINEL, esquecerAbertura } from '@/site/componentes/sessaoAbertura';
 
 type Estado = 'desconhecido' | 'verificando' | 'dentro' | 'fora' | 'erro';
 
@@ -74,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [assumirSessao]);
 
   const sair = useCallback(async () => {
+    esquecerAbertura(ABERTURA_PAINEL);
     if (demoAtiva()) {
       desligarDemo();
       window.location.assign('/');

@@ -598,3 +598,27 @@ html.rolagem-visivel::-webkit-scrollbar-thumb:hover {
   pointer-events: none;
 }
 
+
+@keyframes petala-cai {
+  0% { opacity: 0; transform: translate(-0.3em, -1.3em) rotate(-55deg); }
+  12% { opacity: 1; }
+  45% { transform: translate(0.14em, -0.55em) rotate(30deg); }
+  75% { transform: translate(-0.04em, -0.08em) rotate(-10deg); }
+  88% { transform: translate(0, 0.03em) rotate(3deg); }
+  94% { transform: translate(0, -0.03em) rotate(0); }
+  100% { opacity: 1; transform: translate(0, 0) rotate(0); }
+}
+
+@keyframes petala-puf {
+  0% { opacity: 0.55; transform: scale(0.3); }
+  100% { opacity: 0; transform: scale(1.9); }
+}
+
+.petala-cai {
+  animation: petala-cai 1.3s cubic-bezier(0.33, 0.8, 0.4, 1) 0.5s backwards;
+}
+
+.petala-puf {
+  opacity: 0;
+  animation: petala-puf 0.5s ease-out 1.62s forwards;
+}

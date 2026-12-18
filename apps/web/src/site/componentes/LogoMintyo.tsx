@@ -5,9 +5,11 @@ const VERDE = { tema: 'text-marca', escuro: 'text-[#8ccf1d]', claro: 'text-[#5f9
 export default function LogoMintyo({
   className = '',
   fundo = 'tema',
+  animarPetala = false,
 }: {
   className?: string;
   fundo?: keyof typeof VERDE;
+  animarPetala?: boolean;
 }) {
   const verde = VERDE[fundo];
   return (
@@ -25,10 +27,16 @@ export default function LogoMintyo({
           <svg
             viewBox="0 0 40 40"
             aria-hidden
-            className={`absolute left-1/2 top-[-0.13em] h-[0.45em] w-[0.45em] -translate-x-[30%] ${verde}`}
+            className={`absolute left-1/2 top-[-0.13em] h-[0.45em] w-[0.45em] -translate-x-[30%] ${verde} ${animarPetala ? 'petala-cai' : ''}`}
           >
             <path d="M4 36 C 4 16, 16 4, 36 4 C 36 24, 24 36, 4 36 Z" fill="currentColor" />
           </svg>
+          {animarPetala && (
+            <span
+              aria-hidden
+              className={`petala-puf absolute left-1/2 top-[-0.13em] h-[0.45em] w-[0.45em] -translate-x-[30%] rounded-full border-[0.04em] border-current ${verde}`}
+            />
+          )}
         </span>
         nty<span className={verde}>o</span>
       </span>
