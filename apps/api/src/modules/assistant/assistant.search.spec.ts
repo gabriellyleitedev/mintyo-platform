@@ -48,15 +48,25 @@ describe('search_web', () => {
 describe('TavilySearch', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('lê resposta e links, descarta endereços que não são http e pede só a última semana quando recent', async () => {
+  it('lê resposta e links, descarta endereços que não são http e sites fora da lista confiável, e pede só a última semana quando recent', async () => {
     const fetchFalso = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ answer: 'ok', results: [{ title: 'A', url: 'https://loja.com.br/a', content: 'x' }, { title: 'B', url: 'javascript:alert(1)', content: 'y' }, { url: 'nao é url' }] })),
+      new Response(JSON.stringify({
+        answer: 'ok',
+        results: [
+          { title: 'A', url: 'https://produto.mercadolivre.com.br/a', content: 'x' },
+          { title: 'B', url: 'javascript:alert(1)', content: 'y' },
+          { title: 'C', url: 'https://gamificationofwork.com/oferta', content: 'z' },
+          { title: 'D', url: 'https://mercadolivre.com.br.golpe.com/x', content: 'w' },
+          { url: 'nao é url' },
+        ],
+      })),
     );
     vi.stubGlobal('fetch', fetchFalso);
     const r = await new TavilySearch('chave-de-teste-123').search('tênis samba', { recent: true });
-    expect(r).toEqual({ answer: 'ok', hits: [{ title: 'A', url: 'https://loja.com.br/a', snippet: 'x' }] });
+    expect(r).toEqual({ answer: 'ok', hits: [{ title: 'A', url: 'https://produto.mercadolivre.com.br/a', snippet: 'x' }] });
     const corpo = JSON.parse((fetchFalso.mock.calls[0] as [string, { body: string }])[1].body) as Record<string, unknown>;
     expect(corpo).toMatchObject({ query: 'tênis samba', time_range: 'week', country: 'brazil' });
+    expect(corpo.include_domains).toContain('amazon.com.br');
   });
 
   it('resposta de erro vira indisponível', async () => {

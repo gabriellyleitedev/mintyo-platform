@@ -1,5 +1,7 @@
-import { motion } from 'framer-motion';
-import { ExternalLink } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ExternalLink, X } from 'lucide-react';
 import type { CartaoTela } from '@/api/assistente';
 import { usePessoal } from '@/api/negocio';
 import { formatarCentavos } from '@/domain/dinheiro';
@@ -148,12 +150,12 @@ function Conteudo({ c, e }: { c: CartaoTela; e: (typeof ESTILO)[Estilo] }) {
           <ul className="mt-2 flex flex-col gap-1">
             {c.links.map((l) => (
               <li key={l.url}>
-                <a href={l.url} target="_blank" rel="noopener noreferrer" className="pointer-events-auto flex items-center gap-2.5 rounded-xl -mx-1.5 px-1.5 py-1.5 transition hover:bg-white/10">
+                <a href={l.url} target="_blank" rel="noopener noreferrer" className="flex items-start gap-2.5 rounded-xl -mx-1.5 px-1.5 py-1.5 transition hover:bg-fg/[0.06]">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium leading-snug truncate">{l.title}</p>
-                    <p className={`text-xs ${e.fraco}`}>{l.host}</p>
+                    <p className="text-sm font-medium leading-snug">{l.title}</p>
+                    <p className={`text-xs break-all ${e.fraco}`}>{l.url}</p>
                   </div>
-                  <ExternalLink size={14} className={`shrink-0 ${e.fraco}`} aria-hidden="true" />
+                  <ExternalLink size={14} className={`mt-1 shrink-0 ${e.fraco}`} aria-hidden="true" />
                 </a>
               </li>
             ))}
@@ -163,8 +165,61 @@ function Conteudo({ c, e }: { c: CartaoTela; e: (typeof ESTILO)[Estilo] }) {
   }
 }
 
+function LinksNoCentro({ links }: { links: { title: string; url: string; host: string }[] }) {
+  const [aberto, setAberto] = useState(true);
+
+  useEffect(() => {
+    if (!aberto) return;
+    const esc = (ev: KeyboardEvent) => ev.key === 'Escape' && setAberto(false);
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [aberto]);
+
+  return createPortal(
+    <AnimatePresence>
+      {aberto && (
+        <div className="fixed inset-0 z-[500] flex items-center justify-center p-4 pointer-events-auto">
+          <motion.div className="absolute inset-0 bg-black/55 backdrop-blur-md" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setAberto(false)} />
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Onde olhar"
+            initial={{ opacity: 0, scale: 0.95, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+            className="relative w-full max-w-[640px] max-h-[86dvh] overflow-y-auto rounded-[32px] vidro-apple vidro-pingado p-5 md:p-6 text-fg"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-marca">Onde olhar</p>
+              <button type="button" onClick={() => setAberto(false)} aria-label="Fechar" className="w-9 h-9 rounded-full flex items-center justify-center text-fg-muted hover:bg-fg/10 transition cursor-pointer">
+                <X size={18} />
+              </button>
+            </div>
+            <ul className="mt-3 flex flex-col gap-2">
+              {links.map((l) => (
+                <li key={l.url}>
+                  <a href={l.url} target="_blank" rel="noopener noreferrer" className="vidro-pingado-item flex items-start gap-3 rounded-2xl px-4 py-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[15px] font-medium leading-snug">{l.title}</p>
+                      <p className="mt-0.5 text-xs text-fg-muted break-all">{l.url}</p>
+                    </div>
+                    <ExternalLink size={16} className="mt-0.5 shrink-0 text-fg-muted" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>,
+    document.body,
+  );
+}
+
 export function CartaoNaTela({ c, estilo, ordem = 0 }: { c: CartaoTela; estilo: Estilo; ordem?: number }) {
   const e = ESTILO[estilo];
+  if (c.kind === 'links' && estilo !== 'painel') return <LinksNoCentro links={c.links} />;
   return (
     <motion.div
       initial={{ opacity: 0, y: 14, scale: 0.96 }}
