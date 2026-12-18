@@ -23,7 +23,7 @@ export interface RegraSenha {
   ok: boolean;
 }
 
-const SENHAS_COMUNS = ['12345678', '123456789', 'password', 'senha123', 'qwerty', 'abc12345', 'mintyo', 'treeyo', 'mudar123', '11111111', 'iloveyou'];
+const SENHAS_COMUNS = ['12345678', '123456789', 'password', 'senha123', 'qwerty', 'abc12345', 'mintyo', 'mudar123', '11111111', 'iloveyou'];
 
 export function regrasSenha(senha: string, pessoais: string[] = []): RegraSenha[] {
   const s = normalizar(senha);

@@ -15,6 +15,9 @@ export class ResendMailer extends Mailer {
       body: JSON.stringify({ from: this.from, to: [to], subject, text, html }),
       signal: AbortSignal.timeout(10_000),
     });
-    if (!response.ok) throw new Error(`Resend recusou o envio (HTTP ${response.status})`);
+    if (!response.ok) {
+      const motivo = (await response.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200);
+      throw new Error(`Resend recusou o envio (HTTP ${response.status})${motivo ? `: ${motivo}` : ''}`);
+    }
   }
 }

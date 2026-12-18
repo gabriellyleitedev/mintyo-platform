@@ -1,13 +1,12 @@
 
 import { normalizar } from './busca';
-import { isOneOf, isRecord, textoOuVazio as texto, chaveAtual } from '@/utils/storage';
+import { isOneOf, isRecord, textoOuVazio as texto } from '@/utils/storage';
 import { converterValorDigitado } from '@/utils/formatters';
 import { METODOS_PAGAMENTO, STATUS_INVESTIMENTO, STATUS_PAGAMENTO, TIPOS_LANCAMENTO, type Lancamento, type TipoLancamento } from '@/types/lancamento';
 import { isDataISO } from './datas';
 import { compararIdsDesc, novoIdLancamento } from '@/utils/id';
 
 const MARCA_BACKUP = 'mintyo-backup';
-const MARCA_BACKUP_ANTIGA = 'treeyo-backup';
 
 export interface Backup {
   tipo: typeof MARCA_BACKUP;
@@ -23,8 +22,8 @@ export function montarBackup(dados: Record<string, unknown>, agora = new Date())
 export function lerBackup(texto: string): Backup | null {
   try {
     const obj: unknown = JSON.parse(texto);
-    if (!isRecord(obj) || (obj.tipo !== MARCA_BACKUP && obj.tipo !== MARCA_BACKUP_ANTIGA) || !isRecord(obj.dados)) return null;
-    return { tipo: MARCA_BACKUP, versao: 1, criadoEm: typeof obj.criadoEm === 'string' ? obj.criadoEm : '', dados: Object.fromEntries(Object.entries(obj.dados).map(([k, v]) => [chaveAtual(k), v])) };
+    if (!isRecord(obj) || obj.tipo !== MARCA_BACKUP || !isRecord(obj.dados)) return null;
+    return { tipo: MARCA_BACKUP, versao: 1, criadoEm: typeof obj.criadoEm === 'string' ? obj.criadoEm : '', dados: obj.dados };
   } catch {
     return null;
   }

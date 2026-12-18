@@ -11,26 +11,6 @@ export const STORAGE_KEYS = {
   visao: '@mintyo:visao',
 } as const;
 
-const CHAVES_ANTIGAS: Record<string, string> = {
-  '@treeyo:lancamentos': STORAGE_KEYS.lancamentos,
-  '@treeyo:notificacoes': STORAGE_KEYS.notificacoes,
-  '@treeyo:perfil': STORAGE_KEYS.perfil,
-  'treeyo-history': STORAGE_KEYS.historicoBusca,
-  '@treeyo:lembretes': STORAGE_KEYS.lembretes,
-  '@treeyo:tema': STORAGE_KEYS.tema,
-  '@treeyo:dono': STORAGE_KEYS.dono,
-};
-
-export const chaveAtual = (chave: string): string => CHAVES_ANTIGAS[chave] ?? chave;
-
-try {
-  for (const [antiga, nova] of Object.entries(CHAVES_ANTIGAS)) {
-    const valor = localStorage.getItem(antiga);
-    if (valor !== null && localStorage.getItem(nova) === null) localStorage.setItem(nova, valor);
-    localStorage.removeItem(antiga);
-  }
-} catch { /* navegador sem localStorage: nada a migrar */ }
-
 export type ChaveStorage = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
 
 const memoria = new Map<string, string>();
