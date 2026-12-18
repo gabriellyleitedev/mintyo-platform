@@ -105,10 +105,10 @@ export const esquecer = (id: string) => api<void>(`/assistant/memory/${id}`, { m
 export const esquecerTudo = () => api<void>('/assistant/memory', { method: 'DELETE' });
 
 export const statusAssistente = (): Promise<StatusAssistente> =>
-  demoAtiva() ? Promise.resolve({ enabled: false, voice: false }) : api<StatusAssistente>('/assistant/status');
+  api<StatusAssistente>('/assistant/status');
 
 export const sintetizarFala = (text: string, signal?: AbortSignal) =>
-  apiArquivo('/assistant/speech', { method: 'POST', body: { text: text.slice(0, 600) }, signal });
+  apiArquivo(demoAtiva() ? '/demo/assistant/speech' : '/assistant/speech', { method: 'POST', body: { text: text.slice(0, 600) }, signal });
 
 export const iniciarAoVivo = (page?: PaginaAssistente, signal?: AbortSignal) =>
   api<{ token: string; url: string; setup: unknown }>('/assistant/live', { method: 'POST', body: { page }, signal });
@@ -119,9 +119,7 @@ export const rodarFerramenta = (name: string, args: Record<string, unknown> | un
 export const salvarTroca = (question: string, reply: string, conversationId?: string) =>
   api<{ conversationId: string }>('/assistant/turn', { method: 'POST', body: { question: question.slice(0, 2000), reply: reply.slice(0, 4000), conversationId } });
 
-const SO_COM_CONTA: RespostaAssistente = { reply: 'Na demonstração eu ainda não converso. Crie sua conta para falar comigo com os seus números.', actions: [] };
-
 export const conversar = (messages: MensagemAssistente[], page?: PaginaAssistente, signal?: AbortSignal, conversationId?: string) =>
   demoAtiva()
-    ? Promise.resolve(SO_COM_CONTA)
+    ? api<RespostaAssistente>('/demo/assistant/chat', { method: 'POST', body: { messages: messages.slice(-8).map((m) => ({ role: m.role, text: m.text.slice(0, 600) })) }, signal })
     : api<RespostaAssistente>('/assistant/chat', { method: 'POST', body: { messages, page, conversationId }, signal });

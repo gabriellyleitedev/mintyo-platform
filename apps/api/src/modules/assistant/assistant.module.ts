@@ -4,6 +4,7 @@ import type { Env } from '../../config/env.js';
 import { DashboardModule } from '../dashboard/dashboard.module.js';
 import { AiProvider, DisabledAiProvider } from './ai-provider.js';
 import { AssistantController } from './assistant.controller.js';
+import { DemoController } from '../demo/demo.controller.js';
 import { AssistantService } from './assistant.service.js';
 import { AssistantTools } from './assistant.tools.js';
 import { DisabledLiveProvider, GeminiLive, LiveProvider, LiveService } from './assistant.live.js';
@@ -38,7 +39,7 @@ export function createSpeech(env: SpeechEnv): SpeechChain {
 
 @Module({
   imports: [DashboardModule],
-  controllers: [AssistantController],
+  controllers: [AssistantController, DemoController],
   exports: [AssistantService],
   providers: [
     AssistantService,

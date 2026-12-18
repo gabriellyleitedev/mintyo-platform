@@ -1,3 +1,4 @@
+import { demoAtiva } from '@/demo/demo';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -462,7 +463,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
           return;
         }
         if (falarDisponivel()) await vozesProntas();
-        vozDaConversa.current = temVozNatural() ? 'natural' : 'servidor';
+        vozDaConversa.current = temVozNatural() && !demoAtiva() ? 'natural' : 'servidor';
         const oi = saudacaoFalada(nome, tipo, new Date().getHours());
         const vozDoOi = prepararFala(oi, sinal);
         prepararFillers(sinal);

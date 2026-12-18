@@ -93,7 +93,7 @@ export function renovarSessao(): Promise<Sessao | null> {
 }
 
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  if (demoAtiva() && !path.startsWith('/auth/')) return pedirDemo<T>(path, options);
+  if (demoAtiva() && !path.startsWith('/auth/') && !path.startsWith('/demo/')) return pedirDemo<T>(path, options);
   let response = await enviar(path, options);
   if (response.status === 401 && tokenDeAcesso && !path.startsWith('/auth/')) {
     if (await renovarSessao()) response = await enviar(path, options);

@@ -18,6 +18,7 @@ export const envSchema = z
     JWT_SECRET: z.string().min(32, 'precisa de ao menos 32 caracteres').optional(),
     // Quantos proxies ficam na frente da API (Vercel e Render): sem isso o IP de todo mundo parece o mesmo
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+    DEMO_AI_DAILY_LIMIT: z.coerce.number().int().min(0).default(200),
     SIGNUP_ENABLED: z.enum(['true', 'false']).optional(),
     MAIL_PROVIDER: z.enum(['console', 'google-script', 'gmail', 'resend']).default('console'),
     MAIL_FROM: z.string().min(3).optional(),
