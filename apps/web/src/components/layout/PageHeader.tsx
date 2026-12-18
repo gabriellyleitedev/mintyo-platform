@@ -2,12 +2,13 @@ import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { ChevronDown, Search, Settings, X } from "lucide-react";
+import { ChevronDown, Search, Settings, SlidersHorizontal, X } from "lucide-react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import NotificationBell from "@/components/ui/NotificationBell";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { ROUTES } from "@/constants/navigation";
 import type { ModuloNotificacao } from "@/types/notificacao";
+import AvisoDemo from "@/demo/AvisoDemo";
 import NavTopo from "./NavTopo";
 import SeletorVisao from "./SeletorVisao";
 import { useLayoutOpcional } from "./contextoLayout";
@@ -116,6 +117,8 @@ export function PageHeaderMobile({
                                     </span>
                                 </button>
 
+                                <div className="mr-auto"><AvisoDemo /></div>
+
                                 <div className={`shrink-0 flex items-center gap-0.5 p-1 rounded-full transition-all duration-300 ${rolou ? "bg-fg/[0.04]" : "vidro"}`}>
                                     {onBuscaChange && (
                                         <button
@@ -199,6 +202,7 @@ function MenuDaPagina({ posicao, onFechar }: { posicao: { top: number; left: num
                 className="absolute w-[min(300px,calc(100vw-24px))] origin-top-left rounded-3xl vidro p-2"
             >
                 <SeletorVisao noMenu />
+                <AvisoDemo noMenu />
 
                 <div className="h-px bg-line mx-2" />
 
@@ -222,6 +226,7 @@ export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, m
     const layout = useLayoutOpcional();
     const sentinelaRef = useRef<HTMLDivElement>(null);
     const [rolou, setRolou] = useState(false);
+    const [menu, setMenu] = useState<{ top: number; left: number } | null>(null);
     useEffect(() => {
         const el = sentinelaRef.current;
         if (!fixo || !el) return;
@@ -241,14 +246,17 @@ export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, m
             <AnimatePresence>
                 {layout?.modoFoco && <NavTopo aoBuscar={layout.abrirBusca} aoMostrarMenu={() => layout.setModoFoco(false)} esperarBolinhas={layout.bolinhasVoando} />}
             </AnimatePresence>
+            <div className="flex min-w-0 items-center gap-3">
             {abas && <div className="min-w-0">{abas}</div>}
             <div className={`min-w-0 ${abas ? "hidden" : tituloNoCorpo ? "invisible" : layout?.modoFoco ? "hidden xl:block" : ""}`}>
                 <h1 className={`text-fg font-light text-[28px] tracking-[-0.02em] leading-[1.2] truncate ${subtitulo ? "" : "pb-1 -mt-1"}`}>{titulo}</h1>
                 {subtitulo && <p className="mt-0.5 text-sm text-fg-muted truncate">{subtitulo}</p>}
             </div>
+            <AvisoDemo />
+            </div>
 
             <div className="flex items-center gap-3 min-w-0">
-                <SeletorVisao />
+                <div className="hidden xl:block"><SeletorVisao /></div>
                 {onBuscaChange && (
                     <div className="flex items-center group relative">
                         <Search className="absolute left-3 w-3.5 h-3.5 text-fg-subtle group-focus-within:text-marca transition-colors z-10 pointer-events-none" />
@@ -262,11 +270,30 @@ export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, m
                         />
                     </div>
                 )}
-                <ThemeToggle />
+                <div className="hidden xl:block"><ThemeToggle /></div>
+                <button
+                    type="button"
+                    aria-label="Opções de visão"
+                    aria-haspopup="dialog"
+                    aria-expanded={menu !== null}
+                    onClick={(e) => {
+                        const r = e.currentTarget.getBoundingClientRect();
+                        setMenu({ top: r.bottom + 12, left: r.right - 300 });
+                    }}
+                    className="vidro flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-fg transition hover:bg-fg/10 xl:hidden"
+                >
+                    <SlidersHorizontal size={17} strokeWidth={1.75} />
+                </button>
                 <NotificationBell modulo={modulo} />
             </div>
             {fixo && <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-fg/15 to-transparent" />}
         </motion.header>
+        {createPortal(
+            <AnimatePresence>
+                {menu && <MenuDaPagina posicao={menu} onFechar={() => setMenu(null)} />}
+            </AnimatePresence>,
+            document.body
+        )}
         </>
     );
 }

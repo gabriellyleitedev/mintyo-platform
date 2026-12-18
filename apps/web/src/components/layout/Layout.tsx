@@ -4,7 +4,6 @@ import Sidebar from './Sidebar';
 import MobileDock from './MobileDock';
 import BuscaInteligente from '@/components/ui/BuscaInteligente';
 import { useLancamentos } from '@/context/LancamentosContext';
-import AvisoDemo from '@/demo/AvisoDemo';
 import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
 import type { ContextoLayout } from './contextoLayout';
 import Revoada from './Revoada';
@@ -60,7 +59,6 @@ const Layout = () => {
         `}>
           <div className="px-4 md:px-8 xl:px-10 pt-2 pb-28 md:pb-8 overflow-x-clip">
           <div className="mx-auto w-full max-w-[1600px]">
-            <AvisoDemo />
             {erro && !lancamentos.length ? (
               <SemConexao mensagem={erro.message} aoTentarDeNovo={recarregar} />
             ) : carregando ? (

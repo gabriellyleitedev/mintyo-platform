@@ -517,6 +517,21 @@ describe('ninguém vira outra pessoa nem admin', () => {
   });
 });
 
+describe('cadastro fechado', () => {
+  it('com SIGNUP_ENABLED=false ninguém cria conta: 403 e nenhum e-mail', async () => {
+    process.env.SIGNUP_ENABLED = 'false';
+    try {
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/register')
+        .send({ firstName: 'Ana', lastName: 'Lima', email: 'fechado@exemplo.com', password: SENHA, plan: 'SPROUT', acceptTerms: true })
+        .expect(403);
+      expect(await prisma.user.count({ where: { email: 'fechado@exemplo.com' } })).toBe(0);
+    } finally {
+      delete process.env.SIGNUP_ENABLED;
+    }
+  });
+});
+
 describe('limite de tentativas', () => {
   it('passa do limite por minuto: 429', async () => {
     const outra = await carregarApp({ ...MODO_JWT, AUTH_RATE_LIMIT_PER_MINUTE: '3' });

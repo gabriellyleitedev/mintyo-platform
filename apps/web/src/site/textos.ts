@@ -2,7 +2,7 @@
 export const MENU = [
   { rotulo: 'Mintyo', ancora: '#inicio' },
   { rotulo: 'Segurança', ancora: '#seguranca' },
-  { rotulo: 'Planos', ancora: '#planos' },
+  { rotulo: 'Sobre', ancora: '#sobre' },
   { rotulo: 'Ajuda', ancora: '#ajuda' },
 ] as const;
 
@@ -11,6 +11,7 @@ export const BOTOES = {
   sejaMintyo: 'Seja Mintyo',
   comeceAgora: 'Comece agora',
   verDemo: 'Ver demonstração',
+  verDemoCurto: 'Ver demo',
   saibaMais: 'Saiba mais',
 } as const;
 
@@ -109,11 +110,11 @@ export const RECURSOS = {
   },
   contas: {
     aPagar: 38760.4,
-    vencimentos: [
-      { dia: 5, pago: true }, { dia: 10, pago: true }, { dia: 16, pago: false }, { dia: 18, pago: false },
-      { dia: 20, pago: false }, { dia: 23, pago: false }, { dia: 26, pago: false },
+    proximas: [
+      { nome: 'Simples Nacional', quando: 'dia 20', valor: 9860.4 },
+      { nome: 'Fornecedores', quando: 'dia 23', valor: 16400 },
+      { nome: 'Folha', quando: 'dia 26', valor: 12500 },
     ],
-    hoje: 20,
   },
 } as const;
 
@@ -138,6 +139,19 @@ export const SEGURANCA = {
     ],
     rodape: 'A sua senha fica embaralhada: ninguém consegue ler.',
   },
+} as const;
+
+export const SOBRE = {
+  etiqueta: 'Sobre o projeto',
+  titulo: 'Um produto de verdade, feito como portfólio.',
+  subtitulo: 'A Mintyo é um financeiro com assistente de IA para pequenas empresas e para a vida pessoal. Nada é vendido aqui.',
+  itens: [
+    { titulo: 'O que faz', texto: 'Organiza entradas e saídas, mostra o lucro do mês e o caixa dos próximos dias, e conversa por texto ou voz pela assistente Mint.' },
+    { titulo: 'Como foi feito', texto: 'React e TypeScript no site, NestJS, Prisma e PostgreSQL na API, com testes automatizados que rodam a cada envio de código.' },
+    { titulo: 'Cuidado com os dados', texto: 'Cada pessoa só vê o que é seu, a sessão fica em cookie protegido e a assistente só mexe em valores com a sua confirmação.' },
+  ],
+  codigo: 'Ver o código',
+  repositorio: 'https://github.com/gabriellyleitedev/mintyo-platform',
 } as const;
 
 export const PLANOS = {
@@ -185,8 +199,8 @@ export const AJUDA = {
       resposta: 'Não. A ideia é justamente essa: a IA da Mintyo cuida de organizar tudo. Você só acompanha os resultados e pergunta o que quiser, por voz ou por texto.',
     },
     {
-      pergunta: 'Quanto custa?',
-      resposta: 'Os valores ainda não foram definidos e nada é cobrado agora.',
+      pergunta: 'A Mintyo está à venda?',
+      resposta: 'Não. É um projeto de portfólio: nada é vendido nem cobrado. A demonstração mostra o sistema inteiro com dados de exemplo.',
     },
     {
       pergunta: 'Como a Mintyo recupera dinheiro?',
@@ -226,7 +240,7 @@ export const RODAPE = {
       { rotulo: 'Visão Geral', href: '#produto' },
       { rotulo: 'Alertas', href: '#solucoes' },
       { rotulo: 'Controle', href: '#recursos' },
-      { rotulo: 'Planos', href: '#planos' },
+      { rotulo: 'Sobre o projeto', href: '#sobre' },
     ] },
     { titulo: 'Ajuda', links: [
       { rotulo: 'Perguntas frequentes', href: '#ajuda' },

@@ -10,7 +10,7 @@ import Cortina from '@/site/componentes/Cortina';
 import { useRolagemSuave } from '@/site/componentes/useRolagemSuave';
 import VoltarAoTopo from '@/site/componentes/VoltarAoTopo';
 import Seguranca from '@/site/secoes/Seguranca';
-import Planos from '@/site/secoes/Planos';
+import Sobre from '@/site/secoes/Sobre';
 import Ajuda from '@/site/secoes/Ajuda';
 import Rodape from '@/site/secoes/Rodape';
 import AberturaMarca from '@/site/componentes/AberturaMarca';
@@ -35,7 +35,7 @@ export default function Inicio() {
         <Cortina fundo={<Produto />}>
           <Recursos />
           <Seguranca />
-          <Planos />
+          <Sobre />
           <Ajuda />
           <Rodape />
         </Cortina>

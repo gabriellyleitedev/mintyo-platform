@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, Body, Controller, HttpCode, HttpStatus, Post, Req, Res, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   ApiBadRequestResponse,
@@ -100,9 +100,15 @@ export class AuthController {
     private readonly config: ConfigService<Env, true>,
   ) {}
 
+  private signupOpen(): boolean {
+    const flag = this.config.get('SIGNUP_ENABLED', { infer: true });
+    return flag ? flag === 'true' : this.config.get('NODE_ENV', { infer: true }) !== 'production';
+  }
+
   @Post('register')
   @ApiCreatedResponse({ description: 'Sempre a mesma resposta, exista ou não conta com esse e-mail' })
   async register(@Body() { firstName, lastName, email, password, plan }: RegisterDto) {
+    if (!this.signupOpen()) throw new ForbiddenException('O cadastro está fechado. Use a demonstração para conhecer a Mintyo.');
     await this.auth.register({ firstName, lastName, email, password, plan });
     return { message: CODE_SENT };
   }

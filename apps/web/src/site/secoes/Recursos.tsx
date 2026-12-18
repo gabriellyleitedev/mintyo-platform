@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
-import { ArrowDownLeft, ArrowUpRight, CalendarCheck, Gauge, Wallet } from 'lucide-react';
+import { CalendarCheck, Gauge, Wallet } from 'lucide-react';
 import { RECURSOS as R } from '@/site/textos';
 import { Etiqueta } from '@/site/componentes/TituloSecao';
 import { cascata, sobe } from '@/site/componentes/animacoes';
@@ -60,7 +60,7 @@ export default function Recursos() {
           </motion.p>
         </motion.div>
 
-        <div className="mt-12 grid gap-16 lg:mt-8 lg:grid-cols-3 lg:gap-6">
+        <div className="mt-12 grid gap-10 md:gap-16 lg:mt-8 lg:grid-cols-3 lg:gap-6">
           {R.itens.map((item, i) => (
             <Pilar key={item.titulo} indice={i} titulo={item.titulo} texto={item.texto} progresso={prende ? scrollYProgress : null} parado={semMovimento} />
           ))}
@@ -106,7 +106,7 @@ function Pilar({ indice, titulo, texto, progresso, parado }: PilarProps) {
 
       <motion.div
         data-cabecalho-escuro
-        className="relative mb-12 mt-6 aspect-[4/5] sm:aspect-[4/4.6] md:mt-0 lg:mt-6"
+        className="relative mb-6 mt-6 aspect-[4/4.2] sm:aspect-[4/4] md:mt-0 lg:mt-6"
         style={progresso ? { y, willChange: 'transform' } : undefined}
         initial={progresso || parado ? false : { opacity: 0, y: 80 }}
         whileInView={progresso ? undefined : { opacity: 1, y: 0 }}
@@ -156,129 +156,66 @@ function Vidro({ icone, titulo, ativo, parado, escuro, children }: CartaoProps &
   );
 }
 
+function Numero({ valor, legenda }: { valor: ReactNode; legenda: string }) {
+  return (
+    <>
+      <p className="mt-6 whitespace-nowrap text-[34px] font-semibold leading-none tracking-[-0.03em]">{valor}</p>
+      <p className="mt-2 text-[14px] text-white/70">{legenda}</p>
+    </>
+  );
+}
+
+function Linhas({ itens, ativo, parado }: CartaoProps & { itens: { nome: string; valor: string }[] }) {
+  return (
+    <ul className="mt-6 divide-y divide-white/10 border-t border-white/10 text-[14px]">
+      {itens.map((item, i) => (
+        <motion.li
+          key={item.nome}
+          className="flex justify-between gap-3 py-2.5"
+          initial={{ opacity: parado ? 1 : 0, x: parado ? 0 : 12 }}
+          animate={ativo || parado ? { opacity: 1, x: 0 } : undefined}
+          transition={{ duration: 0.6, delay: 0.6 + i * 0.12, ease: SUAVE }}
+        >
+          <span className="text-white/70">{item.nome}</span>
+          <span className="whitespace-nowrap font-semibold">{item.valor}</span>
+        </motion.li>
+      ))}
+    </ul>
+  );
+}
+
 function CartaoMes({ ativo, parado }: CartaoProps) {
-  const { entradas, saidas, lancamentos, formas } = R.mes;
-  const vEntradas = useContagem(entradas, ativo, parado);
-  const vSaidas = useContagem(saidas, ativo, parado);
-  const vQtd = useContagem(lancamentos, ativo, parado);
-  const inteiro = (v: number) => (v >= 10000 ? `R$ ${Math.round(v / 1000)} mil` : 'R$ ' + Math.round(v).toLocaleString('pt-BR'));
+  const { entradas, formas } = R.mes;
+  const total = useContagem(entradas, ativo, parado);
 
   return (
     <Vidro icone={<Wallet className="h-4 w-4" />} titulo="Visão do mês" ativo={ativo} parado={parado}>
-      <div className="mt-4 grid grid-cols-3 gap-2">
-        <Dado rotulo="Entradas"><Contagem valor={vEntradas} formato={inteiro} /></Dado>
-        <Dado rotulo="Saídas"><Contagem valor={vSaidas} formato={inteiro} /></Dado>
-        <Dado rotulo="Lançamentos"><Contagem valor={vQtd} formato={(v) => String(Math.round(v))} /></Dado>
-      </div>
-      <div className="mt-5 space-y-2">
-        {[{ v: entradas, cor: 'bg-white/85', icone: ArrowDownLeft }, { v: saidas, cor: 'bg-white/30', icone: ArrowUpRight }].map(({ v, cor, icone: Icone }, i) => (
-          <div key={i} className="flex items-center gap-2">
-            <Icone className="h-3.5 w-3.5 text-white/60" />
-            <div className="h-6 flex-1 overflow-hidden rounded-md bg-white/10">
-              <motion.div
-                className={cn('h-full origin-left rounded-md', cor)}
-                style={{ width: `${(v / entradas) * 100}%` }}
-                initial={{ scaleX: parado ? 1 : 0 }}
-                animate={{ scaleX: ativo || parado ? 1 : 0 }}
-                transition={{ duration: 1.3, delay: 0.5 + i * 0.15, ease: SUAVE }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-      <ul className="mt-4 divide-y divide-white/10 text-[13px]">
-        {formas.map((f, i) => (
-          <motion.li
-            key={f.nome}
-            className="flex justify-between py-2"
-            initial={{ opacity: parado ? 1 : 0, x: parado ? 0 : 12 }}
-            animate={ativo || parado ? { opacity: 1, x: 0 } : undefined}
-            transition={{ duration: 0.6, delay: 0.9 + i * 0.12, ease: SUAVE }}
-          >
-            <span className="text-white/75">{f.nome}</span>
-            <span>{formatarMoeda(f.valor)}</span>
-          </motion.li>
-        ))}
-      </ul>
+      <Numero valor={<Contagem valor={total} formato={(v) => `R$ ${Math.round(v / 1000)} mil`} />} legenda="entraram em novembro" />
+      <Linhas ativo={ativo} parado={parado} itens={formas.map((f) => ({ nome: f.nome, valor: formatarMoeda(f.valor) }))} />
     </Vidro>
   );
 }
 
 function CartaoLimite({ ativo, parado }: CartaoProps) {
-  const { titulo, margem: usado, legenda, dados } = R.resultado;
-  const pct = useContagem(usado, ativo, parado, 2);
+  const { titulo, margem, legenda, dados } = R.resultado;
+  const pct = useContagem(margem, ativo, parado, 2);
 
   return (
     <Vidro icone={<Gauge className="h-4 w-4" />} titulo={titulo} ativo={ativo} parado={parado}>
-      <p className="mt-6 flex items-start gap-2 text-[56px] font-semibold leading-none tracking-[-0.04em]">
-        <Contagem valor={pct} formato={(v) => `${Math.round(v)}%`} />
-        <ArrowUpRight className="mt-2 h-5 w-5 text-[#a3e635]" />
-      </p>
-      <p className="mt-2 text-[14px] text-white/70">{legenda}</p>
-      <div className="relative mt-5 h-2.5 rounded-full bg-white/10">
-        <motion.div
-          className="h-full origin-left rounded-full bg-white/85"
-          style={{ width: `${usado}%` }}
-          initial={{ scaleX: parado ? 1 : 0 }}
-          animate={{ scaleX: ativo || parado ? 1 : 0 }}
-          transition={{ duration: 2, delay: 0.4, ease: SUAVE }}
-        />
-      </div>
-      <div className="mt-6 grid grid-cols-3 gap-2 border-t border-white/10 pt-4">
-        {dados.map((d) => <Dado key={d.rotulo} rotulo={d.rotulo}>{d.valor}</Dado>)}
-      </div>
+      <Numero valor={<Contagem valor={pct} formato={(v) => `${Math.round(v)}%`} />} legenda={legenda} />
+      <Linhas ativo={ativo} parado={parado} itens={dados.map((d) => ({ nome: d.rotulo, valor: d.valor }))} />
     </Vidro>
   );
 }
 
 function CartaoContas({ ativo, parado }: CartaoProps) {
-  const { aPagar, vencimentos, hoje } = R.contas;
+  const { aPagar, proximas } = R.contas;
   const valor = useContagem(aPagar, ativo, parado);
-  const dias = Array.from({ length: 30 }, (_, i) => i + 1);
 
   return (
     <Vidro icone={<CalendarCheck className="h-4 w-4" />} titulo="Contas do mês" ativo={ativo} parado={parado}>
-      <p className="mt-4 text-[30px] font-semibold tracking-[-0.03em]"><Contagem valor={valor} formato={formatarMoeda} /></p>
-      <p className="flex items-center gap-1.5 text-[12px] text-white/65">
-        <i className="h-1.5 w-1.5 rounded-full bg-white/60" /> a pagar nos próximos 7 dias
-      </p>
-      <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px]">
-        {['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((d, i) => <span key={i} className="pb-1 text-white/45">{d}</span>)}
-        {dias.map((dia) => {
-          const venc = vencimentos.find((v) => v.dia === dia);
-          const atrasado = venc && !venc.pago && dia < hoje;
-          return (
-            <motion.span
-              key={dia}
-              className={cn(
-                'relative grid h-7 place-items-center rounded-md',
-                dia === hoje ? 'bg-white font-semibold text-black' : 'text-white/80',
-              )}
-              initial={{ opacity: parado ? 1 : 0, scale: parado ? 1 : 0.6 }}
-              animate={ativo || parado ? { opacity: 1, scale: 1 } : undefined}
-              transition={{ duration: 0.4, delay: 0.5 + dia * 0.02, ease: SUAVE }}
-            >
-              {dia}
-              {venc && (
-                <i className={cn(
-                  'absolute bottom-0.5 h-1 w-1 rounded-full',
-                  venc.pago ? 'bg-white/35' : atrasado ? 'bg-white' : 'bg-white/75',
-                  
-                )} />
-              )}
-            </motion.span>
-          );
-        })}
-      </div>
+      <Numero valor={<Contagem valor={valor} formato={formatarMoeda} />} legenda="a pagar nos próximos 7 dias" />
+      <Linhas ativo={ativo} parado={parado} itens={proximas.map((c) => ({ nome: `${c.nome} · ${c.quando}`, valor: formatarMoeda(c.valor) }))} />
     </Vidro>
-  );
-}
-
-function Dado({ rotulo, cor, children }: { rotulo: string; cor?: string; children: ReactNode }) {
-  return (
-    <div>
-      <p className="text-[11px] text-white/55">{rotulo}</p>
-      <p className={cn('mt-0.5 whitespace-nowrap text-[13px] font-semibold tracking-[-0.01em] min-[400px]:text-[15px]', cor)}>{children}</p>
-    </div>
   );
 }

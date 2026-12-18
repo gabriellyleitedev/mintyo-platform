@@ -4,8 +4,9 @@ import Globo from '@/site/componentes/Globo';
 import { BOTOES, CRESCIMENTO } from '@/site/textos';
 import { ROTAS_SITE } from '@/site/rotas';
 import { useCelular } from '@/utils/useCelular';
+import { CADASTRO_ABERTO } from '@/site/cadastro';
 
-const ROTA_COMECAR = ROTAS_SITE.criarConta;
+const ROTA_COMECAR = CADASTRO_ABERTO ? ROTAS_SITE.criarConta : ROTAS_SITE.demo;
 
 // Entrada em cascata: cada bloco sobe e sai do desfoque, um depois do outro
 const cascata: Variants = {
@@ -68,7 +69,7 @@ export default function Crescimento() {
             to={ROTA_COMECAR}
             className="rounded-full bg-[#8ccf1d] px-6 py-3 text-sm sm:px-8 sm:py-3.5 text-center font-bold text-[#041a02] sm:text-base shadow-[0_8px_30px_-8px_rgb(140_207_29/0.7)] transition-[transform,background-color] duration-300 hover:scale-[1.03] hover:bg-[#a3e635] active:scale-95"
           >
-            {BOTOES.comeceAgora}
+            {CADASTRO_ABERTO ? BOTOES.comeceAgora : BOTOES.verDemo}
           </Link>
           <a
             href="#solucoes"

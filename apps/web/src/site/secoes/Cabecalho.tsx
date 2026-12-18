@@ -7,6 +7,7 @@ import BotaoBrilho from '@/site/componentes/BotaoBrilho';
 import { cn } from '@/site/componentes/cn';
 import { BOTOES, MENU } from '@/site/textos';
 import { ROTAS_SITE } from '@/site/rotas';
+import { CADASTRO_ABERTO } from '@/site/cadastro';
 
 export default function Cabecalho() {
   const [rolou, setRolou] = useState(false);
@@ -75,7 +76,7 @@ export default function Cabecalho() {
             {BOTOES.entrar}
           </Link>
           <div className="hidden sm:block">
-            <BotaoBrilho para={ROTAS_SITE.criarConta} className="px-14 py-[9px] text-[15px] leading-5">{BOTOES.sejaMintyo}</BotaoBrilho>
+            <BotaoBrilho para={CADASTRO_ABERTO ? ROTAS_SITE.criarConta : ROTAS_SITE.demo} className="px-14 py-[9px] text-[15px] leading-5">{CADASTRO_ABERTO ? BOTOES.sejaMintyo : BOTOES.verDemoCurto}</BotaoBrilho>
           </div>
 
           <button
@@ -220,18 +221,18 @@ function MenuCelular({ aoFechar, claro }: { aoFechar: () => void; claro: boolean
           exit={{ opacity: 0, transition: { duration: 0.15 } }}
           transition={{ duration: 0.6, delay: 0.18 + itens.length * 0.06, ease: SUAVE }}
         >
-          <Link to={ROTAS_SITE.demo} onClick={aoFechar} className={cn('mb-2.5 block rounded-2xl border py-3.5 text-center text-base font-semibold', claro ? 'border-black/15 text-[#101512]' : 'border-white/20 text-white')}>
+          {CADASTRO_ABERTO && <Link to={ROTAS_SITE.demo} onClick={aoFechar} className={cn('mb-2.5 block rounded-2xl border py-3.5 text-center text-base font-semibold', claro ? 'border-black/15 text-[#101512]' : 'border-white/20 text-white')}>
             {BOTOES.verDemo}
-          </Link>
+          </Link>}
           <Link
-            to={ROTAS_SITE.criarConta}
+            to={CADASTRO_ABERTO ? ROTAS_SITE.criarConta : ROTAS_SITE.demo}
             onClick={aoFechar}
             className={cn(
               'block rounded-2xl py-3.5 text-center text-base font-semibold transition-transform duration-300 active:scale-[0.98]',
               claro ? 'bg-[#101512] text-white' : 'bg-white text-[#1c2a08]'
             )}
           >
-            {BOTOES.sejaMintyo}
+            {CADASTRO_ABERTO ? BOTOES.sejaMintyo : BOTOES.verDemoCurto}
           </Link>
         </motion.div>
       </motion.div>

@@ -24,6 +24,7 @@ import Presenca from '@/features/assistente/Presenca';
 import Imersivo from '@/features/assistente/Imersivo';
 import { ROTAS_ANTIGAS, ROUTES } from '@/constants/navigation';
 import RedirecionarAntiga from '@/components/layout/RedirecionarAntiga';
+import { CADASTRO_ABERTO } from '@/site/cadastro';
 import { ROTAS_SITE } from '@/site/rotas';
 
 const Inicio = lazy(() => import('@/site/paginas/Inicio'));
@@ -68,7 +69,7 @@ function Rotas() {
         <Routes>
           <Route path={ROTAS_SITE.inicio} element={usuario ? <Navigate to={ROUTES.visaoGeral} replace /> : <Suspense fallback={fundoCarregando}><Inicio /></Suspense>} />
           <Route path={ROTAS_SITE.entrar} element={<Suspense fallback={fundoCarregando}><Acesso modo="entrar" /></Suspense>} />
-          <Route path={ROTAS_SITE.criarConta} element={<Suspense fallback={fundoCarregando}><Acesso modo="criarConta" /></Suspense>} />
+          <Route path={ROTAS_SITE.criarConta} element={CADASTRO_ABERTO ? <Suspense fallback={fundoCarregando}><Acesso modo="criarConta" /></Suspense> : <Navigate to={ROTAS_SITE.entrar} replace />} />
 
           <Route path={ROTAS_SITE.termos} element={<Suspense fallback={fundoCarregando}><Documento id="termos" /></Suspense>} />
           <Route path={ROTAS_SITE.privacidade} element={<Suspense fallback={fundoCarregando}><Documento id="privacidade" /></Suspense>} />

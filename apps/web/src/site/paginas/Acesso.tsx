@@ -9,6 +9,7 @@ import { cn } from '@/site/componentes/cn';
 import { ACESSO, BOTOES } from '@/site/textos';
 import { ROTAS_SITE } from '@/site/rotas';
 import { ROUTES } from '@/constants/navigation';
+import { CADASTRO_ABERTO } from '@/site/cadastro';
 
 type Modo = 'entrar' | 'criarConta';
 
@@ -50,7 +51,7 @@ export default function Acesso({ modo }: { modo: Modo }) {
               <LogoMintyo fundo="escuro" className="text-[30px] text-white baixa:text-[24px]" />
             </Link>
 
-            <nav aria-label="Acesso" className="mb-7 grid grid-cols-2 rounded-xl border border-white/10 bg-black/40 p-1 baixa:mb-5">
+            {CADASTRO_ABERTO && <nav aria-label="Acesso" className="mb-7 grid grid-cols-2 rounded-xl border border-white/10 bg-black/40 p-1 baixa:mb-5">
               {ABAS.map((aba) => {
                 const ativa = aba.modo === modo;
                 return (
@@ -76,7 +77,7 @@ export default function Acesso({ modo }: { modo: Modo }) {
                   </Link>
                 );
               })}
-            </nav>
+            </nav>}
 
             {modo === 'entrar' ? <FormEntrar aoEntrar={abrirPainel} /> : <FormCriarConta aoCriar={abrirPainel} />}
 
