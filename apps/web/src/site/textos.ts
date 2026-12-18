@@ -282,6 +282,7 @@ export const ACESSO = {
     reenviar: 'Reenviar código',
     reenviarEm: (s: number) => `Reenviar em ${s}s`,
     reenviado: 'Pedido feito. Veja também o spam.',
+    dicaSpam: 'Não chegou em um minuto? Olhe a pasta de spam e marque "Não é spam".',
     erro: 'Digite os 6 números do código',
   },
 

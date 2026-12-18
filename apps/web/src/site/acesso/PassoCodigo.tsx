@@ -133,6 +133,8 @@ export default function PassoCodigo({ email, titulo, subtitulo, botao, aoConfirm
         ))}
       </fieldset>
 
+      <p className="mt-3 text-[12.5px] text-white/40">{C.dicaSpam}</p>
+
       <div className="mt-3 flex min-h-5 items-center justify-between text-[13px]">
         <span className="flex items-center gap-1.5 text-white/40">
           <ShieldCheck className="h-4 w-4" /> {reenviado && espera > 0 ? C.reenviado : ''}
