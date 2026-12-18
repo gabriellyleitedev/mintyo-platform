@@ -27,7 +27,8 @@ export type CartaoTela =
   | { kind: 'top_expenses'; month: string; total: number; categories: { category: string; amount: number }[] }
   | { kind: 'cash_forecast'; endBalance: number; lowest: { date: string; balance: number }; series: { date: string; balance: number }[] }
   | { kind: 'pending'; overdue: Grupo; next7Days: Grupo; items: { type: TransactionType; category: string; amount: number; date: string }[] }
-  | { kind: 'suggestions'; items: { tone: 'bad' | 'warn' | 'good'; title: string; detail: string }[] };
+  | { kind: 'suggestions'; items: { tone: 'bad' | 'warn' | 'good'; title: string; detail: string }[] }
+  | { kind: 'links'; links: { title: string; url: string; host: string }[] };
 
 export interface ContaIA {
   id: string;

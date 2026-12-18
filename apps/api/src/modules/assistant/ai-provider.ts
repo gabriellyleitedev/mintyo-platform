@@ -29,25 +29,15 @@ export interface AiReply {
 
 export class AiUnavailableError extends Error {}
 
-export interface WebAnswer {
-  text: string;
-  sources: string[];
-}
-
 export abstract class AiProvider {
   abstract readonly enabled: boolean;
   abstract generate(request: AiRequest): Promise<AiReply>;
-  abstract search(query: string): Promise<WebAnswer>;
 }
 
 export class DisabledAiProvider extends AiProvider {
   readonly enabled = false;
 
   generate(): Promise<AiReply> {
-    return Promise.reject(new AiUnavailableError('Assistente desligado'));
-  }
-
-  search(): Promise<WebAnswer> {
     return Promise.reject(new AiUnavailableError('Assistente desligado'));
   }
 }

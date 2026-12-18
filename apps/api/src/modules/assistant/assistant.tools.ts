@@ -10,7 +10,8 @@ import { PaymentMethod, TransactionStatus, TransactionType } from '../../generat
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { DashboardService } from '../dashboard/dashboard.service.js';
 import { toDbDate, toTransactionResponse, transactionInclude, type TransactionResponse } from '../transactions/transaction.mapper.js';
-import { AiProvider, type AiTool, type AiToolCall } from './ai-provider.js';
+import type { AiTool, AiToolCall } from './ai-provider.js';
+import { WebSearch } from './web-search.js';
 import { buildCard, CARD_KINDS, MAX_CARDS, type CardKind, type ScreenCard } from './assistant.cards.js';
 import { cleanMemoryName, MAX_MEMORIES, MEMORY_KINDS, memoryProblem, sameMemory } from './assistant.memory.js';
 
@@ -83,8 +84,15 @@ export const TOOLS: readonly AiTool[] = [
   {
     name: 'search_web',
     description:
-      'Pesquisa na internet (Google) para fatos atuais ou que você não sabe: notícias, preços de mercado, leis e prazos, taxas, endereços e negócios de uma cidade, dicas de lugares. Para "perto de mim", use só a cidade que a pessoa contou. Nunca para os dados financeiros dela, que vêm das outras ferramentas. Use com moderação: cada pesquisa tem custo.',
-    parameters: { type: 'object', properties: { query: { type: 'string', description: 'O que pesquisar, bem específico, em português' } }, required: ['query'] },
+      'Pesquisa na internet para fatos atuais, comparar preços entre lojas e achar alternativas ou que você não sabe: notícias, preços de mercado, leis e prazos, taxas, endereços e negócios de uma cidade, dicas de lugares. Para "perto de mim", use só a cidade que a pessoa contou. Nunca para os dados financeiros dela, que vêm das outras ferramentas. Os links dos resultados aparecem na tela da pessoa. Use com moderação: cada pesquisa tem limite.',
+    parameters: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'O que pesquisar, bem específico, em português. Para comparar preço, cite o produto exato e as lojas' },
+        recent: { type: 'boolean', description: 'true para só resultados da última semana (promoções, notícias)' },
+      },
+      required: ['query'],
+    },
   },
   {
     name: 'get_overview',
@@ -238,24 +246,29 @@ export class AssistantTools {
   constructor(
     private readonly prisma: PrismaService,
     private readonly dashboard: DashboardService,
-    private readonly ai: AiProvider,
+    private readonly web: WebSearch,
   ) {}
 
   private readonly buscas = new Map<string, { dia: string; total: number }>();
 
-  private async pesquisar(userId: string, query: unknown) {
-    const pergunta = str(query)?.slice(0, 300);
-    if (!pergunta) return { error: 'Faltou o que pesquisar' };
+  private async pesquisar(userId: string, a: Record<string, unknown>): Promise<ToolOutcome> {
+    const pergunta = str(a.query)?.slice(0, 300);
+    if (!pergunta) return { value: { error: 'Faltou o que pesquisar' } };
     const dia = new Date().toISOString().slice(0, 10);
     const uso = this.buscas.get(userId);
     const total = uso?.dia === dia ? uso.total : 0;
-    if (total >= LIMITE_BUSCAS_POR_DIA) return { error: 'Já fiz muitas pesquisas hoje; diga que amanhã dá para pesquisar de novo e ajude com o que sabe' };
+    if (total >= LIMITE_BUSCAS_POR_DIA) return { value: { error: 'Já fiz muitas pesquisas hoje; diga que amanhã dá para pesquisar de novo e ajude com o que sabe' } };
     this.buscas.set(userId, { dia, total: total + 1 });
     try {
-      const { text, sources } = await this.ai.search(pergunta);
-      return text ? { answer: text, sources } : { error: 'A pesquisa não achou nada útil' };
+      const { answer, hits } = await this.web.search(pergunta, { recent: a.recent === true });
+      if (!hits.length && !answer) return { value: { error: 'A pesquisa não achou nada útil' } };
+      const links = hits.map((h) => ({ title: h.title, url: h.url, host: new URL(h.url).hostname.replace(/^www\./, '') }));
+      return {
+        value: { answer, results: hits.map((h) => ({ title: h.title, site: new URL(h.url).hostname, snippet: h.snippet })), linksOnScreen: links.length > 0 },
+        ...(links.length && { action: { type: 'show', cards: [{ kind: 'links', links }] } }),
+      };
     } catch {
-      return { error: 'A pesquisa não está disponível agora' };
+      return { value: { error: 'A pesquisa não está disponível agora' } };
     }
   }
 
@@ -286,7 +299,7 @@ export class AssistantTools {
         return { value: count ? { forgotten: true } : { error: 'Anotação não encontrada' } };
       }
       case 'search_web':
-        return { value: await this.pesquisar(userId, a.query) };
+        return this.pesquisar(userId, a);
       case 'list_accounts_and_categories':
         return { value: await this.catalog(userId) };
       case 'propose_transaction':

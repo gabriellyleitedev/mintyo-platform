@@ -9,6 +9,7 @@ import { AssistantTools } from './assistant.tools.js';
 import { DisabledLiveProvider, GeminiLive, LiveProvider, LiveService } from './assistant.live.js';
 import { ConversationsService } from './assistant.conversations.js';
 import { GeminiProvider } from './gemini.provider.js';
+import { DisabledWebSearch, TavilySearch, WebSearch } from './web-search.js';
 import { EdgeSpeech, ElevenLabsSpeech, GeminiSpeech, SpeechChain, type SpeechProvider } from './speech.js';
 
 export function createAiProvider(env: Pick<Env, 'AI_PROVIDER' | 'GEMINI_API_KEY' | 'GEMINI_MODEL' | 'GEMINI_FALLBACK_MODEL'>): AiProvider {
@@ -69,6 +70,14 @@ export function createSpeech(env: SpeechEnv): SpeechChain {
           GEMINI_TTS_FALLBACK_MODEL: config.get('GEMINI_TTS_FALLBACK_MODEL', { infer: true }),
           GEMINI_TTS_VOICE: config.get('GEMINI_TTS_VOICE', { infer: true }),
         }),
+    },
+    {
+      provide: WebSearch,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<Env, true>) => {
+        const key = config.get('TAVILY_API_KEY', { infer: true });
+        return key ? new TavilySearch(key) : new DisabledWebSearch();
+      },
     },
     {
       provide: AiProvider,

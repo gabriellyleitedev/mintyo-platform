@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { ExternalLink } from 'lucide-react';
 import type { CartaoTela } from '@/api/assistente';
 import { usePessoal } from '@/api/negocio';
 import { formatarCentavos } from '@/domain/dinheiro';
@@ -135,6 +136,25 @@ function Conteudo({ c, e }: { c: CartaoTela; e: (typeof ESTILO)[Estilo] }) {
                   <p className="text-sm font-medium leading-snug">{s.title}</p>
                   <p className={`text-xs leading-snug ${e.fraco}`}>{s.detail}</p>
                 </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      );
+    case 'links':
+      return (
+        <>
+          {rotulo('Onde olhar')}
+          <ul className="mt-2 flex flex-col gap-1">
+            {c.links.map((l) => (
+              <li key={l.url}>
+                <a href={l.url} target="_blank" rel="noopener noreferrer" className="pointer-events-auto flex items-center gap-2.5 rounded-xl -mx-1.5 px-1.5 py-1.5 transition hover:bg-white/10">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium leading-snug truncate">{l.title}</p>
+                    <p className={`text-xs ${e.fraco}`}>{l.host}</p>
+                  </div>
+                  <ExternalLink size={14} className={`shrink-0 ${e.fraco}`} aria-hidden="true" />
+                </a>
               </li>
             ))}
           </ul>

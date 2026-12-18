@@ -28,7 +28,8 @@ export type ScreenCard =
       next7Days: Group;
       items: { type: 'INCOME' | 'EXPENSE' | 'INVESTMENT'; category: string; amount: Cents; date: IsoDate }[];
     }
-  | { kind: 'suggestions'; items: { tone: 'bad' | 'warn' | 'good'; title: string; detail: string }[] };
+  | { kind: 'suggestions'; items: { tone: 'bad' | 'warn' | 'good'; title: string; detail: string }[] }
+  | { kind: 'links'; links: { title: string; url: string; host: string }[] };
 
 const group = (g: { items: unknown[]; total: Cents }): Group => ({ count: g.items.length, total: g.total });
 

@@ -34,6 +34,7 @@ export const envSchema = z
     PLUGGY_CLIENT_SECRET: z.string().min(20).optional(),
     PLUGGY_ITEM_IDS: z.string().regex(/^[0-9a-f-]{36}(,[0-9a-f-]{36})*$/i, 'use os ids das conexões, separados por vírgula').optional(),
     PLUGGY_OWNER_EMAIL: z.email().optional(),
+    TAVILY_API_KEY: z.string().min(10).optional(),
     ELEVENLABS_API_KEY: z.string().min(20).optional(),
     ELEVENLABS_VOICE_ID: z.string().regex(/^[A-Za-z0-9]{10,40}$/, 'id de voz inválido').optional(),
     ELEVENLABS_MODEL: z.string().regex(/^[a-z0-9_.-]+$/, 'nome de modelo inválido').default('eleven_multilingual_v2'),
