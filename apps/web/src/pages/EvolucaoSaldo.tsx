@@ -108,7 +108,7 @@ const EvolucaoSaldo = () => {
 
       <PageHeaderMobile titulo="Dinheiro" modulo="saldo" />
 
-      <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col pb-10" initial="hidden" animate="visible" variants={containerVariants}>
+      <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col pb-4 md:pb-0" initial="hidden" animate="visible" variants={containerVariants}>
         <PageHeaderDesktop titulo="Dinheiro" modulo="saldo" variants={itemVariants} fixo abas={<AbasCaixa noCabecalho />} />
         <AbasCaixa />
         {corpo}

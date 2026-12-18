@@ -117,7 +117,7 @@ const FluxoProjetado = () => {
 
       <PageHeaderMobile titulo="Dinheiro" modulo="geral" />
 
-      <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col pb-10" initial="hidden" animate="visible" variants={containerVariants}>
+      <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col pb-4 md:pb-0" initial="hidden" animate="visible" variants={containerVariants}>
         <PageHeaderDesktop titulo="Dinheiro" modulo="geral" variants={itemVariants} fixo tituloNoCorpo abas={<AbasCaixa noCabecalho />} />
         <AbasCaixa />
         {corpo}

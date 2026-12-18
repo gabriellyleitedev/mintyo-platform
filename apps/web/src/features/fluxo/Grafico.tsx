@@ -75,7 +75,7 @@ export default function Grafico({ f }: { f: Forecast }) {
         ref={areaRef}
         role="img"
         aria-label={`Saldo previsto até ${dataCurta(f.until)}: o ponto mais baixo é ${formatarCentavos(f.lowest.balance)} em ${dataCurta(f.lowest.date)}`}
-        className="relative h-[240px] md:h-[300px] xl:h-[340px] 2xl:h-[380px] ml-14 touch-pan-y cursor-crosshair"
+        className="relative h-[200px] md:h-[220px] xl:h-[240px] 2xl:h-[260px] ml-14 touch-pan-y cursor-crosshair"
         onPointerMove={(e) => e.pointerType === 'mouse' && escolherPeloPonteiro(e)}
         onPointerDown={escolherPeloPonteiro}
         onPointerLeave={() => setEscolhido(null)}
@@ -93,13 +93,13 @@ export default function Grafico({ f }: { f: Forecast }) {
         <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full overflow-visible">
           <defs>
             <linearGradient id="fluxo-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#8ccf1d" stopOpacity="0.25" />
+              <stop offset="0%" stopColor="#8ccf1d" stopOpacity="0.12" />
               <stop offset="100%" stopColor="#8ccf1d" stopOpacity="0" />
             </linearGradient>
           </defs>
           <path d={`${caminho(xsFuturo, futuro.map((q) => y(q.saldo)))} L100,100 L${x(inicioPrevisto - 1)},100 Z`} fill="url(#fluxo-area)" />
-          <path className="text-fg" d={caminho(xs.slice(0, inicioPrevisto), pontos.slice(0, inicioPrevisto).map((q) => y(q.saldo)))} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-          <path d={caminho(xsFuturo, futuro.map((q) => y(q.saldo)))} fill="none" stroke="#8ccf1d" strokeWidth="2.5" strokeDasharray="7 5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <path className="text-fg" d={caminho(xs.slice(0, inicioPrevisto), pontos.slice(0, inicioPrevisto).map((q) => y(q.saldo)))} fill="none" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          <path d={caminho(xsFuturo, futuro.map((q) => y(q.saldo)))} fill="none" stroke="#8ccf1d" strokeWidth="2" strokeDasharray="6 5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
         </svg>
 
         {menor && (

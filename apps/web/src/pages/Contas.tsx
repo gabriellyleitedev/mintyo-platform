@@ -66,7 +66,7 @@ export default function Contas() {
       <GlowTopo />
       <PageHeaderMobile titulo="Contas" modulo="geral" />
 
-      <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col gap-5 pb-10" initial="hidden" animate="visible" variants={containerVariants}>
+      <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col gap-5 pb-4 md:pb-0" initial="hidden" animate="visible" variants={containerVariants}>
         <PageHeaderDesktop titulo="Contas" subtitulo="O que falta receber e pagar, e de quem" modulo="geral" variants={itemVariants} subir />
 
         <div className="grid grid-cols-3 gap-2 sm:gap-3">
