@@ -7,6 +7,7 @@ import { useLancamentos } from '@/context/LancamentosContext';
 import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
 import type { ContextoLayout } from './contextoLayout';
 import Revoada from './Revoada';
+import Tour from '@/features/tour/Tour';
 import { useAssistente } from '@/features/assistente/AssistenteContext';
 import { origensDoMenuLateral, type OrigemBolinha } from './contasRevoada';
 
@@ -27,6 +28,7 @@ const Layout = () => {
   }, []);
   const encerrarRevoada = useCallback(() => setRevoada(null), []);
   const navigate = useNavigate();
+  const palco = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handleK = (e: KeyboardEvent) => {
@@ -45,7 +47,7 @@ const Layout = () => {
   );
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-canvas">
+    <div ref={palco} className="flex h-screen w-full overflow-hidden bg-canvas">
       <Sidebar onOpenSearch={() => setIsSearchOpen(true)} oculta={modoFoco} />
 
       <main className="flex-1 min-w-0 transition-all duration-500 flex flex-col h-screen p-0 relative">
@@ -72,6 +74,8 @@ const Layout = () => {
 
         <MobileDock onOpenSearch={() => setIsSearchOpen(true)}/>
       </main>
+
+      <Tour palco={palco} pronto={!carregando && !erro} />
 
       {revoada && <Revoada origens={revoada} aoTerminar={encerrarRevoada} />}
 

@@ -69,7 +69,7 @@ export default function Contas() {
       <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col gap-5 pb-4 md:pb-0" initial="hidden" animate="visible" variants={containerVariants}>
         <PageHeaderDesktop titulo="Contas" subtitulo="O que falta receber e pagar, e de quem" modulo="geral" variants={itemVariants} subir />
 
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div data-tour="contas" className="grid grid-cols-3 gap-2 sm:gap-3">
           <Numero
             rotulo="A receber"
             valor={formatarCentavos(receber.total)}

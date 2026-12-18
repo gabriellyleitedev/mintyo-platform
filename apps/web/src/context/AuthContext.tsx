@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as auth from '@/api/auth';
 import { definirSessao, observarSessao, renovarSessao } from '@/api/client';
 import type { Sessao, UsuarioSessao } from '@/api/types';
+import { esquecerTour } from '@/features/tour/passos';
 import { SESSAO_DEMO, demoAtiva, demoMarcada, desligarDemo, ligarDemo } from '@/demo/demo';
 import { apagarDadosDoUsuario, assumirDono } from '@/utils/storage';
 import { ABERTURA_PAINEL, esquecerAbertura } from '@/site/componentes/sessaoAbertura';
@@ -49,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const assumirSessao = useCallback((sessao: Sessao) => {
     verificado.current = true;
     if (demoAtiva()) {
+      esquecerTour(SESSAO_DEMO.user.id);
       desligarDemo();
       queryClient.clear();
     }

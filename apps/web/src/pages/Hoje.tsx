@@ -46,7 +46,7 @@ function Nucleo({ b, nome }: { b: TodayBoard; nome: string }) {
         </h2>
         <p className="mt-1 text-sm text-fg-muted max-lg:hidden [@media(max-height:760px)]:hidden">{b.verdict.detail}</p>
       </div>
-      <div className="flex shrink-0 gap-2">
+      <div data-tour="falar" className="flex shrink-0 gap-2">
         <button
           type="button"
           onClick={ativarVoz}

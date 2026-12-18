@@ -266,7 +266,7 @@ export function PageHeaderDesktop({ titulo, busca, onBuscaChange, placeholder, m
                             onChange={(e) => onBuscaChange(e.target.value)}
                             type="text"
                             placeholder={placeholder}
-                            className="w-52 lg:w-60 h-10 bg-fg/5 text-xs text-fg pl-8 pr-3 rounded-full border border-line focus:w-72 focus:outline-none focus:border-marca/30 transition-all duration-300 placeholder:text-fg-subtle"
+                            className="w-32 lg:w-52 xl:w-60 h-10 bg-fg/5 text-xs text-fg pl-8 pr-3 rounded-full border border-line focus:w-72 focus:outline-none focus:border-marca/30 transition-all duration-300 placeholder:text-fg-subtle"
                         />
                     </div>
                 )}

@@ -213,7 +213,7 @@ export default function Analise({ r }: { r: MonthResult }) {
       <div ref={topoRef} style={estiloTopo} className="z-0">
         <motion.div aria-hidden="true" style={{ opacity: veu }} className="pointer-events-none absolute inset-0 z-10 bg-surface rounded-[22px]" />
         <div className={`flex flex-col gap-6 transition-[filter] duration-500 ${desfocado ? 'blur-[4px]' : ''}`}>
-          <Cartoes r={r} />
+          <div data-tour="resultado"><Cartoes r={r} /></div>
           <RaioX r={r} />
         </div>
       </div>

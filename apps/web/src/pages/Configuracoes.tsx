@@ -1,3 +1,4 @@
+import { EVENTO_TOUR } from '@/features/tour/passos';
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { BellOff, BrainCircuit, Database, Landmark, ShieldAlert, Store, Sun, Tags, UserRound, type LucideIcon } from "lucide-react";
@@ -96,6 +97,9 @@ export default function Configuracoes() {
                         <SecaoAparencia />
                         <SecaoNotificacoes />
                         <SecaoDados />
+                        <button type="button" onClick={() => window.dispatchEvent(new Event(EVENTO_TOUR))} className="h-11 cursor-pointer self-start rounded-full border border-line px-5 text-sm font-medium text-fg hover:bg-fg/[0.05]">
+                            Ver a apresentação do painel
+                        </button>
                     </div>
                 </div>
             </motion.div>
