@@ -106,7 +106,7 @@ export function PageHeaderMobile({
                                 >
                                     <motion.h1
                                         initial={false}
-                                        animate={{ fontSize: rolou ? "21px" : "32px" }}
+                                        animate={{ fontSize: rolou ? "21px" : titulo.length > 11 ? "22px" : "32px" }}
                                         transition={MOLA}
                                         className="font-light tracking-[-0.03em] leading-[1.15] pb-[0.08em] text-fg truncate"
                                     >

@@ -75,7 +75,7 @@ const Layout = () => {
         <MobileDock onOpenSearch={() => setIsSearchOpen(true)}/>
       </main>
 
-      <Tour palco={palco} pronto={!carregando && !erro} />
+      <Tour palco={palco} pronto={!carregando && !erro && !assistenteLigado} />
 
       {revoada && <Revoada origens={revoada} aoTerminar={encerrarRevoada} />}
 

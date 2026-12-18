@@ -47,7 +47,9 @@ export type AcaoAssistente =
   | { type: 'confirm_settle'; bill: ContaIA }
   | { type: 'confirm_reschedule'; bill: ContaIA; date: string }
   | { type: 'charge_message'; bill: ContaIA; message: string }
-  | { type: 'show'; cards: CartaoTela[] };
+  | { type: 'show'; cards: CartaoTela[] }
+  | { type: 'theme'; theme: 'light' | 'dark' }
+  | { type: 'present' };
 
 export interface MensagemAssistente {
   role: 'user' | 'assistant';

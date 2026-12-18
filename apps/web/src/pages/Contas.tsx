@@ -27,10 +27,10 @@ const mesmoNome = (a: string | undefined, b: string) => a?.trim().toLocaleLowerC
 function Numero({ rotulo, valor, detalhe, tom, detalheAlerta = false }: { rotulo: string; valor: string; detalhe: string; tom: 'marca' | 'neutro' | 'alerta'; detalheAlerta?: boolean }) {
   const cor = tom === 'marca' ? 'text-marca' : tom === 'alerta' ? 'text-red-400' : 'text-fg';
   return (
-    <motion.div variants={itemVariants} className="rounded-[18px] md:rounded-[22px] bg-card border border-line p-3 md:p-5 min-w-0">
+    <motion.div variants={itemVariants} className="rounded-[18px] md:rounded-[22px] bg-card border border-line p-3 md:p-5 min-w-0 max-sm:last:col-span-2">
       <p className="text-[11px] md:text-xs text-fg-subtle truncate">{rotulo}</p>
-      <p className={`mt-1 text-base sm:text-xl md:text-2xl font-semibold tabular-nums truncate ${cor}`}>{valor}</p>
-      <p className={`mt-1 text-[11px] md:text-xs truncate ${detalheAlerta ? 'text-red-400' : 'text-fg-muted'}`}>{detalhe}</p>
+      <p className={`mt-1 whitespace-nowrap text-lg max-[389px]:text-base md:text-2xl font-semibold tabular-nums ${cor}`}>{valor}</p>
+      <p className={`mt-1 text-[11px] leading-snug md:text-xs ${detalheAlerta ? 'text-red-400' : 'text-fg-muted'}`}>{detalhe}</p>
     </motion.div>
   );
 }
@@ -69,7 +69,7 @@ export default function Contas() {
       <motion.div className="relative w-full max-w-[1600px] mx-auto flex flex-col gap-5 pb-4 md:pb-0" initial="hidden" animate="visible" variants={containerVariants}>
         <PageHeaderDesktop titulo="Contas" subtitulo="O que falta receber e pagar, e de quem" modulo="geral" variants={itemVariants} subir />
 
-        <div data-tour="contas" className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div data-tour="contas" className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
           <Numero
             rotulo="A receber"
             valor={formatarCentavos(receber.total)}

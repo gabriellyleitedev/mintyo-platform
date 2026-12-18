@@ -56,7 +56,7 @@ export function CartoesTopo({ j }: { j: Journey }) {
   const { monthsCovered, next } = j.reserve;
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1">
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
       <CartaoTopo
         ordem={0}
         Icone={Wallet}

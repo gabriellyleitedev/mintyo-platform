@@ -57,7 +57,9 @@ export type AssistantAction =
   | { type: 'confirm_settle'; bill: Bill }
   | { type: 'confirm_reschedule'; bill: Bill; date: string }
   | { type: 'charge_message'; bill: Bill; message: string }
-  | { type: 'show'; cards: ScreenCard[] };
+  | { type: 'show'; cards: ScreenCard[] }
+  | { type: 'theme'; theme: 'light' | 'dark' }
+  | { type: 'present' };
 
 const LIST_LIMIT = 30;
 const CENT_FIELDS = new Set(['balance', 'monthChange', 'income', 'expenses', 'result', 'total', 'amount', 'endBalance']);
@@ -215,6 +217,16 @@ export const TOOLS: readonly AiTool[] = [
     parameters: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] },
   },
   {
+    name: 'present_panel',
+    description: 'Apresenta o painel inteiro: a tela passa por cada área com o cursor enquanto a voz explica. Use quando a pessoa pedir para mostrar o painel, o sistema, um tour ou o que você faz. Responda só com uma frase curta, a explicação já vem junto.',
+    parameters: { type: 'object', properties: {} },
+  },
+  {
+    name: 'change_theme',
+    description: 'Troca a aparência da tela entre o modo claro e o escuro.',
+    parameters: { type: 'object', properties: { theme: { type: 'string', enum: ['light', 'dark'] } }, required: ['theme'] },
+  },
+  {
     name: 'open_page',
     description:
       'Abre uma tela do sistema na frente da pessoa: overview (Visão Geral), ai_center (Central da IA), new_transaction (Movimentações: lançar e ver tudo o que entrou e saiu), bills (Contas: a receber, a pagar, clientes e fornecedores), balance (Caixa: evolução do saldo), result (Resultado/DRE e exportar para o contador), forecast (Caixa: fluxo projetado), settings (Configurações). ' +
@@ -308,6 +320,12 @@ export class AssistantTools {
       case 'reschedule_bill':
       case 'charge_message':
         return this.billAction(userId, call.name, a);
+      case 'present_panel':
+        return { value: { presenting: true }, action: { type: 'present' } };
+      case 'change_theme': {
+        const theme = a.theme === 'light' ? 'light' : 'dark';
+        return { value: { theme }, action: { type: 'theme', theme } };
+      }
       case 'open_page': {
         const page = oneOf(a.page, PAGES);
         if (!page) return { value: { error: 'Tela desconhecida' } };

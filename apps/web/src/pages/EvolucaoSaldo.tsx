@@ -72,7 +72,7 @@ function Jornada({ j }: { j: Journey }) {
 
           <div className="flex flex-col gap-3 md:gap-4">
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-3 md:gap-4">
-              <div data-tour="evolucao" className="flex flex-col xl:col-span-7">
+              <div data-tour="evolucao" data-assistente="balance.evolution" className="flex flex-col xl:col-span-7">
                 <CartaoSaldo meses={meses} saldoAntes={saldoAntes} escolhido={mes.month} aoEscolher={setEscolhido} className="flex-1 min-h-[250px] xl:min-h-[268px]" />
               </div>
               <OQueMexeu mes={mes} anterior={anterior} className="xl:col-span-5" />

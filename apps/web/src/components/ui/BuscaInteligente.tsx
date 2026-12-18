@@ -1,20 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { NavigateFunction } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ArrowDownLeft, ArrowUpRight, Bell, ChevronRight, CornerDownLeft, History, Plus, Search, SearchX, TrendingUp, X,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Bell, Search, Sparkles, TrendingUp, X, type LucideIcon } from "lucide-react";
 import { usePessoal } from "@/api/negocio";
+import { useAssistente } from "@/features/assistente/AssistenteContext";
 import { NAV_ITEMS, nomeDaTela, ROUTES } from "@/constants/navigation";
 import { dataLocalISO } from "@/domain/datas";
 import { formatarCentavos } from "@/domain/dinheiro";
 import {
-  buscar, casa, indexarLancamentos, normalizar, palavrasDoTermo, proximosCompromissos, resumirAchados,
-  type ItemBuscavel, type Momento,
+  buscar, casa, indexarLancamentos, normalizar, palavrasDoTermo, proximosCompromissos,
+  type ItemBuscavel,
 } from "@/domain/busca";
 import type { Lancamento, TipoLancamento } from "@/types/lancamento";
-import { STORAGE_KEYS, lerStorage, salvarStorage } from "@/utils/storage";
 
 interface BuscaInteligenteProps {
   isOpen: boolean;
@@ -26,13 +23,6 @@ interface BuscaInteligenteProps {
 export default function BuscaInteligente({ isOpen, ...props }: BuscaInteligenteProps) {
   return <AnimatePresence>{isOpen && <PainelBusca {...props} />}</AnimatePresence>;
 }
-
-type Filtro = "tudo" | "lancamento" | "tela";
-const FILTROS: { id: Filtro; rotulo: string }[] = [
-  { id: "tudo", rotulo: "Tudo" },
-  { id: "lancamento", rotulo: "Movimentações" },
-  { id: "tela", rotulo: "Telas" },
-];
 
 interface Linha {
   chave: string;
@@ -47,14 +37,9 @@ interface Linha {
 interface Grupo {
   titulo: string;
   linhas: Linha[];
-  rodape?: Linha;
 }
 
-const MAX_HISTORICO = 6;
-const MAX_POR_GRUPO = 6;
-
-const interpretarHistorico = (dados: unknown): string[] =>
-  Array.isArray(dados) ? dados.filter((t): t is string => typeof t === "string") : [];
+const MAX_RESULTADOS = 6;
 
 const ICONE_TIPO: Record<TipoLancamento, LucideIcon> = {
   Entrada: ArrowDownLeft,
@@ -62,31 +47,16 @@ const ICONE_TIPO: Record<TipoLancamento, LucideIcon> = {
   Investimento: TrendingUp,
 };
 
-const TITULO_MOMENTO: Record<Momento, string> = {
-  atrasado: "Atrasados",
-  hoje: "Hoje",
-  proximo: "Próximos",
-  passado: "Histórico",
-};
-
 function dataCurta(iso: string, anoAtual: string) {
   const [ano, mes, dia] = iso.split("-");
   return ano === anoAtual ? `${dia}/${mes}` : `${dia}/${mes}/${ano}`;
 }
 
-function distancia(dias: number) {
-  if (dias === 0) return "hoje";
-  if (dias === 1) return "amanhã";
-  if (dias === -1) return "ontem";
-  return dias > 0 ? `em ${dias} dias` : `há ${-dias} dias`;
-}
-
 function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligenteProps, "isOpen">) {
   const pessoal = usePessoal();
+  const { abrirChat } = useAssistente();
   const [termo, setTermo] = useState("");
-  const [filtro, setFiltro] = useState<Filtro>("tudo");
   const [ativo, setAtivo] = useState(0);
-  const [historico, setHistorico] = useState(() => lerStorage(STORAGE_KEYS.historicoBusca, [], interpretarHistorico));
   const listaRef = useRef<HTMLDivElement>(null);
   const hoje = dataLocalISO();
   const anoAtual = hoje.slice(0, 4);
@@ -96,113 +66,45 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
   const palavras = palavrasDoTermo(termo);
   const temTermo = palavras.length > 0;
   const achados = buscar(indice, termo);
-  const emAberto = proximosCompromissos(indice).slice(0, 5);
+  const emAberto = proximosCompromissos(indice).slice(0, 3);
 
   const fechar = onClose;
   const ir = (href: string) => { void navigate(href); fechar(); };
-  const lembrarTermo = () => {
-    const t = termo.trim();
-    if (!t) return;
-    const novo = [t, ...historico.filter((h) => h !== t)].slice(0, MAX_HISTORICO);
-    setHistorico(novo);
-    salvarStorage(STORAGE_KEYS.historicoBusca, novo);
-  };
-  const abrirItem = (item: ItemBuscavel) => {
-    lembrarTermo();
-    ir(`${ROUTES.lancamento}?busca=${encodeURIComponent(item.titulo)}`);
-  };
+  const abrirItem = (item: ItemBuscavel) => ir(`${ROUTES.lancamento}?busca=${encodeURIComponent(item.titulo)}`);
 
   const linhaDoItem = (item: ItemBuscavel): Linha => {
-    const lembrete = item.grupo === "lembrete";
     const entrada = item.tipo === "Entrada";
-    const quando = item.momento === "passado" ? dataCurta(item.data, anoAtual) : `${dataCurta(item.data, anoAtual)} · ${distancia(item.dias)}`;
     return {
       chave: item.id,
-      icone: lembrete ? Bell : ICONE_TIPO[item.tipo ?? "Saída"],
+      icone: item.grupo === "lembrete" ? Bell : ICONE_TIPO[item.tipo ?? "Saída"],
       titulo: item.titulo,
-      detalhe: [quando, item.detalhe].filter(Boolean).join(" · "),
+      detalhe: dataCurta(item.data, anoAtual),
       tom: entrada ? "marca" : "neutro",
       direita: item.valor !== undefined ? (
-        <span className={`text-sm font-medium tabular-nums ${entrada ? "text-marca" : "text-fg"}`}>
+        <span className={`text-sm tabular-nums ${entrada ? "text-marca" : "text-fg"}`}>
           {entrada ? "+" : "−"}{formatarCentavos(item.valor)}
         </span>
-      ) : item.momento === "atrasado" ? (
-        <span className="text-[11px] text-saida">Atrasado</span>
       ) : undefined,
       aoEscolher: () => abrirItem(item),
     };
   };
 
   const telas = NAV_ITEMS.map((n): Linha => ({
-    chave: `t-${n.href}`, icone: n.icon, titulo: nomeDaTela(n.name, pessoal), detalhe: "Tela", aoEscolher: () => { lembrarTermo(); ir(n.href); },
+    chave: `t-${n.href}`, icone: n.icon, titulo: nomeDaTela(n.name, pessoal), aoEscolher: () => ir(n.href),
   }));
 
   const grupos = ((): Grupo[] => {
-    if (!temTermo) {
-      const g: Grupo[] = [];
-      g.push({
-        titulo: "Cadastrar",
-        linhas: (["Entrada", "Saída", "Investimento"] as const).map((tipo) => ({
-          chave: `novo-${tipo}`,
-          icone: Plus,
-          titulo: tipo === "Investimento" ? "Novo investimento" : `Nova ${tipo.toLowerCase()}`,
-          tom: tipo === "Entrada" ? "marca" : "neutro",
-          aoEscolher: () => ir(`${ROUTES.lancamento}?tipo=${tipo}`),
-        })),
-      });
-      if (emAberto.length > 0) g.push({ titulo: "Em aberto", linhas: emAberto.map(linhaDoItem) });
-      if (historico.length > 0) {
-        g.push({
-          titulo: "Buscas recentes",
-          linhas: historico.map((h) => ({ chave: `h-${h}`, icone: History, titulo: h, aoEscolher: () => setTermo(h) })),
-        });
-      }
-      g.push({ titulo: "Telas", linhas: telas });
-      return g;
-    }
-
-    const g: Grupo[] = [];
-    if (filtro === "tudo" || filtro === "tela") {
-      const achadas = telas.filter((t) => casa(normalizar(t.titulo), palavras));
-      if (achadas.length) g.push({ titulo: "Telas", linhas: achadas });
-    }
-    if (filtro !== "tela") {
-      const itens = achados.filter((i) => filtro === "tudo" || i.grupo === filtro);
-      for (const momento of ["atrasado", "hoje", "proximo", "passado"] as const) {
-        const doMomento = itens.filter((i) => i.momento === momento).sort((a, b) => (momento === "proximo" ? a.dias - b.dias : b.dias - a.dias));
-        if (!doMomento.length) continue;
-        const sobra = doMomento.length - MAX_POR_GRUPO;
-        g.push({
-          titulo: TITULO_MOMENTO[momento],
-          linhas: doMomento.slice(0, MAX_POR_GRUPO).map(linhaDoItem),
-          rodape: sobra > 0 && doMomento.some((i) => i.grupo === "lancamento") ? {
-            chave: `mais-${momento}`,
-            icone: ChevronRight,
-            titulo: `Ver mais ${sobra} em Lançamentos`,
-            aoEscolher: () => { lembrarTermo(); ir(`${ROUTES.lancamento}?busca=${encodeURIComponent(termo.trim())}`); },
-          } : undefined,
-        });
-      }
-    }
-    return g;
+    if (!temTermo) return emAberto.length ? [{ titulo: "Em aberto", linhas: emAberto.map(linhaDoItem) }] : [];
+    const linhas = [...telas.filter((t) => casa(normalizar(t.titulo), palavras)), ...achados.slice(0, MAX_RESULTADOS).map(linhaDoItem)];
+    return linhas.length ? [{ titulo: "Resultados", linhas }] : [];
   })();
 
-  const resumo = resumirAchados(filtro === "tudo" || filtro === "lancamento" ? achados : []);
-
-  const contagem: Record<Filtro, number | undefined> = {
-    tudo: undefined,
-    lancamento: achados.filter((i) => i.grupo === "lancamento").length,
-    tela: telas.filter((t) => casa(normalizar(t.titulo), palavras)).length,
-  };
-
-  const linhasDo = (g: Grupo) => (g.rodape ? [...g.linhas, g.rodape] : g.linhas);
-  const todas = grupos.flatMap(linhasDo);
-  const inicioDoGrupo = grupos.map((_, gi) => grupos.slice(0, gi).reduce((soma, g) => soma + linhasDo(g).length, 0));
+  const todas = grupos.flatMap((g) => g.linhas);
   const indiceAtivo = Math.min(ativo, Math.max(0, todas.length - 1));
 
-  const [chaveLista, setChaveLista] = useState(`${termo}|${filtro}`);
-  if (chaveLista !== `${termo}|${filtro}`) {
-    setChaveLista(`${termo}|${filtro}`);
+  const [chaveLista, setChaveLista] = useState(termo);
+  if (chaveLista !== termo) {
+    setChaveLista(termo);
     setAtivo(0);
   }
 
@@ -216,10 +118,12 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
     return () => window.removeEventListener("keydown", onKey);
   }, [fechar]);
 
+  const perguntar = () => { fechar(); abrirChat(termo.trim()); };
+
   const aoTeclar = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") { e.preventDefault(); setAtivo((indiceAtivo + 1) % Math.max(1, todas.length)); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setAtivo((indiceAtivo - 1 + todas.length) % Math.max(1, todas.length)); }
-    else if (e.key === "Enter") { e.preventDefault(); todas[indiceAtivo]?.aoEscolher(); }
+    else if (e.key === "Enter") { e.preventDefault(); if (todas[indiceAtivo]) todas[indiceAtivo].aoEscolher(); else if (temTermo) perguntar(); }
   };
 
   return (
@@ -227,7 +131,7 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
       <motion.div
         aria-hidden="true"
         onClick={fechar}
-        className="absolute inset-0 bg-black/40 backdrop-blur-md"
+        className="absolute inset-0 bg-black/20 backdrop-blur-md backdrop-saturate-150"
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
       />
@@ -240,18 +144,17 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 10, scale: 0.98 }}
         transition={{ type: "spring", stiffness: 420, damping: 34 }}
-        className="absolute inset-0 flex flex-col bg-surface
-          md:inset-auto md:top-[12vh] md:left-1/2 md:-translate-x-1/2 md:w-[min(640px,calc(100vw-48px))] md:max-h-[72vh]
-          md:rounded-[24px] md:vidro overflow-hidden"
+        className="vidro-forte absolute inset-x-3 top-[calc(env(safe-area-inset-top)+12px)] flex max-h-[min(78dvh,640px)] flex-col overflow-hidden rounded-[30px]
+          md:inset-x-auto md:top-[12vh] md:left-1/2 md:-translate-x-1/2 md:w-[min(640px,calc(100vw-48px))] md:max-h-[72vh]"
       >
-        <div className="flex items-center gap-3 px-4 md:px-5 h-16 shrink-0 pt-[env(safe-area-inset-top)] md:pt-0 border-b border-line">
+        <div className="flex items-center gap-3 px-4 md:px-5 h-14 shrink-0">
           <Search size={18} strokeWidth={1.75} className="text-fg-muted shrink-0" />
           <input
             autoFocus
             value={termo}
             onChange={(e) => setTermo(e.target.value)}
             onKeyDown={aoTeclar}
-            placeholder="Busque por nome, valor ou data"
+            placeholder="Buscar"
             aria-label="Buscar"
             enterKeyHint="search"
             className="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-fg placeholder:text-fg-subtle"
@@ -276,124 +179,44 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
           <kbd className="hidden md:inline-flex items-center h-6 px-1.5 rounded-md border border-line text-[11px] text-fg-subtle font-sans">Esc</kbd>
         </div>
 
-        {temTermo && (
-          <div className="flex gap-1.5 px-4 md:px-5 py-2.5 border-b border-line overflow-x-auto shrink-0 [scrollbar-width:none]">
-            {FILTROS.map((f) => {
-              const qtd = contagem[f.id];
-              const ligado = filtro === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setFiltro(f.id)}
-                  aria-pressed={ligado}
-                  className={`shrink-0 h-7 px-3 rounded-full text-xs font-medium transition-colors cursor-pointer border ${
-                    ligado ? "bg-fg text-surface border-transparent" : "border-line text-fg-muted hover:text-fg hover:bg-fg/[0.04]"
-                  }`}
-                >
-                  {f.rotulo}
-                  {qtd !== undefined && <span className={`ml-1.5 tabular-nums ${ligado ? "opacity-60" : "text-fg-subtle"}`}>{qtd}</span>}
-                </button>
-              );
-            })}
+        {(todas.length > 0 || temTermo) && (
+          <div ref={listaRef} className="min-h-0 overflow-y-auto overscroll-contain border-t border-line p-2">
+            {grupos.map((grupo) => (
+              <ul key={grupo.titulo} aria-label={grupo.titulo}>
+                {!temTermo && <li aria-hidden="true" className="px-3 pb-1 pt-1.5 text-[11px] text-fg-subtle">{grupo.titulo}</li>}
+                {grupo.linhas.map((linha, i) => {
+                  const Icone = linha.icone;
+                  return (
+                    <li key={linha.chave}>
+                      <button
+                        type="button"
+                        data-indice={i}
+                        onClick={linha.aoEscolher}
+                        onMouseMove={() => { if (i !== indiceAtivo) setAtivo(i); }}
+                        className={`flex h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 text-left active:bg-fg/[0.08] ${i === indiceAtivo ? "md:bg-fg/[0.06]" : ""}`}
+                      >
+                        <Icone size={16} strokeWidth={1.75} className={`shrink-0 ${linha.tom === "marca" ? "text-marca" : "text-fg-subtle"}`} />
+                        <span className="min-w-0 flex-1 truncate text-sm text-fg">
+                          <Destaque texto={linha.titulo} palavras={palavras} />
+                          {linha.detalhe && <span className="ml-2 text-[11px] text-fg-subtle">{linha.detalhe}</span>}
+                        </span>
+                        {linha.direita}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ))}
+            {temTermo && (
+              <button type="button" onClick={perguntar} className="flex h-12 w-full cursor-pointer items-center gap-3 rounded-2xl px-3 text-left text-sm text-marca hover:bg-fg/[0.06]">
+                <Sparkles size={16} className="shrink-0" /> Perguntar à Mintyo
+              </button>
+            )}
           </div>
         )}
-
-        {temTermo && resumo.quantidade >= 2 && (
-          <div className="flex items-center gap-x-5 gap-y-1 flex-wrap px-5 py-2.5 border-b border-line text-[11px] text-fg-subtle shrink-0">
-            <span><span className="text-fg font-medium tabular-nums">{resumo.quantidade}</span> lançamentos</span>
-            {resumo.saidas > 0 && <span>Saídas <span className="text-fg font-medium tabular-nums">−{formatarCentavos(resumo.saidas)}</span></span>}
-            {resumo.entradas > 0 && <span>Entradas <span className="text-marca font-medium tabular-nums">+{formatarCentavos(resumo.entradas)}</span></span>}
-            {resumo.media !== null && <span>Média <span className="text-fg font-medium tabular-nums">{formatarCentavos(resumo.media)}</span></span>}
-          </div>
-        )}
-
-        <div ref={listaRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-2 md:px-2.5 py-2">
-          {temTermo && todas.length === 0 ? (
-            <div className="flex flex-col items-center text-center px-6 py-12">
-              <span className="w-11 h-11 rounded-full border border-line bg-fg/[0.03] flex items-center justify-center text-fg-subtle mb-3">
-                <SearchX size={18} />
-              </span>
-              <p className="text-sm text-fg">Nada encontrado para “{termo.trim()}”</p>
-              <p className="text-xs text-fg-subtle mt-1 max-w-[320px]">
-                Tente pela categoria, pelo valor (150,00), pela data (18/11), pelo mês ou pela situação: atrasado, agendado, hoje.
-              </p>
-            </div>
-          ) : (
-            grupos.map((grupo, gi) => (
-              <section key={grupo.titulo} className="pb-1.5">
-                <h3 className="px-3 pt-2.5 pb-1.5 text-[11px] font-medium text-fg-subtle">{grupo.titulo}</h3>
-                <ul>
-                  {linhasDo(grupo).map((linha, li) => {
-                    const i = inicioDoGrupo[gi] + li;
-                    const ligada = i === indiceAtivo;
-                    const Icone = linha.icone;
-                    const rodape = linha === grupo.rodape;
-                    return (
-                      <li key={linha.chave}>
-                        <button
-                          type="button"
-                          data-indice={i}
-                          onClick={linha.aoEscolher}
-                          onMouseMove={() => { if (!ligada) setAtivo(i); }}
-                          className={`w-full flex items-center gap-3 px-3 ${rodape ? "h-10" : "min-h-[52px] py-2"} rounded-xl text-left transition-colors cursor-pointer active:bg-fg/[0.06] ${
-                            ligada ? "md:bg-fg/[0.06]" : ""
-                          }`}
-                        >
-                          {rodape ? (
-                            <span className="text-xs text-fg-muted flex items-center gap-1 pl-12">
-                              {linha.titulo} <Icone size={13} />
-                            </span>
-                          ) : (
-                            <>
-                              <span className={`w-9 h-9 shrink-0 rounded-full border border-line flex items-center justify-center ${
-                                linha.tom === "marca" ? "text-marca bg-brand/[0.06]" : "text-fg-muted bg-fg/[0.03]"
-                              }`}>
-                                <Icone size={16} strokeWidth={1.75} />
-                              </span>
-                              <span className="flex-1 min-w-0">
-                                <span className="block text-sm text-fg truncate">
-                                  <Destaque texto={linha.titulo} palavras={palavras} />
-                                </span>
-                                {linha.detalhe && <span className="block text-[11px] text-fg-subtle truncate">{linha.detalhe}</span>}
-                              </span>
-                              {linha.direita}
-                              {ligada && <CornerDownLeft size={14} className="hidden md:block text-fg-subtle shrink-0" />}
-                            </>
-                          )}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))
-          )}
-
-          {!temTermo && historico.length > 0 && (
-            <button
-              type="button"
-              onClick={() => { setHistorico([]); salvarStorage(STORAGE_KEYS.historicoBusca, []); }}
-              className="mx-3 mb-2 text-[11px] text-fg-subtle hover:text-saida transition-colors cursor-pointer"
-            >
-              Limpar buscas recentes
-            </button>
-          )}
-        </div>
-
-        <div className="hidden md:flex items-center gap-4 px-5 h-10 shrink-0 border-t border-line text-[11px] text-fg-subtle">
-          <span className="flex items-center gap-1.5"><Tecla>↑</Tecla><Tecla>↓</Tecla> navegar</span>
-          <span className="flex items-center gap-1.5"><Tecla>↵</Tecla> abrir</span>
-          <span className="flex items-center gap-1.5"><Tecla>Esc</Tecla> fechar</span>
-          <span className="ml-auto">Busca no extrato e nas telas</span>
-        </div>
       </motion.div>
     </div>
   );
-}
-
-function Tecla({ children }: { children: ReactNode }) {
-  return <kbd className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded border border-line text-[10px] font-sans text-fg-muted">{children}</kbd>;
 }
 
 function Destaque({ texto, palavras }: { texto: string; palavras: readonly string[] }) {

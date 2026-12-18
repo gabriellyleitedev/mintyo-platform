@@ -202,7 +202,7 @@ const Lancamento = () => {
                         />
                     </div>
 
-                    <div data-tour="lancar" className="order-2 md:order-none min-w-0">
+                    <div data-tour="lancar" data-assistente="transactions.form" className="order-2 md:order-none min-w-0">
                         <FormularioRapido
                             key={tipoAtivo}
                             tipo={tipoAtivo}

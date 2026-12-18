@@ -622,3 +622,12 @@ html.rolagem-visivel::-webkit-scrollbar-thumb:hover {
   opacity: 0;
   animation: petala-puf 0.5s ease-out 1.62s forwards;
 }
+
+/* No celular nada vira reticências: o texto desce para a linha de baixo */
+@media (max-width: 639px) {
+  main .truncate {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}

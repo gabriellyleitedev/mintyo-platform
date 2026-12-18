@@ -1,3 +1,5 @@
+import { APRESENTACAO } from './apresentacao';
+import { useTheme } from '@/context/ThemeContext';
 import { demoAtiva } from '@/demo/demo';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -143,6 +145,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
   const { lancamentos, adicionarLancamento, atualizarLancamento } = useLancamentos();
   const { preferencias } = usePreferencias();
   const queryClient = useQueryClient();
+  const { setTema } = useTheme();
   const status = useQuery({ queryKey: ['assistente', 'status'], queryFn: statusAssistente, staleTime: 5 * 60_000 });
 
   const [modo, setModo] = useState<ModoVoz>('parado');
@@ -199,6 +202,16 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
   }, [adicionarLancamento, atualizarLancamento]);
   const descartar = useCallback((id: string) => setRascunhos((lista) => lista.filter((x) => x.id !== id)), []);
 
+  // UMA voz por conversa, escolhida ao ligar (depois de as vozes do navegador carregarem), para nunca misturar
+  const vozDaConversa = useRef<'natural' | 'servidor'>('servidor');
+  const vozDoServidor = status.data?.voice === true;
+
+  const prepararFala = useCallback(
+    (texto: string, sinal: AbortSignal) =>
+      vozDaConversa.current === 'servidor' && vozDoServidor ? sintetizarFala(texto, sinal).catch(() => null) : undefined,
+    [vozDoServidor],
+  );
+
   const percorrer = useCallback(async (pagina: PaginaAssistente, passos: string[], sinal: AbortSignal) => {
     const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTelaCheia(false);
@@ -231,7 +244,35 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     }
   }, [navigate]);
 
-  const executar = useCallback((acoes: AcaoAssistente[], sinal: AbortSignal): Promise<void> => {
+  const apresentar = useCallback(async (sinal: AbortSignal, mudo: boolean) => {
+    const proprio = vozRef.current ? null : new AbortController();
+    if (proprio) vozRef.current = proprio;
+    const corte = proprio?.signal ?? sinal;
+    setChatAberto(false);
+    try {
+      for (const { pagina, alvo, fala } of APRESENTACAO) {
+        if (corte.aborted) break;
+        if (!mudo) {
+          setModo('falando');
+          setLegenda(fala);
+        }
+        await Promise.all([percorrer(pagina, [alvo], corte), mudo ? undefined : falar(fala, corte, prepararFala(fala, corte))]);
+      }
+    } catch (erro) {
+      if (!corte.aborted) throw erro;
+    } finally {
+      if (proprio && vozRef.current === proprio) {
+        vozRef.current = null;
+        setModo('parado');
+        setLegenda('');
+      }
+    }
+  }, [percorrer, prepararFala]);
+
+  const executar = useCallback((acoes: AcaoAssistente[], sinal: AbortSignal, mudo = false): Promise<void> => {
+    const tema = acoes.find((a) => a.type === 'theme');
+    if (tema?.type === 'theme') setTema(tema.theme);
+    if (acoes.some((a) => a.type === 'present')) return apresentar(sinal, mudo);
     const novos = acoes.map(paraRascunho).filter((r): r is Rascunho => r !== null);
     if (novos.length) setRascunhos((lista) => [...lista, ...novos]);
     const mostrar = acoes.find((a) => a.type === 'show');
@@ -240,7 +281,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
     if (!ir || ir.type !== 'navigate') return Promise.resolve();
     setChatAberto(false);
     return percorrer(ir.page, ir.steps, sinal);
-  }, [percorrer]);
+  }, [apresentar, percorrer, setTema]);
 
   const perguntar = useCallback(async (texto: string, sinal: AbortSignal) => {
     adicionar({ role: 'user', text: texto });
@@ -258,24 +299,14 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
       const mostrar = r.actions.find((a) => a.type === 'show');
       adicionar({ role: 'assistant', text: r.reply, ...(mostrar?.type === 'show' && { cartoes: mostrar.cards }) });
       void queryClient.invalidateQueries({ queryKey: ['assistente'] });
-      return { resposta: r.reply, passeio: executar(r.actions, sinal) };
+      return { resposta: r.reply, apresentando: r.actions.some((a) => a.type === 'present'), passeio: executar(r.actions, sinal) };
     } catch (erro) {
       if (sinal.aborted) throw erro;
       const aviso = mensagemDeErro(erro);
       adicionar({ role: 'assistant', text: aviso, erro: true });
-      return { resposta: aviso, passeio: Promise.resolve() };
+      return { resposta: aviso, apresentando: false, passeio: Promise.resolve() };
     }
   }, [adicionar, executar, queryClient]);
-
-  // UMA voz por conversa, escolhida ao ligar (depois de as vozes do navegador carregarem), para nunca misturar
-  const vozDaConversa = useRef<'natural' | 'servidor'>('servidor');
-  const vozDoServidor = status.data?.voice === true;
-
-  const prepararFala = useCallback(
-    (texto: string, sinal: AbortSignal) =>
-      vozDaConversa.current === 'servidor' && vozDoServidor ? sintetizarFala(texto, sinal).catch(() => null) : undefined,
-    [vozDoServidor],
-  );
 
   const falarEmPartes = useCallback(async (texto: string, sinal: AbortSignal, antes: Promise<void> = Promise.resolve()) => {
     const partes = dividirFala(texto);
@@ -318,13 +349,20 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
       const controle = new AbortController();
       chatRef.current = controle;
       setPensandoTexto(true);
+      destravarAudio();
       void perguntar(pergunta.trim(), controle.signal)
+        .then(({ resposta, apresentando }) => {
+          if (demoAtiva() && !apresentando && !controle.signal.aborted) void falar(resposta, controle.signal, prepararFala(resposta, controle.signal));
+        })
         .catch(() => undefined)
         .finally(() => { if (chatRef.current === controle) setPensandoTexto(false); });
     }
-  }, [encerrarVoz, perguntar]);
+  }, [encerrarVoz, perguntar, prepararFala]);
 
-  const fecharChat = useCallback(() => setChatAberto(false), []);
+  const fecharChat = useCallback(() => {
+    if (!vozRef.current) calar();
+    setChatAberto(false);
+  }, []);
   const enviarTexto = useCallback((texto: string) => abrirChat(texto), [abrirChat]);
 
   const novaConversa = useCallback(() => {
@@ -394,7 +432,7 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
           const r = await rodarFerramenta(chamada.name, chamada.args, sinal).catch(() => ({ value: { error: 'Não deu para consultar agora' }, action: undefined }));
           if (r.action) {
             if (r.action.type === 'show') cartoesDoTurno = r.action.cards;
-            void executar([r.action], sinal);
+            void executar([r.action], sinal, true);
           }
           return r.value;
         },
@@ -506,8 +544,12 @@ export function AssistenteProvider({ children }: { children: ReactNode }) {
           const pedido = perguntar(texto, sinal);
           const chegou = await Promise.race([pedido.then(() => true), esperar(1000, sinal).then(() => false)]);
           const enrolando = chegou || sinal.aborted ? Promise.resolve() : enrolar(sinal);
-          const { resposta, passeio } = await pedido;
+          const { resposta, passeio, apresentando } = await pedido;
           if (sinal.aborted) break;
+          if (apresentando) {
+            await passeio;
+            continue;
+          }
           const fala = falarEmPartes(resposta, sinal, enrolando);
           await enrolando;
           setModo('falando');
