@@ -36,7 +36,7 @@ function Nucleo({ b, nome }: { b: TodayBoard; nome: string }) {
   const [, valor, resto] = destaque.match(/^(R\$\s?[\d.,]+)\s*(.*)$/) ?? [destaque, destaque, ''];
 
   return (
-    <motion.section variants={itemVariants} aria-label="Como está o seu caixa" className="mt-3 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+    <motion.section variants={itemVariants} aria-label="Como está o seu caixa" data-assistente="overview.balance" className="mt-3 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
       <div className="min-w-0">
         <p className="text-sm text-fg-subtle">{saudacao(nome)}</p>
         <h2 className="mt-3 lg:mt-2 text-[min(7.4vw,32px)] md:text-[36px] lg:text-[30px] [@media(max-height:760px)]:lg:text-[26px] tracking-[-0.03em] leading-[1.2] lg:leading-[1.12] text-fg">
@@ -68,7 +68,7 @@ function Acoes({ b }: { b: TodayBoard }) {
   const [aberta, setAberta] = useState<string | null>(null);
   const acao = b.actions.find((a) => a.title === aberta);
   return (
-    <motion.section {...animacaoDeCartao(2)} aria-label="O que fazer agora" className={`${CARTAO} h-full flex flex-col overflow-hidden max-lg:!border-0 max-lg:!bg-transparent max-lg:!shadow-none`}>
+    <motion.section {...animacaoDeCartao(2)} aria-label="O que fazer agora" data-assistente="overview.queue" className={`${CARTAO} h-full flex flex-col overflow-hidden max-lg:!border-0 max-lg:!bg-transparent max-lg:!shadow-none`}>
       <div className="px-5 py-4">
         <h2 className="text-sm font-medium text-fg">O que fazer agora</h2>
         {b.recovered.month > 0 && <p className="mt-0.5 text-xs text-marca">{formatarCentavos(b.recovered.month)} recuperados este mês</p>}

@@ -47,7 +47,7 @@ export function GraficoSaldo({ resumo }: { resumo: ResumoFinanceiro }) {
   };
 
   return (
-    <motion.section {...animacaoDeCartao(0)} aria-label="Saldo: últimos 30 dias e previsão" className={`${CARTAO} relative h-full flex flex-col p-5 max-lg:gap-6 max-lg:rounded-none max-lg:!border-0 max-lg:!bg-transparent max-lg:!shadow-none max-lg:p-0`}>
+    <motion.section {...animacaoDeCartao(0)} aria-label="Saldo: últimos 30 dias e previsão" data-assistente="overview.chart" className={`${CARTAO} relative h-full flex flex-col p-5 max-lg:gap-6 max-lg:rounded-none max-lg:!border-0 max-lg:!bg-transparent max-lg:!shadow-none max-lg:p-0`}>
       <div className="relative flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] uppercase tracking-[0.1em] text-fg-muted">{foco === null ? 'Saldo atual' : `${atual > hoje ? 'Previsto para' : 'Saldo em'} ${dataISOParaBR(serie[atual].data)}`}</p>

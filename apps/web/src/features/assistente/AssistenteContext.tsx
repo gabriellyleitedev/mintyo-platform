@@ -100,7 +100,7 @@ const esperar = (ms: number, sinal: AbortSignal) =>
   });
 
 async function esperarElemento(alvo: string, sinal: AbortSignal): Promise<HTMLElement | null> {
-  for (let i = 0; i < 40 && !sinal.aborted; i++) {
+  for (let i = 0; i < 16 && !sinal.aborted; i++) {
     const el = document.querySelector<HTMLElement>(`[data-assistente="${CSS.escape(alvo)}"]`);
     if (el && el.getBoundingClientRect().width > 0) return el;
     await esperar(150, sinal);

@@ -22,7 +22,7 @@ export type Page = (typeof PAGES)[number];
 export const TARGETS = [
   'forecast.horizon-30', 'forecast.horizon-60', 'forecast.horizon-90', 'forecast.horizon-180',
   'forecast.chart', 'forecast.alerts', 'forecast.upcoming',
-  'overview.balance', 'overview.queue', 'overview.chart', 'overview.reminders',
+  'overview.balance', 'overview.queue', 'overview.chart',
   'bills.receivable', 'bills.payable', 'bills.customers', 'bills.suppliers',
 ] as const;
 export type Target = (typeof TARGETS)[number];
