@@ -63,7 +63,7 @@ const NotificationBell = ({ modulo = "geral", discreto = false }: NotificationBe
         aria-label={naoLidas > 0 ? `Notificações (${naoLidas} novas)` : "Notificações"}
         aria-haspopup="dialog"
         aria-expanded={aberto}
-        className={`relative rounded-full hover:bg-fg/10 transition flex items-center justify-center cursor-pointer ${discreto ? "w-9 h-9" : "w-10 h-10 border bg-fg/5 border-line"}`}
+        className={`relative rounded-full vidro-apple vidro-gota flex items-center justify-center cursor-pointer ${discreto ? "w-9 h-9" : "w-10 h-10"}`}
       >
         <Bell size={18} className="text-fg" />
         {naoLidas > 0 && (
