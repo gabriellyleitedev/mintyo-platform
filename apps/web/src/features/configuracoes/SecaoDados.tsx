@@ -13,6 +13,7 @@ import { MODULOS_NOTIFICACAO } from "@/types/notificacao";
 import { apagarDadosLocais, baixarArquivo, gravarDadosLocais, lerDadosLocais } from "@/utils/dadosLocais";
 import { STORAGE_KEYS } from "@/utils/storage";
 import { toastComDesfazer } from "@/features/lancamentos/desfazer";
+import BotaoInstalar from "@/components/ui/BotaoInstalar";
 import ExcluirConta from "./ExcluirConta";
 import { Interruptor, Linha, Secao, estiloBotao, estiloBotaoPerigo } from "./pecas";
 
@@ -57,6 +58,9 @@ export function SecaoNotificacoes() {
     return (
         <Secao id="notificacoes" icone={BellOff} titulo="Avisos" descricao="Os avisos no celular ou computador e os guardados no sino.">
             <AvisosNoAparelho />
+            <Linha rotulo="Mintyo como app" ajuda="Ícone na tela de início ou na barra de tarefas.">
+                <BotaoInstalar className={estiloBotao} />
+            </Linha>
             <Linha rotulo="Limpar todos os avisos" ajuda={total > 0 ? `Você tem ${total} ${total === 1 ? "aviso guardado" : "avisos guardados"}.` : "Nenhum aviso guardado agora."}>
                 <button
                     type="button"

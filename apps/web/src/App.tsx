@@ -1,3 +1,4 @@
+import { jaInstalada } from '@/utils/instalacao';
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { Toaster, type DefaultToastOptions } from "react-hot-toast";
@@ -67,7 +68,7 @@ function Rotas() {
     <PreferenciasProvider key={usuario?.id ?? 'sem-sessao'}>
       <NotificationProvider>
         <Routes>
-          <Route path={ROTAS_SITE.inicio} element={usuario ? <Navigate to={ROUTES.visaoGeral} replace /> : <Suspense fallback={fundoCarregando}><Inicio /></Suspense>} />
+          <Route path={ROTAS_SITE.inicio} element={usuario || jaInstalada() ? <Navigate to={ROUTES.visaoGeral} replace /> : <Suspense fallback={fundoCarregando}><Inicio /></Suspense>} />
           <Route path={ROTAS_SITE.entrar} element={<Suspense fallback={fundoCarregando}><Acesso modo="entrar" /></Suspense>} />
           <Route path={ROTAS_SITE.criarConta} element={CADASTRO_ABERTO ? <Suspense fallback={fundoCarregando}><Acesso modo="criarConta" /></Suspense> : <Navigate to={ROTAS_SITE.entrar} replace />} />
 

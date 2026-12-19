@@ -1,3 +1,4 @@
+import BotaoInstalar from '@/components/ui/BotaoInstalar';
 import { useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { RODAPE as R } from '@/site/textos';
@@ -48,6 +49,10 @@ export default function Rodape() {
             <p>© {ano} Mintyo. Todos os direitos reservados.</p>
           </div>
         </motion.div>
+
+        <div className="relative z-10 mt-8 flex justify-center">
+          <BotaoInstalar className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#101512] px-5 text-sm font-semibold text-white" />
+        </div>
 
         <div aria-hidden className="pointer-events-none -mt-6 flex select-none justify-center text-[27vw] font-extrabold leading-[0.9] tracking-[-0.06em] md:-mt-16 md:text-[22vw]" style={{ fontFamily: "'Sora', 'Inter', sans-serif" }}>
           {R.letreiro.split('').map((letra, i) => (
