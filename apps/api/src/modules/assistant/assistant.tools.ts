@@ -385,13 +385,35 @@ export class AssistantTools {
           ]
         : undefined,
     };
+    const [cards, bills] = await Promise.all([
+      this.prisma.account.findMany({ where: { userId, kind: 'CREDIT_CARD' }, select: { id: true } }),
+      this.prisma.transaction.findMany({
+        where: { userId, deletedAt: null, status: 'PENDING', externalId: { endsWith: ':fatura' } },
+        select: { description: true, amountCents: true, date: true },
+      }),
+    ]);
+    const onCard = new Set(cards.map((c) => c.id));
     const [rows, count, sums] = await this.prisma.$transaction([
       this.prisma.transaction.findMany({ where, include: transactionInclude, orderBy: [{ date: 'desc' }, { id: 'desc' }], take: LIST_LIMIT }),
       this.prisma.transaction.count({ where }),
       this.prisma.transaction.groupBy({ by: ['type'], where: { ...where, transfer: false }, _sum: { amountCents: true }, orderBy: { type: 'asc' } }),
     ]);
     const totals = Object.fromEntries(sums.map((s) => [s.type, reais(Number(s._sum?.amountCents ?? 0))]));
-    return { count, shown: rows.length, totalsByType: totals, items: rows.map((r) => brief(toTransactionResponse(r))) };
+    const items = rows.map((r) => {
+      const item = brief(toTransactionResponse(r));
+      return onCard.has(r.accountId) ? { ...item, status: undefined, onCreditCard: true } : item;
+    });
+    return {
+      count,
+      shown: rows.length,
+      totalsByType: totals,
+      items,
+      ...(cards.length && {
+        creditCardRule:
+          'Itens com onCreditCard não são pagos um a um e não vencem sozinhos: são quitados pela fatura, que a pessoa pode pagar antes do vencimento. A data de uma parcela não é a data em que ela comprou. Nunca diga que uma compra do cartão está pendente ou venceu, nem ofereça marcar como paga. O banco não informa quais parcelas já foram pagas: responda com o que está em openCardBills.',
+        openCardBills: bills.map((b) => ({ name: b.description, amount: reais(Number(b.amountCents)), dueDate: b.date.toISOString().slice(0, 10) })),
+      }),
+    };
   }
 
   private async result(userId: string, month: unknown) {
