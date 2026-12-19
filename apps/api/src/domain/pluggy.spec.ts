@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bankName, openingEntry, planAccount, type PluggyTransaction } from './pluggy.js';
+import { bankName, openingEntry, planAccount, type PluggyTransaction, nextDueDate } from './pluggy.js';
 
 const TODAY = '2026-12-17';
 const plan = (list: readonly PluggyTransaction[]) => planAccount(list, TODAY);
@@ -119,5 +119,13 @@ describe('bankName', () => {
     expect(bankName('itau')).toBe('Itaú');
     expect(bankName('Nu Pagamentos S.A. - Instituição de Pagamento')).toBe('Nubank');
     expect(bankName('Banco Qualquer')).toBe('Banco Qualquer');
+  });
+});
+
+describe('nextDueDate', () => {
+  it('leva o vencimento passado para o próximo mês e respeita o fim do mês', () => {
+    expect(nextDueDate('2026-12-11', '2026-12-18')).toBe('2027-01-11');
+    expect(nextDueDate('2027-01-31', '2027-02-01')).toBe('2027-02-28');
+    expect(nextDueDate('2026-12-20', '2026-12-18')).toBe('2026-12-20');
   });
 });

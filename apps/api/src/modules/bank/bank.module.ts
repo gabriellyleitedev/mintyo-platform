@@ -2,13 +2,17 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../config/env.js';
 import { PluggyClient } from '../pluggy/pluggy.client.js';
+import { PushModule } from '../push/push.module.js';
+import { BankScheduler } from './bank.scheduler.js';
 import { BankController } from './bank.controller.js';
 import { BankService, PLUGGY } from './bank.service.js';
 
 @Module({
+  imports: [PushModule],
   controllers: [BankController],
   providers: [
     BankService,
+    BankScheduler,
     {
       provide: PLUGGY,
       inject: [ConfigService],

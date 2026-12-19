@@ -80,8 +80,26 @@ model User {
   conversations Conversation[]
   contacts      Contact[]
   charges       Charge[]
+  pushDevices   PushDevice[]
 
   @@map("users")
+}
+
+// Aparelhos que autorizaram receber notificações
+model PushDevice {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  // Dia do último resumo de contas, para avisar uma vez só
+  lastDigest String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_devices")
 }
 
 // Conversas com a IA (texto e voz), para a pessoa voltar numa antiga

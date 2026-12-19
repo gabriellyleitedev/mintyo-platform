@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../config/env.js';
 import { normalizeName } from '../../common/text/normalize-name.js';
 import { todayIn } from '../../domain/dates.js';
-import { bankName, billIdOf, openingEntry, planAccount, type PlannedEntry } from '../../domain/pluggy.js';
+import { bankName, billIdOf, nextDueDate, openingEntry, planAccount, type PlannedEntry } from '../../domain/pluggy.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { toDbDate } from '../transactions/transaction.mapper.js';
 import { PluggyClient, PluggyUnavailableError, type PluggyAccount } from '../pluggy/pluggy.client.js';
@@ -66,7 +66,24 @@ export class BankService {
   }
 
   async sync(userId: string): Promise<{ imported: number }> {
+    return this.save(userId, await this.plan(userId));
+  }
+
+  /** Importação sozinha: devolve o que é novo em conta que já existia, para virar aviso */
+  async syncAutomatically(userId: string): Promise<PlannedEntry[]> {
     const plans = await this.plan(userId);
+    await this.save(userId, plans);
+    return plans.filter((p) => p.accountId !== null).flatMap((p) => p.entries);
+  }
+
+  async ownerId(): Promise<string | null> {
+    const email = this.config.get('PLUGGY_OWNER_EMAIL', { infer: true });
+    if (!this.client || !email) return null;
+    const user = await this.prisma.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } }, select: { id: true } });
+    return user?.id ?? null;
+  }
+
+  private async save(userId: string, plans: readonly AccountPlan[]): Promise<{ imported: number }> {
     return this.prisma.$transaction(async (tx) => {
       const categories = new Map<string, string>();
       let imported = 0;
@@ -174,7 +191,7 @@ export class BankService {
     const opening = !card && known.size === 0 ? openingEntry(account.id, account.balance, planned) : null;
     const bank = bankName(all.find((a) => a.itemId === account.itemId && a.type === 'BANK')?.name ?? account.name);
     const paying = all.find((a) => a.itemId === account.itemId && a.type === 'BANK');
-    const due = account.creditData?.balanceDueDate?.slice(0, 10) ?? today;
+    const due = nextDueDate(account.creditData?.balanceDueDate?.slice(0, 10) ?? today, today);
     return {
       settled: planned.filter((e) => e.status === 'COMPLETED' && known.has(e.externalId)),
       bill: card && paying

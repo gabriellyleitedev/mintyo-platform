@@ -92,6 +92,21 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
     });
   }, []);
 
+  useEffect(() => {
+    if (!usuario) return;
+    const chave = `@mintyo:boas-vindas:${usuario.id}`;
+    if (localStorage.getItem(chave)) return;
+    queueMicrotask(() => {
+      localStorage.setItem(chave, '1');
+      adicionarNotificacao({
+        id: chave,
+        tipo: 'sucesso',
+        titulo: `Boas-vindas, ${usuario.firstName}!`,
+        mensagem: 'Ligue as notificações em Configurações > Avisos para receber entradas, compras e contas.',
+      });
+    });
+  }, [usuario, adicionarNotificacao]);
+
   const marcarTodasComoLidas = useCallback((modulo: ModuloNotificacao) => {
     setNotificacoes(prev => ({
       ...prev,

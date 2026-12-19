@@ -1,4 +1,6 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { desligarNotificacao, ligarNotificacao, notificacaoLigada, temNotificacao } from "@/api/push";
+import { useAuth } from "@/context/AuthContext";
 import { BellOff, Database, Download, FileSpreadsheet, ShieldAlert, Trash2, Upload } from "lucide-react";
 import toast from "react-hot-toast";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -12,16 +14,49 @@ import { apagarDadosLocais, baixarArquivo, gravarDadosLocais, lerDadosLocais } f
 import { STORAGE_KEYS } from "@/utils/storage";
 import { toastComDesfazer } from "@/features/lancamentos/desfazer";
 import ExcluirConta from "./ExcluirConta";
-import { Linha, Secao, estiloBotao, estiloBotaoPerigo } from "./pecas";
+import { Interruptor, Linha, Secao, estiloBotao, estiloBotaoPerigo } from "./pecas";
 
 type Confirmacao = "restaurar" | "apagar-lancamentos" | "apagar-tudo";
+
+function AvisosNoAparelho() {
+    const { demo } = useAuth();
+    const [ligado, setLigado] = useState(false);
+    const suporta = temNotificacao();
+
+    useEffect(() => { void notificacaoLigada().then(setLigado); }, []);
+
+    const mudar = async (ligar: boolean) => {
+        try {
+            if (!ligar) { await desligarNotificacao(); setLigado(false); return; }
+            const resultado = await ligarNotificacao();
+            setLigado(resultado === "ligada");
+            if (resultado === "negada") toast.error("O navegador bloqueou. Libere as notificações nas configurações do site.");
+            if (resultado === "indisponivel") toast.error("As notificações ainda não estão configuradas no servidor.");
+        } catch {
+            toast.error("Não consegui ligar as notificações. Tente de novo.");
+        }
+    };
+
+    const ajuda = demo
+        ? "Disponível na sua própria conta."
+        : suporta
+            ? "Entradas, compras e contas, mesmo com a Mintyo fechada."
+            : "Neste aparelho, adicione a Mintyo à tela de início para poder ligar.";
+
+    return (
+        <Linha rotulo="Notificações neste aparelho" ajuda={ajuda}>
+            {!demo && suporta && <Interruptor ligado={ligado} aoMudar={(v) => void mudar(v)} rotulo="Notificações neste aparelho" />}
+        </Linha>
+    );
+}
 
 export function SecaoNotificacoes() {
     const { notificacoes, limparNotificacoes } = useNotifications();
     const total = MODULOS_NOTIFICACAO.reduce((soma, m) => soma + (notificacoes[m]?.length ?? 0), 0);
 
     return (
-        <Secao id="notificacoes" icone={BellOff} titulo="Avisos" descricao="Os avisos do sino, como contas atrasadas e recebimentos previstos.">
+        <Secao id="notificacoes" icone={BellOff} titulo="Avisos" descricao="Os avisos no celular ou computador e os guardados no sino.">
+            <AvisosNoAparelho />
             <Linha rotulo="Limpar todos os avisos" ajuda={total > 0 ? `Você tem ${total} ${total === 1 ? "aviso guardado" : "avisos guardados"}.` : "Nenhum aviso guardado agora."}>
                 <button
                     type="button"

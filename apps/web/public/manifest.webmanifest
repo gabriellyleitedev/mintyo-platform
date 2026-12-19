@@ -1,0 +1,13 @@
+{
+  "name": "Mintyo",
+  "short_name": "Mintyo",
+  "lang": "pt-BR",
+  "start_url": "/hoje",
+  "display": "standalone",
+  "background_color": "#0b0e0c",
+  "theme_color": "#0b0e0c",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

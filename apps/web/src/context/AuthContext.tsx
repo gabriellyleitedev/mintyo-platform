@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { desligarNotificacao } from '@/api/push';
 import { useQueryClient } from '@tanstack/react-query';
 import * as auth from '@/api/auth';
 import { definirSessao, observarSessao, renovarSessao } from '@/api/client';
@@ -83,6 +84,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.location.assign('/');
       return;
     }
+    await desligarNotificacao().catch(() => undefined);
     await auth.sair().catch(() => undefined);
     definirSessao(null);
   }, []);

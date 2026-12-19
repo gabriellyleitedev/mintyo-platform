@@ -66,6 +66,17 @@ const paymentMethodOf = (t: PluggyTransaction): PlannedEntry['paymentMethod'] =>
 
 export const externalIdOf = (transactionId: string) => `pluggy:${transactionId}`;
 export const openingIdOf = (accountId: string) => `pluggy:${accountId}:abertura`;
+/** O banco costuma informar o vencimento da fatura já fechada: se passou, o que está em aberto vence no mês seguinte */
+export function nextDueDate(due: IsoDate, today: IsoDate): IsoDate {
+  const [year, month, day] = due.split('-').map(Number) as [number, number, number];
+  let date = due;
+  for (let ahead = 1; date < today; ahead++) {
+    const last = new Date(Date.UTC(year, month + ahead, 0)).getUTCDate();
+    date = new Date(Date.UTC(year, month - 1 + ahead, Math.min(day, last))).toISOString().slice(0, 10);
+  }
+  return date;
+}
+
 export const billIdOf = (cardId: string) => `pluggy:${cardId}:fatura`;
 
 /** O tipo vem do banco (DEBIT/CREDIT); o sinal do valor muda entre conta e cartão. O que ainda vai acontecer fica a pagar */
