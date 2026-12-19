@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../config/env.js';
 import { normalizeName } from '../../common/text/normalize-name.js';
 import { todayIn } from '../../domain/dates.js';
-import { bankName, openingEntry, planAccount, type PlannedEntry } from '../../domain/pluggy.js';
+import { bankName, billIdOf, openingEntry, planAccount, type PlannedEntry } from '../../domain/pluggy.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { toDbDate } from '../transactions/transaction.mapper.js';
 import { PluggyClient, PluggyUnavailableError, type PluggyAccount } from '../pluggy/pluggy.client.js';
@@ -18,6 +18,8 @@ interface AccountPlan {
   balanceCents: number;
   entries: PlannedEntry[];
   imported: number;
+  settled: PlannedEntry[];
+  bill: { externalId: string; bankPluggyId: string; description: string; amountCents: number; date: string } | null;
 }
 
 export interface BankPreviewAccount {
@@ -100,9 +102,44 @@ export class BankService {
           })),
         });
         imported += count;
+        for (const e of plan.settled) {
+          await tx.transaction.updateMany({
+            where: { userId, externalId: e.externalId, status: 'PENDING' },
+            data: { status: 'COMPLETED', completedAt: new Date(), amountCents: BigInt(e.amountCents), date: toDbDate(e.date) },
+          });
+        }
       }
+      await this.syncBills(tx, userId, plans);
       return { imported };
     });
+  }
+
+  /** A fatura em aberto é uma conta a pagar no banco, sempre com o valor que o cartão informa agora */
+  private async syncBills(tx: Pick<PrismaService, 'account' | 'category' | 'transaction'>, userId: string, plans: readonly AccountPlan[]) {
+    for (const { bill } of plans) {
+      if (!bill) continue;
+      const account = await tx.account.findFirst({ where: { userId, ofxAccountId: link(bill.bankPluggyId) }, select: { id: true } });
+      if (!account) continue;
+      if (bill.amountCents <= 0) {
+        await tx.transaction.updateMany({ where: { userId, externalId: bill.externalId }, data: { deletedAt: new Date() } });
+        continue;
+      }
+      const name = 'Fatura do cartão';
+      const normalizedName = normalizeName(name);
+      const category = await tx.category.upsert({
+        where: { userId_type_normalizedName: { userId, type: 'EXPENSE', normalizedName } },
+        create: { userId, type: 'EXPENSE', name, normalizedName },
+        update: {},
+        select: { id: true },
+      });
+      const data = {
+        accountId: account.id, categoryId: category.id, type: 'EXPENSE' as const, status: 'PENDING' as const, completedAt: null,
+        amountCents: BigInt(bill.amountCents), date: toDbDate(bill.date), paymentMethod: 'DEBIT' as const,
+        description: bill.description, transfer: true, deletedAt: null,
+      };
+      const { count } = await tx.transaction.updateMany({ where: { userId, externalId: bill.externalId }, data });
+      if (!count) await tx.transaction.create({ data: { userId, externalId: bill.externalId, ...data } });
+    }
   }
 
   private async createAccount(tx: Pick<PrismaService, 'account'>, userId: string, plan: AccountPlan): Promise<string> {
@@ -133,10 +170,16 @@ export class BankService {
     const known = mine
       ? new Set((await this.prisma.transaction.findMany({ where: { userId, accountId: mine.id, externalId: { startsWith: 'pluggy:' } }, select: { externalId: true } })).map((t) => t.externalId))
       : new Set<string | null>();
-    const planned = planAccount(await this.client!.transactions(account.id), today);
+    const planned = planAccount(await this.client!.transactions(account.id), today, card);
     const opening = !card && known.size === 0 ? openingEntry(account.id, account.balance, planned) : null;
     const bank = bankName(all.find((a) => a.itemId === account.itemId && a.type === 'BANK')?.name ?? account.name);
+    const paying = all.find((a) => a.itemId === account.itemId && a.type === 'BANK');
+    const due = account.creditData?.balanceDueDate?.slice(0, 10) ?? today;
     return {
+      settled: planned.filter((e) => e.status === 'COMPLETED' && known.has(e.externalId)),
+      bill: card && paying
+        ? { externalId: billIdOf(account.id), bankPluggyId: paying.id, description: `Fatura ${bank}`, amountCents: Math.round(account.balance * 100), date: due }
+        : null,
       pluggyId: account.id,
       name: card ? `${bank} cartão` : bankName(account.name),
       kind: card ? 'CREDIT_CARD' : 'BANK',

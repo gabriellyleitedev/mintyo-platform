@@ -71,7 +71,7 @@ export function indexarLancamentos(lancamentos: readonly Lancamento[], hoje: Dat
     const valor = reaisParaCentavos(l.valor);
     const realizado = l.status === 'Pago' || l.status === 'Executado';
     const momento = momentoDe(l.data, hoje, realizado);
-    const titulo = l.categoria || l.tipo;
+    const titulo = l.descricao || l.categoria || l.tipo;
     const texto = normalizar([
       titulo, l.tipo, l.status, l.metodo, l.conta, l.outroBanco,
       l.tipo === 'Entrada' ? 'receita recebimento venda' : l.tipo === 'Saída' ? 'despesa gasto pagamento conta' : 'aplicacao',
@@ -81,7 +81,7 @@ export function indexarLancamentos(lancamentos: readonly Lancamento[], hoje: Dat
       id: `l-${l.id}`,
       grupo: 'lancamento' as const,
       titulo,
-      detalhe: [l.tipo, l.metodo, l.status].filter(Boolean).join(' · '),
+      detalhe: [l.descricao ? l.categoria : '', l.tipo, l.metodo, l.status].filter(Boolean).join(' · '),
       data: l.data,
       momento,
       pendente: !realizado,

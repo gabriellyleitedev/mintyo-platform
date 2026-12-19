@@ -47,7 +47,8 @@ export interface TodayBoard {
   actions: TodayAction[];
 }
 
-const real = (cents: Cents) => `R$ ${Math.round(Math.abs(cents) / 100).toLocaleString('pt-BR')}`;
+const real = (cents: Cents) =>
+  `R$ ${(Math.abs(cents) / 100).toLocaleString('pt-BR', { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 const sum = (items: readonly { amountCents: Cents }[]) => items.reduce((t, e) => t + e.amountCents, 0);
 const nameOf = (e: TodayEntry) => e.contact?.trim() || e.category;

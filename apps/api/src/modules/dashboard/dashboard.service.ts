@@ -64,7 +64,7 @@ export class DashboardService {
       where: this.active(userId, scope),
       select: {
         type: true, status: true, amountCents: true, transfer: true, date: true, paymentMethod: true,
-        category: { select: { name: true } }, account: { select: { name: true } },
+        category: { select: { name: true } }, account: { select: { name: true, kind: true } },
       },
     });
     return rows.map((r) => ({
@@ -75,6 +75,7 @@ export class DashboardService {
       date: r.date.toISOString().slice(0, 10),
       category: r.category.name,
       account: r.account.name,
+      card: r.account.kind === 'CREDIT_CARD',
       paymentMethod: r.paymentMethod,
     }));
   }
@@ -104,7 +105,7 @@ export class DashboardService {
       where: this.active(userId, scope),
       select: {
         id: true, type: true, status: true, amountCents: true, transfer: true, date: true, paymentMethod: true, description: true, completedAt: true,
-        category: { select: { name: true } }, account: { select: { name: true } }, contact: { select: { name: true } },
+        category: { select: { name: true } }, account: { select: { name: true, kind: true } }, contact: { select: { name: true } },
         charges: { select: { createdAt: true }, orderBy: { createdAt: 'asc' }, take: 1 },
       },
     });
@@ -121,7 +122,7 @@ export class DashboardService {
       completedOn: r.completedAt && todayIn(timezone, r.completedAt),
       chargedOn: r.charges[0] ? todayIn(timezone, r.charges[0].createdAt) : null,
     }));
-    const categorized = rows.map((r, i) => ({ ...entries[i], account: r.account.name, paymentMethod: r.paymentMethod }));
+    const categorized = rows.map((r, i) => ({ ...entries[i], card: r.account.kind === 'CREDIT_CARD', account: r.account.name, paymentMethod: r.paymentMethod }));
     return todayBoard(entries, today, forecast(categorized, today, 30).lowest);
   }
 
@@ -132,7 +133,7 @@ export class DashboardService {
       where: this.active(userId, scope),
       select: {
         id: true, type: true, status: true, amountCents: true, transfer: true, date: true, paymentMethod: true, origin: true, createdAt: true,
-        category: { select: { name: true } }, account: { select: { name: true } },
+        category: { select: { name: true } }, account: { select: { name: true, kind: true } },
       },
     });
     const entries: CenterEntry[] = rows.map((r) => ({
@@ -144,6 +145,7 @@ export class DashboardService {
       date: r.date.toISOString().slice(0, 10),
       category: r.category.name,
       account: r.account.name,
+      card: r.account.kind === 'CREDIT_CARD',
       paymentMethod: r.paymentMethod,
       origin: r.origin,
       createdOn: todayIn(timezone, r.createdAt),
@@ -195,7 +197,7 @@ export class DashboardService {
     const active = this.active(userId, scope);
 
     const [rows, pendingRows, recentRows] = await this.prisma.$transaction([
-      this.prisma.transaction.findMany({ where: active, select: { type: true, status: true, amountCents: true, transfer: true, date: true } }),
+      this.prisma.transaction.findMany({ where: active, select: { type: true, status: true, amountCents: true, transfer: true, date: true, account: { select: { kind: true } } } }),
       this.prisma.transaction.findMany({
         where: { ...active, status: 'PENDING', date: { lte: toDbDate(addDays(date, 7)) } },
         include: transactionInclude,
@@ -214,6 +216,7 @@ export class DashboardService {
       amountCents: centsFromBigInt(r.amountCents),
       transfer: r.transfer,
       date: r.date.toISOString().slice(0, 10),
+      card: r.account.kind === 'CREDIT_CARD',
     }));
     const monthStart = startOfMonth(date);
     const balance = balanceAt(entries, date);

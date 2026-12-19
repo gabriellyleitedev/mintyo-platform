@@ -16,7 +16,7 @@ let app: INestApplication<Server>;
 let usuario = dona.id;
 const http = () => request(app.getHttpServer());
 
-const contas = [{ id: 'conta-itau', type: 'BANK', subtype: 'CHECKING_ACCOUNT', name: 'itau', balance: 100.5, itemId: item }, { id: 'cartao', type: 'CREDIT', subtype: 'CREDIT_CARD', name: 'platinum', balance: 10, itemId: item }];
+const contas = [{ id: 'conta-itau', type: 'BANK', subtype: 'CHECKING_ACCOUNT', name: 'itau', balance: 100.5, itemId: item }, { id: 'cartao', type: 'CREDIT', subtype: 'CREDIT_CARD', name: 'platinum', balance: 10, itemId: item, creditData: { balanceDueDate: '2099-01-10T00:00:00.000Z' } }];
 const movimentos = [
   { id: 't1', description: 'Mercado', amount: -50, date: '2026-12-10T00:00:00.000Z', type: 'DEBIT', status: 'POSTED', currencyCode: 'BRL', operationType: 'PIX', category: 'Groceries' },
   { id: 't2', description: 'Resgate', amount: 200, date: '2026-12-11T00:00:00.000Z', type: 'CREDIT', status: 'POSTED', currencyCode: 'BRL', operationType: 'RESGATE_APLIC_FINANCEIRA' },
@@ -65,16 +65,17 @@ describe('Banco pela Pluggy', () => {
       ['pluggy:conta-itau:abertura', 'EXPENSE', 4950, true],
       ['pluggy:t1', 'EXPENSE', 5000, false],
       ['pluggy:t2', 'INCOME', 20000, true],
+      ['pluggy:cartao:fatura', 'EXPENSE', 1000, true],
     ]);
     const categorias = await prisma.category.findMany({ where: { userId: dona.id }, select: { name: true } });
-    expect(categorias.map((c) => c.name).sort()).toEqual(['Compras', 'Fatura do cartão', 'Mercado', 'Outros', 'Saldo inicial']);
-    const saldo = rows.reduce((s, t) => s + (t.type === 'INCOME' ? 1 : -1) * Number(t.amountCents), 0);
+    expect(categorias.map((c) => c.name).sort()).toEqual(['Compras', 'Fatura do cartão', 'Fatura do cartão', 'Mercado', 'Outros', 'Saldo inicial']);
+    const saldo = rows.filter((t) => t.status === 'COMPLETED').reduce((s, t) => s + (t.type === 'INCOME' ? 1 : -1) * Number(t.amountCents), 0);
     expect(saldo).toBe(10050);
   });
 
   it('sincronizar de novo não duplica nem recria o saldo inicial', async () => {
     expect((await http().post('/api/v1/bank/sync').expect(200)).body).toEqual({ imported: 0 });
-    expect(await prisma.transaction.count({ where: { userId: dona.id } })).toBe(6);
+    expect(await prisma.transaction.count({ where: { userId: dona.id } })).toBe(7);
     const r = await http().post('/api/v1/bank/preview').expect(200);
     expect((r.body as { accounts: unknown[] }).accounts[0]).toMatchObject({ isNew: false, newEntries: 0, alreadyImported: 2, openingCents: null });
   });

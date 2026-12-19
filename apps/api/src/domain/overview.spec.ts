@@ -137,3 +137,18 @@ describe('transferências', () => {
     expect(week.days.reduce((sum, d) => sum + d.expenses, 0)).toBe(3000);
   });
 });
+
+describe('cartão de crédito', () => {
+  it('a compra no cartão não sai do saldo; o pagamento da fatura sai', () => {
+    const base = { status: 'COMPLETED' as const, date: '2026-12-01' };
+    const balance = balanceAt(
+      [
+        { ...base, type: 'INCOME', amountCents: 100_000 },
+        { ...base, type: 'EXPENSE', amountCents: 30_000, card: true },
+        { ...base, type: 'EXPENSE', amountCents: 20_000, transfer: true },
+      ],
+      '2026-12-10',
+    );
+    expect(balance).toBe(80_000);
+  });
+});

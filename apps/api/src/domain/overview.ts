@@ -8,6 +8,7 @@ export interface LedgerEntry {
   date: IsoDate;
   /** Dinheiro que só muda de lugar (fatura, resgate, saldo inicial): mexe no saldo, mas não é ganho nem gasto */
   transfer?: boolean;
+  card?: boolean;
 }
 
 export const isOperating = (entry: Pick<LedgerEntry, 'type' | 'transfer'>) => entry.type !== 'INVESTMENT' && !entry.transfer;
@@ -16,7 +17,8 @@ const isCompleted = (entry: LedgerEntry) => entry.status === 'COMPLETED';
 const isPending = (entry: LedgerEntry) => entry.status === 'PENDING';
 const signed = (entry: LedgerEntry): Cents => (entry.type === 'INCOME' ? entry.amountCents : -entry.amountCents);
 
-export const cashEffect = (entry: LedgerEntry): Cents => (isCompleted(entry) ? signed(entry) : 0);
+/** Compra no cartão não tira dinheiro da conta: o dinheiro sai quando a fatura é paga */
+export const cashEffect = (entry: LedgerEntry): Cents => (isCompleted(entry) && !entry.card ? signed(entry) : 0);
 
 export function balanceAt(entries: readonly LedgerEntry[], date: IsoDate): Cents {
   return entries.reduce((sum, entry) => (entry.date <= date ? sum + cashEffect(entry) : sum), 0);

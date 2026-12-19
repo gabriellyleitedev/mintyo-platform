@@ -243,7 +243,7 @@ const Lancamento = () => {
                             <span>Data</span>
                             <span>Tipo</span>
                             <span>Valor</span>
-                            <span>Categoria</span>
+                            <span>Descrição</span>
                             <span className="hidden lg:block">Pagamento</span>
                             <span className="hidden lg:block">Conta</span>
                             <span>Status</span>
@@ -271,9 +271,9 @@ const Lancamento = () => {
                                             className={`group grid ${COLUNAS_LISTA} items-center text-[13px] text-fg py-3 md:py-2.5 px-2 md:px-4 lg:px-6 hover:bg-fg/[0.04] transition-all duration-400 border-b border-line cursor-pointer ${modal?.editando?.id === item.id ? "bg-fg/[0.05]" : ""} ${destaque === item.id ? `destaque-novo destaque-${item.tipo === "Entrada" ? "entrada" : item.tipo === "Saída" ? "saida" : "investimento"}` : ""}`}
                                         >
                                             <div className="md:hidden min-w-0">
-                                                <p className="text-fg truncate">{item.categoria || "-"}</p>
+                                                <p className="text-fg truncate">{item.descricao || item.categoria || "-"}</p>
                                                 <p className={`text-xs truncate ${situacao === "atrasado" ? "text-red-400" : "text-fg-subtle"}`}>
-                                                    {formatarDataCurta(item.data)} · {item.tipo} · {situacao === "realizado" ? item.metodo : situacao === "atrasado" ? "Atrasado" : item.status}
+                                                    {formatarDataCurta(item.data)} · {item.descricao ? item.categoria : item.tipo} · {situacao === "realizado" ? item.metodo : situacao === "atrasado" ? "Atrasado" : item.status}
                                                 </p>
                                             </div>
 
@@ -285,7 +285,10 @@ const Lancamento = () => {
                                                 {formatarMoeda(item.valor)}
                                             </span>
 
-                                            <span className="hidden md:block text-fg-muted truncate">{item.categoria || "-"}</span>
+                                            <span className="hidden md:block min-w-0">
+                                                <span className="block text-fg truncate">{item.descricao || item.categoria || "-"}</span>
+                                                {item.descricao && <span className="block text-[11px] text-fg-subtle truncate">{item.categoria}</span>}
+                                            </span>
                                             <span className="hidden lg:block text-fg-muted truncate">{item.metodo}</span>
                                             <span className="hidden lg:block text-fg-muted truncate">{item.conta}</span>
                                             <span className="hidden md:flex items-center gap-2 min-w-0">

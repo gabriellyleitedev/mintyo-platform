@@ -11,6 +11,7 @@ export interface PluggyAccount {
   name: string;
   balance: number;
   itemId: string;
+  creditData?: { balanceDueDate?: string | null } | null;
 }
 
 export class PluggyUnavailableError extends Error {}

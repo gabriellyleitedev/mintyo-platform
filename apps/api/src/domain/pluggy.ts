@@ -66,9 +66,10 @@ const paymentMethodOf = (t: PluggyTransaction): PlannedEntry['paymentMethod'] =>
 
 export const externalIdOf = (transactionId: string) => `pluggy:${transactionId}`;
 export const openingIdOf = (accountId: string) => `pluggy:${accountId}:abertura`;
+export const billIdOf = (cardId: string) => `pluggy:${cardId}:fatura`;
 
 /** O tipo vem do banco (DEBIT/CREDIT); o sinal do valor muda entre conta e cartão. O que ainda vai acontecer fica a pagar */
-export function planAccount(transactions: readonly PluggyTransaction[], today: IsoDate): PlannedEntry[] {
+export function planAccount(transactions: readonly PluggyTransaction[], today: IsoDate, card = false): PlannedEntry[] {
   return transactions
     .filter((t) => toCents(reaisOf(t)) > 0)
     .map((t) => ({
@@ -76,7 +77,7 @@ export function planAccount(transactions: readonly PluggyTransaction[], today: I
       date: t.date.slice(0, 10),
       type: typeOf(t),
       category: categoryOf(t),
-      status: t.status === 'PENDING' || t.date.slice(0, 10) > today ? 'PENDING' : 'COMPLETED',
+      status: (!card && t.status === 'PENDING') || t.date.slice(0, 10) > today ? 'PENDING' : 'COMPLETED',
       amountCents: toCents(reaisOf(t)),
       description: describe(t),
       paymentMethod: paymentMethodOf(t),
