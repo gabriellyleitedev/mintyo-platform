@@ -2,15 +2,14 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Download, PieChart, Plus } from 'lucide-react';
-import toast from 'react-hot-toast';
 import GlowTopo from '@/components/ui/GlowTopo';
 import { Carregando, SemConexao } from '@/components/ui/EstadoPainel';
 import { PageHeaderMobile, PageHeaderDesktop } from '@/components/layout/PageHeader';
 import { ROUTES } from '@/constants/navigation';
 import type { MonthResult } from '@/api/types';
 import { useLancamentos } from '@/context/LancamentosContext';
-import { planilhaDoContador } from '@/domain/contador';
-import { baixarArquivo } from '@/utils/dadosLocais';
+import { relatorioDoContador } from '@/domain/contador';
+import { imprimirDocumento } from '@/utils/dadosLocais';
 import { mesExtenso } from '@/features/saldo/formato';
 import { usePessoal } from '@/api/negocio';
 import Analise from '@/features/resultado/Analise';
@@ -39,9 +38,8 @@ function SeletorMes({ r, aoTrocar }: { r: MonthResult; aoTrocar: (mes: string) =
 function ExportarContador({ r }: { r: MonthResult }) {
   const { lancamentos } = useLancamentos();
   const exportar = () => {
-    const csv = planilhaDoContador(lancamentos, r.month, { receitas: r.income.total, despesas: r.expenses.total, investimentos: r.investments, resultado: r.result });
-    baixarArquivo(`mintyo-${r.month}-para-o-contador.csv`, csv, 'text/csv;charset=utf-8');
-    toast.success(`Planilha de ${mesExtenso(r.month)} baixada`);
+    const resumo = { receitas: r.income.total, despesas: r.expenses.total, investimentos: r.investments, resultado: r.result };
+    imprimirDocumento(relatorioDoContador(lancamentos, r.month, resumo, `Mintyo · ${mesExtenso(r.month)} para o contador`));
   };
   return (
     <button
@@ -49,7 +47,7 @@ function ExportarContador({ r }: { r: MonthResult }) {
       onClick={exportar}
       className="h-11 px-4 rounded-full bg-card border border-line text-sm font-medium text-fg-muted hover:text-fg inline-flex items-center gap-2 transition-colors"
     >
-      <Download size={15} /> Exportar para o contador
+      <Download size={15} /> PDF para o contador
     </button>
   );
 }

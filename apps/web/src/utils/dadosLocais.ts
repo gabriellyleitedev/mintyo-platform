@@ -35,6 +35,25 @@ export function apagarDadosLocais(): void {
   try { sessionStorage.clear(); } catch { /* bloqueado */ }
 }
 
+/** Abre a janela de impressão só com o documento, onde dá para escolher "Salvar como PDF" */
+export function imprimirDocumento(html: string): void {
+  const quadro = document.createElement('iframe');
+  quadro.style.cssText = 'position:fixed;width:0;height:0;border:0';
+  quadro.onload = () => {
+    const janela = quadro.contentWindow;
+    if (!janela) return;
+    const titulo = document.title;
+    document.title = janela.document.title;
+    janela.onafterprint = () => {
+      document.title = titulo;
+      quadro.remove();
+    };
+    janela.print();
+  };
+  quadro.srcdoc = html;
+  document.body.appendChild(quadro);
+}
+
 export function baixarArquivo(nome: string, conteudo: string, tipo: string): void {
   const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
   const link = document.createElement('a');

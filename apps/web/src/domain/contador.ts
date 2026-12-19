@@ -9,49 +9,24 @@ export interface ResumoDoMes {
   resultado: number;
 }
 
-export const BOM = String.fromCharCode(0xfeff);
+const limpo = (texto: string) => texto.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-const COLUNAS = ['Data', 'Tipo', 'Situação', 'Categoria', 'Cliente ou fornecedor', 'Descrição', 'Banco', 'Forma de pagamento', 'Valor'];
+const reaisBR = (centavos: number) => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-const valor = (centavos: number) => `${centavos < 0 ? '-' : ''}${Math.floor(Math.abs(centavos) / 100)},${String(Math.abs(centavos) % 100).padStart(2, '0')}`;
+const ESTILO = `@page{size:A4;margin:14mm}body{font:11px system-ui,sans-serif;color:#111;margin:0}h1{font-size:18px;margin:0 0 2px}p{margin:0 0 12px;color:#555}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid #ddd;vertical-align:top}th{font-size:10px;color:#555}
+tr{break-inside:avoid}.v{text-align:right;white-space:nowrap}.resumo{display:flex;gap:24px;margin:0 0 14px}.resumo b{display:block;font-size:14px}`;
 
-function celula(texto: string): string {
-  const numero = /^-?\d+,\d{2}$/.test(texto);
-  const seguro = !numero && /^[=+\-@\t\r]/.test(texto) ? `'${texto}` : texto;
-  return /[;"\n\r]/.test(seguro) ? `"${seguro.replace(/"/g, '""')}"` : seguro;
-}
-
-const linha = (campos: string[]) => campos.map(celula).join(';');
-
-const realizado = (l: Lancamento) => l.status === 'Pago' || l.status === 'Executado';
-
-/** Lançamentos do mês (AAAA-MM) em ordem de data e, no fim, o resumo do Resultado (centavos) */
-export function planilhaDoContador(lancamentos: readonly Lancamento[], mes: string, resumo: ResumoDoMes): string {
+/** Página pronta para o navegador salvar em PDF. O nome do documento vira o nome do arquivo */
+export function relatorioDoContador(lancamentos: readonly Lancamento[], mes: string, resumo: ResumoDoMes, titulo: string): string {
   const doMes = lancamentos
     .filter((l) => l.data.startsWith(`${mes}-`))
     .sort((a, b) => a.data.localeCompare(b.data) || a.id.localeCompare(b.id));
-
-  const linhas = [
-    linha(COLUNAS),
-    ...doMes.map((l) =>
-      linha([
-        dataISOParaBR(l.data),
-        l.tipo,
-        realizado(l) ? (l.tipo === 'Entrada' ? 'Recebido' : l.tipo === 'Saída' ? 'Pago' : 'Aplicado') : l.tipo === 'Entrada' ? 'A receber' : l.tipo === 'Saída' ? 'A pagar' : 'Agendado',
-        l.categoria,
-        l.contato ?? '',
-        l.descricao ?? '',
-        l.metodo === 'Dinheiro' ? 'Dinheiro' : l.conta,
-        l.metodo,
-        valor(reaisParaCentavos(l.valor)),
-      ]),
-    ),
-    '',
-    linha(['Resumo do mês (só o que foi pago ou recebido)']),
-    linha(['Receitas', valor(resumo.receitas)]),
-    linha(['Despesas', valor(resumo.despesas)]),
-    linha(['Investimentos', valor(resumo.investimentos)]),
-    linha(['Resultado', valor(resumo.resultado)]),
-  ];
-  return `${BOM}${linhas.join('\r\n')}\r\n`;
+  const totais = [['Receitas', resumo.receitas], ['Despesas', resumo.despesas], ['Investimentos', resumo.investimentos], ['Resultado', resumo.resultado]] as const;
+  const linhas = doMes.map((l) => `<tr><td>${dataISOParaBR(l.data)}</td><td>${limpo(l.descricao || l.contato || l.categoria)}</td><td>${limpo(l.categoria)}</td><td>${limpo(l.metodo === 'Dinheiro' ? 'Dinheiro' : l.conta)}</td><td>${limpo(l.status)}</td><td class="v">${l.tipo === 'Entrada' ? '' : '−'}${reaisBR(reaisParaCentavos(l.valor))}</td></tr>`);
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${limpo(titulo)}</title><style>${ESTILO}</style></head><body>
+<h1>${limpo(titulo)}</h1><p>${doMes.length} lançamentos. O resumo considera só o que foi pago ou recebido.</p>
+<div class="resumo">${totais.map(([nome, valor]) => `<div>${nome}<b>${reaisBR(valor)}</b></div>`).join('')}</div>
+<table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Banco</th><th>Situação</th><th class="v">Valor</th></tr></thead><tbody>${linhas.join('')}</tbody></table>
+</body></html>`;
 }
