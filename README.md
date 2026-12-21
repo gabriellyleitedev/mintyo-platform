@@ -141,7 +141,7 @@ O `npm audit` aponta 3 alertas altos numa só origem: a biblioteca `effect` usad
 | Parte | Onde | Observação |
 |---|---|---|
 | Site e painel | Vercel (`apps/web`, `vercel.json`) | Repassa `/api` para a API: para o navegador é o mesmo site, e o cookie de login continua `SameSite=Strict` |
-| API | Render (`render.yaml`) | Aplica as migrações ao subir. O serviço ainda se chama `treeyo-api` (nome da época da Treeyo) |
+| API | Render (`render.yaml`) | Aplica as migrações ao subir. O serviço se chama `mintyo`, mas o endereço continua `treeyo-api.onrender.com` (a Render não muda o endereço ao renomear), e é esse que o `vercel.json` usa |
 | Banco | Neon, PostgreSQL 18 | `DATABASE_URL` com pooling para a API, `DIRECT_URL` sem pooling para as migrações |
 | E-mail | Gmail por um Google Apps Script (`MAIL_PROVIDER=google-script`) | Por HTTPS (a Render grátis bloqueia SMTP). Com domínio próprio, trocar para `MAIL_PROVIDER=resend` |
 

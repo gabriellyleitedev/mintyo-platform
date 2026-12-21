@@ -1,7 +1,7 @@
 # API na Render (plano grátis). Os segredos ficam só no painel da Render (sync: false).
 services:
   - type: web
-    name: treeyo-api
+    name: mintyo
     runtime: node
     plan: free
     region: ohio
