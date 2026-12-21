@@ -49,6 +49,13 @@ describe('planilha', () => {
     expect(linhas[1]).toBe('19/11/2026;Entrada;Cliente;1500,00;A pagar/receber;Pix;Nubank PJ');
     expect(linhas[2]).toBe('18/11/2026;Saída;"Luz; água";-189,90;Pago/Recebido;Pix;Nubank PJ');
   });
+
+  it('texto que começaria uma fórmula vira texto, e o valor negativo continua número', () => {
+    const csv = lancamentosParaCsv([lanc({ tipo: 'Saída', valor: 12.5, data: '2026-11-20', categoria: '=HYPERLINK("x")' })]);
+    const linha = csv.replace('﻿', '').split('\r\n')[1];
+    expect(linha).toContain(`"'=HYPERLINK(""x"")"`);
+    expect(linha).toContain(';-12,50;');
+  });
 });
 
 describe('categorias', () => {

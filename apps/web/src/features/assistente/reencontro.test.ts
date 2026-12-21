@@ -34,7 +34,7 @@ describe('o que ela diz', () => {
   it('boa noite só na primeira vez do dia', () => {
     expect(saudacaoFalada('Gabi', 'primeira', 21, sempreZero)).toBe('Boa noite, Gabi! Como posso te ajudar?');
     expect(saudacaoFalada('Gabi', 'depois', 21, sempreZero)).toBe('Oi de novo, Gabi! Em que posso ajudar?');
-    expect(saudacaoFalada('Gabi', 'agora', 21, sempreZero)).toBe('Pois não?');
+    expect(saudacaoFalada('Gabi', 'agora', 21, sempreZero)).toBe('Diga.');
   });
 
   it('sem nome, não deixa vírgula sobrando', () => {

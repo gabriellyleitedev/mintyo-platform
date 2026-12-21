@@ -24,7 +24,7 @@ export function periodoDoDia(hora: number): string {
 const escolher = <T>(lista: readonly T[], sorteio: () => number): T => lista[Math.floor(sorteio() * lista.length)];
 
 export function saudacaoFalada(nome: string, tipo: Reencontro, hora: number, sorteio: () => number = Math.random): string {
-  if (tipo === 'agora') return escolher(['Pois não?', 'Diga.', 'Pode falar.', 'Estou aqui.'], sorteio);
+  if (tipo === 'agora') return escolher(['Diga.', 'Pode falar.', 'Estou aqui.', 'Me conta.'], sorteio);
   if (tipo === 'depois') return `Oi de novo${nome ? `, ${nome}` : ''}! ${escolher(['Em que posso ajudar?', 'O que você precisa?'], sorteio)}`;
   const oi = `${periodoDoDia(hora)}${nome ? `, ${nome}` : ''}!`;
   return `${oi} ${escolher(['Como posso te ajudar?', 'Tudo bem? Em que posso ajudar?'], sorteio)}`;
@@ -32,7 +32,7 @@ export function saudacaoFalada(nome: string, tipo: Reencontro, hora: number, sor
 
 export function pedidoDeOi(nome: string, tipo: Reencontro, hora: number): string {
   const quem = nome || 'a pessoa';
-  if (tipo === 'agora') return '[A pessoa ligou a voz de novo logo depois de falar com você. Não cumprimente de novo nem diga o nome. Diga só algo bem curto, como "pois não?" ou "diga", e espere.]';
+  if (tipo === 'agora') return '[A pessoa ligou a voz de novo logo depois de falar com você. Não cumprimente de novo nem diga o nome. Diga só algo bem curto, como "diga" ou "pode falar", e espere.]';
   if (tipo === 'depois') return `[A pessoa ligou a voz de novo, e vocês já conversaram hoje. Não diga bom dia, boa tarde nem boa noite. Diga algo curto como "oi de novo" e pergunte em que pode ajudar ${quem}.]`;
   return `[A pessoa acabou de ligar a voz e é a primeira conversa de agora. Cumprimente ${quem} pelo nome, com o cumprimento certo para o horário (${periodoDoDia(hora).toLowerCase()}), e pergunte como pode ajudar, numa frase curta.]`;
 }

@@ -17,3 +17,13 @@ describe('senha (scrypt)', () => {
     await expect(verifyPassword('x', '!')).resolves.toBe(false);
   });
 });
+
+describe('fila de senhas', () => {
+  it('atende vários de uma vez, um por vez, e recusa quando a fila enche', async () => {
+    const stored = await hashPassword('senha-boa-123');
+    const pedidos = Array.from({ length: 30 }, () => verifyPassword('senha-boa-123', stored).then(() => 'ok', (e: Error) => e.constructor.name));
+    const resultados = await Promise.all(pedidos);
+    expect(resultados.filter((r) => r === 'ok').length).toBeGreaterThanOrEqual(16);
+    expect(resultados).toContain('ServiceUnavailableException');
+  }, 60_000);
+});

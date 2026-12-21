@@ -72,7 +72,11 @@ export function lancamentosDaCopia(dados: unknown): Lancamento[] {
 
 const STATUS_PLANILHA: Record<string, string> = { Pago: 'Pago/Recebido', Pendente: 'A pagar/receber', Executado: 'Investido', Agendado: 'Vai investir' };
 
-const celula = (valor: string) => (/[";\n\r]/.test(valor) ? `"${valor.replace(/"/g, '""')}"` : valor);
+const celula = (valor: string) => {
+  // Texto que começa com = + - @ viraria fórmula no Excel; só os valores em reais (ex.: -12,50) ficam como estão
+  const seguro = !/^-?\d+,\d{2}$/.test(valor) && /^[=+\-@\t\r]/.test(valor) ? `'${valor}` : valor;
+  return /[";\n\r]/.test(seguro) ? `"${seguro.replace(/"/g, '""')}"` : seguro;
+};
 
 export function lancamentosParaCsv(lancamentos: readonly Lancamento[]): string {
   const cabecalho = ['Data', 'Tipo', 'Descrição', 'Valor (R$)', 'Situação', 'Forma de pagamento', 'Banco'];
