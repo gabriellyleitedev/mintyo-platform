@@ -73,7 +73,7 @@ function names(list: readonly TodayEntry[], max = 2) {
 /** Média mensal das saídas pagas nos 3 meses fechados antes deste */
 function monthlyCost(entries: readonly TodayEntry[], month: IsoMonth): Cents {
   const from = shiftMonth(month, -3);
-  const paid = entries.filter((e) => e.type === 'EXPENSE' && e.status === 'COMPLETED' && monthOf(e.date) >= from && monthOf(e.date) < month);
+  const paid = entries.filter((e) => e.type === 'EXPENSE' && !e.transfer && e.status === 'COMPLETED' && monthOf(e.date) >= from && monthOf(e.date) < month);
   return Math.round(sum(paid) / 3);
 }
 
@@ -177,7 +177,7 @@ function payables(entries: readonly TodayEntry[], today: IsoDate): TodayAction[]
 }
 
 function priceUps(entries: readonly TodayEntry[], month: IsoMonth): TodayAction[] {
-  const paid = entries.filter((e) => e.type === 'EXPENSE' && e.status === 'COMPLETED' && monthOf(e.date) >= shiftMonth(month, -2));
+  const paid = entries.filter((e) => e.type === 'EXPENSE' && !e.transfer && e.status === 'COMPLETED' && monthOf(e.date) >= shiftMonth(month, -2));
   const groups = new Map<string, TodayEntry[]>();
   for (const e of paid) {
     const key = nameOf(e).toLocaleLowerCase('pt-BR');
@@ -208,7 +208,7 @@ function priceUps(entries: readonly TodayEntry[], month: IsoMonth): TodayAction[
 }
 
 function expenseSpikes(entries: readonly TodayEntry[], month: IsoMonth): TodayAction[] {
-  const paid = entries.filter((e) => e.type === 'EXPENSE' && e.status === 'COMPLETED');
+  const paid = entries.filter((e) => e.type === 'EXPENSE' && !e.transfer && e.status === 'COMPLETED');
   const totals = new Map<string, { name: string; now: Cents; past: Cents; top: TodayEntry | null }>();
   for (const e of paid) {
     const m = monthOf(e.date);
@@ -242,7 +242,7 @@ function expenseSpikes(entries: readonly TodayEntry[], month: IsoMonth): TodayAc
 
 function fees(entries: readonly TodayEntry[], today: IsoDate): TodayAction | null {
   const since = addDays(today, -90);
-  const lost = entries.filter((e) => e.type === 'EXPENSE' && e.status === 'COMPLETED' && e.date >= since && FEES.test(`${e.category} ${e.description ?? ''}`));
+  const lost = entries.filter((e) => e.type === 'EXPENSE' && !e.transfer && e.status === 'COMPLETED' && e.date >= since && FEES.test(`${e.category} ${e.description ?? ''}`));
   if (sum(lost) < 5_000) return null;
   return {
     kind: 'fees',
@@ -260,7 +260,7 @@ function fees(entries: readonly TodayEntry[], today: IsoDate): TodayAction | nul
 function doubleCharges(entries: readonly TodayEntry[], today: IsoDate): TodayAction | null {
   const since = addDays(today, -DOUBLE_LOOKBACK_DAYS);
   const paid = entries
-    .filter((e) => e.type === 'EXPENSE' && e.status === 'COMPLETED' && e.date >= since && e.amountCents >= DOUBLE_MIN)
+    .filter((e) => e.type === 'EXPENSE' && !e.transfer && e.status === 'COMPLETED' && e.date >= since && e.amountCents >= DOUBLE_MIN)
     .sort((a, b) => a.date.localeCompare(b.date));
   const seen = new Map<string, TodayEntry>();
   const repeats: { first: TodayEntry; second: TodayEntry }[] = [];

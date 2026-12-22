@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import Modal from '@/components/ui/Modal';
+import { sameStretch } from '../../../../api/src/domain/result';
 import { useLancamentos } from '@/context/LancamentosContext';
 import { dataLocalISO } from '@/domain/datas';
 import { formatarCentavos, reaisParaCentavos } from '@/domain/dinheiro';
@@ -39,7 +40,7 @@ function Lista({ itens }: { itens: readonly Lancamento[] }) {
   return (
     <>
       <p className="text-xs text-fg-muted leading-relaxed">
-        {[...categorias].sort((a, b) => b[1] - a[1]).map(([nome, v]) => `${nome} ${Math.round((v / total) * 100)}%`).join(' · ')}
+        Divisão do total: {[...categorias].sort((a, b) => b[1] - a[1]).map(([nome, v]) => `${nome} ${Math.round((v / total) * 100)}%`).join(' · ')}
       </p>
       <ul className="mt-3 divide-y divide-line border-t border-line">
         {[...itens].sort((a, b) => b.data.localeCompare(a.data)).map((l) => (
@@ -56,7 +57,6 @@ function Lista({ itens }: { itens: readonly Lancamento[] }) {
   );
 }
 
-/** Comparação justa: o mês passado só até o mesmo dia de hoje */
 function Variacao({ atual, antes, subirEhBom }: { atual: number; antes: number; subirEhBom: boolean }) {
   if (!antes) return null;
   const pct = ((atual - antes) / antes) * 100;
@@ -79,9 +79,9 @@ export function Numeros({ resumo }: { resumo: ResumoFinanceiro }) {
   const mes = hoje.slice(0, 7);
   const [ano, numero] = mes.split('-').map(Number);
   const passado = numero === 1 ? `${ano - 1}-12` : `${ano}-${String(numero - 1).padStart(2, '0')}`;
-  const feitos = (tipo: Lancamento['tipo'], de: string) => lancamentos.filter((l) => l.tipo === tipo && l.data.startsWith(de) && l.status === statusDoTipo(tipo, true));
+  const feitos = (tipo: Lancamento['tipo'], de: string) => lancamentos.filter((l) => l.tipo === tipo && l.data.startsWith(de) && !l.transferencia && l.status === statusDoTipo(tipo, true));
   const doMes = (tipo: Lancamento['tipo']) => feitos(tipo, mes);
-  const ateHoje = (tipo: Lancamento['tipo']) => soma(feitos(tipo, passado).filter((l) => l.data.slice(8) <= hoje.slice(8)));
+  const ateHoje = (tipo: Lancamento['tipo']) => soma(feitos(tipo, passado).filter((l) => sameStretch(l.data, hoje)));
   const proximos = [...resumo.pendencias.vencemHoje.itens, ...resumo.pendencias.proximos7Dias.itens];
   const aReceber = proximos.filter((l) => l.tipo === 'Entrada');
   const { entradas, saidas, resultado } = resumo.mes;

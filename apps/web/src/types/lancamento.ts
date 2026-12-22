@@ -27,6 +27,7 @@ export interface Lancamento {
   descricao?: string;
   /** Lançado pela IA, depois do "Confirmar" (aparece na Central da IA) */
   origem?: 'assistente';
+  transferencia?: boolean;
 }
 
 export const BANCOS_SUGERIDOS = ['Nubank PJ', 'Itaú', 'Banco Inter', 'Bradesco', 'C6 Bank', 'Santander'] as const;

@@ -3,6 +3,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Check, ChevronDown } from 'lucide-react';
 import { negocioKey, salvarNegocio, useNegocio, type Uso } from '@/api/negocio';
 import { useVisao } from '@/context/visao';
+import { demoAtiva } from '@/demo/demo';
+import toast from 'react-hot-toast';
 
 const USOS: { valor: Uso; rotulo: string }[] = [
   { valor: 'PERSONAL', rotulo: 'Pessoal' },
@@ -86,6 +88,7 @@ export default function SeletorVisao({ noMenu = false }: { noMenu?: boolean }) {
 
   const trocarUso = (novo: Uso) => {
     if (novo === uso) return;
+    if (demoAtiva()) return void toast('Na demonstração só o modo Empresa está disponível.');
     void salvarNegocio({ usage: novo }).then(() => queryClient.invalidateQueries({ queryKey: negocioKey }));
   };
 

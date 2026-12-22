@@ -78,7 +78,7 @@ function PainelBusca({ onClose, navigate, lancamentos }: Omit<BuscaInteligentePr
       chave: item.id,
       icone: item.grupo === "lembrete" ? Bell : ICONE_TIPO[item.tipo ?? "Saída"],
       titulo: item.titulo,
-      detalhe: dataCurta(item.data, anoAtual),
+      detalhe: [item.contato, dataCurta(item.data, anoAtual)].filter(Boolean).join(' · '),
       tom: entrada ? "marca" : "neutro",
       direita: item.valor !== undefined ? (
         <span className={`text-sm tabular-nums ${entrada ? "text-marca" : "text-fg"}`}>

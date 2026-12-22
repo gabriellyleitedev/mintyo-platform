@@ -109,7 +109,7 @@ describe('dia da semana, mapa de calor e frases', () => {
   it('explica a subida do lucro, a maior despesa e o melhor dia', () => {
     expect(nov.insights).toEqual([
       { tone: 'good', kind: 'change', title: 'Lucro subiu R$ 1.500,00', detail: 'Em relação a outubro. Vendas trouxe R$ 1.000,00 a mais.' },
-      { tone: 'neutral', kind: 'biggest-expense', title: 'Aluguel leva 17%', detail: 'É a sua maior despesa: R$ 1.000,00 de tudo o que entrou.' },
+      { tone: 'neutral', kind: 'biggest-expense', title: 'Aluguel leva 17% do que entra', detail: 'É a sua maior despesa: R$ 1.000,00 de tudo o que entrou.' },
       { tone: 'neutral', kind: 'best-day', title: 'Domingo vende mais', detail: 'R$ 4.000,00 em entradas nesse dia da semana.' },
     ]);
   });
@@ -155,6 +155,12 @@ describe('meses', () => {
     expect(isIsoMonth('2026-13')).toBe(false);
     expect(isIsoMonth('2026-1')).toBe(false);
     expect(isIsoMonth('1800-01')).toBe(false);
+  });
+
+  it('no mês em andamento, compara com o anterior só até o mesmo dia', () => {
+    const emAndamento = monthResult(entries, '2026-11', '2026-11-07');
+    expect(emAndamento.previous).toMatchObject({ income: 0, expenses: 100000 });
+    expect(monthResult(entries, '2026-11', '2026-11-30').previous.income).toBe(400000);
   });
 
   it('percentChange usa o valor absoluto do anterior', () => {

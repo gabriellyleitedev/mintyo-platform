@@ -35,6 +35,7 @@ export interface Transaction {
   account: { id: string; name: string };
   category: { id: string; name: string };
   contact: { id: string; name: string } | null;
+  transfer?: boolean;
   createdAt: string;
   updatedAt: string;
 }

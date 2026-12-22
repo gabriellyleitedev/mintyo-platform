@@ -93,7 +93,7 @@ function expenseUp(entries: readonly CenterEntry[], today: IsoDate): Suggestion[
   const nowFrom = addDays(today, -(WINDOW - 1));
   const beforeFrom = addDays(nowFrom, -3 * WINDOW);
   const beforeTo = addDays(nowFrom, -1);
-  const paid = entries.filter((e) => e.type === 'EXPENSE' && e.status === 'COMPLETED');
+  const paid = entries.filter((e) => e.type === 'EXPENSE' && !e.transfer && e.status === 'COMPLETED');
 
   const totals = new Map<string, { now: Cents; before: Cents }>();
   for (const e of paid) {

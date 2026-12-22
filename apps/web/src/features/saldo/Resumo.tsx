@@ -105,7 +105,7 @@ export function Pecas({ j }: { j: Journey }) {
   const a = j.achievements;
   return (
     <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
-      <Peca ordem={0} tom={TONS[0]} rotulo="Melhor mês" valor={a.bestMonth && comSinal(a.bestMonth.result)} detalhe={a.bestMonth ? mesAno(a.bestMonth.month) : AGUARDANDO} className="min-h-[118px]" />
+      <Peca ordem={0} tom={TONS[0]} rotulo="Melhor mês fechado" valor={a.bestMonth && comSinal(a.bestMonth.result)} detalhe={a.bestMonth ? mesAno(a.bestMonth.month) : AGUARDANDO} className="min-h-[118px]" />
       <Peca ordem={1} tom={TONS[1]} rotulo="Média por mês" valor={a.averageResult !== null ? comSinal(a.averageResult) : null} detalhe={a.averageResult !== null ? `em ${plural(a.closedMonths, 'mês fechado', 'meses fechados')}` : AGUARDANDO} />
       <Peca
         ordem={2}
@@ -116,7 +116,7 @@ export function Pecas({ j }: { j: Journey }) {
       />
       <div className="flex flex-col gap-3 md:gap-4 min-w-0">
         <motion.div {...revelarAoRolar(4)} className={`${TONS[3]} rounded-[16px] px-4 py-2.5 flex-1 min-w-0`}>
-          <p className="text-[11px] text-fg-muted">Pior mês <span className="text-fg-subtle">· {a.worstMonth ? mesAno(a.worstMonth.month) : 'com 2 meses fechados'}</span></p>
+          <p className="text-[11px] text-fg-muted">Pior mês fechado <span className="text-fg-subtle">· {a.worstMonth ? mesAno(a.worstMonth.month) : 'com 2 meses fechados'}</span></p>
           <p className="mt-0.5 text-sm font-semibold text-fg tabular-nums truncate">{a.worstMonth ? comSinal(a.worstMonth.result) : '—'}</p>
         </motion.div>
       </div>

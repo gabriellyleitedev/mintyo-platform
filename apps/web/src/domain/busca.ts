@@ -12,6 +12,7 @@ export interface ItemBuscavel {
   grupo: GrupoBusca;
   titulo: string;
   detalhe: string;
+  contato?: string;
   data: DataISO;
   momento: Momento;
   pendente: boolean;
@@ -73,7 +74,7 @@ export function indexarLancamentos(lancamentos: readonly Lancamento[], hoje: Dat
     const momento = momentoDe(l.data, hoje, realizado);
     const titulo = l.descricao || l.categoria || l.tipo;
     const texto = normalizar([
-      titulo, l.tipo, l.status, l.metodo, l.conta, l.outroBanco,
+      titulo, l.contato, l.tipo, l.status, l.metodo, l.conta, l.outroBanco,
       l.tipo === 'Entrada' ? 'receita recebimento venda' : l.tipo === 'Saída' ? 'despesa gasto pagamento conta' : 'aplicacao',
       ...sinonimosDaData(l.data), ...sinonimosDoValor(valor), PALAVRAS_DO_MOMENTO[momento],
     ].join(' '));
@@ -81,7 +82,8 @@ export function indexarLancamentos(lancamentos: readonly Lancamento[], hoje: Dat
       id: `l-${l.id}`,
       grupo: 'lancamento' as const,
       titulo,
-      detalhe: [l.descricao ? l.categoria : '', l.tipo, l.metodo, l.status].filter(Boolean).join(' · '),
+      contato: l.contato,
+      detalhe: [l.contato, l.descricao ? l.categoria : '', l.tipo, l.metodo, l.status].filter(Boolean).join(' · '),
       data: l.data,
       momento,
       pendente: !realizado,

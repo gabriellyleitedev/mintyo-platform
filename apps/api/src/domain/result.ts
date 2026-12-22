@@ -132,7 +132,7 @@ interface SectionPair {
 const amountOf = (s: ResultSection, category: string) => s.byCategory.find((l) => l.category === category)?.amount ?? 0;
 const categoriesOf = (a: ResultSection, b: ResultSection) => [...new Set([...a.byCategory, ...b.byCategory].map((l) => l.category))];
 
-function changeInsight(month: IsoMonth, now: SectionPair, before: SectionPair): Insight | null {
+function changeInsight(month: IsoMonth, now: SectionPair, before: SectionPair, partial: boolean): Insight | null {
   if (before.income.total === 0 && before.expenses.total === 0) return null;
   const diff = now.result - before.result;
   if (diff === 0) return null;
@@ -145,7 +145,7 @@ function changeInsight(month: IsoMonth, now: SectionPair, before: SectionPair): 
       category, kind: 'expense' as const, effect: amountOf(before.expenses, category) - amountOf(now.expenses, category),
     })),
   ];
-  const previousName = monthName(shiftMonth(month, -1));
+  const previousName = `${monthName(shiftMonth(month, -1))}${partial ? ' até o mesmo dia' : ''}`;
 
   if (diff < 0) {
     const worst = effects.sort((a, b) => a.effect - b.effect)[0];
@@ -168,11 +168,11 @@ function changeInsight(month: IsoMonth, now: SectionPair, before: SectionPair): 
   return { tone: 'good', kind: 'change', title: `Lucro subiu ${money(diff)}`, detail: `Em relação a ${previousName}.${why}` };
 }
 
-function buildInsights(month: IsoMonth, now: SectionPair, before: SectionPair, weekdays: readonly WeekdayTotal[]): Insight[] {
+function buildInsights(month: IsoMonth, now: SectionPair, before: SectionPair, weekdays: readonly WeekdayTotal[], partial: boolean): Insight[] {
   if (now.income.total === 0 && now.expenses.total === 0) return [];
   const insights: Insight[] = [];
 
-  const change = changeInsight(month, now, before);
+  const change = changeInsight(month, now, before, partial);
   if (change) insights.push(change);
 
   const biggest = now.expenses.byCategory[0];
@@ -181,7 +181,7 @@ function buildInsights(month: IsoMonth, now: SectionPair, before: SectionPair, w
     insights.push({
       tone: share >= 30 ? 'bad' : 'neutral',
       kind: 'biggest-expense',
-      title: `${biggest.category} leva ${Math.round(share)}%`,
+      title: `${biggest.category} leva ${Math.round(share)}% do que entra`,
       detail: `É a sua maior despesa: ${money(biggest.amount)} de tudo o que entrou.`,
     });
   } else if (biggest) {
@@ -214,7 +214,10 @@ function buildInsights(month: IsoMonth, now: SectionPair, before: SectionPair, w
   return insights;
 }
 
-export function monthResult(entries: readonly ResultEntry[], month: IsoMonth): MonthResult {
+/** No mês em andamento, o anterior só conta até o mesmo dia; no último dia, conta inteiro */
+export const sameStretch = (date: IsoDate, today: IsoDate) => today === lastDayOf(monthOf(today)) || date.slice(8) <= today.slice(8);
+
+export function monthResult(entries: readonly ResultEntry[], month: IsoMonth, today?: IsoDate): MonthResult {
   const completedIn = (m: IsoMonth) => entries.filter((e) => e.status === 'COMPLETED' && monthOf(e.date) === m);
   const ofType = (list: readonly ResultEntry[], type: ResultEntry['type']) => list.filter((e) => e.type === type && !e.transfer);
 
@@ -225,7 +228,8 @@ export function monthResult(entries: readonly ResultEntry[], month: IsoMonth): M
   const investments = section(ofType(current, 'INVESTMENT')).total;
   const result = income.total - expenses.total;
 
-  const before = completedIn(shiftMonth(month, -1));
+  const partial = today !== undefined && monthOf(today) === month && today !== lastDayOf(month);
+  const before = completedIn(shiftMonth(month, -1)).filter((e) => !partial || sameStretch(e.date, today));
   const prevIncome = section(ofType(before, 'INCOME'));
   const prevExpenses = section(ofType(before, 'EXPENSE'));
   const prevResult = prevIncome.total - prevExpenses.total;
@@ -248,6 +252,7 @@ export function monthResult(entries: readonly ResultEntry[], month: IsoMonth): M
       { income, expenses, result },
       { income: prevIncome, expenses: prevExpenses, result: prevResult },
       weekdays,
+      partial,
     ),
   };
 }

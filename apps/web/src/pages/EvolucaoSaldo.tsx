@@ -42,7 +42,7 @@ function Jornada({ j }: { j: Journey }) {
   const meses = periodo === 0 ? j.months : j.months.slice(-periodo);
   const mes = meses.find((m) => m.month === escolhido) ?? meses[meses.length - 1];
   const anterior = j.months[j.months.findIndex((m) => m.month === mes.month) - 1];
-  const saldoAntes = j.months[j.months.length - meses.length - 1]?.endBalance ?? 0;
+  const saldoAntes = j.months[j.months.length - meses.length - 1]?.endBalance ?? j.startBalance;
 
   return (
     <>

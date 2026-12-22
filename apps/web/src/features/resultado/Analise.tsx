@@ -10,19 +10,20 @@ import { palavrasDoResultado } from './palavras';
 import { useFolhaSobreposta } from './useFolhaSobreposta';
 
 const porcentagem = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+const variacao = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
 
 const card = 'rounded-[22px] bg-card border border-line';
 
-function Variacao({ valor, bomQuandoSobe, className = '' }: { valor: number | null; bomQuandoSobe: boolean; className?: string }) {
+function Variacao({ valor, bomQuandoSobe, parcial, className = '' }: { valor: number | null; bomQuandoSobe: boolean; parcial: boolean; className?: string }) {
   if (valor === null) return <span className={`text-xs text-fg-subtle ${className}`}>sem mês anterior</span>;
-  const r = Math.round(valor);
+  const r = Math.round(valor * 10) / 10;
   const bom = r === 0 ? null : r > 0 === bomQuandoSobe;
   const cor = bom === null ? 'text-fg-subtle' : bom ? 'text-marca' : 'text-red-400';
   const Icone = r >= 0 ? TrendingUp : TrendingDown;
   return (
     <span className={`inline-flex items-center gap-1 text-xs font-medium ${cor} ${className}`}>
       <Icone size={13} />
-      {r > 0 ? '+' : r < 0 ? '−' : ''}{porcentagem.format(Math.abs(r))}% em relação ao mês passado
+      {r > 0 ? '+' : r < 0 ? '−' : ''}{variacao.format(Math.abs(r))}% {parcial ? 'até o mesmo dia do mês passado' : 'em relação ao mês passado'}
     </span>
   );
 }
@@ -62,7 +63,7 @@ function Cartoes({ r }: { r: MonthResult }) {
           <Seta alvo="resultado-dre" rotulo="Ver as receitas por categoria" />
         </div>
         <p className="text-[28px] xl:text-[34px] leading-none font-semibold tracking-tight text-fg tabular-nums truncate">{formatarCentavos(r.income.total)}</p>
-        <Variacao valor={r.change.income} bomQuandoSobe />
+        <Variacao valor={r.change.income} bomQuandoSobe parcial={r.month === r.currentMonth} />
       </motion.section>
 
       <motion.section {...revelarAoRolar(2)} aria-label="Despesas do mês" className={`${card} p-5 flex flex-col gap-3`}>
@@ -71,7 +72,7 @@ function Cartoes({ r }: { r: MonthResult }) {
           <Seta alvo="resultado-dre" rotulo="Ver as despesas por categoria" />
         </div>
         <p className="text-[28px] xl:text-[34px] leading-none font-semibold tracking-tight text-fg tabular-nums truncate">{formatarCentavos(r.expenses.total)}</p>
-        <Variacao valor={r.change.expenses} bomQuandoSobe={false} />
+        <Variacao valor={r.change.expenses} bomQuandoSobe={false} parcial={r.month === r.currentMonth} />
       </motion.section>
     </div>
   );
@@ -81,7 +82,7 @@ function Secao({ titulo, secao, corBarra }: { titulo: string; secao: ResultSecti
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-medium text-fg">{titulo}</h3>
+        <h3 className="text-sm font-medium text-fg">{titulo} <span className="text-[11px] font-normal text-fg-subtle">· % do total</span></h3>
         <span className="text-sm md:text-base font-semibold text-fg tabular-nums">{formatarCentavos(secao.total)}</span>
       </div>
       {secao.byCategory.length === 0 ? (

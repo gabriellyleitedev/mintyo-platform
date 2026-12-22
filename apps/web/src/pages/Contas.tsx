@@ -85,7 +85,7 @@ export default function Contas() {
             detalheAlerta={pagar.overdue.total > 0}
           />
           <Numero
-            rotulo="Saldo previsto"
+            rotulo="Diferença prevista"
             valor={`${sobra >= 0 ? '+' : '−'}${formatarCentavos(Math.abs(sobra))}`}
             detalhe={sobra >= 0 ? 'sobra depois de tudo' : 'falta depois de tudo'}
             tom={sobra >= 0 ? 'neutro' : 'alerta'}

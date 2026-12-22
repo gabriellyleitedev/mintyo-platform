@@ -94,8 +94,8 @@ function estimateOf(entries: readonly CategorizedEntry[], cutoff: IsoDate, fixed
 
   const start = addDays(cutoff, -(days - 1));
   const daily = done.filter((e) => e.date >= start && isOperating(e) && !fixed.has(keyOf(e.type, e.category)));
-  const incomeOf = (list: readonly CategorizedEntry[]) => sum(list.filter((e) => e.type === 'INCOME').map((e) => e.amountCents));
-  const expensesOf = (list: readonly CategorizedEntry[]) => sum(list.filter((e) => e.type === 'EXPENSE').map((e) => e.amountCents));
+  const incomeOf = (list: readonly CategorizedEntry[]) => sum(list.filter((e) => e.type === 'INCOME' && !e.transfer).map((e) => e.amountCents));
+  const expensesOf = (list: readonly CategorizedEntry[]) => sum(list.filter((e) => e.type === 'EXPENSE' && !e.transfer).map((e) => e.amountCents));
 
   const blocks: number[] = [];
   for (let end = cutoff; diffInDays(start, end) >= 29; end = addDays(end, -30)) {

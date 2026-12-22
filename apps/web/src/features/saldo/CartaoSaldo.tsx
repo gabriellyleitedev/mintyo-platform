@@ -3,7 +3,7 @@ import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import type { JourneyMonth } from '@/api/types';
 import { formatarCentavos } from '@/domain/dinheiro';
 import { revelarAoRolar } from '@/utils/animations';
-import { comSinal, mesCurto, mesExtenso, partesDoValor } from './formato';
+import { mesCurto, mesExtenso, partesDoValor } from './formato';
 
 export const PERIODOS = [
   { id: 6, rotulo: '6 meses' },
@@ -42,19 +42,17 @@ export default function CartaoSaldo({ meses, saldoAntes, escolhido, aoEscolher, 
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium opacity-60">Saldo</p>
         {mes.month !== ultimo.month && (
-          <p className="text-right tabular-nums leading-tight">
-            <span className="text-[17px] md:text-lg font-semibold">{inteiro.replace('R$', '').trim()}</span>
-            <span className="opacity-40 text-sm">{centavos}</span>
-            <span className="ml-2 align-middle inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium bg-[color-mix(in_srgb,var(--inv-texto)_8%,transparent)] first-letter:uppercase">
-              {mesCurto(mes.month)}
-            </span>
-          </p>
+          <span className="rounded-full px-2 py-0.5 text-[10px] font-medium bg-[color-mix(in_srgb,var(--inv-texto)_8%,transparent)] first-letter:uppercase">
+            {mesCurto(mes.month)}
+          </span>
         )}
       </div>
 
-      <p className={`mt-3 text-[28px] xl:text-[32px] leading-none font-semibold tracking-tight tabular-nums ${mudou < 0 ? 'text-red-500' : ''}`}>{comSinal(mudou)}</p>
+      <p className={`mt-3 text-[28px] xl:text-[32px] leading-none font-semibold tracking-tight tabular-nums ${mes.endBalance < 0 ? 'text-red-500' : ''}`}>
+        {inteiro}<span className="opacity-40">{centavos}</span>
+      </p>
       <p className="mt-1.5 text-xs opacity-60 inline-flex items-center gap-1">
-        {mudou >= 0 ? 'cresceu' : 'caiu'} {meses.length === 1 ? 'neste mês' : `em ${meses.length} meses`}
+        {mudou >= 0 ? 'cresceu' : 'caiu'} {formatarCentavos(Math.abs(mudou))} {meses.length === 1 ? 'neste mês' : `em ${meses.length} meses`}
         {mudou >= 0 ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}
       </p>
 

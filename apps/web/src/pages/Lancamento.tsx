@@ -59,6 +59,11 @@ const Lancamento = () => {
         [lista, busca, hoje]
     );
 
+    const [verAgendados, setVerAgendados] = useState(false);
+    const agendados = busca.trim() ? [] : listaGeral.filter((l) => l.data > hoje).reverse();
+    const mostraAgendados = verAgendados || agendados.some((l) => l.id === destaque);
+    const visiveis = busca.trim() ? listaGeral : [...(mostraAgendados ? agendados : []), ...listaGeral.filter((l) => l.data <= hoje)];
+
     const editar = (item: LancamentoItem) => { setTipoAtivo(item.tipo); setModal({ tipo: item.tipo, editando: item }); };
 
     const repetir = (item: LancamentoItem) =>
@@ -251,11 +256,22 @@ const Lancamento = () => {
                         </div>
                     )}
 
+                    {agendados.length > 0 && (
+                        <button
+                            type="button"
+                            aria-expanded={mostraAgendados}
+                            onClick={() => setVerAgendados(!mostraAgendados)}
+                            className="self-start my-2 flex items-center gap-1.5 h-8 px-3 rounded-full border border-line text-xs text-fg-muted hover:text-fg cursor-pointer"
+                        >
+                            {mostraAgendados ? 'Esconder agendados' : `Ver agendados (${agendados.length})`}
+                        </button>
+                    )}
+
                     <div className="relative">
                         <AnimatePresence mode="popLayout" initial={false}>
                             {listaGeral.length > 0 ? (
 
-                                listaGeral.map((item) => {
+                                visiveis.map((item) => {
                                     const isEntrada = item.tipo === 'Entrada';
                                     const isSaida = item.tipo === 'Saída';
                                     const situacao = situacaoDe(item, hoje);

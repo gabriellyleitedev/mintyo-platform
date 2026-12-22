@@ -1,4 +1,5 @@
 import SetaMintyo from '@/components/ui/SetaMintyo';
+import LinkCobrar from '@/components/ui/LinkCobrar';
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -58,9 +59,9 @@ function CartaoCobranca({ r, aoDescartar }: { r: Extract<Rascunho, { kind: 'cobr
         <button type="button" onClick={copiar} className="h-9 px-3.5 rounded-full border border-line text-xs font-medium text-fg-muted hover:text-fg inline-flex items-center gap-1.5">
           <Copy size={14} /> Copiar
         </button>
-        <a href={`https://wa.me/?text=${encodeURIComponent(r.mensagem)}`} target="_blank" rel="noopener noreferrer" onClick={() => void registrar(r.conta.id)} className={BOTAO_PRINCIPAL}>
+        <LinkCobrar mensagem={() => r.mensagem} aoCobrar={() => void registrar(r.conta.id)} className={BOTAO_PRINCIPAL}>
           <MessageCircle size={14} /> Abrir no WhatsApp
-        </a>
+        </LinkCobrar>
       </div>
     </div>
   );

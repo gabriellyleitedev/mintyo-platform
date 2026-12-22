@@ -2,7 +2,7 @@ import { diffInDays, type IsoDate } from './dates.js';
 import type { Cents } from './money.js';
 import { cashEffect, isOperating } from './overview.js';
 import { detectRecurring, normalize, sameDayIn, type CategorizedEntry } from './recurring.js';
-import { monthOf, shiftMonth, type IsoMonth, type PaymentMethod } from './result.js';
+import { monthOf, sameStretch, shiftMonth, type IsoMonth, type PaymentMethod } from './result.js';
 
 export type JourneyEntry = CategorizedEntry;
 
@@ -137,7 +137,7 @@ export function journey(entries: readonly JourneyEntry[], today: IsoDate): Journ
     const totals = { income: 0, expenses: 0, investments: 0 };
     for (const e of list) {
       balance += cashEffect(e);
-      if (e.status !== 'COMPLETED') continue;
+      if (e.status !== 'COMPLETED' || e.transfer) continue;
       if (e.type === 'INCOME') totals.income += e.amountCents;
       else if (e.type === 'EXPENSE') totals.expenses += e.amountCents;
       else totals.investments += e.amountCents;
@@ -149,7 +149,7 @@ export function journey(entries: readonly JourneyEntry[], today: IsoDate): Journ
       endBalance: balance,
       closed: m < currentMonth,
       count: list.length,
-      drivers: driversOf(list, byMonth.get(shiftMonth(m, -1)) ?? []),
+      drivers: driversOf(list, (byMonth.get(shiftMonth(m, -1)) ?? []).filter((e) => m < currentMonth || sameStretch(e.date, today))),
     });
   }
 

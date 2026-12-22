@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import LinkCobrar from '@/components/ui/LinkCobrar';
 import { ArrowRight } from 'lucide-react';
 import { chargeMessage } from '../../../../api/src/domain/bills';
 import { ROUTES } from '@/constants/navigation';
@@ -43,15 +44,9 @@ function Conta({ i, hoje, receber }: { i: ActionItem; hoje: string; receber: boo
       </div>
       <div className="flex items-center gap-2 sm:ml-0">
       {receber && !pessoal && (
-        <a
-          href={`https://wa.me/?text=${encodeURIComponent(mensagem())}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => void registrar(i.id)}
-          className="h-8 px-3 rounded-full border border-line text-marca text-xs font-medium inline-flex items-center hover:bg-fg/[0.05] shrink-0"
-        >
+        <LinkCobrar mensagem={mensagem} aoCobrar={() => void registrar(i.id)} className="h-8 px-3 rounded-full border border-line text-marca text-xs font-medium inline-flex items-center hover:bg-fg/[0.05] shrink-0">
           {i.chargedOn ? 'Cobrar de novo' : 'Cobrar'}
-        </a>
+        </LinkCobrar>
       )}
       {l && (
         <button type="button" onClick={baixar} className="h-8 px-3 rounded-full text-xs text-fg-muted hover:text-fg hover:bg-fg/[0.05] shrink-0">

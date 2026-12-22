@@ -21,6 +21,7 @@ export interface TransactionResponse {
   account: { id: string; name: string };
   category: { id: string; name: string };
   contact: { id: string; name: string } | null;
+  transfer?: true;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -40,6 +41,7 @@ export function toTransactionResponse(t: TransactionWithRefs): TransactionRespon
     account: t.account,
     category: t.category,
     contact: t.contact,
+    ...(t.transfer && { transfer: true as const }),
     createdAt: t.createdAt,
     updatedAt: t.updatedAt,
   };

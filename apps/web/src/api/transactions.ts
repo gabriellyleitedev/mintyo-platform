@@ -25,6 +25,7 @@ export function toLancamento(t: Transaction): Lancamento {
     outroBanco: '',
     contato: t.contact?.name ?? '',
     descricao: t.description ?? '',
+    ...(t.transfer && { transferencia: true }),
     ...(t.origin === 'ASSISTANT' && { origem: 'assistente' as const }),
   };
 }

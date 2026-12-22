@@ -155,7 +155,8 @@ export class DashboardService {
 
   async result(userId: string, requestedMonth?: IsoMonth, scope?: readonly string[]): Promise<ResultResponse> {
     const settings = await this.prisma.userSettings.findUnique({ where: { userId }, select: { timezone: true } });
-    const currentMonth = monthOf(todayIn(settings?.timezone ?? DEFAULT_TIMEZONE));
+    const today = todayIn(settings?.timezone ?? DEFAULT_TIMEZONE);
+    const currentMonth = monthOf(today);
     const month = requestedMonth ?? currentMonth;
     const active = this.active(userId, scope);
 
@@ -182,7 +183,7 @@ export class DashboardService {
     }));
 
     return {
-      ...monthResult(entries, month),
+      ...monthResult(entries, month, today),
       currentMonth,
       firstMonth: first ? monthOf(first.date.toISOString().slice(0, 10)) : null,
     };

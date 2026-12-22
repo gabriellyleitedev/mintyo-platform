@@ -234,10 +234,10 @@ export function interpretarFrase(frase: string, hoje: DataISO, historico: readon
 
   const textoLivre = sobra(tokens);
   const categoriaHistorico = categoriaConhecida(textoLivre, categorias);
-  const categoria = categoriaHistorico ?? comMaiuscula(textoLivre);
+  const categoria = categoriaHistorico ?? comMaiuscula(textoLivre.replace(/^cliente\s+/i, ''));
   const anterior = categoria ? ultimoDaCategoria(historico, categoria) : null;
 
-  const tipo: TipoLancamento = tipoDaFrase ?? anterior?.tipo ?? (/^cliente\b/.test(normalizar(categoria)) ? 'Entrada' : 'Saída');
+  const tipo: TipoLancamento = tipoDaFrase ?? anterior?.tipo ?? (/^cliente\b/.test(normalizar(textoLivre)) ? 'Entrada' : 'Saída');
   const origemTipo: Origem = tipoDaFrase ? 'frase' : anterior ? 'historico' : 'padrao';
 
   const metodo: MetodoPagamento = metodoDaFrase ?? anterior?.metodo ?? padroes?.metodo ?? 'Pix';

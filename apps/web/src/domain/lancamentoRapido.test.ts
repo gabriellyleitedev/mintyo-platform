@@ -110,7 +110,7 @@ describe('interpretarFrase', () => {
   it('"a pagar" e "a receber" ficam pendentes', () => {
     expect(interpretarFrase('contador 450 a pagar', HOJE, historico)).toMatchObject({ status: 'Pendente', tipo: 'Saída' });
     expect(interpretarFrase('3000 a receber do Cliente Silva dia 25', HOJE, historico)).toMatchObject({
-      status: 'Pendente', tipo: 'Entrada', categoria: 'Cliente Silva', data: '2026-11-25',
+      status: 'Pendente', tipo: 'Entrada', categoria: 'Silva', data: '2026-11-25',
     });
   });
 
@@ -147,7 +147,7 @@ describe('interpretarFrase', () => {
   });
 
   it('categoria "Cliente ..." nova é tratada como entrada', () => {
-    expect(interpretarFrase('cliente Souza 800', HOJE, historico).tipo).toBe('Entrada');
+    expect(interpretarFrase('cliente Souza 800', HOJE, historico)).toMatchObject({ tipo: 'Entrada', categoria: 'Souza' });
   });
 
   it('funciona sem nenhum histórico', () => {

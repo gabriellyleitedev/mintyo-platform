@@ -95,7 +95,7 @@ export function criarServidorDemo(hoje: DataISO = dataLocalISO()) {
   const resultado = (mes: string): MonthResult => {
     const comCategoria = lancamentos.map((l) => ({ ...l, category: l.category.name }));
     const primeiro = lancamentos.reduce<string | null>((menor, l) => (menor === null || l.date < menor ? l.date : menor), null);
-    return { ...monthResult(comCategoria, mes), currentMonth: monthOf(hoje), firstMonth: primeiro && monthOf(primeiro) };
+    return { ...monthResult(comCategoria, mes, hoje), currentMonth: monthOf(hoje), firstMonth: primeiro && monthOf(primeiro) };
   };
 
   const comNomes = () => lancamentos.map((l) => ({ ...l, category: l.category.name, account: l.account.name }));

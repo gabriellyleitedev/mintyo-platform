@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
+import LinkCobrar from '@/components/ui/LinkCobrar';
 import { CalendarClock, Check, MessageCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { chargeMessage, rescheduleProblem, type BillGroup, type BillSide } from '../../../../api/src/domain/bills';
@@ -87,15 +88,9 @@ function LinhaConta({ c, hoje }: { c: Conta; hoje: string }) {
           }
         />
         {entrada && !pessoal && (
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(mensagem())}`}
-            onClick={() => void registrar(l.id)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="h-9 sm:h-8 px-3 rounded-full border border-line text-xs font-medium text-fg-muted hover:text-fg inline-flex items-center gap-1.5"
-          >
+          <LinkCobrar mensagem={mensagem} aoCobrar={() => void registrar(l.id)} className="h-9 sm:h-8 px-3 rounded-full border border-line text-xs font-medium text-fg-muted hover:text-fg inline-flex items-center gap-1.5">
             <MessageCircle size={13} /> Cobrar
-          </a>
+          </LinkCobrar>
         )}
         <button type="button" onClick={concluir} className="h-9 sm:h-8 px-3 rounded-full bg-brand text-brand-ink text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-brand-strong">
           <Check size={13} /> {entrada ? 'Recebi' : 'Paguei'}
