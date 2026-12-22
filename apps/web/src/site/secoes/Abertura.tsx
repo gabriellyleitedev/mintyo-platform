@@ -28,24 +28,24 @@ export default function Abertura() {
           <Aurora className="absolute inset-0 -z-10" />
 
           <motion.h1 className="pointer-events-none absolute inset-0 z-20">
-            <motion.span style={semMovimento ? undefined : { x: paraEsquerda, scale: cresce }} className="absolute left-6 top-[17%] block md:left-[13%] md:top-[36%] md:portrait:left-[8%] md:portrait:top-[30%]">
+            <motion.span style={semMovimento ? undefined : { x: paraEsquerda, scale: cresce }} className="absolute left-6 top-[172px] block md:left-[13%] md:top-[36%] md:portrait:left-[8%] md:portrait:top-[27%]">
               <Linhas linhas={ABERTURA.tituloInicio} atraso={0.2} />
             </motion.span>
-            <motion.span style={semMovimento ? undefined : { x: paraDireita, scale: cresce }} className="absolute bottom-[34%] right-6 block md:bottom-auto md:left-[60%] md:right-auto md:top-[53%] md:portrait:left-[52%]">
+            <motion.span style={semMovimento ? undefined : { x: paraDireita, scale: cresce }} className="absolute left-6 top-[264px] block md:left-[60%] md:top-[53%] md:portrait:left-[8%] md:portrait:top-[calc(27%+18.2vw)]">
               <Linhas linhas={ABERTURA.tituloFim} atraso={0.55} />
             </motion.span>
           </motion.h1>
 
           <motion.div style={semMovimento ? undefined : { opacity: some }} className="pointer-events-none absolute inset-0 z-20">
-            <Entra atraso={1.3} className="absolute inset-x-6 top-[34%] [@media(max-height:620px)]:hidden md:inset-x-auto md:left-1/2 md:top-[12.5%] md:w-[380px] md:-ml-[190px]">
+            <Entra atraso={1.3} className="absolute left-6 right-6 max-w-[290px] top-[84px] md:right-auto md:max-w-none md:left-1/2 md:top-[12.5%] md:-ml-[190px] md:w-[380px]">
               <Notificacoes />
             </Entra>
 
-            <Entra atraso={0.9} className="absolute inset-x-6 bottom-[18%] md:inset-x-auto md:bottom-[49%] md:left-[60%] md:w-[min(32vw,430px)] md:portrait:left-[52%] md:portrait:w-[40vw]">
+            <Entra atraso={0.9} className="absolute inset-x-6 top-[374px] md:inset-x-auto md:top-auto md:bottom-[49%] md:left-[60%] md:w-[min(32vw,430px)] md:portrait:bottom-auto md:portrait:left-[8%] md:portrait:top-[calc(27%+36.4vw+32px)] md:portrait:w-[56vw]">
               <p className="text-[13px] leading-[1.45] text-white [text-shadow:0_1px_12px_rgb(0_0_0/0.9)] md:text-[15px] md:portrait:text-[18px]">{ABERTURA.texto}</p>
             </Entra>
 
-            <Entra atraso={0.8} className="pointer-events-auto absolute bottom-[8%] left-6 md:bottom-auto md:left-[13%] md:top-[73%] md:portrait:left-[8%] md:portrait:top-[72%]">
+            <Entra atraso={0.8} className="pointer-events-auto absolute left-6 top-[434px] md:left-[13%] md:top-[73%] md:portrait:left-[8%] md:portrait:top-[calc(27%+36.4vw+110px)]">
               <Link to={ROTAS_SITE.demo} className="group flex h-12 items-center gap-5 rounded-full bg-white pl-6 pr-1.5 text-[14px] font-medium text-[#04210c]">
                 {BOTOES.verDemo}
                 <span className="grid h-9 w-9 place-items-center rounded-full bg-[#8ccf1d] transition-transform duration-300 group-hover:rotate-45">
