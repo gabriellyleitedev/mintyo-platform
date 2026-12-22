@@ -1,12 +1,10 @@
 import { useRef, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import BotaoDemo from '@/site/componentes/BotaoDemo';
 import Aurora from '@/site/componentes/Aurora';
 import Notificacoes from '@/site/componentes/Notificacoes';
 import { cn } from '@/site/componentes/cn';
-import { ABERTURA, BOTOES, MENU } from '@/site/textos';
-import { ROTAS_SITE } from '@/site/rotas';
+import { ABERTURA, MENU } from '@/site/textos';
 
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 const TITULO = 'text-[clamp(46px,7.2vw,128px)] md:portrait:text-[9.2vw] font-normal leading-[0.98] tracking-[-0.045em] text-white [text-shadow:0_2px_30px_rgb(0_0_0/0.8)]';
@@ -28,10 +26,10 @@ export default function Abertura() {
           <Aurora className="absolute inset-0 -z-10" />
 
           <motion.h1 className="pointer-events-none absolute inset-0 z-20">
-            <motion.span style={semMovimento ? undefined : { x: paraEsquerda, scale: cresce }} className="absolute left-6 top-[172px] block md:left-[13%] md:top-[36%] md:portrait:left-[8%] md:portrait:top-[27%]">
+            <motion.span style={semMovimento ? undefined : { x: paraEsquerda, scale: cresce }} className="absolute left-6 top-[172px] block md:left-[12%] md:top-[34%] md:portrait:left-[8%] md:portrait:top-[27%]">
               <Linhas linhas={ABERTURA.tituloInicio} atraso={0.2} />
             </motion.span>
-            <motion.span style={semMovimento ? undefined : { x: paraDireita, scale: cresce }} className="absolute left-6 top-[264px] block md:left-[60%] md:top-[53%] md:portrait:left-[8%] md:portrait:top-[calc(27%+18.2vw)]">
+            <motion.span style={semMovimento ? undefined : { x: paraDireita, scale: cresce }} className="absolute left-6 top-[264px] block md:left-[60%] md:top-[34%] md:portrait:left-[8%] md:portrait:top-[calc(27%+18.2vw)]">
               <Linhas linhas={ABERTURA.tituloFim} atraso={0.55} />
             </motion.span>
           </motion.h1>
@@ -41,20 +39,15 @@ export default function Abertura() {
               <Notificacoes />
             </Entra>
 
-            <Entra atraso={0.9} className="absolute inset-x-6 top-[374px] md:inset-x-auto md:top-auto md:bottom-[49%] md:left-[60%] md:w-[min(32vw,430px)] md:portrait:bottom-auto md:portrait:left-[8%] md:portrait:top-[calc(27%+36.4vw+32px)] md:portrait:w-[56vw]">
-              <p className="text-[13px] leading-[1.45] text-white [text-shadow:0_1px_12px_rgb(0_0_0/0.9)] md:text-[15px] md:portrait:text-[18px]">{ABERTURA.texto}</p>
+            <Entra atraso={0.9} className="absolute inset-x-6 top-[374px] md:inset-x-auto md:left-[60%] md:top-[calc(34%+min(14.1vw,251px)+32px)] md:w-[min(30vw,430px)] md:portrait:left-[8%] md:portrait:top-[calc(27%+36.4vw+32px)] md:portrait:w-[56vw]">
+              <p className="text-[13px] leading-[1.45] text-white [text-shadow:0_1px_12px_rgb(0_0_0/0.9)] md:text-[17px] md:portrait:text-[18px]">{ABERTURA.texto}</p>
             </Entra>
 
-            <Entra atraso={0.8} className="pointer-events-auto absolute left-6 top-[434px] md:left-[13%] md:top-[73%] md:portrait:left-[8%] md:portrait:top-[calc(27%+36.4vw+110px)]">
-              <Link to={ROTAS_SITE.demo} className="group flex h-12 items-center gap-5 rounded-full bg-white pl-6 pr-1.5 text-[14px] font-medium text-[#04210c]">
-                {BOTOES.verDemo}
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-[#8ccf1d] transition-transform duration-300 group-hover:rotate-45">
-                  <ArrowUpRight size={17} />
-                </span>
-              </Link>
+            <Entra atraso={0.8} className="pointer-events-auto absolute left-6 top-[434px] md:left-[12%] md:top-[calc(34%+min(14.1vw,251px)+32px)] md:portrait:left-[8%] md:portrait:top-[calc(27%+36.4vw+110px)]">
+              <BotaoDemo />
             </Entra>
 
-            <Entra atraso={1.2} className="pointer-events-auto absolute inset-x-0 bottom-4 hidden justify-center md:flex">
+            <Entra atraso={1.2} className="pointer-events-auto absolute inset-x-0 bottom-4 hidden justify-center md:flex [@media(max-height:520px)]:!hidden">
               <nav aria-label="Seções" className="flex gap-1 rounded-2xl bg-white/[0.06] p-1.5 backdrop-blur-md">
                 {MENU.map((item, i) => (
                   <a key={item.ancora} href={item.ancora} className={cn('flex items-center gap-2 rounded-xl px-4 py-2 text-[13px] text-white/80 transition-colors hover:bg-white/10 hover:text-white', i === 0 && 'bg-white/10 text-white')}>

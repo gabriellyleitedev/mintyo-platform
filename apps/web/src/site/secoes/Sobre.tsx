@@ -1,7 +1,6 @@
+import BotaoDemo from '@/site/componentes/BotaoDemo';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { SOBRE as S, BOTOES } from '@/site/textos';
-import { ROTAS_SITE } from '@/site/rotas';
+import { SOBRE as S } from '@/site/textos';
 import { Etiqueta } from '@/site/componentes/TituloSecao';
 import { cascata, sobe } from '@/site/componentes/animacoes';
 
@@ -25,7 +24,7 @@ export default function Sobre() {
         </motion.ul>
 
         <motion.div variants={sobe} className="mt-10 flex flex-wrap justify-center gap-3">
-          <Link to={ROTAS_SITE.demo} className="rounded-full bg-[#8ccf1d] px-8 py-3.5 font-semibold text-[#041a02] transition-transform hover:scale-[1.03] active:scale-95">{BOTOES.verDemo}</Link>
+          <BotaoDemo className="border border-black/10 shadow-[0_10px_30px_-12px_rgb(16_21_18/0.35)]" />
           <a href={S.repositorio} target="_blank" rel="noopener noreferrer" className="rounded-full border border-black/15 px-8 py-3.5 font-semibold text-[#101512] transition-transform hover:scale-[1.03] active:scale-95">{S.codigo}</a>
         </motion.div>
       </motion.div>

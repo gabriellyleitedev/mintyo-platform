@@ -13,7 +13,7 @@ export default function Rodape() {
   const folhaNaTela = useInView(folhaRef, { once: true, amount: 0.45 });
 
   return (
-    <footer className="px-3 pt-24 md:px-5 md:pt-40">
+    <footer className="px-3 pt-6 md:px-5 md:pt-10">
       <div ref={folhaRef} className="relative overflow-hidden rounded-t-[32px] border border-b-0 border-black/[0.05] bg-[#f3f5f3] px-4 pt-10 md:rounded-t-[48px] md:px-10 md:pt-16">
         <motion.div
           initial={semMovimento ? false : { opacity: 0, y: 50 }}
@@ -54,7 +54,7 @@ export default function Rodape() {
           <BotaoInstalar className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#101512] px-5 text-sm font-semibold text-white" />
         </div>
 
-        <div aria-hidden className="pointer-events-none -mt-6 flex select-none justify-center text-[27vw] font-extrabold leading-[0.9] tracking-[-0.06em] md:-mt-16 md:text-[22vw]" style={{ fontFamily: "'Sora', 'Inter', sans-serif" }}>
+        <div aria-hidden className="pointer-events-none -mt-6 flex select-none justify-center text-[25vw] font-extrabold leading-[0.9] tracking-[-0.01em] md:-mt-16 md:text-[22vw]" style={{ fontFamily: "'Sora', 'Inter', sans-serif" }}>
           {R.letreiro.split('').map((letra, i) => (
             <motion.span
               key={i}

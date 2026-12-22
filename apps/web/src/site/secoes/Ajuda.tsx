@@ -12,7 +12,7 @@ export default function Ajuda() {
   const [aberta, setAberta] = useState<number | null>(0);
 
   return (
-    <section id="ajuda" className="relative px-6 pb-28 pt-24 md:pb-36 md:pt-32">
+    <section id="ajuda" className="relative px-6 pb-16 pt-24 md:pb-20 md:pt-32">
       <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-20">
         <motion.div
           variants={cascata}

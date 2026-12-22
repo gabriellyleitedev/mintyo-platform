@@ -15,9 +15,9 @@ const GRAO =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E\")";
 
 const FUNDOS = [
-  'radial-gradient(60% 50% at 20% 15%, #7d97a3 0%, transparent 70%), radial-gradient(50% 45% at 85% 35%, #3f5a66 0%, transparent 70%), radial-gradient(70% 60% at 50% 100%, #1d2a30 0%, transparent 75%), radial-gradient(30% 25% at 70% 70%, #a9bcc4 0%, transparent 70%), #151d21',
-  'radial-gradient(45% 40% at 25% 25%, #7f8f6a 0%, transparent 70%), radial-gradient(55% 50% at 80% 20%, #4d5e3f 0%, transparent 70%), radial-gradient(60% 55% at 40% 85%, #222b1d 0%, transparent 72%), radial-gradient(30% 30% at 85% 75%, #67784f 0%, transparent 70%), #171d14',
-  'radial-gradient(55% 45% at 75% 20%, #b59a7a 0%, transparent 70%), radial-gradient(50% 50% at 20% 40%, #6e5844 0%, transparent 72%), radial-gradient(70% 55% at 55% 100%, #2c241c 0%, transparent 75%), radial-gradient(28% 24% at 30% 80%, #94795c 0%, transparent 70%), #1d1813',
+  'radial-gradient(60% 50% at 20% 15%, #6f8f3a 0%, transparent 70%), radial-gradient(50% 45% at 85% 35%, #3d5a1c 0%, transparent 70%), radial-gradient(70% 60% at 50% 100%, #1c2a08 0%, transparent 75%), radial-gradient(30% 25% at 70% 70%, #a7c973 0%, transparent 70%), #121a0c',
+  'radial-gradient(45% 40% at 25% 25%, #8ccf1d 0%, transparent 70%), radial-gradient(55% 50% at 80% 20%, #4d7c0f 0%, transparent 70%), radial-gradient(60% 55% at 40% 85%, #1c2a08 0%, transparent 72%), radial-gradient(30% 30% at 85% 75%, #6b9a2a 0%, transparent 70%), #111909',
+  'radial-gradient(55% 45% at 75% 20%, #5f9e6a 0%, transparent 70%), radial-gradient(50% 50% at 20% 40%, #2f5c3a 0%, transparent 72%), radial-gradient(70% 55% at 55% 100%, #12261a 0%, transparent 75%), radial-gradient(28% 24% at 30% 80%, #86b98c 0%, transparent 70%), #0e1912',
 ];
 
 function useComputador() {
@@ -41,7 +41,7 @@ export default function Recursos() {
 
   return (
     <section id="recursos" ref={ref} className={cn('relative px-6', prende ? 'h-[220vh]' : 'py-28 md:py-36')}>
-      <div className={cn('mx-auto max-w-6xl', prende && 'sticky top-0 flex h-svh flex-col pt-[100px]')}>
+      <div className={cn('mx-auto max-w-6xl', prende && 'sticky top-0 flex h-svh flex-col pt-[92px]')}>
         <motion.div
           variants={cascata}
           initial="oculto"
@@ -51,7 +51,7 @@ export default function Recursos() {
         >
           <div>
             <motion.div variants={sobe}><Etiqueta claro>{R.etiqueta}</Etiqueta></motion.div>
-            <motion.h2 variants={sobe} className="mt-6 max-w-2xl text-[34px] font-medium leading-[1.08] tracking-[-0.03em] text-[#101512] text-balance md:text-[50px]">
+            <motion.h2 variants={sobe} className="mt-6 max-w-2xl lg:[@media(max-height:760px)]:mt-3 lg:[@media(max-height:760px)]:text-[38px] text-[34px] font-medium leading-[1.08] tracking-[-0.03em] text-[#101512] text-balance md:text-[50px]">
               {R.titulo} {R.tituloDestaque}
             </motion.h2>
           </div>
@@ -60,7 +60,7 @@ export default function Recursos() {
           </motion.p>
         </motion.div>
 
-        <div className="mt-12 grid gap-10 md:gap-16 lg:mt-8 lg:grid-cols-3 lg:gap-6">
+        <div className="mt-12 grid gap-10 md:gap-16 lg:[@media(max-height:780px)]:mt-4 lg:mt-8 lg:grid-cols-3 lg:gap-6">
           {R.itens.map((item, i) => (
             <Pilar key={item.titulo} indice={i} titulo={item.titulo} texto={item.texto} progresso={prende ? scrollYProgress : null} parado={semMovimento} />
           ))}
@@ -78,27 +78,33 @@ interface PilarProps {
   parado: boolean;
 }
 
-// Trecho da rolagem em que cada cartão sobe (um depois do outro)
-const TRECHOS = [[0, 0.3], [0.07, 0.37], [0.14, 0.44]] as const;
+const LEQUE = [-10, 2, 11] as const;
+const SUBIDA = [0, 0.2];
+const ABERTURA = [0.2, 0.46];
 
 function Pilar({ indice, titulo, texto, progresso, parado }: PilarProps) {
-  const [inicio, fim] = TRECHOS[indice];
   const reserva = useMotionValue(1); // usado quando a seção não fica presa
   const p = progresso ?? reserva;
-  const y = useTransform(p, [inicio, fim], ['60vh', '0vh']);
-  const nitidez = useTransform(p, [inicio, fim + 0.08], [0.35, 1]);
-  const zoom = useTransform(p, [inicio, fim + 0.08], [1.3, 1]);
-  const textoOpacidade = useTransform(p, [0, 0.12 + indice * 0.06], [0, 1]);
+  const colunas = 1 - indice;
+  const x = useTransform(p, ABERTURA, [`calc(${colunas * 100}% + ${colunas * 24}px)`, 'calc(0% + 0px)']);
+  const y = useTransform(p, SUBIDA, [`${55 + indice * 4}vh`, '0vh']);
+  const giro = useTransform(p, ABERTURA, [LEQUE[indice], 0]);
+  const zoom = useTransform(p, [0, 0.45], [1.3, 1]);
+  const textoOpacidade = useTransform(p, [0.34, 0.48], [0, 1]);
 
   const [chegou, setChegou] = useState(parado);
-  useMotionValueEvent(p, 'change', (v) => { if (v >= fim - 0.04) setChegou(true); });
+  useMotionValueEvent(p, 'change', (v) => { if (v >= SUBIDA[1]) setChegou(true); });
   const caixaRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress: chegada } = useScroll({ target: caixaRef, offset: ['start end', 'start 0.35'] });
+  const lado = indice % 2 ? 1 : -1;
+  const xSolto = useTransform(chegada, [0, 1], [`${lado * 28}%`, '0%']);
+  const giroSolto = useTransform(chegada, [0, 1], [lado * 12, 0]);
   const visto = useInView(caixaRef, { once: true, amount: 0.35 });
   const ativo = progresso ? chegou : visto || parado;
 
   return (
-    <div ref={caixaRef} className="md:grid md:grid-cols-[1fr_1.15fr] md:items-center md:gap-10 lg:block">
-      <motion.div style={progresso ? { opacity: textoOpacidade } : undefined}>
+    <div ref={caixaRef} className="md:grid md:grid-cols-[1fr_1.15fr] md:items-center md:gap-10 lg:flex lg:flex-col lg:items-stretch">
+      <motion.div className="lg:min-h-[140px]" style={progresso ? { opacity: textoOpacidade } : undefined}>
         <p className="font-mono text-sm text-[#4d7c0f]">[{indice + 1}]</p>
         <h3 className="mt-2 text-xl font-medium text-[#101512]">{titulo}</h3>
         <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-[#59625c]">{texto}</p>
@@ -106,22 +112,22 @@ function Pilar({ indice, titulo, texto, progresso, parado }: PilarProps) {
 
       <motion.div
         data-cabecalho-escuro
-        className="relative mb-6 mt-6 aspect-[4/4.2] sm:aspect-[4/4] md:mt-0 lg:mt-6"
-        style={progresso ? { y, willChange: 'transform' } : undefined}
-        initial={progresso || parado ? false : { opacity: 0, y: 80 }}
-        whileInView={progresso ? undefined : { opacity: 1, y: 0 }}
+        className="relative mb-6 mt-6 p-[6%] md:mt-0 lg:mb-0 lg:mt-3 lg:p-4 lg:[@media(max-height:780px)]:mt-1 lg:[@media(max-height:780px)]:p-2.5"
+        style={progresso ? { x, y, rotate: giro, zIndex: indice === 1 ? 2 : 1, willChange: 'transform' } : parado ? undefined : { x: xSolto, rotate: giroSolto }}
+        initial={progresso || parado ? false : { opacity: 0 }}
+        whileInView={progresso ? undefined : { opacity: 1 }}
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 1, delay: indice * 0.12, ease: SUAVE }}
+        transition={{ duration: 0.6, ease: SUAVE }}
       >
         <div className="absolute inset-0 overflow-hidden rounded-[28px] shadow-[0_30px_60px_-30px_rgb(16_21_18/0.45)]">
           <motion.div
             aria-hidden
             className="absolute -inset-6"
-            style={{ background: FUNDOS[indice], opacity: progresso ? nitidez : undefined, scale: progresso ? zoom : undefined }}
+            style={{ background: FUNDOS[indice], scale: progresso ? zoom : undefined }}
           />
           <div aria-hidden className="absolute inset-0 opacity-[0.18] mix-blend-overlay" style={{ backgroundImage: GRAO }} />
         </div>
-        <div className="absolute inset-x-[7%] top-[16%] -bottom-[6%]">
+        <div className="relative h-full">
           {indice === 0 && <CartaoMes ativo={ativo} parado={parado} />}
           {indice === 1 && <CartaoLimite ativo={ativo} parado={parado} />}
           {indice === 2 && <CartaoContas ativo={ativo} parado={parado} />}
@@ -140,7 +146,7 @@ function Vidro({ icone, titulo, ativo, parado, escuro, children }: CartaoProps &
       animate={ativo ? { opacity: 1, y: 0 } : undefined}
       transition={{ duration: 1, ease: SUAVE }}
       className={cn(
-        'h-full overflow-hidden rounded-[22px] border p-5 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_30px_60px_-20px_rgb(0_0_0/0.55)]',
+        'h-full overflow-hidden rounded-[22px] border p-5 lg:[@media(max-height:780px)]:p-4 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.15),0_30px_60px_-20px_rgb(0_0_0/0.55)]',
         escuro ? 'border-white/10 bg-[#111512]' : 'border-white/20 bg-[#0b0f0c]/55'
       )}
     >
@@ -159,7 +165,7 @@ function Vidro({ icone, titulo, ativo, parado, escuro, children }: CartaoProps &
 function Numero({ valor, legenda }: { valor: ReactNode; legenda: string }) {
   return (
     <>
-      <p className="mt-6 whitespace-nowrap text-[34px] font-semibold leading-none tracking-[-0.03em]">{valor}</p>
+      <p className="mt-4 lg:[@media(max-height:780px)]:mt-2 lg:[@media(max-height:780px)]:text-[28px] whitespace-nowrap text-[34px] font-semibold leading-none tracking-[-0.03em]">{valor}</p>
       <p className="mt-2 text-[14px] text-white/70">{legenda}</p>
     </>
   );
@@ -167,11 +173,11 @@ function Numero({ valor, legenda }: { valor: ReactNode; legenda: string }) {
 
 function Linhas({ itens, ativo, parado }: CartaoProps & { itens: { nome: string; valor: string }[] }) {
   return (
-    <ul className="mt-6 divide-y divide-white/10 border-t border-white/10 text-[14px]">
+    <ul className="mt-4 lg:[@media(max-height:780px)]:mt-2 divide-y divide-white/10 border-t border-white/10 text-[14px]">
       {itens.map((item, i) => (
         <motion.li
           key={item.nome}
-          className="flex justify-between gap-3 py-2.5"
+          className="flex justify-between gap-3 py-2 lg:[@media(max-height:780px)]:py-1.5"
           initial={{ opacity: parado ? 1 : 0, x: parado ? 0 : 12 }}
           animate={ativo || parado ? { opacity: 1, x: 0 } : undefined}
           transition={{ duration: 0.6, delay: 0.6 + i * 0.12, ease: SUAVE }}

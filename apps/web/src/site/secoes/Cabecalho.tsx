@@ -85,7 +85,7 @@ export default function Cabecalho() {
             {BOTOES.entrar}
           </Link>}
           {rolou && <div className="hidden sm:block">
-            <BotaoBrilho para={CADASTRO_ABERTO ? ROTAS_SITE.criarConta : ROTAS_SITE.demo} className="px-14 py-[9px] text-[15px] leading-5">{CADASTRO_ABERTO ? BOTOES.sejaMintyo : BOTOES.verDemoCurto}</BotaoBrilho>
+            <BotaoBrilho cheio={claro} para={CADASTRO_ABERTO ? ROTAS_SITE.criarConta : ROTAS_SITE.demo} className="px-14 py-[9px] text-[15px] leading-5">{CADASTRO_ABERTO ? BOTOES.sejaMintyo : BOTOES.verDemoCurto}</BotaoBrilho>
           </div>}
 
           <button

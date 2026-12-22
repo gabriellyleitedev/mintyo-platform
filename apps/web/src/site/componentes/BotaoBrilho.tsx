@@ -7,12 +7,13 @@ interface BotaoBrilhoProps {
   children: string;
   className?: string;
   bloco?: boolean;
+  cheio?: boolean;
 }
 
 // Tempo que a luz fica parada onde o mouse saiu antes de voltar à ponta direita
 const ESPERA_AO_SAIR = 1200;
 
-export default function BotaoBrilho({ para, children, className, bloco }: BotaoBrilhoProps) {
+export default function BotaoBrilho({ para, children, className, bloco, cheio }: BotaoBrilhoProps) {
   const ref = useRef<HTMLAnchorElement>(null);
   const espera = useRef<number | undefined>(undefined);
 
@@ -53,7 +54,7 @@ export default function BotaoBrilho({ para, children, className, bloco }: BotaoB
         bloco ? 'flex' : 'inline-flex'
       )}
     >
-      {(['direita', 'esquerda'] as const).map((lado) => (
+      {!cheio && (['direita', 'esquerda'] as const).map((lado) => (
         <span key={lado} aria-hidden className="pointer-events-none absolute inset-0 -z-10">
           <span
             className={cn(
@@ -77,7 +78,8 @@ export default function BotaoBrilho({ para, children, className, bloco }: BotaoB
       <span
         className={cn(
           'relative flex w-full items-center justify-center overflow-hidden rounded-full px-8 py-3',
-          'border border-white/60 bg-[#d4d6d9] text-[15px] font-bold tracking-[-0.01em] text-[#1c2a08] whitespace-nowrap',
+          cheio ? 'border border-[#8ccf1d] bg-[#8ccf1d]' : 'border border-white/60 bg-[#d4d6d9]',
+          'text-[15px] font-bold tracking-[-0.01em] text-[#1c2a08] whitespace-nowrap',
           'transition-transform duration-300 group-active:scale-[0.97]',
           className
         )}
