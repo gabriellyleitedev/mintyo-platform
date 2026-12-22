@@ -16,8 +16,9 @@ export const BOTOES = {
 } as const;
 
 export const ABERTURA = {
-  titulo: ['Somos o solo fértil para a sua', 'empresa crescer.'],
-  tituloCelular: ['Somos o solo fértil', 'para a sua empresa', 'crescer.'],
+  tituloInicio: ['Cuidando do', 'seu dinheiro'],
+  tituloFim: ['até o', 'centavo.'],
+  texto: 'O financeiro da sua empresa: a Mintyo organiza, avisa e explica.',
   notificacoes: [
     { titulo: 'Chegou uma entrada', texto: '+R$ 12.500,00 no Pix · Studio Vila', quando: 'agora' },
     { titulo: 'A IA lançou 23 movimentações', texto: 'Tudo categorizado. Nada para você fazer.', quando: 'agora' },

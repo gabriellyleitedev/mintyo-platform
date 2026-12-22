@@ -1,0 +1,48 @@
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
+import MarcaMintyo from '@/site/componentes/MarcaMintyo';
+import { ABERTURA } from '@/site/textos';
+
+const INTERVALO = 3600;
+const SUAVE = [0.16, 1, 0.3, 1] as const;
+
+export default function Notificacoes() {
+  const ref = useRef<HTMLDivElement>(null);
+  const naTela = useInView(ref, { amount: 0.5 });
+  const semMovimento = useReducedMotion();
+  const [atual, setAtual] = useState(0);
+
+  useEffect(() => {
+    if (semMovimento || !naTela) return;
+    const intervalo = window.setInterval(() => setAtual((n) => n + 1), INTERVALO);
+    return () => clearInterval(intervalo);
+  }, [semMovimento, naTela]);
+
+  const item = ABERTURA.notificacoes[atual % ABERTURA.notificacoes.length];
+
+  return (
+    <div ref={ref} aria-hidden className="relative h-[84px] w-full">
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={atual}
+          className="absolute inset-x-0 top-0 flex items-center gap-3 rounded-2xl border border-white/15 bg-[#0b100c]/65 p-3.5 text-left shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_20px_40px_-12px_rgb(0_0_0/0.7)] backdrop-blur-xl md:gap-4 md:p-4"
+          initial={{ opacity: 0, y: -24, scale: 1.04 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 36, scale: 0.88 }}
+          transition={{ duration: 0.7, ease: SUAVE }}
+        >
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-black text-[#8ccf1d] md:h-11 md:w-11">
+            <MarcaMintyo className="h-6 w-6" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center justify-between gap-2 text-[14px] font-medium text-white md:text-[15px]">
+              <span className="truncate">{item.titulo}</span>
+              <span className="shrink-0 text-[11px] font-normal text-white/45">{item.quando}</span>
+            </p>
+            <p className="truncate text-[13px] text-white/65">{item.texto}</p>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}

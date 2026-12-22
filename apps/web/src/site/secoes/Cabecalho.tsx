@@ -2,7 +2,7 @@ import LogoMintyo from '@/site/componentes/LogoMintyo';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import BotaoBrilho from '@/site/componentes/BotaoBrilho';
 import { cn } from '@/site/componentes/cn';
 import { BOTOES, MENU } from '@/site/textos';
@@ -23,7 +23,8 @@ export default function Cabecalho() {
     let quadro = 0;
     const medir = () => {
       quadro = 0;
-      setRolou(window.scrollY > 24);
+      const abertura = document.getElementById('inicio');
+      setRolou(window.scrollY > (abertura ? abertura.offsetHeight - 100 : 24));
       const naFolha = !!folha && folha.getBoundingClientRect().top <= 44;
       const W = window.innerWidth;
       const escuros = naFolha ? [0.25, 0.5, 0.75].filter((f) => cartaoEscuroEm(W * f)).length : 0;
@@ -53,7 +54,7 @@ export default function Cabecalho() {
           'mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 rounded-full pl-4 pr-2 md:h-[80px] md:pl-8 md:pr-4 xl:pl-10',
           'border transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500',
           !rolou
-            ? 'border-transparent bg-transparent'
+            ? 'border-transparent bg-transparent md:pt-3'
             : claro
               ? 'border-black/[0.06] bg-white/75 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_12px_40px_-16px_rgb(16_21_18/0.25)]'
               : 'border-white/10 bg-black/45 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_12px_40px_-12px_rgb(0_0_0/0.8)]'
@@ -63,10 +64,18 @@ export default function Cabecalho() {
           <LogoMintyo fundo={claro ? 'claro' : 'escuro'} className={`text-[26px] md:text-[30px] ${claro ? 'text-[#101512]' : 'text-white'}`} />
         </a>
 
-        <MenuComputador claro={claro} />
+        {rolou && <MenuComputador claro={claro} />}
 
         <div className="flex items-center gap-1 md:gap-4">
-          <Link
+          {!rolou && (
+            <Link to={ROTAS_SITE.entrar} className="group hidden h-11 items-center gap-6 rounded-full border border-white/10 bg-black/20 pl-5 pr-1.5 text-[14px] font-medium text-white backdrop-blur-md sm:flex">
+              {BOTOES.entrar}
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-[#8ccf1d] text-[#04210c] transition-transform duration-300 group-hover:rotate-45">
+                <ArrowUpRight size={16} />
+              </span>
+            </Link>
+          )}
+          {rolou && <Link
             to={ROTAS_SITE.entrar}
             className={cn(
               'hidden rounded-full px-4 py-2 text-[17px] font-medium transition-colors duration-300 hover:text-[#8ccf1d] sm:block',
@@ -74,10 +83,10 @@ export default function Cabecalho() {
             )}
           >
             {BOTOES.entrar}
-          </Link>
-          <div className="hidden sm:block">
+          </Link>}
+          {rolou && <div className="hidden sm:block">
             <BotaoBrilho para={CADASTRO_ABERTO ? ROTAS_SITE.criarConta : ROTAS_SITE.demo} className="px-14 py-[9px] text-[15px] leading-5">{CADASTRO_ABERTO ? BOTOES.sejaMintyo : BOTOES.verDemoCurto}</BotaoBrilho>
-          </div>
+          </div>}
 
           <button
             type="button"
