@@ -79,6 +79,11 @@ interface PilarProps {
 }
 
 const LEQUE = [-10, 2, 11] as const;
+const PERSPECTIVA = [
+  { rotateY: -12, scale: 0.97 },
+  { rotateY: -12, scale: 1.06, originY: 0.9 },
+  { rotateY: -12, scale: 0.97 },
+] as const;
 const SUBIDA = [0, 0.2];
 const ABERTURA = [0.2, 0.46];
 
@@ -112,26 +117,33 @@ function Pilar({ indice, titulo, texto, progresso, parado }: PilarProps) {
 
       <motion.div
         data-cabecalho-escuro
-        className="relative mb-6 mt-6 p-[6%] md:mt-0 lg:mb-0 lg:mt-3 lg:p-4 lg:[@media(max-height:780px)]:mt-1 lg:[@media(max-height:780px)]:p-2.5"
+        className="relative mb-6 mt-6 md:mt-0 lg:mb-0 lg:mt-3 lg:[@media(max-height:780px)]:mt-1"
         style={progresso ? { x, y, rotate: giro, zIndex: indice === 1 ? 2 : 1, willChange: 'transform' } : parado ? undefined : { x: xSolto, rotate: giroSolto }}
         initial={progresso || parado ? false : { opacity: 0 }}
         whileInView={progresso ? undefined : { opacity: 1 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.6, ease: SUAVE }}
       >
-        <div className="absolute inset-0 overflow-hidden rounded-[28px] shadow-[0_30px_60px_-30px_rgb(16_21_18/0.45)]">
-          <motion.div
-            aria-hidden
-            className="absolute -inset-6"
-            style={{ background: FUNDOS[indice], scale: progresso ? zoom : undefined }}
-          />
-          <div aria-hidden className="absolute inset-0 opacity-[0.18] mix-blend-overlay" style={{ backgroundImage: GRAO }} />
-        </div>
-        <div className="relative h-full">
-          {indice === 0 && <CartaoMes ativo={ativo} parado={parado} />}
-          {indice === 1 && <CartaoLimite ativo={ativo} parado={parado} />}
-          {indice === 2 && <CartaoContas ativo={ativo} parado={parado} />}
-        </div>
+        <motion.div
+          className="relative p-[6%] lg:p-4 lg:[@media(max-height:780px)]:p-2.5"
+          style={progresso ? { ...PERSPECTIVA[indice], transformPerspective: 900 } : undefined}
+          animate={parado ? undefined : { y: [0, -10, 0], rotate: [0, indice % 2 ? -0.8 : 0.8, 0] }}
+          transition={{ duration: 5 + indice * 0.7, delay: indice * 0.9, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <div className="absolute inset-0 overflow-hidden rounded-[28px] shadow-[0_30px_60px_-30px_rgb(16_21_18/0.45)]">
+            <motion.div
+              aria-hidden
+              className="absolute -inset-6"
+              style={{ background: FUNDOS[indice], scale: progresso ? zoom : undefined }}
+            />
+            <div aria-hidden className="absolute inset-0 opacity-[0.18] mix-blend-overlay" style={{ backgroundImage: GRAO }} />
+          </div>
+          <div className="relative h-full">
+            {indice === 0 && <CartaoMes ativo={ativo} parado={parado} />}
+            {indice === 1 && <CartaoLimite ativo={ativo} parado={parado} />}
+            {indice === 2 && <CartaoContas ativo={ativo} parado={parado} />}
+          </div>
+        </motion.div>
       </motion.div>
     </div>
   );
