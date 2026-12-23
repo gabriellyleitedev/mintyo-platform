@@ -194,6 +194,10 @@ export const AJUDA = {
   etiqueta: 'Ajuda',
   titulo: 'Ficou alguma dúvida?',
   subtitulo: 'As perguntas que mais recebemos, respondidas sem complicação.',
+  demo: {
+    titulo: 'Prefere ver funcionando?',
+    texto: 'Abra a demonstração com uma empresa de exemplo, sem criar conta.',
+  },
   perguntas: [
     {
       pergunta: 'Preciso aprender a usar um sistema?',
