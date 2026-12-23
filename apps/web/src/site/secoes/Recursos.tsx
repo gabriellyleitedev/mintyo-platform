@@ -40,8 +40,8 @@ export default function Recursos() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
 
   return (
-    <section id="recursos" ref={ref} className={cn('relative px-6', prende ? 'h-[220vh]' : 'py-28 md:py-36')}>
-      <div className={cn('mx-auto max-w-6xl', prende && 'sticky top-0 flex h-svh flex-col pt-[92px]')}>
+    <section id="recursos" ref={ref} className={cn('relative px-6', prende ? 'h-[220vh]' : 'pb-10 pt-28 md:pt-36')}>
+      <div className={cn('mx-auto max-w-6xl', prende && 'sticky top-0 flex flex-col pb-4 pt-[92px]')}>
         <motion.div
           variants={cascata}
           initial="oculto"

@@ -614,6 +614,27 @@ html.rolagem-visivel::-webkit-scrollbar-thumb:hover {
   100% { opacity: 0; transform: scale(1.9); }
 }
 
+@keyframes logo-simbolo {
+  0% { opacity: 0; transform: scale(0.2) rotate(-200deg); }
+  70% { opacity: 1; transform: scale(1.14) rotate(12deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@keyframes logo-letra {
+  0% { opacity: 0; transform: translateY(0.5em); }
+  65% { opacity: 1; transform: translateY(-0.08em); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.logo-simbolo {
+  animation: logo-simbolo 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.logo-letra {
+  display: inline-block;
+  animation: logo-letra 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
 .petala-cai {
   animation: petala-cai 1.3s cubic-bezier(0.33, 0.8, 0.4, 1) 0.5s backwards;
 }

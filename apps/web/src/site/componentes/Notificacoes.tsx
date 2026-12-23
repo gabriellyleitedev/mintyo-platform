@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
 import MarcaMintyo from '@/site/componentes/MarcaMintyo';
+import { aoLiberarSom, tocarPlim } from '@/site/componentes/somNotificacao';
 import { ABERTURA } from '@/site/textos';
 
 const INTERVALO = 3600;
+const INTERVALO_RAJADA = 1000;
+const COM_SOM = 3;
 const SUAVE = [0.16, 1, 0.3, 1] as const;
 
 export default function Notificacoes() {
@@ -12,11 +15,26 @@ export default function Notificacoes() {
   const semMovimento = useReducedMotion();
   const [atual, setAtual] = useState(0);
 
+  const [liberou, setLiberou] = useState(false);
+  useEffect(() => aoLiberarSom(() => setLiberou(true)), []);
+  const rajadaFeita = useRef(false);
+
   useEffect(() => {
     if (semMovimento || !naTela) return;
-    const intervalo = window.setInterval(() => setAtual((n) => n + 1), INTERVALO);
-    return () => clearInterval(intervalo);
-  }, [semMovimento, naTela]);
+    const timers: number[] = [];
+    let intervalo: number | undefined;
+    const devagar = () => { intervalo = window.setInterval(() => setAtual((n) => n + 1), INTERVALO); };
+    if (liberou && !rajadaFeita.current) {
+      rajadaFeita.current = true;
+      for (let i = 0; i < COM_SOM; i++) {
+        timers.push(window.setTimeout(() => { setAtual((n) => n + 1); tocarPlim(); }, 150 + i * INTERVALO_RAJADA));
+      }
+      timers.push(window.setTimeout(devagar, COM_SOM * INTERVALO_RAJADA));
+    } else {
+      devagar();
+    }
+    return () => { timers.forEach(clearTimeout); clearInterval(intervalo); };
+  }, [semMovimento, naTela, liberou]);
 
   const item = ABERTURA.notificacoes[atual % ABERTURA.notificacoes.length];
 

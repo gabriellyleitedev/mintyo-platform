@@ -11,7 +11,7 @@ const ICONES = [ShieldCheck, EyeOff, Wallet, KeyRound];
 
 export default function Seguranca() {
   return (
-    <section id="seguranca" className="relative px-4 pt-40 sm:px-6 md:pt-56">
+    <section id="seguranca" className="relative px-4 pt-16 sm:px-6 md:pt-20">
       <div className="mx-auto grid max-w-6xl gap-14 lg:grid-cols-[1fr_minmax(0,460px)] lg:items-center lg:gap-20">
         <motion.div variants={cascata} initial="oculto" whileInView="visivel" viewport={{ once: true, amount: 0.3 }}>
           <motion.div variants={sobe}><Etiqueta claro>{S.etiqueta}</Etiqueta></motion.div>

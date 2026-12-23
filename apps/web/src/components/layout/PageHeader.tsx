@@ -2,11 +2,12 @@ import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { ChevronDown, Search, Settings, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, LogOut, Search, Settings, SlidersHorizontal, X } from "lucide-react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
 import NotificationBell from "@/components/ui/NotificationBell";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { ROUTES } from "@/constants/navigation";
+import { useAuth } from "@/context/AuthContext";
 import type { ModuloNotificacao } from "@/types/notificacao";
 import AvisoDemo from "@/demo/AvisoDemo";
 import NavTopo from "./NavTopo";
@@ -174,6 +175,7 @@ export function PageHeaderMobile({
 }
 
 function MenuDaPagina({ posicao, onFechar }: { posicao: { top: number; left: number }; onFechar: () => void }) {
+    const { demo, sair } = useAuth();
 
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => e.key === "Escape" && onFechar();
@@ -217,6 +219,12 @@ function MenuDaPagina({ posicao, onFechar }: { posicao: { top: number; left: num
                     <Settings size={17} />
                     <span className="flex-1">Configurações</span>
                 </Link>
+                {!demo && (
+                    <button type="button" onClick={() => { onFechar(); void sair(); }} className={`${item} text-left text-red-500 hover:bg-red-500/10`}>
+                        <LogOut size={17} />
+                        <span className="flex-1">Sair</span>
+                    </button>
+                )}
             </motion.div>
         </div>
     );

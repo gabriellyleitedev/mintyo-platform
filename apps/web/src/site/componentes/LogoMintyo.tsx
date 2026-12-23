@@ -12,6 +12,8 @@ export default function LogoMintyo({
   animarPetala?: boolean;
 }) {
   const verde = VERDE[fundo];
+  const letra = (ordem: number) =>
+    animarPetala ? { className: 'logo-letra', style: { animationDelay: `${0.28 + ordem * 0.07}s` } } : {};
   return (
     <span
       role="img"
@@ -19,10 +21,10 @@ export default function LogoMintyo({
       className={`inline-flex items-center gap-[0.025em] font-extrabold leading-none tracking-[-0.01em] whitespace-nowrap ${className}`}
       style={{ fontFamily: "'Sora', 'Inter', sans-serif" }}
     >
-      <MarcaMintyo className={`h-[1.2em] w-[1.2em] shrink-0 ${verde}`} />
+      <MarcaMintyo className={`h-[1.2em] w-[1.2em] shrink-0 ${verde} ${animarPetala ? 'logo-simbolo' : ''}`} />
       <span aria-hidden>
-        m
-        <span className="relative inline-block">
+        <span {...letra(0)}>m</span>
+        <span className={`relative inline-block ${animarPetala ? 'logo-letra' : ''}`} style={letra(1).style}>
           ı
           <svg
             viewBox="0 0 40 40"
@@ -38,7 +40,10 @@ export default function LogoMintyo({
             />
           )}
         </span>
-        nty<span className={verde}>o</span>
+        <span {...letra(2)}>n</span>
+        <span {...letra(3)}>t</span>
+        <span {...letra(4)}>y</span>
+        <span className={`${verde} ${animarPetala ? 'logo-letra' : ''}`} style={letra(5).style}>o</span>
       </span>
     </span>
   );

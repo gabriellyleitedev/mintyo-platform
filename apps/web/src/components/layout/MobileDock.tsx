@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion, useSpring, useTransform } from 'framer-motion';
-import { Grip, Search, type LucideIcon } from 'lucide-react';
+import { Grip, LogOut, Search, type LucideIcon } from 'lucide-react';
 import { usePessoal } from '@/api/negocio';
+import { useAuth } from '@/context/AuthContext';
 import { NAV_ITEMS, nomeDaTela, ROUTES, rotaAtiva, type Rota } from '@/constants/navigation';
 
 interface AtalhoDock {
@@ -229,6 +230,7 @@ interface FolhaMenuProps {
 
 function FolhaMenu({ pathname, aoFechar, aoBuscar }: FolhaMenuProps) {
     const pessoal = usePessoal();
+    const { demo, sair } = useAuth();
     const linha = 'flex h-12 w-full items-center gap-3 rounded-2xl px-3 text-[15px] active:bg-fg/[0.08]';
 
     return (
@@ -268,6 +270,12 @@ function FolhaMenu({ pathname, aoFechar, aoBuscar }: FolhaMenuProps) {
                     </Link>
                 ))}
             </div>
+
+            {!demo && (
+                <button type="button" onClick={() => { aoFechar(); void sair(); }} className={`${linha} mt-1 cursor-pointer border-t border-line text-red-500`}>
+                    <LogOut size={18} strokeWidth={1.75} /> Sair
+                </button>
+            )}
         </>
     );
 }
